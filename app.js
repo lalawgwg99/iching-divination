@@ -22,47 +22,9 @@ async function loadMe() {
   if (ME && ME.loggedIn) { syncHistory(); }
 }
 function renderAuth() {
+  // 2026-11-26 先開放：密碼入口整顆拿掉（兌換碼制程式保留在檔內，翻回來就能用）
   const box = $("authBox");
-  if (!ME || !ME.loggedIn) {
-    // 2026-10-11 兌換碼制：登入入口改為密碼開通入口
-    box.innerHTML = `<div class="auth-menu">
-      <button class="auth-btn" id="authToggle">輸入密碼</button>
-      <div class="auth-panel" id="authPanel">
-        <div class="hint" style="line-height:1.9;text-align:left;">
-          <b>什麼是密碼？</b>跟商家購買後，會收到一組 12 碼密碼（或一條開通連結，點開就自動開通，不用手輸）。<br>
-          <b>單次密碼</b>：可請 AI 解卦 1 次，用完就失效。<br>
-          <b>月訂密碼</b>：30 天內無限次解卦。<br>
-          <span style="color:var(--ink2);">沒密碼也沒關係，每月有 3 次免費解卦。</span>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <input id="redeemInput" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"
-            style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;letter-spacing:.08em;">
-          <button id="redeemBtn" class="btn" style="margin:0;width:auto;padding:10px 18px;letter-spacing:.1em;">開通</button>
-        </div>
-        <div id="redeemMsg" class="hint" style="margin-top:8px;min-height:1.2em;"></div>
-      </div></div>`;
-  } else {
-    const planLbl = ME.plan === "monthly" ? "月訂會員" : "免費會員";
-    let quota;
-    if (ME.plan === "monthly") {
-      quota = `月訂有效期至 ${new Date(ME.expiresAt * 1000).toLocaleDateString("zh-TW")}`;
-    } else {
-      const p = [];
-      if (ME.freeLeft > 0) p.push(`本月免費剩 ${ME.freeLeft} 次`);
-      if (ME.credits > 0) p.push(`單次包剩 ${ME.credits} 次`);
-      quota = p.join("<br>") || "免費額度已用完，可購買方案";
-    }
-    box.innerHTML = `<div class="auth-menu">
-      <button class="auth-btn" id="authToggle">${ME.picture ? `<img src="${ME.picture}" alt="">` : ""}<span>${esc(ME.name || "會員")}</span></button>
-      <div class="auth-panel" id="authPanel">
-        <div class="me-name">${esc(ME.name || "會員")}<span class="plan ${ME.plan}">${planLbl}</span></div>
-        <div class="me-quota">${quota}</div>
-        <a class="logout" href="${API_BASE}/auth/logout">登出</a>
-      </div></div>`;
-  }
-  $("authToggle").onclick = e => { e.stopPropagation(); $("authPanel").classList.toggle("open"); };
-  const rb = $("redeemBtn");
-  if (rb) { rb.onclick = doRedeem; $("redeemInput").addEventListener("keydown", e => { if (e.key === "Enter") doRedeem(); }); }
+  if (box) box.innerHTML = "";
 }
 /* ---------- 兌換碼（2026-10-11 Phase 0） ---------- */
 let CRED = null;   // {type, uses_left, expires_at} | null
@@ -124,7 +86,7 @@ function payMethodLabel(m) { return m === "linepay" ? "LINE Pay Money" : "銀行
 function plansHTML() {
   // 2026-10-11 驗證收款制：買家選付款方式 → 看收款資訊 → 填驗證資料，商家後台確認後發碼
   const q = "oq" + (++__orderSeq);
-  const html = `<div class="plans"><div class="hint" style="text-align:center;padding:8px 0;">
+  const html = `<div class="orderbox"><div class="hint" style="text-align:center;padding:8px 0;">
     有密碼的人請點右上「輸入密碼」開通。<br>還沒買？付款後填下面表格，商家確認就發開通連結給你。</div>
   <div id="${q}-verifynote" style="text-align:center;padding:10px;margin:4px auto 8px;max-width:420px;background:#fff8e6;border:1px solid #e8c96a;border-radius:8px;line-height:1.8;font-size:.88rem;"></div>
   <div id="${q}-form" style="text-align:left;max-width:420px;margin:0 auto;">
@@ -511,20 +473,9 @@ let q; try { q = JSON.parse(localStorage.getItem(quotaKey()) || '{"n":0}');} cat
 q.n++; localStorage.setItem(quotaKey(), JSON.stringify(q)); renderQuota();
 }
 function renderQuota() {
-if (ME && ME.loggedIn) { renderQuotaMember(); return; }
-// 2026-10-11 兌換碼制：憑證狀態走 /api/cred（CRED／FREE_LEFT 由 loadCred 更新）
-if (CRED && CRED.type === "subscription") {
-  $("quotaBox").innerHTML = `月訂會員・無限解卦 <span style="color:var(--ink2);font-size:.85rem;">有效期至 ${new Date(CRED.expires_at * 1000).toLocaleDateString("zh-TW")}</span> <a href="/account" style="font-size:.8rem;">我的權益</a>`;
-  return;
-}
-if (CRED && CRED.type === "one_time" && CRED.uses_left > 0) {
-  $("quotaBox").innerHTML = `密碼已開通・本次可解卦 <b style="font-size:1.5rem;">1</b> 次 <a href="/account" style="font-size:.8rem;">我的權益</a>`;
-  return;
-}
-const n = FREE_LEFT;
-$("quotaBox").innerHTML = n > 0
-? `這個月還能免費請 AI 解卦 <b style="font-size:1.5rem;">${n}</b> 次 <button class="btn ghost" style="margin:0 0 0 8px;width:auto;padding:8px 14px;" onclick="openRedeem()">有密碼？輸入開通</button>`
-: `本月免費額度已用完。<button class="btn ghost" style="margin:0 0 0 8px;width:auto;padding:8px 14px;" onclick="openRedeem()">輸入密碼開通</button>`;
+  // 2026-11-26 先開放：額度顯示拿掉
+  const box = $("quotaBox");
+  if (box) box.innerHTML = "";
 }
 function renderQuotaMember() {
   // 2026-10-11：登入制已退役，僅 grandfather 舊會話；新用戶走兌換碼
@@ -589,14 +540,14 @@ moving, zhiGua: { name: zhi.name, n: zhi.n, guaci: zhi.guaci, baihua: bhOf(zhi.n
 });
 if (r.status === 402) {
   clearInterval(aiTimer);
-  $("aiOut").innerHTML = `<div class="loading">免費額度用完了，升級繼續問：</div>` + plansHTML();
+  $("aiOut").innerHTML = `<div class="loading">解卦失敗，請稍後再試。<div style="margin-top:12px;"><button class="btn" id="aiRetry" style="width:auto;padding:10px 26px;letter-spacing:.15em;">再觀一次</button></div></div>`;
+  $("aiRetry").onclick = () => runDivine(clarify, btn, btnTxt);
   btn.disabled = false; btn.textContent = btnTxt; return;
 }
 if (!r.ok) throw new Error("服務暫時忙線中（" + r.status + "）");
 const d = await r.json();
 if (!d.xiankuang) throw new Error("解卦內容空白，請再試一次");
 if (ME && ME.loggedIn) { loadMe(); }
-loadCred();
 resetFollow();
 const blocks = [["現況", d.xiankuang, "xiankuang"], ["變數", d.bianhua, "bianhua"], ["建議", d.jianyi, "jianyi"], ["提醒", d.tixing, "tixing"]];
 function sanzhiHTML(sz) {
@@ -779,14 +730,13 @@ prev: cur.ai.jianyi || "", history: followHist, follow: q
 })
 });
 if (r.status === 402) {
-$("followList").innerHTML += `<div class="f-a">免費額度用完了，升級繼續問：</div>` + plansHTML();
+$("followList").innerHTML += `<div class="f-a">追問失敗，請稍後再試。</div>`;
 btn.disabled = false; return;
 }
 if (!r.ok) throw new Error("busy");
 const d = await r.json();
 followHist.push({ role: "user", text: q }, { role: "ai", text: d.answer });
 if (logged) loadMe();
-loadCred();
 renderFollow();
 } catch (e) {
 $("followList").innerHTML += `<div class="f-a">服務暫時忙線中，請稍後再試。</div>`;
@@ -1088,9 +1038,8 @@ $("qianBtn").addEventListener("click", async () => {
     const r = await fetch(API_BASE + "/divine/yao", { method: "POST",
       headers: authHeaders(),
       body: JSON.stringify({ guaN: g.n, guaName: g.name, yaoLabel: yao.label, yaoText: yao.text }) });
-    if (r.status === 402) { $("qianAi").innerHTML = `免費額度用完了，<br><button class="btn ghost" style="margin:8px auto 0;width:auto;padding:8px 14px;" onclick="openRedeem()">輸入密碼開通</button>`; btn.disabled = false; btn.textContent = "再求一籤"; return; }
+    if (r.status === 402) { $("qianAi").innerHTML = `解籤失敗，請稍後再試。`; btn.disabled = false; btn.textContent = "再求一籤"; return; }
     const d = await r.json();
-    loadCred();
     $("qianAi").textContent = d.answer || "籤語整理中，請稍後再試";
   } catch (e) { $("qianAi").textContent = "解籤失敗，請稍後再試"; }
   btn.disabled = false; btn.textContent = "再求一籤";
@@ -1672,29 +1621,4 @@ window.scrollTo({ top: 0, behavior: "smooth" });
 setTimeout(() => { try { $("q").focus({ preventScroll: true }); } catch (e) { $("q").focus(); } }, 650);
 });
 loadMe();
-loadCred();
 load();
-// 2026-10-11 連結一點就開通：?code=XXXX-XXXX-XXXX，客人不用動手輸密碼
-(function autoRedeemFromLink() {
-  const c = new URLSearchParams(location.search).get("code");
-  if (!c) return;
-  history.replaceState(null, "", location.pathname);
-  setTimeout(async () => {
-    for (let i = 0; i < 3; i++) {
-      try {
-        const r = await fetch(API_BASE + "/redeem", { method: "POST",
-          headers: authHeaders(), body: JSON.stringify({ code: c }) });
-        const d = await r.json();
-        if (d.ok) {
-          try { localStorage.setItem("yiwen_cred_token", d.token); } catch (e) {}
-          await loadCred();
-          toast(d.type === "subscription" ? "開通成功！月訂會員 30 天無限解卦" : "開通成功！可解卦 1 次，用完即失效");
-        } else {
-          toast(d.error === "invalid_hint" ? d.hint : "這條開通連結無效或已用過");
-        }
-        return;
-      } catch (e) { if (i < 2) await new Promise(r => setTimeout(r, 1200)); }
-    }
-    toast("連線失敗，請檢查網路後再試一次");
-  }, 800);
-})();
