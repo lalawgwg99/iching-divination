@@ -1047,22 +1047,39 @@ const jw = (g, t) => `第${g.n}卦 ${g.name}，卦辭「${g.guaci}」，白話�
 const mvTxt = moving.length? moving.map(x => `${x.label}：「${x.text}」`).join("；"): "無變爻";
 const domTxt = C.domains.map(x => `${LN_DOMAIN_LABEL[x.key]} ${x.score} 分`).join("、");
 const part1 = await lnAI(env, SYS_LN,
-`\n命卦：${jw(C.ming, T.ming)}\n2027 流年卦：${jw(C.yearGua, T.year)}\n流年變爻：${mvTxt}\n之卦：${jw(C.zhiGua, T.zhi)}\n讀者 2027 年 ${C.age} 歲，最關心面向：${LN_FOCUS[focus]}。全年運勢指標 ${C.yearScore} 分；四面向指標：${domTxt}。\n請輸出 JSON：{"ming_text":"命卦人物 200-300 字：命卦格局、性格底色、處事傾向","year_text":"2027 總論 300-400 字：流年卦大勢、與命卦的互動、變爻與之卦的走向（無變爻則談守成節奏）","domains":{"career":"事業 150-200 字","wealth":"財運 150-200 字（只談節奏與習慣，不給投資建議）","love":"感情 150-200 字","health":"健康 150-200 字（只談作息與身心節奏，不做醫療判斷）"}}`, 2200);
+`\n命卦：${jw(C.ming, T.ming)}\n2027 流年卦：${jw(C.yearGua, T.year)}\n流年變爻：${mvTxt}\n之卦：${jw(C.zhiGua, T.zhi)}\n讀者 2027 年 ${C.age} 歲，最關心面向：${LN_FOCUS[focus]}。全年運勢指標 ${C.yearScore} 分；四面向指標：${domTxt}。\n字數是硬性要求：ming_text 必須寫滿 220–320 字（不得少於 220 字），year_text 必須寫滿 320–420 字（不得少於 320 字），每個面向必須寫滿 160–220 字（不得少於 160 字）。寫太短視為不合格，請展開來寫：多談具體處境、節奏轉折與可執行的提醒。\n請輸出 JSON：{"ming_text":"命卦人物 220-320 字：命卦格局、性格底色、處事傾向","year_text":"2027 總論 320-420 字：流年卦大勢、與命卦的互動、變爻與之卦的走向（無變爻則談守成節奏）","domains":{"career":"事業 160-220 字","wealth":"財運 160-220 字（只談節奏與習慣，不給投資建議）","love":"感情 160-220 字","health":"健康 160-220 字（只談作息與身心節奏，不做醫療判斷）"}}`, 3000);
 const monthUser = list => list.map(i => {
 const mo = C.months[i];
 return `${mo.month} 月：第${mo.g.n}卦 ${mo.g.name}，卦辭「${mo.g.guaci}」，白話「${bh(tMonths[i].baihua)}」，運勢指標 ${mo.score} 分`;
 }).join("\n");
-const monthFmt = list => `請輸出 JSON：{"months":[${list.map(i => `{"month":${C.months[i].month},"text":"80-110 字：這個月的處境與節奏","yi":"宜：一項具體小事（10 字內）","ji":"忌：一項具體小事（10 字內）"}`).join(",")}]}`;
-const part2 = await lnAI(env, SYS_LN, `\n${monthUser([0,1,2,3,4,5])}\n${monthFmt([0,1,2,3,4,5])}`, 2000);
-const part3 = await lnAI(env, SYS_LN, `\n${monthUser([6,7,8,9,10,11])}\n${monthFmt([6,7,8,9,10,11])}`, 2000);
+const monthFmt = list => `字數是硬性要求：每個月的 text 必須寫滿 90–120 字（不得少於 90 字），請展開來寫這個月的處境、節奏與一個具體提醒，不要只寫一兩句。請輸出 JSON：{"months":[${list.map(i => `{"month":${C.months[i].month},"text":"90-120 字：這個月的處境與節奏","yi":"宜：一項具體小事（10 字內）","ji":"忌：一項具體小事（10 字內）"}`).join(",")}]}`;
+const part2 = await lnAI(env, SYS_LN, `\n${monthUser([0,1,2,3])}\n${monthFmt([0,1,2,3])}`, 2200);
+const part3 = await lnAI(env, SYS_LN, `\n${monthUser([4,5,6,7])}\n${monthFmt([4,5,6,7])}`, 2200);
+const part3b = await lnAI(env, SYS_LN, `\n${monthUser([8,9,10,11])}\n${monthFmt([8,9,10,11])}`, 2200);
 const sorted = [...C.months].sort((a, b) => b.score - a.score);
 const keyMonths = [sorted[0], sorted[1], sorted[11]];
 const part4 = await lnAI(env, SYS_LN,
 `讀者 2027 年關鍵月份（依運勢指標）：高點 ${sorted[0].month} 月（${sorted[0].g.name}卦，${sorted[0].score} 分）、${sorted[1].month} 月（${sorted[1].g.name}卦，${sorted[1].score} 分）；低點 ${sorted[11].month} 月（${sorted[11].g.name}卦，${sorted[11].score} 分）。最關心面向：${LN_FOCUS[focus]}。\n請輸出 JSON：{"actions":[{"month":${sorted[0].month},"title":"行動標題 12 字內","text":"100-150 字：這個高點月具體怎麼做"},{"month":${sorted[1].month},"title":"行動標題 12 字內","text":"100-150 字"},{"month":${sorted[11].month},"title":"行動標題 12 字內","text":"100-150 字：低點月如何守、如何調整"}],"closing":"一句年度提醒（30 字內）"}`, 1600);
 const mText = {};
-for (const p of [part2, part3]) for (const x of (p.months || [])) mText[x.month] = x;
+for (const p of [part2, part3, part3b]) for (const x of (p.months || [])) mText[x.month] = x;
 if (!part1.ming_text ||!part1.year_text || C.months.some(mo =>!mText[mo.month] ||!mText[mo.month].text))
 return json(req, { error: "ai_incomplete"}, 502);
+// 字數檢核：太短的段落定向重寫一次（只換更長的版本）
+const shortMonths = C.months.filter(mo => String(mText[mo.month].text).length < 70).map(mo => mo.month - 1);
+if (shortMonths.length) {
+try {
+const redo = await lnAI(env, SYS_LN, `\n${monthUser(shortMonths)}\n${monthFmt(shortMonths)}`, 2200);
+for (const x of (redo.months || [])) if (x.text && String(x.text).length > String(mText[x.month].text).length) mText[x.month] = x;
+} catch (e) {}
+}
+if (String(part1.ming_text).length < 180 || String(part1.year_text).length < 260) {
+try {
+const redo1 = await lnAI(env, SYS_LN,
+`\n命卦：${jw(C.ming, T.ming)}\n2027 流年卦：${jw(C.yearGua, T.year)}\n流年變爻：${mvTxt}\n之卦：${jw(C.zhiGua, T.zhi)}\n讀者 2027 年 ${C.age} 歲，最關心面向：${LN_FOCUS[focus]}。全年運勢指標 ${C.yearScore} 分。\n字數是硬性要求：ming_text 必須寫滿 220–320 字，year_text 必須寫滿 320–420 字，請展開來寫、不要寫短。\n請輸出 JSON：{"ming_text":"命卦人物 220-320 字","year_text":"2027 總論 320-420 字"}`, 2400);
+if (redo1.ming_text && String(redo1.ming_text).length > String(part1.ming_text).length) part1.ming_text = redo1.ming_text;
+if (redo1.year_text && String(redo1.year_text).length > String(part1.year_text).length) part1.year_text = redo1.year_text;
+} catch (e) {}
+}
 // 引文校正：AI 引用的「」段若與提供經文僅標點差異，換回逐字原文；對不上的引號拿掉，不冒充原文
 const lnProvided = [C.ming.guaci, C.yearGua.guaci, C.zhiGua.guaci, bh(T.ming.baihua), bh(T.year.baihua), bh(T.zhi.baihua),
 ...C.months.map(mo => mo.g.guaci), ...tMonths.map(t => bh(t.baihua)), ...moving.map(x => x.text)].filter(Boolean);
