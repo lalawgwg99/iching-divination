@@ -1780,6 +1780,154 @@ $("q").value = "";
 window.scrollTo({ top: 0, behavior: "smooth" });
 setTimeout(() => { try { $("q").focus({ preventScroll: true }); } catch (e) { $("q").focus(); } }, 650);
 });
+/* ---------- 決策卦陣（Wave 4） ---------- */
+const DC_XIAN = { 1: "乾", 2: "兌", 3: "離", 4: "震", 5: "巽", 6: "坎", 7: "艮", 8: "坤" };
+const DC_WUXING = { "乾": "金", "兌": "金", "震": "木", "巽": "木", "坎": "水", "離": "火", "坤": "土", "艮": "土" };
+const DC_SHENG = { "木": "火", "火": "土", "土": "金", "金": "水", "水": "木" };
+const DC_KE = { "木": "土", "土": "水", "水": "火", "火": "金", "金": "木" };
+function dcBitsOf(g) { const t = { "乾": [1,1,1], "兌": [1,1,0], "離": [1,0,1], "震": [1,0,0], "巽": [0,1,1], "坎": [0,1,0], "艮": [0,0,1], "坤": [0,0,0] }; return [...t[g.lower_trigram], ...t[g.upper_trigram]]; }
+function dcGuaByTri(up, lo) { return GUA.find(g => g.upper_trigram === up && g.lower_trigram === lo); }
+function dcTiyong(ben, movingIdx) {
+  const mi = movingIdx && movingIdx.length ? movingIdx[0] : -1;
+  let ti, yong;
+  if (mi >= 0 && mi < 3) { yong = ben.lower_trigram; ti = ben.upper_trigram; }
+  else if (mi >= 3) { yong = ben.upper_trigram; ti = ben.lower_trigram; }
+  else { ti = ben.lower_trigram; yong = ben.upper_trigram; }
+  const tw = DC_WUXING[ti], yw = DC_WUXING[yong];
+  let rel, adj;
+  if (tw === yw) { rel = "體用比和"; adj = 5; }
+  else if (DC_SHENG[yw] === tw) { rel = "用生體"; adj = 15; }
+  else if (DC_KE[tw] === yw) { rel = "體克用"; adj = 10; }
+  else if (DC_SHENG[tw] === yw) { rel = "體生用"; adj = -10; }
+  else { rel = "用克體"; adj = -15; }
+  const yang = dcBitsOf(ben).reduce((s, b) => s + b, 0);
+  const score = Math.max(5, Math.min(95, Math.round(yang / 6 * 100) + adj));
+  return { ti, yong, rel, score, txt: `體卦${ti}（${tw}）・用卦${yong}（${yw}）・${rel}` };
+}
+function dcWordCast(label) {
+  const clean = label.replace(/\s+/g, "");
+  const n = [...clean].length;
+  const upN = Math.ceil(n / 2) % 8 || 8;
+  const loN = (n >= 2 ? Math.floor(n / 2) : n) % 8 || 8;
+  const mv = n % 6 || 6;
+  const ben = dcGuaByTri(DC_XIAN[upN], DC_XIAN[loN]);
+  const zhiBits = dcBitsOf(ben).map((b, i) => i === mv - 1 ? 1 - b : b);
+  const triOf = b => ({ "111": "乾", "110": "兌", "101": "離", "100": "震", "011": "巽", "010": "坎", "001": "艮", "000": "坤" })[b];
+  const zhi = dcGuaByTri(triOf(zhiBits.slice(3, 6).join("")), triOf(zhiBits.slice(0, 3).join("")));
+  return { ben, zhi, movingIdx: [mv - 1], formula: `字數 ${n}：上卦 ${Math.ceil(n / 2)}÷8 餘 ${upN}→${DC_XIAN[upN]}；下卦 ${n >= 2 ? Math.floor(n / 2) : n}÷8 餘 ${loN}→${DC_XIAN[loN]}；動爻 ${n}÷6 餘 ${mv}` };
+}
+function dcCoinCast() {
+  const yaos = [];
+  for (let i = 0; i < 6; i++) { const { v } = coinToss(); yaos.push({ yang: v === 7 || v === 9, moving: v === 6 || v === 9 }); }
+  const bits = yaos.map(y => y.yang ? 1 : 0);
+  const triOf = b => ({ "111": "乾", "110": "兌", "101": "離", "100": "震", "011": "巽", "010": "坎", "001": "艮", "000": "坤" })[b];
+  const ben = dcGuaByTri(triOf(bits.slice(3, 6).join("")), triOf(bits.slice(0, 3).join("")));
+  const movingIdx = yaos.map((y, i) => y.moving ? i : -1).filter(i => i >= 0);
+  const zhiBits = bits.map((b, i) => movingIdx.includes(i) ? 1 - b : b);
+  const zhi = movingIdx.length ? dcGuaByTri(triOf(zhiBits.slice(3, 6).join("")), triOf(zhiBits.slice(0, 3).join(""))) : ben;
+  return { ben, zhi, movingIdx, formula: `銅錢六擲：${yaos.map(y => y.yang ? "陽" : "陰").join("")}${movingIdx.length ? `，動爻 ${movingIdx.map(i => i + 1).join("、")}` : "，無動爻"}` };
+}
+function dcPayload(o) {
+  const ty = dcTiyong(o.ben, o.movingIdx);
+  return { label: o.label, benGua: { name: o.ben.name, n: o.ben.n, guaci: o.ben.guaci, baihua: bhOf(o.ben.name) },
+    zhiGua: { name: o.zhi.name, n: o.zhi.n, guaci: o.zhi.guaci, baihua: bhOf(o.zhi.name) },
+    moving: o.movingIdx.map(i => ({ label: o.ben.yao[i].label, ben: o.ben.yao[i].text, zhi: o.zhi.yao[i].text, zhiLabel: o.zhi.yao[i].label })),
+    tiyong: ty.txt, score: ty.score, _ty: ty };
+}
+const DC_TAICALC = [
+  { kw: ["買房", "房貸", "房子", "購屋", "間房"], name: "房貸試算", url: "https://taicalc.com/tools/mortgage-calculator" },
+  { kw: ["信貸", "貸款", "借錢"], name: "信貸試算", url: "https://taicalc.com/tools/personal-loan-calculator" },
+  { kw: ["買車", "車貸", "汽車"], name: "車貸試算", url: "https://taicalc.com/tools/car-loan-calculator" },
+  { kw: ["債務", "整合", "卡債"], name: "債務整合試算", url: "https://taicalc.com/tools/debt-consolidation-calculator" },
+  { kw: ["租屋", "租金", "租"], name: "租屋補助試算", url: "https://taicalc.com/tools/rent-subsidy-calculator" },
+  { kw: ["股票", "ETF", "投資", "基金"], name: "ETF 股息試算", url: "https://taicalc.com/tools/etf-dividend-calculator" },
+  { kw: ["退休"], name: "退休金試算", url: "https://taicalc.com/tools/retirement-combined-calculator" },
+];
+function dcColHTML(tag, o, aiPart) {
+  const ty = o._ty;
+  return `<div class="dc-col"><h3>選項 ${tag}：${esc(o.label)}</h3>
+    ${guaLinesHTML(o.benGua.name)}
+    <div class="dc-score">${ty.score}</div>
+    <div class="hint">第${o.benGua.n}卦・${o.benGua.name}${o.zhiGua.name !== o.benGua.name ? ` → ${o.zhiGua.name}` : ""}・卦象指標（本站算法）</div>
+    <p class="rm-gua" style="font-size:.9rem;">${esc(o.benGua.guaci)}</p>
+    <div class="dc-formula">${esc(o.formula)}<br>${esc(ty.txt)}</div>
+    ${aiPart ? `<p style="font-size:.93rem;line-height:1.9;">${esc(aiPart.xiankuang || "")}</p><p style="font-size:.9rem;color:var(--cinnabar);">風險：${esc(aiPart.risk || "")}</p>` : ""}
+  </div>`;
+}
+async function dcGo() {
+  const q = $("dcQ").value.trim(), la = $("dcA").value.trim(), lb = $("dcB").value.trim();
+  const out = $("dcOut");
+  if (!q || !la || !lb) { out.innerHTML = `<p class="hint">請填抉擇問題與兩個選項。</p>`; return; }
+  const method = $("dcMethod").value;
+  const castA = method === "coin" ? dcCoinCast() : dcWordCast(la);
+  const castB = method === "coin" ? dcCoinCast() : dcWordCast(lb);
+  const A = dcPayload({ ...castA, label: la }), B = dcPayload({ ...castB, label: lb });
+  A.formula = castA.formula; B.formula = castB.formula;
+  out.innerHTML = `<div class="dc-cols">${dcColHTML("A", A, null)}${dcColHTML("B", B, null)}</div><div class="loading">卦陣對照中…</div>`;
+  const btn = $("dcGo"); btn.disabled = true;
+  try {
+    const r = await fetch(API_BASE + "/divine/decision", { method: "POST", headers: authHeaders(),
+      body: JSON.stringify({ question: q, a: A, b: B }) });
+    const d = await r.json();
+    if (!d.verdict) throw new Error(d.error || "busy");
+    const tc = DC_TAICALC.find(t => t.kw.some(k => (q + la + lb).includes(k)));
+    out.innerHTML = `<div class="dc-cols">${dcColHTML("A", A, d.a)}${dcColHTML("B", B, d.b)}</div>
+      <div class="dc-verdict"><b>對照結論</b><br>${esc(d.verdict)}</div>
+      <p style="font-size:.93rem;line-height:1.9;"><b>決定前先確認：</b>${esc(d.check || "")}</p>
+      ${tc ? `<a class="dc-xlink" href="${tc.url}" target="_blank" rel="noopener">數字面先算清楚：TaiCalc ${tc.name} →</a>` : ""}
+      <p class="hint">卦象指標是本站算法的節奏參考（陽爻比例＋體用生剋加權），不是勝率。決定，永遠在你手上。</p>`;
+    const dlv = $("dcDeadline").value;
+    const deadline = dlv ? Math.floor(new Date(dlv + "T23:59:59+08:00").getTime() / 1000) : 0;
+    const entry = { id: (crypto.randomUUID ? crypto.randomUUID() : "d" + Date.now()), type: "decision", q, topic: "抉擇",
+      ben: A.benGua.name, benN: A.benGua.n, zhi: B.benGua.name, zhiN: B.benGua.n, at: Date.now(), ai: null,
+      dc: { a: la, b: lb, aScore: A.score, bScore: B.score, verdict: d.verdict, deadline, choice: "" } };
+    const h = getHist(); h.unshift(entry); setHist(h); renderHist();
+    try {
+      await fetch(API_BASE + "/api/decision/register", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ client_id: clientId(), hist_id: entry.id, q, a_label: la, b_label: lb, a_ben: A.benGua.name, b_ben: B.benGua.name, deadline }) });
+      bindPushClient();
+    } catch (e) {}
+    renderDcList();
+    toast(deadline ? "已加入待決策清單，期限前一天會提醒你" : "已存入待決策清單");
+  } catch (e) {
+    out.innerHTML = `<div class="dc-cols">${dcColHTML("A", A, null)}${dcColHTML("B", B, null)}</div><p class="hint">對照解讀暫時忙線，卦象與指標已先給你，稍後再按一次。</p>`;
+  }
+  btn.disabled = false;
+}
+function renderDcList(focusId) {
+  const box = $("dcList"); if (!box) return;
+  const list = getHist().filter(x => x.type === "decision");
+  if (!list.length) { box.innerHTML = ""; return; }
+  const now = Date.now();
+  box.innerHTML = `<h3 style="margin:16px 0 4px;font-size:1rem;letter-spacing:.1em;">待決策清單</h3>` + list.map(x => {
+    const dl = x.dc.deadline ? new Date(x.dc.deadline * 1000) : null;
+    const dlTxt = dl ? `期限 ${dl.toLocaleDateString("zh-TW")}${x.dc.choice ? "" : (x.dc.deadline * 1000 - now < 86400000 ? "（快到了）" : "")}` : "未設期限";
+    const btns = x.dc.choice
+      ? `<span class="rv-badge hit">已決定：${x.dc.choice === "none" ? "都不選" : "選項 " + x.dc.choice}</span>`
+      : `<div class="dc-btns"><button data-choice="A" data-id="${x.id}">選 A</button><button data-choice="B" data-id="${x.id}">選 B</button><button data-choice="none" data-id="${x.id}">都不選</button></div>`;
+    return `<div class="dc-item" id="dc-${x.id}"${focusId === x.id ? ' style="background:#f3ecd9;"' : ""}>
+      <div><b>${esc(x.q)}</b></div>
+      <div class="hint">A ${esc(x.dc.a)}（${esc(x.ben)}・${x.dc.aScore}）／B ${esc(x.dc.b)}（${esc(x.zhi)}・${x.dc.bScore}）・${dlTxt}</div>
+      ${btns}</div>`;
+  }).join("");
+  box.querySelectorAll("button[data-choice]").forEach(b => b.onclick = () => dcChoose(b.dataset.id, b.dataset.choice));
+}
+async function dcChoose(id, choice) {
+  const h = getHist();
+  const x = h.find(v => v.id === id);
+  if (!x) return;
+  x.dc.choice = choice;
+  setHist(h);
+  try {
+    await fetch(API_BASE + "/api/decision/done", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ client_id: clientId(), hist_id: id, choice }) });
+  } catch (e) {}
+  // 決策完成 → 接驗卦回訪（以所選選項的卦為準）
+  const benName = choice === "B" ? x.zhi : x.ben;
+  registerReview({ id: x.id, q: x.q, topic: "抉擇", ben: benName, zhi: benName, at: Date.now() });
+  renderDcList();
+  toast("已記下你的決定，7 天後回訪結果");
+}
 function gotoReviewCard() {
   renderReviewCard();
   const c = $("reviewCard");
@@ -1788,6 +1936,8 @@ function gotoReviewCard() {
 loadMe();
 load();
 renderReviewCard();
+renderDcList();
+$("dcGo").addEventListener("click", dcGo);
 (function handleReviewLink() {
   const q = new URLSearchParams(location.search);
   const rid = q.get("review");
@@ -1795,6 +1945,13 @@ renderReviewCard();
     renderReviewCard(rid);
     const c = $("reviewCard");
     if (c && c.style.display !== "none") setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+    history.replaceState(null, "", location.pathname);
+  }
+  const did = q.get("decision");
+  if (did) {
+    renderDcList(did);
+    const c = $("decisionCard");
+    if (c) setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
     history.replaceState(null, "", location.pathname);
   }
 })();

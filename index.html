@@ -469,6 +469,28 @@ header.top{position:relative;}
 .rv-agg{font-size:.85rem; color:var(--ink2); margin-top:8px; line-height:1.8;}
 .qian-action{margin-top:12px; font-size:.95rem; line-height:1.9;}
 .qian-action .rv-check{color:var(--ink);}
+/* 決策卦陣（Wave 4） */
+.dc-opts{display:flex; gap:10px; margin-top:10px;}
+.dc-opt{flex:1; min-width:0;}
+.dc-opt label{display:block; font-size:.85rem; color:var(--ink2); margin-bottom:4px; letter-spacing:.1em;}
+.dc-opt input{width:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); border-radius:8px;
+  font-size:.95rem; font-family:inherit; background:#fffdf8; color:var(--ink); min-height:48px;}
+.dc-row{display:flex; gap:10px; margin:10px 0; flex-wrap:wrap;}
+.dc-dl{flex:1; min-width:140px; font-size:.85rem; color:var(--ink2);}
+.dc-dl input,.dc-dl select{display:block; width:100%; box-sizing:border-box; margin-top:4px; padding:10px;
+  border:1px solid var(--line); border-radius:8px; font-size:.95rem; font-family:inherit; background:#fffdf8; color:var(--ink); min-height:48px;}
+.dc-cols{display:flex; gap:14px; margin-top:14px;}
+.dc-col{flex:1; min-width:0;}
+.dc-col h3{font-size:1.05rem; margin:0 0 4px; letter-spacing:.06em;}
+.dc-score{font-size:2.2rem; font-weight:700; line-height:1.1;}
+.dc-formula{font-size:.8rem; color:var(--ink2); line-height:1.7; margin:6px 0;}
+.dc-verdict{border-left:3px solid var(--cinnabar); padding:2px 0 2px 12px; margin:14px 0 4px; font-size:.95rem; line-height:1.9;}
+.dc-item{border-top:1px solid var(--line); padding:10px 0; font-size:.92rem;}
+.dc-item .dc-btns{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;}
+.dc-item .dc-btns button{min-height:44px; padding:0 16px; border:1px solid var(--line); background:#fffdf8;
+  border-radius:8px; font-family:inherit; font-size:.9rem; cursor:pointer; color:var(--ink);}
+.dc-item .dc-btns button.on{background:var(--brand); color:#fff; border-color:var(--brand);}
+.dc-xlink{display:block; margin-top:10px; font-size:.95rem;}
 #rvModal{position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;}
 #rvModal.open{display:flex;}
 .rv-opts{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
@@ -633,6 +655,25 @@ header.top{position:relative;}
   <div class="hist-tools"><button id="histClear" class="mini-btn">清除全部</button></div>
   <div id="histList"></div>
 </div>
+
+<section class="card plain" id="decisionCard">
+  <h2><span class="vol">抉擇</span><span class="t">決策卦陣</span></h2>
+  <div class="hint" style="margin-bottom:10px;">兩個選項各起一卦，攤開對照：卦象、體用生剋、風險與節奏。涉及金錢的抉擇，會附上 TaiCalc 試算連結，先算數字、再看時機。</div>
+  <textarea id="dcQ" placeholder="你要抉擇的事是什麼？例如：要不要買這間房？" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#fffdf8;color:var(--ink);min-height:52px;"></textarea>
+  <div class="dc-opts">
+    <div class="dc-opt"><label for="dcA">選項 A</label><input id="dcA" placeholder="例如：買下這間房"></div>
+    <div class="dc-opt"><label for="dcB">選項 B</label><input id="dcB" placeholder="例如：繼續租屋"></div>
+  </div>
+  <div class="dc-row">
+    <label class="dc-dl">決定期限（選填）<input type="date" id="dcDeadline"></label>
+    <label class="dc-dl">起卦方式
+      <select id="dcMethod"><option value="word">梅花字數起卦</option><option value="coin">銅錢各搖一次</option></select>
+    </label>
+  </div>
+  <button class="btn" id="dcGo" style="width:100%;min-height:52px;">起卦對照</button>
+  <div id="dcOut"></div>
+  <div id="dcList"></div>
+</section>
 
 <section class="card lifecard" id="lifeCard">
   <h2><span class="vol">卷五</span><span class="t">人生運勢圖</span></h2>
