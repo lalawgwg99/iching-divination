@@ -1001,16 +1001,26 @@ const mText = {};
 for (const p of [part2, part3]) for (const x of (p.months || [])) mText[x.month] = x;
 if (!part1.ming_text ||!part1.year_text || C.months.some(mo =>!mText[mo.month] ||!mText[mo.month].text))
 return json(req, { error: "ai_incomplete"}, 502);
+// 引文校正：AI 引用的「」段若與提供經文僅標點差異，換回逐字原文；對不上的引號拿掉，不冒充原文
+const lnProvided = [C.ming.guaci, C.yearGua.guaci, C.zhiGua.guaci, bh(T.ming.baihua), bh(T.year.baihua), bh(T.zhi.baihua),
+...C.months.map(mo => mo.g.guaci), ...tMonths.map(t => bh(t.baihua)), ...moving.map(x => x.text)].filter(Boolean);
+const lnNorm = s => { let n = "", map = []; for (let i = 0; i < s.length; i++) { if (!/[，。：；、！？·\s「」『』（）()．.]/.test(s[i])) { n += s[i]; map.push(i); } } return { n, map }; };
+const lnProvN = lnProvided.map(p => ({ p, ...lnNorm(p) }));
+const fixQ = s => String(s || "").replace(/「([^」]{4,80})」/g, (m0, q) => {
+const qn = lnNorm(q).n; if (qn.length < 4) return m0;
+for (const pv of lnProvN) { const ix = pv.n.indexOf(qn); if (ix >= 0) return "「" + pv.p.slice(pv.map[ix], pv.map[ix + qn.length - 1] + 1) + "」"; }
+return q;
+});
 const content = {
 version: 1, year: 2027, title_name: titleName, focus, age: C.age,
-ming: { n: C.ming.n, name: C.ming.name, guaci: C.ming.guaci, baihua: bh(T.ming.baihua), text: String(part1.ming_text).slice(0, 1200)},
-year_gua: { n: C.yearGua.n, name: C.yearGua.name, guaci: C.yearGua.guaci, baihua: bh(T.year.baihua), score: C.yearScore, text: String(part1.year_text).slice(0, 1600)},
+ming: { n: C.ming.n, name: C.ming.name, guaci: C.ming.guaci, baihua: bh(T.ming.baihua), text: fixQ(String(part1.ming_text)).replace(/^命卦人物[：:]\s*/, "").slice(0, 1200)},
+year_gua: { n: C.yearGua.n, name: C.yearGua.name, guaci: C.yearGua.guaci, baihua: bh(T.year.baihua), score: C.yearScore, text: fixQ(String(part1.year_text)).replace(/^2027\s*年?總論[：:]\s*/, "").slice(0, 1600)},
 zhi_gua: { n: C.zhiGua.n, name: C.zhiGua.name, guaci: C.zhiGua.guaci},
 moving,
-domains: C.domains.map(x => ({ key: x.key, label: LN_DOMAIN_LABEL[x.key], score: x.score, text: String((part1.domains || {})[x.key] || "").slice(0, 900)})),
-months: C.months.map((mo, i) => ({ month: mo.month, n: mo.g.n, name: mo.g.name, guaci: mo.g.guaci, baihua: bh(tMonths[i].baihua), score: mo.score, text: String(mText[mo.month].text).slice(0, 600), yi: String(mText[mo.month].yi || "").slice(0, 40), ji: String(mText[mo.month].ji || "").slice(0, 40)})),
-actions: (part4.actions || []).slice(0, 3).map(a => ({ month: parseInt(a.month) || 0, title: String(a.title || "").slice(0, 40), text: String(a.text || "").slice(0, 700)})),
-closing: String(part4.closing || "").slice(0, 120),
+domains: C.domains.map(x => ({ key: x.key, label: LN_DOMAIN_LABEL[x.key], score: x.score, text: fixQ(String((part1.domains || {})[x.key] || "")).slice(0, 900)})),
+months: C.months.map((mo, i) => ({ month: mo.month, n: mo.g.n, name: mo.g.name, guaci: mo.g.guaci, baihua: bh(tMonths[i].baihua), score: mo.score, text: fixQ(String(mText[mo.month].text)).slice(0, 600), yi: fixQ(String(mText[mo.month].yi || "")).replace(/^宜[：:]?\s*/, "").slice(0, 40), ji: fixQ(String(mText[mo.month].ji || "")).replace(/^忌[：:]?\s*/, "").slice(0, 40)})),
+actions: (part4.actions || []).slice(0, 3).map(a => ({ month: parseInt(a.month) || 0, title: fixQ(String(a.title || "")).slice(0, 40), text: fixQ(String(a.text || "")).slice(0, 700)})),
+closing: fixQ(String(part4.closing || "")).slice(0, 120),
 generated_at: Math.floor(Date.now() / 1000),
 };
 const reportId = crypto.randomUUID();
