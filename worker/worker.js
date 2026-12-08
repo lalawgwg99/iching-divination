@@ -872,9 +872,11 @@ export default {
       const rows = await env.DB.prepare("SELECT k, v FROM settings").all();
       const s = {};
       for (const r of (rows.results || [])) s[r.k] = r.v;
+      const trial = s.liunian_trial !== "0"; // 試用模式：不顯示收款資訊（收款設定本身不動）
       return json(req, {
-        bank: { enabled: s.pay_bank_enabled !== "0", account: s.bank_account || "" },
-        linepay: { enabled: s.pay_linepay_enabled === "1", code: s.linepay_code || "", name: s.linepay_name || "" },
+        trial,
+        bank: { enabled: !trial && s.pay_bank_enabled !== "0", account: trial ? "" : (s.bank_account || "") },
+        linepay: { enabled: !trial && s.pay_linepay_enabled === "1", code: trial ? "" : (s.linepay_code || ""), name: trial ? "" : (s.linepay_name || "") },
         // 2026-10-11 盲點1：人工審核預期管理文案，買家下單頁顯示，商家可在後台改
         verify_note: s.verify_note || "本服務採人工對帳，款項確認後約 30 分鐘內發送開通連結。每日審核時段 09:00–22:00，深夜付款將於隔日早晨依序處理，敬請見諒。"
       });
@@ -889,7 +891,7 @@ export default {
     if (path === "/api/admin/settings" && req.method === "POST") {
       try {
         const b = await req.json();
-        const allow = ["bank_account", "pay_bank_enabled", "pay_linepay_enabled", "linepay_code", "linepay_name", "verify_note"];
+        const allow = ["bank_account", "pay_bank_enabled", "pay_linepay_enabled", "linepay_code", "linepay_name", "verify_note", "liunian_trial"];
         const stmts = [];
         for (const k of allow) {
           if (b[k] === undefined) continue;
@@ -936,7 +938,32 @@ await env.DB.batch([
 env.DB.prepare("CREATE TABLE IF NOT EXISTS liunian_reports(id TEXT PRIMARY KEY, cred_id INTEGER, birthday_hash TEXT, focus TEXT, content_json TEXT, created_at INTEGER)"),
 env.DB.prepare("CREATE TABLE IF NOT EXISTS liunian_stats(day TEXT PRIMARY KEY, previews INTEGER DEFAULT 0, generates INTEGER DEFAULT 0, orders INTEGER DEFAULT 0)"),
 env.DB.prepare("CREATE TABLE IF NOT EXISTS liunian_preview_ip(day TEXT, ip TEXT, n INTEGER DEFAULT 0, PRIMARY KEY(day, ip))"),
+env.DB.prepare("CREATE TABLE IF NOT EXISTS liunian_trial_ip(day TEXT, ip TEXT, n INTEGER DEFAULT 0, PRIMARY KEY(day, ip))"),
 ]);
+const sinfo = await env.DB.prepare("PRAGMA table_info(liunian_stats)").all();
+if (!(sinfo.results || []).some(r => r.name === "trial_generates")) {
+await env.DB.prepare("ALTER TABLE liunian_stats ADD COLUMN trial_generates INTEGER DEFAULT 0").run();
+}
+}
+/* 免費試用模式（2026-12-08 榮德決定）：settings.liunian_trial 預設開啟；設 "0" 即恢復收費 */
+async function lnTrialOn(env) {
+try {
+const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'liunian_trial'").first();
+return !r || r.v !== "0";
+} catch (e) { return true; }
+}
+/* 試用限流鍵：IPv6 以 /64 為單位（同一戶的隱私位址輪替不重置額度），IPv4 用完整位址 */
+async function trialIpKey(req) {
+const fwd = req.headers.get("X-Forwarded-For") || "";
+let ip = (req.headers.get("CF-Connecting-IP") || fwd.split(",")[0].trim() || "unknown").toLowerCase();
+if (ip.includes(":")) {
+const parts = ip.split(":");
+const head = [];
+for (const p of parts) { if (head.length >= 4) break; head.push(p === "" ? "0" : p); }
+while (head.length < 4) head.push("0");
+ip = head.join(":") + "::/64";
+}
+return (await sha256hex("yiwen-trial|" + ip)).slice(0, 32);
 }
 async function lnStat(env, col) {
 const day = twDay();
@@ -1022,12 +1049,24 @@ if (path === "/api/liunian/generate" && req.method === "POST") {
 try {
 await lnEnsureTables(env);
 const cred = await getCred(env, req);
-if (!cred || cred.type!== "liunian2027") return json(req, { error: "need_liunian_cred"}, 402);
+const paid = !!(cred && cred.type === "liunian2027");
+let trialMode = false;
+if (paid) {
 const exist = await env.DB.prepare(
 "SELECT r.id, r.content_json FROM liunian_reports r JOIN credentials c ON c.id = r.cred_id WHERE c.code_id =? ORDER BY r.created_at ASC LIMIT 1")
 .bind(cred.code_id).first();
 if (exist) return json(req, { ok: true, report_id: exist.id, content: JSON.parse(exist.content_json), reused: true});
 if (!cred.uses_left || cred.uses_left <= 0) return json(req, { error: "quota_exhausted"}, 402);
+} else {
+if (!(await lnTrialOn(env))) return json(req, { error: "need_liunian_cred"}, 402);
+trialMode = true;
+// 全站每日試用上限（防 IP 輪替濫用、控 AI 成本）
+const tstat = await env.DB.prepare("SELECT trial_generates FROM liunian_stats WHERE day =?").bind(twDay()).first();
+if (tstat && (tstat.trial_generates || 0) >= 200) return json(req, { error: "trial_global_limit", message: "今天的免費試用名額已滿，明天再來，或等正式開賣後購買。"}, 429);
+const tiph = await trialIpKey(req);
+const trow = await env.DB.prepare("SELECT n FROM liunian_trial_ip WHERE day =? AND ip =?").bind(twDay(), tiph).first();
+if (trow && trow.n >= 3) return json(req, { error: "trial_limit", message: "今天的免費試用次數已用完（每人每天 3 份），明天再來，或等正式開賣後購買。"}, 429);
+}
 const b = await req.json();
 const y = parseInt(b.y), m = parseInt(b.m), d = parseInt(b.d);
 const focus = LN_FOCUS[b.focus]? b.focus: "all";
@@ -1108,14 +1147,23 @@ generated_at: Math.floor(Date.now() / 1000),
 };
 const reportId = crypto.randomUUID();
 const bhash = await sha256hex(`ln|${y}-${m}-${d}`);
+if (paid) {
 await env.DB.batch([
 env.DB.prepare("UPDATE credentials SET uses_left = uses_left - 1, last_used_at =? WHERE id =? AND uses_left > 0").bind(Math.floor(Date.now() / 1000), cred.id),
 env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, content_json, created_at) VALUES(?,?,?,?,?,?)")
 .bind(reportId, cred.id, bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000)),
 ]);
+} else {
+await env.DB.batch([
+env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, content_json, created_at) VALUES(?,?,?,?,?,?)")
+.bind(reportId, 0, bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000)),
+env.DB.prepare("INSERT INTO liunian_trial_ip(day, ip, n) VALUES(?,?,1) ON CONFLICT(day, ip) DO UPDATE SET n = n + 1").bind(twDay(), await trialIpKey(req)),
+]);
+}
 for (let i = 0; i < 4; i++) await aiGuardHit(env, iph);
 await lnStat(env, "generates");
-return json(req, { ok: true, report_id: reportId, content});
+if (trialMode) await lnStat(env, "trial_generates");
+return json(req, { ok: true, report_id: reportId, content, trial: trialMode});
 } catch (e) {
 return json(req, { error: "generate_failed", detail: String(e && e.message || e).slice(0, 200)}, 500);
 }
@@ -1428,6 +1476,97 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         return json(req, { ok: true, n: total, ...dist });
       } catch (e) { return json(req, { ok: true, n: 0 }); }
     }
+    /* ===== 決策卦陣（Wave 4）：A/B 雙卦對照＋待決策清單 ===== */
+    async function dcEnsureTables(env) {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS yiwen_decisions(id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT, hist_id TEXT, q TEXT, a_label TEXT, b_label TEXT, a_ben TEXT, b_ben TEXT, deadline INTEGER, choice TEXT, reminded INTEGER DEFAULT 0, created_at INTEGER, UNIQUE(client_id, hist_id))").run();
+    }
+    if (path === "/divine/decision" && req.method === "POST") {
+      try {
+        const b = await req.json();
+        const acc = await checkAccess(env, req);
+        if (!acc.ok) return json(req, { error: acc.reason }, 402);
+        if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
+        const opt = o => o && !guaInvalid(o.benGua) && !guaInvalid(o.zhiGua);
+        if (!opt(b.a) || !opt(b.b)) return json(req, { error: "gua_mismatch" }, 400);
+        const fmtOpt = (o, tag) => {
+          const mv = (o.moving || []).map(m => `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
+          return `【選項${tag}：${String(o.label || "").slice(0, 40)}】\n本卦：第${o.benGua.n}卦 ${o.benGua.name}，卦辭「${o.benGua.guaci}」，白話「${o.benGua.baihua}」\n${mv}\n之卦：第${o.zhiGua.n}卦 ${o.zhiGua.name}，卦辭「${o.zhiGua.guaci}」，白話「${o.zhiGua.baihua}」\n體用：${String(o.tiyong || "").slice(0, 60)}；卦象指標 ${parseInt(o.score) || 0} 分（本站算法：陽爻比例＋體用生剋加權）`;
+        };
+        const SYS_DC = `你是「易問」的決策參謀，精通《周易》。使用者在兩個選項之間抉擇，你用兩卦對照幫他把局看清楚。
+規則：
+1. 只輸出 JSON：{"a":{"xiankuang":"選項A的處境（2-3句）","risk":"選項A的主要風險（1-2句）"},"b":{"xiankuang":"選項B的處境（2-3句）","risk":"選項B的主要風險（1-2句）"},"verdict":"對照結論：兩邊的節奏差異與建議傾向（3-4句），說明傾向的理由與前提","check":"做決定前先確認的一件事（1句）"}
+2. 【經文鐵律】只能引用本次 user 訊息中以「」標示的經文原文，引用必須一字不差，絕不杜撰爻辭、絕不把 A 卦爻辭安到 B 卦。
+3. 體用生剋只說明主導力量與阻力方向，不宣稱吉凶定數；卦象指標是本站算法的節奏參考，不是勝率。
+4. 不可鐵口直斷，不可給醫療、法律、投資買賣點建議；涉及金錢時提醒數字面以試算為準（本站會附試算連結），你只談時機與節奏。
+5. 語氣是參謀，不是神明；最後把決定權留給使用者。全文繁體中文（台灣用法），嚴禁簡體字。`;
+        const messages = [
+          { role: "system", content: SYS_DC },
+          { role: "user", content: `抉擇問題：${String(b.question || "").slice(0, 200)}\n${fmtOpt(b.a, "A")}\n${fmtOpt(b.b, "B")}\n請輸出對照 JSON。` },
+        ];
+        let txt = await callAI(env, messages, null, 1800);
+        if (SIMP_RE.test(txt)) {
+          messages.push({ role: "user", content: "請將上述內容全部改寫為繁體中文（台灣用法），嚴禁簡體字，只輸出 JSON。" });
+          txt = await callAI(env, messages, null, 1800);
+        }
+        const m = txt.match(/\{[\s\S]*\}/);
+        if (m) txt = m[0];
+        let out = JSON.parse(txt);
+        if (!out.a || !out.b || !out.verdict) {
+          messages.push({ role: "user", content: "上次輸出格式錯誤。請只輸出 JSON，格式：{\"a\":{\"xiankuang\":\"...\",\"risk\":\"...\"},\"b\":{\"xiankuang\":\"...\",\"risk\":\"...\"},\"verdict\":\"...\",\"check\":\"...\"}" });
+          txt = await callAI(env, messages, null, 1800);
+          const m2 = txt.match(/\{[\s\S]*\}/);
+          if (m2) txt = m2[0];
+          out = JSON.parse(txt);
+          if (!out.a || !out.verdict) throw new Error("ai_empty_response");
+        }
+        await afterAI(env, acc);
+        await aiGuardHit(env, acc.iph);
+        return json(req, out);
+      } catch (e) {
+        return json(req, { error: "decision_failed", detail: String(e && e.message || e).slice(0, 200) }, 500);
+      }
+    }
+    if (path === "/api/decision/register" && req.method === "POST") {
+      try {
+        await dcEnsureTables(env);
+        const b = await req.json();
+        const cid = String(b.client_id || "").slice(0, 64);
+        const hid = String(b.hist_id || "").slice(0, 64);
+        if (!cid || !hid) return json(req, { error: "bad" }, 400);
+        await env.DB.prepare("INSERT INTO yiwen_decisions(client_id, hist_id, q, a_label, b_label, a_ben, b_ben, deadline, created_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(client_id, hist_id) DO UPDATE SET q=excluded.q, a_label=excluded.a_label, b_label=excluded.b_label, a_ben=excluded.a_ben, b_ben=excluded.b_ben, deadline=excluded.deadline")
+          .bind(cid, hid, String(b.q || "").slice(0, 120), String(b.a_label || "").slice(0, 40), String(b.b_label || "").slice(0, 40), String(b.a_ben || "").slice(0, 6), String(b.b_ben || "").slice(0, 6), parseInt(b.deadline) || 0, Math.floor(Date.now() / 1000)).run();
+        return json(req, { ok: true });
+      } catch (e) { return json(req, { error: "db" }, 500); }
+    }
+    if (path === "/api/decision/list" && req.method === "GET") {
+      try {
+        await dcEnsureTables(env);
+        const cid = String(url.searchParams.get("client_id") || "").slice(0, 64);
+        if (!cid) return json(req, { error: "bad" }, 400);
+        const rows = await env.DB.prepare("SELECT hist_id, q, a_label, b_label, a_ben, b_ben, deadline, choice FROM yiwen_decisions WHERE client_id = ? ORDER BY created_at DESC LIMIT 50").bind(cid).all();
+        return json(req, { ok: true, decisions: rows.results || [] });
+      } catch (e) { return json(req, { error: "db" }, 500); }
+    }
+    if (path === "/api/decision/done" && req.method === "POST") {
+      try {
+        await dcEnsureTables(env);
+        const b = await req.json();
+        const cid = String(b.client_id || "").slice(0, 64);
+        const hid = String(b.hist_id || "").slice(0, 64);
+        const choice = ["A", "B", "none"].includes(b.choice) ? b.choice : null;
+        if (!cid || !hid || !choice) return json(req, { error: "bad" }, 400);
+        await env.DB.prepare("UPDATE yiwen_decisions SET choice = ? WHERE client_id = ? AND hist_id = ?").bind(choice, cid, hid).run();
+        return json(req, { ok: true });
+      } catch (e) { return json(req, { error: "db" }, 500); }
+    }
+    if (path === "/api/decision/push-test" && req.method === "POST") {
+      if (req.headers.get("x-admin-key") !== env.ADMIN_KEY) return json(req, { error: "forbidden" }, 403);
+      try {
+        const b = await req.json().catch(() => ({}));
+        const r = await sendDecisionPushes(env, { onlyClientId: b.client_id ? String(b.client_id) : null });
+        return json(req, { ok: true, ...r });
+      } catch (e) { return json(req, { error: "push_failed" }, 500); }
+    }
     if (path === "/api/review/push-test" && req.method === "POST") {
       if (req.headers.get("x-admin-key") !== env.ADMIN_KEY) return json(req, { error: "forbidden" }, 403);
       try {
@@ -1493,6 +1632,38 @@ async function sendReviewPushes(env, opts = {}) {
   return { sent, gone, failed, due };
 }
 
-/* Wave 4/5 推播（建造中，先以空實作避免排程錯誤） */
-async function sendDecisionPushes(env, opts = {}) { return { sent: 0, due: 0 }; }
+/* ===== 待決策提醒（Wave 4）：期限前 24 小時提醒一次 ===== */
+async function sendDecisionPushes(env, opts = {}) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS yiwen_decisions(id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT, hist_id TEXT, q TEXT, a_label TEXT, b_label TEXT, a_ben TEXT, b_ben TEXT, deadline INTEGER, choice TEXT, reminded INTEGER DEFAULT 0, created_at INTEGER, UNIQUE(client_id, hist_id))").run();
+  await lnEnsurePushCol(env);
+  const now = Math.floor(Date.now() / 1000);
+  let q = "SELECT * FROM yiwen_decisions WHERE deadline > 0 AND deadline <= ? AND deadline > ? AND reminded = 0 AND (choice IS NULL OR choice = '')";
+  const binds = [now + 86400, now - 86400];
+  if (opts.onlyClientId) { q += " AND client_id = ?"; binds.push(opts.onlyClientId); }
+  const rows = await env.DB.prepare(q + " LIMIT 200").bind(...binds).all();
+  let sent = 0, gone = 0, failed = 0, due = 0;
+  for (const r of (rows.results || [])) {
+    due++;
+    const payload = {
+      title: "易問・待決策提醒",
+      body: `「${String(r.q || "").slice(0, 24)}」快到決定期限了。當時卦陣：${r.a_label}得${r.a_ben}卦、${r.b_label}得${r.b_ben}卦，點開回顧對照。`,
+      url: `https://yiwen.taicalc.com/?decision=${encodeURIComponent(r.hist_id)}`,
+      tag: "yiwen-decision",
+    };
+    const subs = await env.DB.prepare("SELECT endpoint, p256dh, auth FROM push_subs WHERE client_id = ?").bind(r.client_id).all();
+    for (const s of (subs.results || [])) {
+      try {
+        const resp = await sendPush(env, s, payload);
+        if (resp.status === 404 || resp.status === 410) {
+          await env.DB.prepare("DELETE FROM push_subs WHERE endpoint = ?").bind(s.endpoint).run();
+          gone++;
+        } else if (resp.ok || resp.status === 201) sent++;
+        else failed++;
+      } catch (e) { failed++; }
+    }
+    await env.DB.prepare("UPDATE yiwen_decisions SET reminded = 1 WHERE id = ?").bind(r.id).run();
+  }
+  return { sent, gone, failed, due };
+}
+/* Wave 5 推播（建造中，先以空實作避免排程錯誤） */
 async function sendGualiPushes(env, opts = {}) { return { sent: 0, due: 0 }; }

@@ -76,15 +76,30 @@ async function loadCred() {
   catch (e) { CRED = null; }
   renderCredState();
 }
+let TRIAL = false;
 function renderCredState() {
   const el = $("credState"); if (!el) return;
   if (CRED && CRED.type === "liunian2027") {
     el.textContent = CRED.uses_left > 0 ? "命書已開通：填好生日後，按下方「生成我的命書」即可。" : "命書已開通：按下方按鈕查看你的命書。";
     $("genBtn").disabled = !PRE;
+  } else if (TRIAL) {
+    el.textContent = "免費試用中：填好生日看完預覽，按下方按鈕直接生成完整命書。";
+    $("genBtn").disabled = !PRE;
   } else {
     el.textContent = "尚未開通命書。付款後商家會傳開通連結給你，或在下方輸入開通碼。";
     $("genBtn").disabled = true;
   }
+}
+function applyTrialUI() {
+  if (!TRIAL) return;
+  const banner = $("trialBanner"); if (banner) banner.style.display = "";
+  const of = $("orderForm"); if (of) of.style.display = "none";
+  const rl = document.querySelector('label[for="redeemInput"]'); if (rl) rl.style.display = "none";
+  const ri = $("redeemInput"); if (ri) ri.style.display = "none";
+  const rb = $("redeemBtn"); if (rb) rb.style.display = "none";
+  const faq = $("faqPay");
+  if (faq) faq.innerHTML = `<summary>試用期間要付費嗎？</summary><p>不用。命書原價 NT$399，試用期間免費生成完整命書，不用付款、不用開通碼，每人每天最多 3 份。正式開賣後恢復 NT$399，試用期生成的命書保存連結照常有效。</p>`;
+  renderCredState();
 }
 function doPreview() {
   const v = $("birthDate").value;
@@ -139,6 +154,8 @@ async function loadPayinfo() {
 }
 async function initOrder() {
   const pi = await loadPayinfo();
+  TRIAL = !!pi.trial;
+  if (TRIAL) { applyTrialUI(); return; }
   const vn = $("verifyNote"); if (vn) vn.textContent = pi.verify_note ? "⏳ " + pi.verify_note : "";
   const box = $("payMethods"); const methods = [];
   if (pi.bank && pi.bank.enabled) methods.push("bank");
@@ -234,7 +251,7 @@ async function doGenerate() {
       await loadCred();
       return;
     }
-    msg.textContent = d.error === "need_liunian_cred" ? "尚未開通命書，請先購買或輸入開通碼" : d.error === "busy" ? "現在人多，請稍後再試（不會扣次數）" : "生成失敗，請再試一次（不會扣次數）";
+    msg.textContent = d.error === "trial_limit" ? (d.message || "今天的免費試用次數已用完，明天再來。") : d.error === "need_liunian_cred" ? "尚未開通命書，請先購買或輸入開通碼" : d.error === "busy" ? "現在人多，請稍後再試" : "生成失敗，請再試一次";
   } catch (e) { msg.textContent = "連線失敗，請再試一次（不會扣次數）"; }
   $("genBtn").disabled = false;
 }
