@@ -102,6 +102,7 @@
     <option value="one_time">單次問事（NT$49／客人用 1 次就失效）</option>
     <option value="subscription">月訂（NT$149／30 天無限問）</option>
     <option value="quarter">季訂（90 天無限問，價格自己跟客人談）</option>
+    <option value="liunian2027">2027 流年命書（NT$399／生成 1 份）</option>
     <option value="halfyear">半年訂（180 天無限問，價格自己跟客人談）</option>
   </select>
   <div class="row2">
@@ -159,7 +160,7 @@ $("genBtn").onclick = async () => {
       type: $("fType").value, count: $("fCount").value, note: $("fNote").value,
       buyer_name: $("fBuyer").value, contact: $("fContact").value });
     $("genMsg").textContent = "";
-    const linkFor = c => "https://yiwen.taicalc.com/?code=" + encodeURIComponent(c);
+    const linkFor = c => ($("fType").value === "liunian2027" ? "https://yiwen.taicalc.com/liunian.html?code=" : "https://yiwen.taicalc.com/?code=") + encodeURIComponent(c);
     $("genOut").innerHTML = `<div class="warn">⚠ ${d.warning}</div>` + d.codes.map(c =>
       `<div class="code-out"><span>${c}</span><button class="mini" onclick="navigator.clipboard.writeText('${c}').then(()=>this.textContent='已複製')">複製密碼</button></div>
        <div style="margin:-4px 0 10px;"><button class="mini" onclick="navigator.clipboard.writeText('${linkFor(c)}').then(()=>this.textContent='已複製連結')">複製開通連結（客人點開自動開通）</button></div>`).join("") +
@@ -184,7 +185,7 @@ function filterCodes() {
   });
 }
 function codeTypeLabel(t) {
-  return { one_time: "單次", subscription: "月訂", quarter: "季訂(90天)", halfyear: "半年訂(180天)" }[t] || t;
+  return { one_time: "單次", subscription: "月訂", quarter: "季訂(90天)", halfyear: "半年訂(180天)", liunian2027: "2027流年命書" }[t] || t;
 }
 async function loadList() {
   if (!akey()) { $("listOut").innerHTML = `<div class="sub">先填管理密鑰</div>`; return; }
@@ -322,11 +323,11 @@ async function loadOrders() {
     let h = "";
     if (!pend.length) h += `<div class="ok-line">✅ 目前沒有待確認的訂單</div>`;
     h += pend.map(o => `<div class="exp-item"><b>${esc(o.buyer_name)}</b>・${esc(o.contact)}<br>` +
-      `方案：${o.type === "subscription" ? "月訂 NT$149" : "單次 NT$49"}・${payLabel(o)}・${esc(o.t)}<br>` +
+      `方案：${o.type === "liunian2027" ? "2027 流年命書 NT$399" : o.type === "subscription" ? "月訂 NT$149" : "單次 NT$49"}・${payLabel(o)}・${esc(o.t)}<br>` +
       `<button class="mini" onclick="confirmOrder(${o.id}, this)">確認收款並發碼</button>` +
       `<button class="mini" onclick="rejectOrder(${o.id}, this)">退回</button></div>`).join("");
     if (done.length) h += `<div class="hint" style="margin-top:10px;">已處理：</div>` + done.slice(0, 10).map(o =>
-      `<div style="font-size:.82rem;color:#8a7f6d;padding:4px 0;">#${o.id} ${esc(o.buyer_name)}・${o.type === "subscription" ? "月訂" : "單次"}・${o.pay_method === "linepay" ? "LINE Pay" : "銀行轉帳"}・${o.status === "confirmed" ? "已發碼" : "已退回"}</div>`).join("");
+      `<div style="font-size:.82rem;color:#8a7f6d;padding:4px 0;">#${o.id} ${esc(o.buyer_name)}・${o.type === "liunian2027" ? "2027流年命書" : o.type === "subscription" ? "月訂" : "單次"}・${o.pay_method === "linepay" ? "LINE Pay" : "銀行轉帳"}・${o.status === "confirmed" ? "已發碼" : "已退回"}</div>`).join("");
     $("ordOut").innerHTML = h;
   } catch (e) { $("ordOut").innerHTML = `<div class="sub">${esc(e.message)}</div>`; }
 }
@@ -339,7 +340,7 @@ async function confirmOrder(id, btn) {
   btn.textContent = "發碼中…";
   try {
     const d = await api("/api/admin/orders/confirm", "POST", { id });
-    const link = "https://yiwen.taicalc.com/?code=" + encodeURIComponent(d.code);
+    const link = d.link || ("https://yiwen.taicalc.com/?code=" + encodeURIComponent(d.code));
     $("ordOut").innerHTML = `<div class="ok-line">✅ 收款確認，密碼已產生！</div>` +
       `<div class="code-out"><span>${esc(d.code)}</span><button class="mini" onclick="navigator.clipboard.writeText('${esc(d.code)}').then(()=>this.textContent='已複製')">複製密碼</button></div>` +
       `<div style="margin:-4px 0 10px;"><button class="mini" onclick="navigator.clipboard.writeText('${link}').then(()=>this.textContent='已複製連結')">複製開通連結傳給客人</button></div>` +

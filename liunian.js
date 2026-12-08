@@ -1,0 +1,283 @@
+/* 易問 2027 流年命書 liunian.js */
+const API_BASE = "https://yiwen-api.taicalc.com";
+const $ = id => document.getElementById(id);
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function credToken() { try { return localStorage.getItem("yiwen_cred_token") || ""; } catch (e) { return ""; } }
+function authHeaders() { const h = { "Content-Type": "application/json" }; const t = credToken(); if (t) h["Authorization"] = "Bearer " + t; return h; }
+let GUA = [], BH = {}, SYM = {}, DAILY_GUA = [];
+let PRE = null, CRED = null, REPORT = null;
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+/*LN-ALGO-START*/
+const LN_TRIBITS = { "乾": [1,1,1], "兌": [1,1,0], "離": [1,0,1], "震": [1,0,0], "巽": [0,1,1], "坎": [0,1,0], "艮": [0,0,1], "坤": [0,0,0]};
+const LN_GUA_TRI = {"乾": ["乾", "乾"], "坤": ["坤", "坤"], "屯": ["坎", "震"], "蒙": ["艮", "坎"], "需": ["坎", "乾"], "訟": ["乾", "坎"], "師": ["坤", "坎"], "比": ["坎", "坤"], "小畜": ["巽", "乾"], "履": ["乾", "兌"], "泰": ["坤", "乾"], "否": ["乾", "坤"], "同人": ["乾", "離"], "大有": ["離", "乾"], "謙": ["坤", "艮"], "豫": ["震", "坤"], "隨": ["兌", "震"], "蠱": ["艮", "巽"], "臨": ["坤", "兌"], "觀": ["巽", "坤"], "噬嗑": ["離", "震"], "賁": ["艮", "離"], "剝": ["艮", "坤"], "復": ["坤", "震"], "无妄": ["乾", "震"], "大畜": ["艮", "乾"], "頤": ["艮", "震"], "大過": ["兌", "巽"], "坎": ["坎", "坎"], "離": ["離", "離"], "咸": ["兌", "艮"], "恒": ["震", "巽"], "遯": ["乾", "艮"], "大壯": ["震", "乾"], "晉": ["離", "坤"], "明夷": ["坤", "離"], "家人": ["巽", "離"], "睽": ["離", "兌"], "蹇": ["坎", "艮"], "解": ["震", "坎"], "損": ["艮", "兌"], "益": ["巽", "震"], "夬": ["兌", "乾"], "姤": ["乾", "巽"], "萃": ["兌", "坤"], "升": ["坤", "巽"], "困": ["兌", "坎"], "井": ["坎", "巽"], "革": ["兌", "離"], "鼎": ["離", "巽"], "震": ["震", "震"], "艮": ["艮", "艮"], "漸": ["巽", "艮"], "歸妹": ["震", "兌"], "豐": ["震", "離"], "旅": ["離", "艮"], "巽": ["巽", "巽"], "兌": ["兌", "兌"], "渙": ["巽", "坎"], "節": ["坎", "兌"], "中孚": ["巽", "兌"], "小過": ["震", "艮"], "既濟": ["坎", "離"], "未濟": ["離", "坎"]};
+function lnBits(name) { const t = LN_GUA_TRI[name]; return [...LN_TRIBITS[t[1]],...LN_TRIBITS[t[0]]];}
+function lnYang(name) { return lnBits(name).reduce((s, b) => s + b, 0);}
+function lnGuaByBits(bits) {
+const tri = b => ({ "111": "乾", "110": "兌", "101": "離", "100": "震", "011": "巽", "010": "坎", "001": "艮", "000": "坤"})[b];
+const lower = tri(bits.slice(0, 3).join("")), upper = tri(bits.slice(3, 6).join(""));
+return DAILY_GUA.find(g => LN_GUA_TRI[g.name][0] === upper && LN_GUA_TRI[g.name][1] === lower);
+}
+function lnCompute(y, m, d) {
+const seed = y * 10000 + m * 100 + d;
+const ming = DAILY_GUA[Math.floor(mulberry32(seed)() * 64)];
+const ag = 2027 - y;
+const r = mulberry32(seed * 131 + ag);
+const yearGua = DAILY_GUA[Math.floor(r() * 64)];
+const movingCount = Math.floor(r() * 4);
+const movingIdx = [];
+while (movingIdx.length < movingCount) { const ix = Math.floor(r() * 6); if (!movingIdx.includes(ix)) movingIdx.push(ix);}
+movingIdx.sort((a, b) => a - b);
+const zhiBits = lnBits(yearGua.name).map((b, i) => movingIdx.includes(i)? 1 - b: b);
+const zhiGua = movingCount? lnGuaByBits(zhiBits): yearGua;
+const yearScore = Math.round(lnYang(yearGua.name) / 6 * 100);
+const months = [];
+for (let mo = 1; mo <= 12; mo++) {
+const rr = mulberry32(seed * 1009 + 2027 * 12 + mo);
+const g = DAILY_GUA[Math.floor(rr() * 64)];
+const raw = Math.round(lnYang(g.name) / 6 * 100);
+months.push({ month: mo, g, score: Math.round(raw * 0.7 + yearScore * 0.3)});
+}
+const domains = ["career", "wealth", "love", "health"].map((k, i) => {
+const v = mulberry32(seed * 77 + i * 131 + 2027)();
+const base = 45 + Math.round(v * 45);
+return { key: k, score: Math.round((base + yearScore) / 2)};
+});
+return { seed, age: ag, ming, yearGua, zhiGua, movingIdx, yearScore, months, domains};
+}
+/*LN-ALGO-END*/
+const byName = n => GUA.find(g => g.name === n);
+const bhOf = n => (BH[n] && BH[n].baihua) || "";
+const qsOf = n => (BH[n] && BH[n].qishi) || "";
+function guaLinesHTML(name) {
+  const bits = lnBits(name); let h = '<div class="gua-lines" aria-hidden="true">';
+  for (let p = 0; p < 6; p++) h += `<i class="${bits[5 - p] ? "yang" : "yin"}"></i>`;
+  return h + "</div>";
+}
+function scoreHint(s) { return s >= 70 ? "節奏偏順，適合主動推進。" : s >= 50 ? "穩中求進，按部就班最划算。" : "節奏偏守，先穩住基本盤。"; }
+function toast(msg) { const el = document.createElement("div"); el.className = "toast"; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 3400); }
+
+async function loadData() {
+  const [g, b, s] = await Promise.all([
+    fetch("data/gua.json").then(r => r.json()),
+    fetch("data/baihua.json").then(r => r.json()).catch(() => ({})),
+    fetch("data/gua_symbols.json").then(r => r.json()).catch(() => ({})),
+  ]);
+  GUA = g; BH = b; SYM = s; DAILY_GUA = GUA;
+}
+async function loadCred() {
+  try { const r = await fetch(API_BASE + "/api/cred", { headers: authHeaders() }); const d = await r.json(); CRED = d.cred; }
+  catch (e) { CRED = null; }
+  renderCredState();
+}
+function renderCredState() {
+  const el = $("credState"); if (!el) return;
+  if (CRED && CRED.type === "liunian2027") {
+    el.textContent = CRED.uses_left > 0 ? "命書已開通：填好生日後，按下方「生成我的命書」即可。" : "命書已開通：按下方按鈕查看你的命書。";
+    $("genBtn").disabled = !PRE;
+  } else {
+    el.textContent = "尚未開通命書。付款後商家會傳開通連結給你，或在下方輸入開通碼。";
+    $("genBtn").disabled = true;
+  }
+}
+function doPreview() {
+  const v = $("birthDate").value;
+  const msg = $("previewMsg");
+  if (!v) { msg.textContent = "請先選你的生日"; return; }
+  const [y, m, d] = v.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (!(y >= 1900 && y <= 2026) || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) { msg.textContent = "生日不正確，請再檢查"; return; }
+  msg.textContent = "";
+  PRE = { y, m, d, C: lnCompute(y, m, d) };
+  renderPreview();
+  fetch(API_BASE + "/api/liunian/preview-log", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+  renderCredState();
+  $("previewBox").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function curveSVG(months) {
+  const W = 640, H = 150, pl = 8, pr = 8, pt = 16, pb = 24;
+  const px = i => pl + i / 11 * (W - pl - pr);
+  const py = s => pt + (100 - s) / 100 * (H - pt - pb);
+  const pts = months.map((mo, i) => `${px(i).toFixed(1)},${py(mo.score).toFixed(1)}`).join(" ");
+  let dots = "";
+  months.forEach((mo, i) => { dots += `<circle cx="${px(i).toFixed(1)}" cy="${py(mo.score).toFixed(1)}" r="3.2" fill="#b03a2e"/><text x="${px(i).toFixed(1)}" y="${H - 6}" font-size="11" fill="#5c564a" text-anchor="middle">${mo.month}月</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2027 十二個月運勢曲線" style="width:100%;height:auto;display:block;"><polyline points="${pts}" fill="none" stroke="#1e3a2f" stroke-width="2.2"/>${dots}</svg>`;
+}
+function renderPreview() {
+  const C = PRE.C;
+  const jan = C.months[0];
+  const rows = C.months.map((mo, i) => {
+    if (i === 0) return `<div class="mrow open"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${mo.g.name} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div>
+      <p class="mtrial"><span class="trial-tag">試閱</span>${esc(mo.g.guaci)}<br>${esc(bhOf(mo.g.name))} ${esc(qsOf(mo.g.name))}<br>${scoreHint(mo.score)}完整命書會把這個月寫成一段專屬解讀，並給出「宜／忌」各一項。</p></div>`;
+    return `<div class="mrow"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${mo.g.name} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="mlock">逐月解讀與宜忌，解鎖全文後揭曉。</p></div>`;
+  }).join("");
+  $("previewBox").innerHTML = `
+    <h3 class="pv-h">你的免費預覽</h3>
+    <div class="pv-grid">
+      <div><div class="pv-label">命卦</div>${guaLinesHTML(C.ming.name)}<div class="pv-name">第${C.ming.n}卦・${C.ming.name}</div><p>${esc(C.ming.guaci)}<br>${esc(bhOf(C.ming.name))}</p></div>
+      <div><div class="pv-label">2027 流年卦</div>${guaLinesHTML(C.yearGua.name)}<div class="pv-name">第${C.yearGua.n}卦・${C.yearGua.name}</div><p>${esc(C.yearGua.guaci)}<br>${esc(bhOf(C.yearGua.name))}</p></div>
+    </div>
+    <div class="pv-score"><span class="pv-score-n">${C.yearScore}</span><span>2027 全年運勢指標（本站指標，滿分 100）<br>${scoreHint(C.yearScore)}</span></div>
+    ${curveSVG(C.months)}
+    <div class="mrows">${rows}</div>
+    <p class="hint">預覽只露卦象與指標。完整命書含：命卦人物、2027 總論、事業／財運／感情／健康四面向、12 個月逐月解讀與宜忌、關鍵月份行動計劃。</p>`;
+  $("previewBox").style.display = "block";
+}
+/* ---------- 下單（沿用 payinfo/order） ---------- */
+let __payinfo = null;
+async function loadPayinfo() {
+  if (__payinfo) return __payinfo;
+  try { const r = await fetch(API_BASE + "/api/payinfo"); __payinfo = await r.json(); }
+  catch (e) { __payinfo = { bank: { enabled: true, account: "請向商家索取轉帳帳號" }, linepay: { enabled: false }, verify_note: "" }; }
+  return __payinfo;
+}
+async function initOrder() {
+  const pi = await loadPayinfo();
+  const vn = $("verifyNote"); if (vn) vn.textContent = pi.verify_note ? "⏳ " + pi.verify_note : "";
+  const box = $("payMethods"); const methods = [];
+  if (pi.bank && pi.bank.enabled) methods.push("bank");
+  if (pi.linepay && pi.linepay.enabled) methods.push("linepay");
+  if (!methods.length) { box.innerHTML = '<span class="hint">商家尚未開通線上付款，請直接聯絡商家。</span>'; return; }
+  box.innerHTML = methods.map((mm, i) => `<label class="pm${i === 0 ? " on" : ""}" data-m="${mm}"><input type="radio" name="pm" value="${mm}" ${i === 0 ? "checked" : ""}><span>${mm === "bank" ? "銀行轉帳" : "LINE Pay"}</span></label>`).join("");
+  const render = () => {
+    const sel = document.querySelector('input[name="pm"]:checked'); const mm = sel ? sel.value : methods[0];
+    box.querySelectorAll(".pm").forEach(l => l.classList.toggle("on", l.dataset.m === mm));
+    const det = $("payDetail");
+    if (mm === "bank") det.innerHTML = `<p class="hint">轉帳帳號：${esc(pi.bank.account)}<br>金額 NT$399。轉帳完成後填帳號末五碼：</p><input id="ordLast5" placeholder="5 位數字" maxlength="5" inputmode="numeric" autocomplete="off">`;
+    else det.innerHTML = `<p class="hint">${pi.linepay.code ? `打開 LINE → 錢包 → LINE Pay → 掃描，輸入轉帳代碼：<b>${esc(pi.linepay.code)}</b>` : "請向商家索取 LINE Pay 轉帳代碼"}${pi.linepay.name ? `<br>收款人：${esc(pi.linepay.name)}` : ""}<br>金額 NT$399。轉帳完成後填你的 LINE 顯示名稱：</p><input id="ordPayRef" placeholder="例如：陳小明" maxlength="40" autocomplete="off">`;
+  };
+  box.querySelectorAll('input[name="pm"]').forEach(r => r.addEventListener("change", render));
+  render();
+}
+async function submitOrder() {
+  const msg = $("orderMsg");
+  const name = $("ordName").value.trim(), contact = $("ordContact").value.trim();
+  const sel = document.querySelector('input[name="pm"]:checked');
+  const pay_method = sel ? sel.value : "bank";
+  const last5 = pay_method === "bank" && $("ordLast5") ? $("ordLast5").value.replace(/\D/g, "") : "";
+  const pay_ref = pay_method === "linepay" && $("ordPayRef") ? $("ordPayRef").value.trim() : "";
+  if (!name) { msg.textContent = "請填你的名字"; return; }
+  if (!contact) { msg.textContent = "請填聯絡方式"; return; }
+  if (pay_method === "bank" && last5.length !== 5) { msg.textContent = "末五碼要是 5 位數字"; return; }
+  if (pay_method === "linepay" && !pay_ref) { msg.textContent = "請填你的 LINE 顯示名稱"; return; }
+  msg.textContent = "送出中…";
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(API_BASE + "/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ buyer_name: name, contact, type: "liunian2027", pay_method, last5, pay_ref }) });
+      const d = await r.json();
+      if (d.ok) {
+        $("orderForm").innerHTML = `<div class="order-done">訂單已送出<div class="order-no">訂單編號 #${d.order_no || ""}</div><p class="hint">商家確認收到 NT$399 後，會把命書開通連結傳給你（${esc(contact)}）。${__payinfo.verify_note ? "<br>⏳ " + esc(__payinfo.verify_note) : ""}</p></div>`;
+        return;
+      }
+      msg.textContent = d.error === "too_many" ? "送出太多次，請 10 分鐘後再試" : "送出失敗，請再試一次";
+      return;
+    } catch (e) { if (i < 2) await new Promise(r => setTimeout(r, 1200)); }
+  }
+  msg.textContent = "連線失敗，請檢查網路後再試一次";
+}
+/* ---------- 兌換與生成 ---------- */
+async function doRedeem(codeInput) {
+  const msg = $("redeemMsg");
+  const code = (codeInput || $("redeemInput").value).trim();
+  if (!code) { msg.textContent = "請輸入開通碼"; return; }
+  msg.textContent = "驗證中…";
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(API_BASE + "/redeem", { method: "POST", headers: authHeaders(), body: JSON.stringify({ code }) });
+      const d = await r.json();
+      if (d.ok) {
+        try { localStorage.setItem("yiwen_cred_token", d.token); } catch (e) {}
+        await loadCred();
+        if (d.type === "liunian2027") { msg.textContent = ""; toast("命書開通成功！填好生日就能生成"); }
+        else msg.textContent = "這組碼開通的是問事權益，不是命書。命書需要專用開通碼。";
+        return;
+      }
+      msg.textContent = d.error === "invalid_hint" ? d.hint : d.error === "too_many" ? "嘗試太多次，請 10 分鐘後再試" : "開通碼無效、已用過或已過期，請檢查";
+      return;
+    } catch (e) { if (i < 2) await new Promise(r => setTimeout(r, 1200)); }
+  }
+  msg.textContent = "連線失敗，請檢查網路後再試一次";
+}
+async function doGenerate() {
+  const msg = $("genMsg");
+  if (!PRE) { msg.textContent = "請先完成免費預覽（填生日）"; return; }
+  const C = PRE.C;
+  const yg = byName(C.yearGua.name);
+  const moving = C.movingIdx.map(ix => ({ label: yg.yao[ix].label, text: yg.yao[ix].text }));
+  const focus = (document.querySelector('input[name="focus"]:checked') || {}).value || "all";
+  const payload = {
+    y: PRE.y, m: PRE.m, d: PRE.d, focus, name: $("titleName").value.trim(),
+    texts: {
+      ming: { n: C.ming.n, name: C.ming.name, baihua: bhOf(C.ming.name) },
+      year: { n: C.yearGua.n, name: C.yearGua.name, baihua: bhOf(C.yearGua.name) },
+      zhi: { n: C.zhiGua.n, name: C.zhiGua.name, baihua: bhOf(C.zhiGua.name) },
+      moving,
+      months: C.months.map(mo => ({ month: mo.month, n: mo.g.n, name: mo.g.name, baihua: bhOf(mo.g.name) })),
+    },
+  };
+  $("genBtn").disabled = true;
+  msg.textContent = "命書撰寫中，約需一分鐘，請不要關閉頁面…";
+  try {
+    const r = await fetch(API_BASE + "/api/liunian/generate", { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (d.ok) {
+      REPORT = d;
+      history.replaceState(null, "", location.pathname + "?report=" + d.report_id);
+      renderReport(d.content, d.report_id);
+      msg.textContent = "";
+      await loadCred();
+      return;
+    }
+    msg.textContent = d.error === "need_liunian_cred" ? "尚未開通命書，請先購買或輸入開通碼" : d.error === "busy" ? "現在人多，請稍後再試（不會扣次數）" : "生成失敗，請再試一次（不會扣次數）";
+  } catch (e) { msg.textContent = "連線失敗，請再試一次（不會扣次數）"; }
+  $("genBtn").disabled = false;
+}
+function renderReport(c, id) {
+  const domRows = c.domains.map(x => `<div class="dom-row"><div class="dom-h"><span>${esc(x.label)}</span><span class="dom-score">${x.score}</span></div><p>${esc(x.text)}</p></div>`).join("");
+  const mRows = c.months.map(mo => `<div class="rm-row"><div class="rm-h"><span>${mo.month} 月</span><span class="mgua">第${mo.n}卦・${mo.name} ${esc(SYM[mo.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="rm-gua">${esc(mo.guaci)}</p><p>${esc(mo.text)}</p><p class="rm-yiji">宜：${esc(mo.yi)}　忌：${esc(mo.ji)}</p></div>`).join("");
+  const acts = (c.actions || []).map(a => `<div class="act-row"><div class="act-h">${a.month} 月・${esc(a.title)}</div><p>${esc(a.text)}</p></div>`).join("");
+  const mv = c.moving && c.moving.length ? `<p class="hint">流年變爻：${c.moving.map(x => `${esc(x.label)}「${esc(x.text)}」`).join("；")}，之卦為第${c.zhi_gua.n}卦・${c.zhi_gua.name}。</p>` : `<p class="hint">2027 流年卦無變爻，格局偏向守成延續。</p>`;
+  $("reportBox").innerHTML = `
+    <div class="report-head"><div class="pv-label">易問・2027 流年易經命書</div>
+    <h3>${c.title_name ? esc(c.title_name) + "的" : ""}2027 流年命書</h3>
+    <p class="hint">2027 年 ${c.age} 歲・命卦第${c.ming.n}卦 ${c.ming.name}・流年卦第${c.year_gua.n}卦 ${c.year_gua.name}・全年運勢指標 ${c.year_gua.score}</p></div>
+    <h4>一、命卦人物</h4>${guaLinesHTML(c.ming.name)}<p class="rm-gua">${esc(c.ming.guaci)}</p><p>${esc(c.ming.text)}</p>
+    <h4>二、2027 總論</h4>${guaLinesHTML(c.year_gua.name)}<p class="rm-gua">${esc(c.year_gua.guaci)}</p>${mv}<p>${esc(c.year_gua.text)}</p>
+    <h4>三、四面向</h4>${domRows}
+    <h4>四、逐月詳解</h4>${mRows}
+    <h4>五、關鍵月份行動計劃</h4>${acts}
+    <div class="closing">「${esc(c.closing)}」</div>
+    <p class="hint">本命書由 AI 依《周易》卦象生成，僅供參考與決策反思，不構成醫療、法律或投資建議。保存連結：<span class="report-link">${location.origin}/liunian.html?report=${id}</span></p>
+    <div class="report-tools"><button class="btn" onclick="window.print()">列印／存成 PDF</button><button class="btn ghost" id="copyLinkBtn">複製保存連結</button></div>`;
+  $("reportBox").style.display = "block";
+  const cb = $("copyLinkBtn");
+  if (cb) cb.addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.origin + "/liunian.html?report=" + id); toast("保存連結已複製"); } catch (e) { toast("複製失敗，請手動複製網址"); } });
+  $("reportBox").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function loadReport(id) {
+  try {
+    const r = await fetch(API_BASE + "/api/liunian/report?id=" + encodeURIComponent(id));
+    const d = await r.json();
+    if (d.ok) { REPORT = d; renderReport(d.content, d.report_id); return true; }
+  } catch (e) {}
+  return false;
+}
+async function init() {
+  await loadData();
+  await loadCred();
+  initOrder();
+  $("previewBtn").addEventListener("click", doPreview);
+  $("orderBtn").addEventListener("click", submitOrder);
+  $("redeemBtn").addEventListener("click", () => doRedeem());
+  $("genBtn").addEventListener("click", doGenerate);
+  const q = new URLSearchParams(location.search);
+  if (q.get("report")) await loadReport(q.get("report"));
+  if (q.get("code")) { $("redeemInput").value = q.get("code"); await doRedeem(q.get("code")); history.replaceState(null, "", location.pathname); }
+}
+if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);

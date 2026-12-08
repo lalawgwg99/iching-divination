@@ -168,7 +168,7 @@ async function checkAccess(env, req) {
   const iph = await ipHash(req);
   if (TESTING_UNLIMITED) return { ok: true, kind: "open", iph };
   const cred = await getCred(env, req);
-  if (cred) {
+  if (cred && cred.type !== "liunian2027") {
     if (cred.type === "subscription") return { ok: true, kind: "cred", cred, iph };
     if (cred.uses_left > 0) return { ok: true, kind: "cred", cred, iph };
     return { ok: false, reason: "quota_exhausted", iph };
@@ -487,11 +487,12 @@ export default {
       const tokBytes = crypto.getRandomValues(new Uint8Array(32));
       const token = b64url(tokBytes);
       const th = await sha256hex(token);
-      const usesLeft = code.type === "one_time" ? 1 : null;
+      const isLn = code.type === "liunian2027";
+      const usesLeft = (code.type === "one_time" || isLn) ? 1 : null;
       // 2026-10-11 盲點2：訂閱週期參數化（月訂30／季訂90／半年訂180天），憑證一律記 subscription 讓下游邏輯不變
       const planDays = { subscription: 30, quarter: 90, halfyear: 180 }[code.type] || 30;
-      const expAt = code.type === "one_time" ? 0 : now + planDays * 86400;
-      const credType = code.type === "one_time" ? "one_time" : "subscription";
+      const expAt = (code.type === "one_time" || isLn) ? 0 : now + planDays * 86400;
+      const credType = isLn ? "liunian2027" : code.type === "one_time" ? "one_time" : "subscription";
       const idem = "r" + h.slice(0, 16) + "-" + now + "-" + code.id;
       const rs = await env.DB.batch([
         env.DB.prepare("UPDATE codes SET used_count = used_count + 1 WHERE id = ? AND used_count < max_uses").bind(code.id),
@@ -695,7 +696,7 @@ export default {
     if (path === "/api/admin/codes" && req.method === "POST") {
       try {
         const b = await req.json();
-        const type = ["one_time", "subscription", "quarter", "halfyear"].includes(b.type) ? b.type : "one_time";
+        const type = ["one_time", "subscription", "quarter", "halfyear", "liunian2027"].includes(b.type) ? b.type : "one_time";
         const count = Math.min(Math.max(parseInt(b.count) || 1, 1), 100);
         const days = parseInt(b.days) || 0;
         const note = String(b.note || "").slice(0, 100);
@@ -758,7 +759,8 @@ export default {
           .bind(h, c.slice(0, 4), o.type, "訂單#" + o.id, o.buyer_name, o.contact, now).run();
         const codeId = cr.meta.last_row_id;
         await env.DB.prepare("UPDATE orders SET status = 'confirmed', code_id = ? WHERE id = ?").bind(codeId, id).run();
-        return json(req, { ok: true, code: c, link: "https://yiwen.taicalc.com/?code=" + encodeURIComponent(c) });
+        const linkBase = o.type === "liunian2027" ? "https://yiwen.taicalc.com/liunian.html?code=" : "https://yiwen.taicalc.com/?code=";
+        return json(req, { ok: true, code: c, link: linkBase + encodeURIComponent(c) });
       } catch (e) { return json(req, { error: "confirm_failed" }, 500); }
     }
     // 退回訂單（末五碼對不上等）
@@ -845,7 +847,7 @@ export default {
         if (cnt && cnt.c >= 5) return json(req, { error: "too_many" }, 429);
         const buyer_name = String(b.buyer_name || "").trim().slice(0, 40);
         const contact = String(b.contact || "").trim().slice(0, 60);
-        const type = b.type === "subscription" ? "subscription" : "one_time";
+        const type = ["subscription", "liunian2027"].includes(b.type) ? b.type : "one_time";
         const pay_method = b.pay_method === "linepay" ? "linepay" : "bank";
         const last5 = String(b.last5 || "").replace(/\D/g, "").slice(0, 5);
         const pay_ref = String(b.pay_ref || "").trim().slice(0, 40);
@@ -856,10 +858,175 @@ export default {
         const ins = await env.DB.prepare(
           "INSERT INTO orders(buyer_name, contact, type, pay_method, last5, pay_ref, status, ip_hash, created_at) VALUES(?, ?, ?, ?, ?, ?, 'pending', ?, ?)")
           .bind(buyer_name, contact, type, pay_method, last5, pay_ref, iph, now).run();
+        if (type === "liunian2027") { try { await lnEnsureTables(env); await lnStat(env, "orders"); } catch {} }
         // 2026-10-11 盲點4：回傳訂單編號，買家轉帳備註填寫用，商家三重對帳（金額＋時間＋編號）
         return json(req, { ok: true, order_no: ins.meta.last_row_id });
       } catch (e) { return json(req, { error: "order_failed" }, 500); }
     }
+
+/* ===== 2027 流年命書（2026-12-08） ===== */
+async function lnEnsureTables(env) {
+await env.DB.batch([
+env.DB.prepare("CREATE TABLE IF NOT EXISTS liunian_reports(id TEXT PRIMARY KEY, cred_id INTEGER, birthday_hash TEXT, focus TEXT, content_json TEXT, created_at INTEGER)"),
+env.DB.prepare("CREATE TABLE IF NOT EXISTS liunian_stats(day TEXT PRIMARY KEY, previews INTEGER DEFAULT 0, generates INTEGER DEFAULT 0, orders INTEGER DEFAULT 0)"),
+env.DB.prepare("CREATE TABLE IF NOT EXISTS liunian_preview_ip(day TEXT, ip TEXT, n INTEGER DEFAULT 0, PRIMARY KEY(day, ip))"),
+]);
+}
+async function lnStat(env, col) {
+const day = twDay();
+await env.DB.prepare(`INSERT INTO liunian_stats(day, ${col}) VALUES(?, 1) ON CONFLICT(day) DO UPDATE SET ${col} = ${col} + 1`).bind(day).run();
+}
+/*LN-ALGO-START*/
+const LN_TRIBITS = { "乾": [1,1,1], "兌": [1,1,0], "離": [1,0,1], "震": [1,0,0], "巽": [0,1,1], "坎": [0,1,0], "艮": [0,0,1], "坤": [0,0,0]};
+const LN_GUA_TRI = {"乾": ["乾", "乾"], "坤": ["坤", "坤"], "屯": ["坎", "震"], "蒙": ["艮", "坎"], "需": ["坎", "乾"], "訟": ["乾", "坎"], "師": ["坤", "坎"], "比": ["坎", "坤"], "小畜": ["巽", "乾"], "履": ["乾", "兌"], "泰": ["坤", "乾"], "否": ["乾", "坤"], "同人": ["乾", "離"], "大有": ["離", "乾"], "謙": ["坤", "艮"], "豫": ["震", "坤"], "隨": ["兌", "震"], "蠱": ["艮", "巽"], "臨": ["坤", "兌"], "觀": ["巽", "坤"], "噬嗑": ["離", "震"], "賁": ["艮", "離"], "剝": ["艮", "坤"], "復": ["坤", "震"], "无妄": ["乾", "震"], "大畜": ["艮", "乾"], "頤": ["艮", "震"], "大過": ["兌", "巽"], "坎": ["坎", "坎"], "離": ["離", "離"], "咸": ["兌", "艮"], "恒": ["震", "巽"], "遯": ["乾", "艮"], "大壯": ["震", "乾"], "晉": ["離", "坤"], "明夷": ["坤", "離"], "家人": ["巽", "離"], "睽": ["離", "兌"], "蹇": ["坎", "艮"], "解": ["震", "坎"], "損": ["艮", "兌"], "益": ["巽", "震"], "夬": ["兌", "乾"], "姤": ["乾", "巽"], "萃": ["兌", "坤"], "升": ["坤", "巽"], "困": ["兌", "坎"], "井": ["坎", "巽"], "革": ["兌", "離"], "鼎": ["離", "巽"], "震": ["震", "震"], "艮": ["艮", "艮"], "漸": ["巽", "艮"], "歸妹": ["震", "兌"], "豐": ["震", "離"], "旅": ["離", "艮"], "巽": ["巽", "巽"], "兌": ["兌", "兌"], "渙": ["巽", "坎"], "節": ["坎", "兌"], "中孚": ["巽", "兌"], "小過": ["震", "艮"], "既濟": ["坎", "離"], "未濟": ["離", "坎"]};
+function lnBits(name) { const t = LN_GUA_TRI[name]; return [...LN_TRIBITS[t[1]],...LN_TRIBITS[t[0]]];}
+function lnYang(name) { return lnBits(name).reduce((s, b) => s + b, 0);}
+function lnGuaByBits(bits) {
+const tri = b => ({ "111": "乾", "110": "兌", "101": "離", "100": "震", "011": "巽", "010": "坎", "001": "艮", "000": "坤"})[b];
+const lower = tri(bits.slice(0, 3).join("")), upper = tri(bits.slice(3, 6).join(""));
+return DAILY_GUA.find(g => LN_GUA_TRI[g.name][0] === upper && LN_GUA_TRI[g.name][1] === lower);
+}
+function lnCompute(y, m, d) {
+const seed = y * 10000 + m * 100 + d;
+const ming = DAILY_GUA[Math.floor(mulberry32(seed)() * 64)];
+const ag = 2027 - y;
+const r = mulberry32(seed * 131 + ag);
+const yearGua = DAILY_GUA[Math.floor(r() * 64)];
+const movingCount = Math.floor(r() * 4);
+const movingIdx = [];
+while (movingIdx.length < movingCount) { const ix = Math.floor(r() * 6); if (!movingIdx.includes(ix)) movingIdx.push(ix);}
+movingIdx.sort((a, b) => a - b);
+const zhiBits = lnBits(yearGua.name).map((b, i) => movingIdx.includes(i)? 1 - b: b);
+const zhiGua = movingCount? lnGuaByBits(zhiBits): yearGua;
+const yearScore = Math.round(lnYang(yearGua.name) / 6 * 100);
+const months = [];
+for (let mo = 1; mo <= 12; mo++) {
+const rr = mulberry32(seed * 1009 + 2027 * 12 + mo);
+const g = DAILY_GUA[Math.floor(rr() * 64)];
+const raw = Math.round(lnYang(g.name) / 6 * 100);
+months.push({ month: mo, g, score: Math.round(raw * 0.7 + yearScore * 0.3)});
+}
+const domains = ["career", "wealth", "love", "health"].map((k, i) => {
+const v = mulberry32(seed * 77 + i * 131 + 2027)();
+const base = 45 + Math.round(v * 45);
+return { key: k, score: Math.round((base + yearScore) / 2)};
+});
+return { seed, age: ag, ming, yearGua, zhiGua, movingIdx, yearScore, months, domains};
+}
+/*LN-ALGO-END*/
+const LN_FOCUS = { all: "整體", career: "事業", wealth: "財運", love: "感情", health: "健康"};
+const LN_DOMAIN_LABEL = { career: "事業", wealth: "財運", love: "感情", health: "健康"};
+async function lnAI(env, sys, user, maxTokens) {
+const messages = [{ role: "system", content: sys}, { role: "user", content: user}];
+let txt = await callAI(env, messages, null, maxTokens || 2000);
+if (SIMP_RE.test(txt)) {
+messages.push({ role: "user", content: "請將上述內容全部改寫為繁體中文（台灣用法），嚴禁簡體字，只輸出 JSON。"});
+txt = await callAI(env, messages, null, maxTokens || 2000);
+}
+const parse = t => { const mm = t.match(/\{[\s\S]*\}/); return JSON.parse(mm? mm[0]: t);};
+try { return parse(txt);} catch (e) {
+messages.push({ role: "user", content: "上次輸出格式錯誤。請只輸出 JSON，不要有任何其他文字。"});
+txt = await callAI(env, messages, null, maxTokens || 2000);
+return parse(txt);
+}
+}
+if (path === "/api/liunian/preview-log" && req.method === "POST") {
+try {
+await lnEnsureTables(env);
+const iph = await ipHash(req); const day = twDay();
+const row = await env.DB.prepare("SELECT n FROM liunian_preview_ip WHERE day =? AND ip =?").bind(day, iph).first();
+if (!row || row.n < 20) {
+await env.DB.prepare("INSERT INTO liunian_preview_ip(day, ip, n) VALUES(?,?, 1) ON CONFLICT(day, ip) DO UPDATE SET n = n + 1").bind(day, iph).run();
+await lnStat(env, "previews");
+}
+return json(req, { ok: true});
+} catch (e) { return json(req, { ok: true});}
+}
+if (path === "/api/liunian/report" && req.method === "GET") {
+try {
+await lnEnsureTables(env);
+const id = String(url.searchParams.get("id") || "").slice(0, 64);
+if (!id) return json(req, { error: "not_found"}, 404);
+const r = await env.DB.prepare("SELECT content_json FROM liunian_reports WHERE id =?").bind(id).first();
+if (!r) return json(req, { error: "not_found"}, 404);
+return json(req, { ok: true, report_id: id, content: JSON.parse(r.content_json)});
+} catch (e) { return json(req, { error: "report_failed"}, 500);}
+}
+if (path === "/api/liunian/generate" && req.method === "POST") {
+try {
+await lnEnsureTables(env);
+const cred = await getCred(env, req);
+if (!cred || cred.type!== "liunian2027") return json(req, { error: "need_liunian_cred"}, 402);
+const exist = await env.DB.prepare(
+"SELECT r.id, r.content_json FROM liunian_reports r JOIN credentials c ON c.id = r.cred_id WHERE c.code_id =? ORDER BY r.created_at ASC LIMIT 1")
+.bind(cred.code_id).first();
+if (exist) return json(req, { ok: true, report_id: exist.id, content: JSON.parse(exist.content_json), reused: true});
+if (!cred.uses_left || cred.uses_left <= 0) return json(req, { error: "quota_exhausted"}, 402);
+const b = await req.json();
+const y = parseInt(b.y), m = parseInt(b.m), d = parseInt(b.d);
+const focus = LN_FOCUS[b.focus]? b.focus: "all";
+const titleName = String(b.name || "").trim().slice(0, 20);
+const dt = new Date(Date.UTC(y, m - 1, d));
+if (!(y >= 1900 && y <= 2026) || dt.getUTCFullYear()!== y || dt.getUTCMonth()!== m - 1 || dt.getUTCDate()!== d)
+return json(req, { error: "bad_birthday"}, 400);
+const C = lnCompute(y, m, d);
+const T = b.texts || {};
+const chk = (o, g) => o && o.n === g.n && o.name === g.name;
+if (!chk(T.ming, C.ming) ||!chk(T.year, C.yearGua) ||!chk(T.zhi, C.zhiGua)) return json(req, { error: "gua_mismatch"}, 400);
+const tMonths = Array.isArray(T.months)? T.months: [];
+if (tMonths.length!== 12 || tMonths.some((t, i) =>!chk(t, C.months[i].g))) return json(req, { error: "gua_mismatch"}, 400);
+const bh = s => String(s || "").slice(0, 200);
+const moving = (Array.isArray(T.moving)? T.moving: []).slice(0, 3)
+.map(x => ({ label: String(x.label || "").slice(0, 6), text: String(x.text || "").slice(0, 120)}));
+const iph = await ipHash(req);
+if (!(await aiGuard(env, iph))) return json(req, { error: "busy"}, 429);
+const SYS_LN = "你是「易問」的命書撰寫者，精通《周易》。你為讀者撰寫 2027 流年易經命書，用台灣繁體中文、白話但典雅的語氣。鐵律：只輸出 JSON；只能引用本次 user 訊息中以「」標示的經文原文（卦辭／爻辭／白話），引用必須一字不差，絕不杜撰經文或把 A 卦爻辭安到 B 卦；不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議，語氣是參謀不是神明；分數是本站運勢指標，解讀時以「節奏與提醒」看待，不宣稱命定；全文繁體中文（台灣用法），嚴禁簡體字。";
+const jw = (g, t) => `第${g.n}卦 ${g.name}，卦辭「${g.guaci}」，白話「${bh(t && t.baihua)}」`;
+const mvTxt = moving.length? moving.map(x => `${x.label}：「${x.text}」`).join("；"): "無變爻";
+const domTxt = C.domains.map(x => `${LN_DOMAIN_LABEL[x.key]} ${x.score} 分`).join("、");
+const part1 = await lnAI(env, SYS_LN,
+`\n命卦：${jw(C.ming, T.ming)}\n2027 流年卦：${jw(C.yearGua, T.year)}\n流年變爻：${mvTxt}\n之卦：${jw(C.zhiGua, T.zhi)}\n讀者 2027 年 ${C.age} 歲，最關心面向：${LN_FOCUS[focus]}。全年運勢指標 ${C.yearScore} 分；四面向指標：${domTxt}。\n請輸出 JSON：{"ming_text":"命卦人物 200-300 字：命卦格局、性格底色、處事傾向","year_text":"2027 總論 300-400 字：流年卦大勢、與命卦的互動、變爻與之卦的走向（無變爻則談守成節奏）","domains":{"career":"事業 150-200 字","wealth":"財運 150-200 字（只談節奏與習慣，不給投資建議）","love":"感情 150-200 字","health":"健康 150-200 字（只談作息與身心節奏，不做醫療判斷）"}}`, 2200);
+const monthUser = list => list.map(i => {
+const mo = C.months[i];
+return `${mo.month} 月：第${mo.g.n}卦 ${mo.g.name}，卦辭「${mo.g.guaci}」，白話「${bh(tMonths[i].baihua)}」，運勢指標 ${mo.score} 分`;
+}).join("\n");
+const monthFmt = list => `請輸出 JSON：{"months":[${list.map(i => `{"month":${C.months[i].month},"text":"80-110 字：這個月的處境與節奏","yi":"宜：一項具體小事（10 字內）","ji":"忌：一項具體小事（10 字內）"}`).join(",")}]}`;
+const part2 = await lnAI(env, SYS_LN, `\n${monthUser([0,1,2,3,4,5])}\n${monthFmt([0,1,2,3,4,5])}`, 2000);
+const part3 = await lnAI(env, SYS_LN, `\n${monthUser([6,7,8,9,10,11])}\n${monthFmt([6,7,8,9,10,11])}`, 2000);
+const sorted = [...C.months].sort((a, b) => b.score - a.score);
+const keyMonths = [sorted[0], sorted[1], sorted[11]];
+const part4 = await lnAI(env, SYS_LN,
+`讀者 2027 年關鍵月份（依運勢指標）：高點 ${sorted[0].month} 月（${sorted[0].g.name}卦，${sorted[0].score} 分）、${sorted[1].month} 月（${sorted[1].g.name}卦，${sorted[1].score} 分）；低點 ${sorted[11].month} 月（${sorted[11].g.name}卦，${sorted[11].score} 分）。最關心面向：${LN_FOCUS[focus]}。\n請輸出 JSON：{"actions":[{"month":${sorted[0].month},"title":"行動標題 12 字內","text":"100-150 字：這個高點月具體怎麼做"},{"month":${sorted[1].month},"title":"行動標題 12 字內","text":"100-150 字"},{"month":${sorted[11].month},"title":"行動標題 12 字內","text":"100-150 字：低點月如何守、如何調整"}],"closing":"一句年度提醒（30 字內）"}`, 1600);
+const mText = {};
+for (const p of [part2, part3]) for (const x of (p.months || [])) mText[x.month] = x;
+if (!part1.ming_text ||!part1.year_text || C.months.some(mo =>!mText[mo.month] ||!mText[mo.month].text))
+return json(req, { error: "ai_incomplete"}, 502);
+const content = {
+version: 1, year: 2027, title_name: titleName, focus, age: C.age,
+ming: { n: C.ming.n, name: C.ming.name, guaci: C.ming.guaci, baihua: bh(T.ming.baihua), text: String(part1.ming_text).slice(0, 1200)},
+year_gua: { n: C.yearGua.n, name: C.yearGua.name, guaci: C.yearGua.guaci, baihua: bh(T.year.baihua), score: C.yearScore, text: String(part1.year_text).slice(0, 1600)},
+zhi_gua: { n: C.zhiGua.n, name: C.zhiGua.name, guaci: C.zhiGua.guaci},
+moving,
+domains: C.domains.map(x => ({ key: x.key, label: LN_DOMAIN_LABEL[x.key], score: x.score, text: String((part1.domains || {})[x.key] || "").slice(0, 900)})),
+months: C.months.map((mo, i) => ({ month: mo.month, n: mo.g.n, name: mo.g.name, guaci: mo.g.guaci, baihua: bh(tMonths[i].baihua), score: mo.score, text: String(mText[mo.month].text).slice(0, 600), yi: String(mText[mo.month].yi || "").slice(0, 40), ji: String(mText[mo.month].ji || "").slice(0, 40)})),
+actions: (part4.actions || []).slice(0, 3).map(a => ({ month: parseInt(a.month) || 0, title: String(a.title || "").slice(0, 40), text: String(a.text || "").slice(0, 700)})),
+closing: String(part4.closing || "").slice(0, 120),
+generated_at: Math.floor(Date.now() / 1000),
+};
+const reportId = crypto.randomUUID();
+const bhash = await sha256hex(`ln|${y}-${m}-${d}`);
+await env.DB.batch([
+env.DB.prepare("UPDATE credentials SET uses_left = uses_left - 1, last_used_at =? WHERE id =? AND uses_left > 0").bind(Math.floor(Date.now() / 1000), cred.id),
+env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, content_json, created_at) VALUES(?,?,?,?,?,?)")
+.bind(reportId, cred.id, bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000)),
+]);
+for (let i = 0; i < 4; i++) await aiGuardHit(env, iph);
+await lnStat(env, "generates");
+return json(req, { ok: true, report_id: reportId, content});
+} catch (e) {
+return json(req, { error: "generate_failed", detail: String(e && e.message || e).slice(0, 200)}, 500);
+}
+}
 
     /* ===== 綠界回調（server notify） ===== */
     if (path === "/api/ecpay/return" && req.method === "POST") {
