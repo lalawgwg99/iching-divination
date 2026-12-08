@@ -323,6 +323,68 @@ function mulberry32(a) {
   };
 }
 
+/* ---------- 流月推播（Wave 2） ---------- */
+let lnPushColReady = false;
+async function lnEnsurePushCol(env) {
+  if (lnPushColReady) return;
+  const info = await env.DB.prepare("PRAGMA table_info(push_subs)").all();
+  const cols = (info.results || []).map(r => r.name);
+  if (!cols.includes("report_id")) {
+    await env.DB.prepare("ALTER TABLE push_subs ADD COLUMN report_id TEXT").run();
+  }
+  lnPushColReady = true;
+}
+function lnMonthlyDue(tw) {
+  // tw: 台北時間的 Date（以 UTC 欄位讀取）。只在 2027 年每月 1 日觸發；12 月附收尾句；2028 起停止。
+  if (tw.getUTCFullYear() !== 2027) return { due: false };
+  if (tw.getUTCDate() !== 1) return { due: false };
+  const month = tw.getUTCMonth() + 1;
+  return { due: true, month, closing: month === 12 };
+}
+function lnMonthlyPayload(content, month, reportId) {
+  const mo = (content.months || [])[month - 1];
+  if (!mo) return null;
+  let body = `運勢指標 ${mo.score}｜宜：${mo.yi}｜忌：${mo.ji}`;
+  if (month === 12) body += "。2027 命書到此告一段落";
+  return {
+    title: `2027 年 ${month} 月・${mo.name}卦`,
+    body,
+    url: `https://yiwen.taicalc.com/liunian.html?report=${reportId}#month-${month}`,
+    tag: "yiwen-liunian",
+  };
+}
+async function sendLiunianMonthly(env, opts = {}) {
+  await lnEnsurePushCol(env);
+  const tw = new Date(Date.now() + 8 * 3600 * 1000);
+  const due = lnMonthlyDue(tw);
+  const month = opts.month || due.month || (tw.getUTCMonth() + 1);
+  let q = "SELECT endpoint, p256dh, auth, report_id FROM push_subs WHERE report_id IS NOT NULL AND report_id != ''";
+  const binds = [];
+  if (opts.onlyReportId) { q += " AND report_id = ?"; binds.push(opts.onlyReportId); }
+  const subs = await env.DB.prepare(q).bind(...binds).all();
+  const byReport = {};
+  for (const s of (subs.results || [])) (byReport[s.report_id] = byReport[s.report_id] || []).push(s);
+  let sent = 0, gone = 0, failed = 0;
+  for (const rid of Object.keys(byReport)) {
+    const row = await env.DB.prepare("SELECT content_json FROM liunian_reports WHERE id = ?").bind(rid).first();
+    if (!row) continue;
+    let content; try { content = JSON.parse(row.content_json); } catch (e) { continue; }
+    const payload = lnMonthlyPayload(content, month, rid);
+    if (!payload) continue;
+    for (const s of byReport[rid]) {
+      try {
+        const r = await sendPush(env, s, payload);
+        if (r.status === 404 || r.status === 410) {
+          await env.DB.prepare("DELETE FROM push_subs WHERE endpoint = ?").bind(s.endpoint).run();
+          gone++;
+        } else if (r.ok || r.status === 201) sent++;
+        else failed++;
+      } catch (e) { failed++; }
+    }
+  }
+  return { sent, gone, failed, month, reports: Object.keys(byReport).length };
+}
+
 async function sendDailyPush(env, testBody) {
   const tw = new Date(Date.now() + 8 * 3600 * 1000);
   const seed = tw.getUTCFullYear() * 10000 + (tw.getUTCMonth() + 1) * 100 + tw.getUTCDate();
@@ -1218,10 +1280,21 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       try {
         const b = await req.json();
         if (!b.endpoint || !b.p256dh || !b.auth) return json(req, { error: "bad" }, 400);
-        await env.DB.prepare("INSERT OR REPLACE INTO push_subs (endpoint, p256dh, auth, created_at) VALUES (?,?,?,?)")
-          .bind(String(b.endpoint).slice(0, 500), String(b.p256dh).slice(0, 200), String(b.auth).slice(0, 100), Math.floor(Date.now() / 1000)).run();
-        return json(req, { ok: true });
+        await lnEnsurePushCol(env);
+        const rid = b.report_id ? String(b.report_id).slice(0, 64) : null;
+        await env.DB.prepare("INSERT INTO push_subs (endpoint, p256dh, auth, created_at, report_id) VALUES (?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, report_id=COALESCE(excluded.report_id, push_subs.report_id)")
+          .bind(String(b.endpoint).slice(0, 500), String(b.p256dh).slice(0, 200), String(b.auth).slice(0, 100), Math.floor(Date.now() / 1000), rid).run();
+        return json(req, { ok: true, report_id: rid });
       } catch (e) { return json(req, { error: "db" }, 500); }
+    }
+    if (path === "/api/liunian/push-test" && req.method === "POST") {
+      if (req.headers.get("x-admin-key") !== env.ADMIN_KEY) return json(req, { error: "forbidden" }, 403);
+      try {
+        const b = await req.json().catch(() => ({}));
+        if (!b.report_id) return json(req, { error: "bad" }, 400);
+        const r = await sendLiunianMonthly(env, { onlyReportId: String(b.report_id), month: b.month ? parseInt(b.month) : undefined });
+        return json(req, { ok: true, ...r });
+      } catch (e) { return json(req, { error: "push_failed" }, 500); }
     }
     if (path === "/api/push/test" && req.method === "GET") {
       const key = new URL(req.url).searchParams.get("key") || "";
@@ -1242,5 +1315,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
   ,
   async scheduled(event, env, ctx) {
     await sendDailyPush(env, null);
+    const tw = new Date(Date.now() + 8 * 3600 * 1000);
+    if (lnMonthlyDue(tw).due) await sendLiunianMonthly(env, {});
   }
 };

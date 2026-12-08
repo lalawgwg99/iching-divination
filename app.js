@@ -311,6 +311,18 @@ $("goDivine").textContent = mode === "pick" ? "查 卦" : "起 卦";
 $("q").placeholder = mode === "pick" ? "查卦不用寫問題，直接選卦即可（也可以寫下想了解的角度）" : "把你心裡的事寫下來，越具體越好。例如：我該不該接下這個新專案？";
 }
 function buildPick() { renderModeExtra();}
+/* SEO 卦頁入口：?gua=N 直達查卦典預選該卦 */
+(function () {
+  const m = location.search.match(/[?&]gua=(\d{1,2})/);
+  if (!m) return;
+  const g = GUA.find(x => x.n === parseInt(m[1]));
+  if (!g) return;
+  mode = "pick";
+  document.querySelectorAll("#modes button").forEach(x => x.classList.toggle("on", x.dataset.m === "pick"));
+  renderModeExtra();
+  pickUpper = g.upper_trigram; pickLower = g.lower_trigram;
+  renderPickGrids();
+})();
 const TRI_SYM = {乾:"☰",兌:"☱",離:"☲",震:"☳",巽:"☴",坎:"☵",艮:"☶",坤:"☷"};
 const TRIS = ["乾","兌","離","震","巽","坎","艮","坤"];
 let pickUpper = null, pickLower = null;

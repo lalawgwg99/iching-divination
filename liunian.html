@@ -94,6 +94,10 @@ input:focus{outline:2px solid var(--brand); outline-offset:1px;}
 .closing{text-align:center; font-size:1.15rem; letter-spacing:.12em; color:var(--brand); margin:28px 0 6px;}
 .report-head h3{font-size:1.4rem; letter-spacing:.1em; margin:4px 0 6px;}
 .report-tools{display:flex; gap:10px; flex-wrap:wrap;}
+.rm-row.cur{background:var(--paper2); border-left:3px solid var(--cinnabar); padding-left:10px;}
+.cur-tag{background:var(--cinnabar); color:#fff; font-size:.72rem; padding:1px 7px; border-radius:3px; letter-spacing:.1em;}
+.ln-push{margin-top:20px; padding-top:14px; border-top:1px solid var(--line);}
+.ln-push .btn{min-height:44px;}
 .report-link{word-break:break-all; font-size:.85rem;}
 .sample{border-left:3px solid var(--cinnabar); padding:2px 0 2px 14px; margin:12px 0;}
 details{padding:10px 0; border-bottom:1px solid var(--line);}
@@ -105,7 +109,7 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
 .toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--brand); color:#fff; padding:12px 20px; border-radius:8px; font-size:.95rem; z-index:99; max-width:90vw; text-align:center;}
 @media (max-width:480px){ .pv-grid{grid-template-columns:1fr;} .hero-year{font-size:52px;} }
 @media print{
-  body{background:#fff;} header.top, section:not(#reportSec), footer, .report-tools, #genBox{display:none !important;}
+  body{background:#fff;} header.top, section:not(#reportSec), footer, .report-tools, #genBox, .ln-push{display:none !important;}
   .wrap{max-width:none; padding:0;} #reportBox{display:block !important;}
   h4{page-break-after:avoid;} .rm-row,.dom-row,.act-row{page-break-inside:avoid;}
 }
@@ -118,7 +122,7 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
   <div class="hero-year">2027</div>
   <h1>流年易經命書</h1>
   <p class="lede">以你的生日起命卦與 2027 流年卦，把一整年的節奏寫成一本屬於你的命書：四面向運勢、12 個月逐月解讀、關鍵月份怎麼做。先免費預覽，喜歡再解鎖。</p>
-  <div class="price-line"><span class="price-n">NT$399</span><span class="price-d">一次付清・完整命書約 4,000–5,000 字<br>即時生成，不用等寄送・可列印 PDF<br>保存連結永久回看，每月回看當月流月</span></div>
+  <div class="price-line"><span class="price-n">NT$399</span><span class="price-d">一次付清・完整命書約 4,000–5,000 字<br>即時生成，不用等寄送・可列印 PDF<br>每月 1 日推播本月流月，命書跟著你走完 2027</span></div>
 </header>
 
 <section>
@@ -194,6 +198,7 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
   <details><summary>付款後多久拿到？可以退嗎？</summary><p>本站採人工對帳：付款後填單，商家確認款項後傳開通連結給你，點開即可生成（審核時段見下單區說明）。尚未生成命書前可全額退款；命書生成後屬數位內容已交付，恕不退款——所以請先看免費預覽再決定。</p></details>
   <details><summary>命書可以重看或印出來嗎？</summary><p>可以。生成後會給你一條保存連結，隨時回看；閱讀頁有「列印／存成 PDF」按鈕，手機與電腦都能存成 PDF。</p></details>
   <details><summary>和終身命書有什麼不同？</summary><p>本站命書只看 2027 這一年怎麼走：流年大勢、四面向節奏、12 個月逐月解讀與關鍵月份行動計劃，開通後即時生成，保存連結每月回看當月流月。它不寫一生格局，也不談命定——看完就知道今年哪幾個月該推進、哪幾個月該守。</p></details>
+<details><summary>每月提醒怎麼開？</summary><p>命書生成後，閱讀頁下方有「開啟每月流月提醒」按鈕，點下並允許通知即可。每月 1 日早上會推播本月流月卦象與宜忌，點開直達命書當月段落。iPhone 需先用 Safari 將本站「加入主畫面」，再從主畫面開啟命書頁開啟提醒。</p></details>
 </section>
 
 <footer>
@@ -202,6 +207,6 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
   <div>觀變玩占・<a href="/">回首頁問事</a>・<a href="/2027.html">2027 流年運勢總覽</a></div>
 </footer>
 </div>
-<script src="liunian.js?v=20261208a"></script>
+<script src="liunian.js?v=20261208c"></script>
 </body>
 </html>

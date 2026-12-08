@@ -238,9 +238,14 @@ async function doGenerate() {
   } catch (e) { msg.textContent = "連線失敗，請再試一次（不會扣次數）"; }
   $("genBtn").disabled = false;
 }
+function lnCurrentMonth() {
+  const tw = new Date(Date.now() + 8 * 3600 * 1000);
+  return tw.getUTCFullYear() === 2027 ? tw.getUTCMonth() + 1 : 1;
+}
 function renderReport(c, id) {
+  const curM = lnCurrentMonth();
   const domRows = c.domains.map(x => `<div class="dom-row"><div class="dom-h"><span>${esc(x.label)}</span><span class="dom-score">${x.score}</span></div><p>${esc(x.text)}</p></div>`).join("");
-  const mRows = c.months.map(mo => `<div class="rm-row"><div class="rm-h"><span>${mo.month} 月</span><span class="mgua">第${mo.n}卦・${mo.name} ${esc(SYM[mo.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="rm-gua">${esc(mo.guaci)}</p><p>${esc(mo.text)}</p><p class="rm-yiji">宜：${esc(mo.yi)}　忌：${esc(mo.ji)}</p></div>`).join("");
+  const mRows = c.months.map(mo => `<div class="rm-row${mo.month === curM ? " cur" : ""}" id="month-${mo.month}"><div class="rm-h"><span>${mo.month} 月${mo.month === curM ? ' <span class="cur-tag">本月</span>' : ""}</span><span class="mgua">第${mo.n}卦・${mo.name} ${esc(SYM[mo.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="rm-gua">${esc(mo.guaci)}</p><p>${esc(mo.text)}</p><p class="rm-yiji">宜：${esc(mo.yi)}　忌：${esc(mo.ji)}</p></div>`).join("");
   const acts = (c.actions || []).map(a => `<div class="act-row"><div class="act-h">${a.month} 月・${esc(a.title)}</div><p>${esc(a.text)}</p></div>`).join("");
   const mv = c.moving && c.moving.length ? `<p class="hint">流年變爻：${c.moving.map(x => `${esc(x.label)}「${esc(x.text)}」`).join("；")}，之卦為第${c.zhi_gua.n}卦・${c.zhi_gua.name}。</p>` : `<p class="hint">2027 流年卦無變爻，格局偏向守成延續。</p>`;
   $("reportBox").innerHTML = `
@@ -254,11 +259,65 @@ function renderReport(c, id) {
     <h4>五、關鍵月份行動計劃</h4>${acts}
     <div class="closing">「${esc(c.closing)}」</div>
     <p class="hint">本命書由 AI 依《周易》卦象生成，僅供參考與決策反思，不構成醫療、法律或投資建議。保存連結：<span class="report-link">${location.origin}/liunian.html?report=${id}</span></p>
-    <div class="report-tools"><button class="btn" onclick="window.print()">列印／存成 PDF</button><button class="btn ghost" id="copyLinkBtn">複製保存連結</button></div>`;
+    <div class="report-tools"><button class="btn" onclick="window.print()">列印／存成 PDF</button><button class="btn ghost" id="copyLinkBtn">複製保存連結</button></div>
+    <div id="lnPushBox" class="ln-push"></div>`;
   $("reportBox").style.display = "block";
   const cb = $("copyLinkBtn");
   if (cb) cb.addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.origin + "/liunian.html?report=" + id); toast("保存連結已複製"); } catch (e) { toast("複製失敗，請手動複製網址"); } });
-  $("reportBox").scrollIntoView({ behavior: "smooth", block: "start" });
+  initLnPush(id);
+  const hashM = location.hash.match(/^#month-(\d{1,2})$/);
+  const target = hashM ? document.getElementById("month-" + hashM[1]) : null;
+  if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+  else $("reportBox").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+/* ---------- 流月推播訂閱（Wave 2） ---------- */
+const LN_VAPID_PUB = "BBAhtLkok76TNAkf4jHKlC3oGjwqRneEIc4iybyMWfJdIf34Mlckhi3E6AdWlm6AeFUvq4Z7OHdtOQFTliX3MIQ";
+function lnB64ToU8(s) {
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+  const b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return b;
+}
+async function initLnPush(reportId) {
+  const box = $("lnPushBox"); if (!box) return;
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || (isIOS && !standalone)) {
+    box.innerHTML = `<p class="hint">每月提醒：iPhone 請先將本站加入主畫面，再開啟提醒。加入後每月 1 日早上會推播本月流月卦象與宜忌。</p>`;
+    return;
+  }
+  let reg;
+  try { reg = await navigator.serviceWorker.register("/sw.js"); } catch (e) { box.innerHTML = `<p class="hint">此瀏覽器暫不支援推播提醒。</p>`; return; }
+  const render = async () => {
+    let sub = null;
+    try { sub = await reg.pushManager.getSubscription(); } catch (e) {}
+    const bound = sub && localStorage.getItem("ln_push_report") === reportId;
+    if (bound) {
+      box.innerHTML = `<p class="hint">每月流月提醒已開啟：每月 1 日早上推播本月流月，點開直達命書當月段落。</p><button class="btn ghost" id="lnPushOff">關閉每月提醒</button>`;
+      $("lnPushOff").addEventListener("click", async () => {
+        try {
+          await fetch(API_BASE + "/api/push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+          await sub.unsubscribe(); localStorage.removeItem("ln_push_report");
+          toast("已關閉每月提醒"); render();
+        } catch (e) { toast("關閉失敗，請再試一次"); }
+      });
+    } else {
+      box.innerHTML = `<p class="hint">開啟每月流月提醒：每月 1 日早上推播本月流月卦象與宜忌，點開直達命書當月段落，不用自己記得回來看。</p><button class="btn" id="lnPushOn">開啟每月流月提醒</button>`;
+      $("lnPushOn").addEventListener("click", async () => {
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm !== "granted") { toast("需要允許通知才能開啟提醒"); return; }
+          const s = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: lnB64ToU8(LN_VAPID_PUB) });
+          const j = s.toJSON();
+          const r = await fetch(API_BASE + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, report_id: reportId }) });
+          if (!r.ok) throw new Error("srv");
+          localStorage.setItem("ln_push_report", reportId);
+          toast("已開啟！每月 1 日推播本月流月"); render();
+        } catch (e) { toast("開啟失敗，請再試一次"); }
+      });
+    }
+  };
+  render();
 }
 async function loadReport(id) {
   try {

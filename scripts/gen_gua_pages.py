@@ -1,0 +1,294 @@
+#!/usr/bin/env python3
+"""產生 64 卦 SEO 靜態頁＋hub＋2027 流年專頁＋sitemap。
+資料：data/gua.json（經文）、baihua.json、gua_symbols.json、tuanxiang.json（彖/象，維基文庫）、
+yao_baihua.json（本站爻白話）、app.js MING_TXT（命卦人物小傳）。
+頁面預留 data-gua-n / data-bits 供後續卦歷與體用功能自然沿用。"""
+import html, json, re, sys
+
+GUA = json.load(open("data/gua.json"))
+BAIHUA = json.load(open("data/baihua.json"))
+SYM = json.load(open("data/gua_symbols.json"))
+TX = json.load(open("data/tuanxiang.json"))
+YB = json.load(open("data/yao_baihua.json"))
+
+app = open("app.js").read()
+ming_block = re.search(r"const MING_TXT = \{([\s\S]*?)\n\};", app).group(1)
+MING = dict(re.findall(r'"([^"]+)":\s*"([^"]+)"', ming_block))
+
+PINYIN = {1:"qian",2:"kun",3:"zhun",4:"meng",5:"xu",6:"song",7:"shi",8:"bi",9:"xiaoxu",10:"lu",11:"tai",12:"pi",13:"tongren",14:"dayou",15:"qian2",16:"yu",17:"sui",18:"gu",19:"lin",20:"guan",21:"shike",22:"bi2",23:"bo",24:"fu",25:"wuwang",26:"daxu",27:"yi2",28:"daguo",29:"kan",30:"li",31:"xian",32:"heng",33:"dun",34:"dazhuang",35:"jin",36:"mingyi",37:"jiaren",38:"kui",39:"jian2",40:"jie",41:"sun",42:"yi3",43:"guai",44:"gou",45:"cui",46:"sheng",47:"kun2",48:"jing",49:"ge",50:"ding",51:"zhen",52:"gen",53:"jian3",54:"guimei",55:"feng",56:"lu2",57:"xun",58:"dui",59:"huan",60:"jie2",61:"zhongfu",62:"xiaoguo",63:"jiji",64:"weiji"}
+TRI_BITS = {"乾":[1,1,1],"兌":[1,1,0],"離":[1,0,1],"震":[1,0,0],"巽":[0,1,1],"坎":[0,1,0],"艮":[0,0,1],"坤":[0,0,0]}
+TRI_SYM = {"乾":"☰","兌":"☱","離":"☲","震":"☳","巽":"☴","坎":"☵","艮":"☶","坤":"☷"}
+TRI_MEAN = {"乾":"乾為天：剛健、主導、向上。","坤":"坤為地：承載、包容、守成。","震":"震為雷：啟動、驚醒、行動。","巽":"巽為風：滲透、順勢、溝通。","坎":"坎為水：險阻、流動、智慧。","離":"離為火：光明、依附、文明。","艮":"艮為山：止步、界線、沉穩。","兌":"兌為澤：喜悅、交流、口舌。"}
+BY_NAME = {g["name"]: g for g in GUA}
+
+def bits_of(g):
+    return TRI_BITS[g["lower_trigram"]] + TRI_BITS[g["upper_trigram"]]
+
+def gua_by_bits(bits):
+    lo = "".join(map(str, bits[:3])); up = "".join(map(str, bits[3:]))
+    inv = {"".join(map(str, v)): k for k, v in TRI_BITS.items()}
+    for g in GUA:
+        if g["lower_trigram"] == inv[lo] and g["upper_trigram"] == inv[up]:
+            return g
+    raise KeyError(bits)
+
+def slug(g):
+    return f"{g['n']:02d}-{PINYIN[g['n']]}"
+
+def url(g):
+    return f"/gua/{slug(g)}"
+
+def e(s):
+    return html.escape(str(s or ""), quote=True)
+
+def lines_svg(bits, w=120):
+    rows = []
+    for i, b in enumerate(reversed(bits)):
+        y = 6 + i * 16
+        if b:
+            rows.append(f'<rect x="6" y="{y}" width="{w-12}" height="9" fill="currentColor"/>')
+        else:
+            rows.append(f'<rect x="6" y="{y}" width="{(w-12)//2-6}" height="9" fill="currentColor"/><rect x="{w//2+6}" y="{y}" width="{(w-12)//2-6}" height="9" fill="currentColor"/>')
+    return f'<svg class="gua-lines" width="{w}" height="102" viewBox="0 0 {w} 102" role="img" aria-label="卦象爻線">{"".join(rows)}</svg>'
+
+CSS = """
+:root{--paper:#f6f2e8;--ink:#22201b;--ink2:#5c564a;--brand:#1e3a2f;--cinnabar:#b03a2e;--line:#ddd3bd;}
+*{box-sizing:border-box}html{font-size:17px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;line-height:1.75}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
+a{color:var(--brand)}
+header.top{padding:36px 0 4px}
+.back{font-size:.85rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+h1{font-size:28px;margin:14px 0 6px;letter-spacing:.1em}
+h2{font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
+h3{font-size:17px;margin:20px 0 4px}
+p{margin:8px 0;font-size:.98rem}
+.hint{color:var(--ink2);font-size:.92rem}
+.gua-sym{font-size:64px;line-height:1;color:var(--brand)}
+.gua-lines{color:var(--ink);display:block;margin:8px 0}
+.jingwen{font-size:1.02rem}
+.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row b{white-space:nowrap}
+.yao{padding:14px 0;border-bottom:1px solid var(--line)}
+.yao .lab{color:var(--cinnabar);font-weight:700;letter-spacing:.1em}
+.yao .bh{color:var(--ink2)}
+.yao .xx{color:var(--ink2);font-size:.92rem}
+.cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
+.navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
+.rel a{margin-right:14px}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:.85rem;text-align:center;line-height:2}
+@media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
+"""
+
+def page_shell(title, desc, canonical, body, jsonld=None):
+    ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
+    return f"""<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="https://yiwen.taicalc.com{canonical}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://yiwen.taicalc.com{canonical}">
+<meta property="og:image" content="https://yiwen.taicalc.com/og-image.png">
+{ld}
+<style>{CSS}</style>
+</head>
+<body>
+<div class="wrap">
+{body}
+<footer>
+<div>易問為決策參考工具，卦象解讀僅供思考角度之用，非專業建議。</div>
+<div><a href="/">回易問首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027.html">2027 流年運勢</a></div>
+</footer>
+</div>
+</body>
+</html>
+"""
+
+def situations(g):
+    bh = BAIHUA[g["name"]]
+    core = bh["baihua"].rstrip("。")
+    qs = bh["qishi"]
+    up, lo = g["upper_trigram"], g["lower_trigram"]
+    v = g["n"] % 3
+    if v == 0:
+        return [
+            ("事業", f"放在工作上，{g['name']}卦的節奏是「{core}」。先看清{up}卦帶來的外部局面，再用{lo}卦的姿態應對，不要一開始就用力過猛。"),
+            ("感情", f"感情裡遇到{g['name']}卦，先想起這句：{qs}把話說清楚、把界線講明白，關係才有往下走的空間。"),
+            ("抉擇", f"卡在二選一的時候，{g['name']}卦提醒你：{core}。先分清哪個選項符合這個節奏，再決定，不要被一時的情緒推著走。"),
+        ]
+    if v == 1:
+        return [
+            ("事業", f"{qs}職場上抽到{g['name']}卦，多半是提醒你把力氣花在對的地方：{core}。"),
+            ("感情", f"{g['name']}卦在感情裡的關鍵是{lo}與{up}的互動——{core}。先照顧好自己的狀態，再談對方的回應。"),
+            ("抉擇", f"做決定前先默念這一卦的啟示：{qs}如果你的選項與它相衝，先緩一緩，資訊補齊再出手。"),
+        ]
+    return [
+        ("事業", f"{g['name']}卦上{up}下{lo}，工作上的局面是「{core}」。順著這個結構安排步驟，比硬碰硬更有效。"),
+        ("感情", f"感情問到{g['name']}卦：{qs}這句話就是你現在最需要的提醒，先做到，再看關係的變化。"),
+        ("抉擇", f"抉擇時看{g['name']}卦，先問自己：我現在的處境比較像卦裡的哪一爻？{core}——對上爻位，答案通常就清楚了。"),
+    ]
+
+def gua_page(g):
+    name = g["name"]
+    bh = BAIHUA[name]
+    tx = TX.get(name, {})
+    yb = YB.get(name, {})
+    bits = bits_of(g)
+    cuo = gua_by_bits([1 - b for b in bits])
+    zong = gua_by_bits(list(reversed(bits)))
+    hu = gua_by_bits(bits[1:4] + bits[2:5])
+    prev_g = GUA[g["n"] - 2] if g["n"] > 1 else GUA[63]
+    next_g = GUA[g["n"]] if g["n"] < 64 else GUA[0]
+    title = f"{name}卦｜易經第{g['n']}卦 卦辭・爻辭・白話解讀 - 易問"
+    desc = f"易經第{g['n']}卦{name}卦：卦辭「{g['guaci']}」白話：{bh['baihua']}含彖傳、象傳、六爻爻辭與逐爻白話，可用{name}卦問事。"
+    yao_html = ""
+    for i, y in enumerate(g["yao"]):
+        xx = tx.get("xiaoxiang", [])
+        xx_txt = xx[i] if i < len(xx) else ""
+        yao_html += f"""<div class="yao" id="yao-{i+1}">
+<div><span class="lab">{e(y['label'])}</span> <span class="jingwen">{e(y['text'])}</span></div>
+<p class="bh">本站白話：{e(yb.get(y['label'], ''))}</p>
+{f'<p class="xx">象曰：{e(xx_txt)}</p>' if xx_txt else ''}
+</div>
+"""
+    yong = f'<div class="yao"><div><span class="lab">用九/用六</span> <span class="jingwen">{e(g["yong"])}</span></div></div>' if g.get("yong") else ""
+    sit = "".join(f'<div class="row"><b>{k}</b><span>{e(v)}</span></div>' for k, v in situations(g))
+    ming = MING.get(name, "")
+    body = f"""
+<header class="top">
+<a class="back" href="/gua/">← 六十四卦總覽</a>
+<div class="gua-sym">{e(SYM[name])}</div>
+<h1>第{g['n']}卦・{e(name)}卦</h1>
+<p class="hint">{e(g['upper_trigram'])}{TRI_SYM[g['upper_trigram']]}上・{e(g['lower_trigram'])}{TRI_SYM[g['lower_trigram']]}下</p>
+{lines_svg(bits)}
+</header>
+<main data-gua-n="{g['n']}" data-bits="{''.join(map(str,bits))}">
+<h2>卦辭</h2>
+<p class="jingwen">{e(g['guaci'])}</p>
+<p>白話：{e(bh['baihua'])}</p>
+<p class="hint">一句啟示：{e(bh['qishi'])}</p>
+<div class="row"><b>上卦・{e(g['upper_trigram'])}</b><span>{e(TRI_MEAN[g['upper_trigram']])}</span></div>
+<div class="row"><b>下卦・{e(g['lower_trigram'])}</b><span>{e(TRI_MEAN[g['lower_trigram']])}</span></div>
+<h2>彖傳</h2>
+<p class="jingwen">{e(tx.get('tuan',''))}</p>
+<h2>大象傳</h2>
+<p class="jingwen">{e(tx.get('daxiang',''))}</p>
+<h2>六爻爻辭與白話</h2>
+{yao_html}
+{yong}
+<h2>命卦是{e(name)}的人</h2>
+<p>{e(ming)}</p>
+<p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
+<h2>現代情境</h2>
+{sit}
+<h2>相關卦</h2>
+<p class="rel">錯卦（陰陽全反，看對立面）：<a href="{url(cuo)}">{e(cuo['name'])}卦</a><br>
+綜卦（上下顛倒，換立場看）：<a href="{url(zong)}">{e(zong['name'])}卦</a><br>
+互卦（中間四爻，看內在過程）：<a href="{url(hu)}">{e(hu['name'])}卦</a></p>
+<a class="cta" href="/?gua={g['n']}">用{e(name)}卦問事</a>
+<div class="navrow"><a href="{url(prev_g)}">← 第{prev_g['n']}卦・{e(prev_g['name'])}</a><a href="{url(next_g)}">第{next_g['n']}卦・{e(next_g['name'])} →</a></div>
+</main>
+"""
+    jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "易問", "item": "https://yiwen.taicalc.com/"},
+        {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"},
+        {"@type": "ListItem", "position": 3, "name": f"{name}卦", "item": f"https://yiwen.taicalc.com{url(g)}"}]}
+    return page_shell(title, desc, url(g), body, jsonld)
+
+def hub_page():
+    groups = {}
+    for g in GUA:
+        groups.setdefault(g["upper_trigram"], []).append(g)
+    body = """
+<header class="top">
+<a class="back" href="/">← 回易問首頁</a>
+<h1>六十四卦總覽</h1>
+<p class="hint">《周易》六十四卦，每卦含卦辭、彖傳、象傳、六爻爻辭與本站白話。點任一卦看全文，或用該卦問事。</p>
+</header>
+<main>
+"""
+    for tri in ["乾", "兌", "離", "震", "巽", "坎", "艮", "坤"]:
+        body += f"<h2>上卦・{tri} {TRI_SYM[tri]}</h2>\n"
+        for g in groups[tri]:
+            body += f'<div class="row"><b><a href="{url(g)}">第{g["n"]}卦・{e(g["name"])} {e(SYM[g["name"]])}</a></b><span>{e(BAIHUA[g["name"]]["baihua"])}</span></div>\n'
+    body += "</main>"
+    jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "易問", "item": "https://yiwen.taicalc.com/"},
+        {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"}]}
+    return page_shell("六十四卦總覽｜易經卦辭・爻辭・白話 - 易問",
+                      "《周易》六十四卦總覽：每卦卦辭、彖傳、象傳、六爻爻辭與白話解讀，依上卦八組排列，可點卦看全文或用該卦問事。",
+                      "/gua/", body, jsonld)
+
+def page_2027():
+    faqs = [
+        ("2027 年是什麼年？", "2027 年是丁未年，農曆新年是 2027 年 2 月 6 日。生肖屬羊，流年干支丁未。"),
+        ("2027 流年卦怎麼來的？", "本站以你的生日為種子起命卦，再推 2027 流年卦與 12 個月的流月卦，與首頁人生運勢圖同一套算法，同一生日永遠排出同一組卦。"),
+        ("2027 運勢怎麼看？", "先看流年卦的大勢（今年的主題與節奏），再看流年變爻指向的之卦（變化方向），最後逐月看流月卦安排推進與守成的月份。命書預覽可免費看到你的命卦、流年卦與 12 個月運勢曲線。"),
+        ("流月卦是什麼？", "流月卦是把流年再細分到每個月的卦象，每月一卦、各附運勢指標與宜忌，用來安排這個月該推進什麼、避開什麼。"),
+    ]
+    faq_html = "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)
+    months_note = "".join(f'<div class="row"><b>{m} 月</b><span>{e(t)}</span></div>' for m, t in [
+        (1, "新年開局月：先定全年主題，流月卦看的是起步節奏。"),
+        (2, "農曆新年（2 月 6 日）前後：節氣交替，宜收尾舊事、迎新布局。"),
+        (3, "春季推進月：適合把年初的計劃真正啟動。"),
+        (4, "清明前後：檢視進度，調整方向。"),
+        (5, "年中盤點前：看上半年流月走勢，決定下半年力道。"),
+        (6, "夏至前後：陽氣最盛，適合推進但防過熱。"),
+        (7, "下半年開局：依流月卦決定衝刺或守成。"),
+        (8, "立秋前後：收斂與整理，為秋冬蓄力。"),
+        (9, "秋分前後：平衡月，適合談判與合作。"),
+        (10, "秋冬交替：檢視全年關鍵月份是否已把握。"),
+        (11, "年末布局月：為下一年埋種子。"),
+        (12, "收尾月：總結 2027，迎接 2028 流年。"),
+    ])
+    body = f"""
+<header class="top">
+<a class="back" href="/">← 回易問首頁</a>
+<h1>2027 流年運勢</h1>
+<p class="hint">2027 丁未年・易經流年卦與逐月運勢</p>
+</header>
+<main>
+<h2>2027 年怎麼看</h2>
+<p>流年運勢不是一句吉凶定論，而是看一整年的節奏：哪幾個月順風推進、哪幾個月逆風守成。易問的看法分三層：先以你的生日起<strong>命卦</strong>（性格底色），再推 2027 的<strong>流年卦</strong>（全年主題與變爻走向），最後逐月排出<strong>流月卦</strong>（每月卦象、運勢指標與宜忌）。</p>
+<p>這套起卦是本站的算法：以生日為種子確定性推演，同一生日永遠排出同一組卦，與首頁「人生運勢圖」完全一致——你在運勢圖上看到的 2027 年，就是命書裡寫的那一年。</p>
+<a class="cta" href="/liunian.html">免費看我的 2027 預覽</a>
+<h2>12 個月運勢總覽（通用節奏）</h2>
+<p class="hint">以下是依節氣與月份的通用節奏說明；你的個人流月卦與每月指標，在命書預覽輸入生日即可看到。</p>
+{months_note}
+<h2>常見問題</h2>
+{faq_html}
+<p style="margin-top:20px;"><a class="cta" href="/liunian.html">看我的 2027 流年命書</a></p>
+</main>
+"""
+    jsonld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+    return page_shell("2027 流年運勢｜易經看流年卦與逐月運勢 - 易問",
+                      "2027 丁未年流年運勢：以生日起命卦、流年卦與 12 個月流月卦，逐月看運勢節奏與宜忌。免費預覽你的 2027。",
+                      "/2027", body, jsonld)
+
+def main():
+    import os
+    os.makedirs("gua", exist_ok=True)
+    urls = ["https://yiwen.taicalc.com/", "https://yiwen.taicalc.com/liunian", "https://yiwen.taicalc.com/2027", "https://yiwen.taicalc.com/gua/"]
+    for g in GUA:
+        p = f"gua/{slug(g)}.html"
+        open(p, "w").write(gua_page(g))
+        urls.append(f"https://yiwen.taicalc.com{url(g)}")
+    open("gua/index.html", "w").write(hub_page())
+    open("2027.html", "w").write(page_2027())
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        sm.append(f"<url><loc>{u}</loc></url>")
+    sm.append("</urlset>")
+    open("sitemap.xml", "w").write("\n".join(sm) + "\n")
+    print(f"generated 64 gua pages + hub + 2027, sitemap {len(urls)} urls")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
