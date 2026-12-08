@@ -20,7 +20,8 @@ const SYS = `你是「易問」的解卦師，精通《周易》經文與象數�
    - "shi"（取勢・兵法）：領域為商戰／求職／創業／抉擇時才有，取貼合卦象的一兩句兵法（如知己知彼、不戰而屈人之兵、兵貴神速、上下同欲者勝、避實擊虛等），轉化為現代商場或職場競爭的具體打法，務實、不掉書袋。
    - "xin"（懂心・人心）：領域為人際／感情／抉擇／考試時才有，人性心理視角（如界限感、期望管理、換位思考、損失厭惡、沉沒成本），用白話講，不貼學術標籤。不可做心理診斷或諮商，不可貼病名。
 10. 【經文鐵律】解卦只能引用本次 user 訊息中以「」標示的經文原文（卦辭／爻辭／白話）。絕對不准杜撰不存在的爻辭；絕對不准把 A 卦的爻辭安到 B 卦；絕對不准編造經文出處，也絕對不准自行「補上」本次沒提供的爻辭。引用爻辭時必須與提供的原文一字不差，不可改字、不可縮寫、不可意譯後假裝是原文。
-11. 【無變爻】當 user 訊息寫「無變爻」時，bianhua 欄位改為描述本卦的靜態格局與當下處境的延續（例如此卦象提示的長期態勢、適合守成的節奏、當下該穩住的重點），不可虛構「正在變化」「即將轉為之卦」之類的情節。`;
+11. 【無變爻】當 user 訊息寫「無變爻」時，bianhua 欄位改為描述本卦的靜態格局與當下處境的延續（例如此卦象提示的長期態勢、適合守成的節奏、當下該穩住的重點），不可虛構「正在變化」「即將轉為之卦」之類的情節。
+12. 【卦史對照】若 user 訊息附「【卦史對照】」，那是問事者過去的占問與回訪結果。請在 xiankuang 或 jianyi 中自然引用一次對照（如「上次你問類似的事時…」），只用對照中提供的事實，不可擴寫未提供的細節、不可編造日期或結果；對照與本次卦象無關時可輕輕帶過，不硬湊。`;
 
 // 簡體字偵測（僅簡體寫法才有的字）
 const SIMP_RE = /[龙门见观变发过还请让说认为时来对现点开关无远运进实适这个么与后样]/;
@@ -331,6 +332,9 @@ async function lnEnsurePushCol(env) {
   const cols = (info.results || []).map(r => r.name);
   if (!cols.includes("report_id")) {
     await env.DB.prepare("ALTER TABLE push_subs ADD COLUMN report_id TEXT").run();
+  }
+  if (!cols.includes("client_id")) {
+    await env.DB.prepare("ALTER TABLE push_subs ADD COLUMN client_id TEXT").run();
   }
   lnPushColReady = true;
 }
@@ -1151,17 +1155,20 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
         const b = await req.json();
         const messages = [
-          { role: "system", content: "你是「易問」的解籤人，精通《周易》爻辭。你用台灣繁體中文、白話但典雅的語氣，針對抽到的爻給 2-4 句籤語短解：先點出這一爻在說什麼處境，再給一句今天可用的提醒。引用爻辭時必須與 user 提供的原文一字不差，絕對不准杜撰或改寫爻辭。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出短解文字，不要 JSON，不要標題。全文一律繁體中文（台灣用法），嚴禁簡體字。" },
-          { role: "user", content: `第${b.guaN}卦${b.guaName}・${b.yaoLabel}：「${b.yaoText}」\n請給籤語短解。` },
+          { role: "system", content: "你是「易問」的解籤人，精通《周易》爻辭。你用台灣繁體中文、白話但典雅的語氣，針對抽到的爻給 2-4 句籤語短解：先點出這一爻在說什麼處境，再給一句今天可用的提醒；另外給一個 7 天內可以完成的小行動（微行動），具體、不用花大錢、一句話。引用爻辭時必須與 user 提供的原文一字不差，絕對不准杜撰或改寫爻辭。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出 JSON：{\"answer\":\"籤語短解\",\"action\":\"7 天微行動一句話（20 字內）\"}，不要其他文字。全文一律繁體中文（台灣用法），嚴禁簡體字。" },
+          { role: "user", content: `第${b.guaN}卦${b.guaName}・${b.yaoLabel}：「${b.yaoText}」\n請給籤語短解與 7 天微行動。` },
         ];
         let txt = await callAI(env, messages);
         if (SIMP_RE.test(txt)) {
-          messages.push({ role: "user", content: "請將上述內容全部改寫為繁體中文（台灣用法），嚴禁簡體字。" });
+          messages.push({ role: "user", content: "請將上述內容全部改寫為繁體中文（台灣用法），嚴禁簡體字，只輸出 JSON。" });
           txt = await callAI(env, messages);
         }
+        let answer = txt, action = "";
+        const mm = txt.match(/\{[\s\S]*\}/);
+        if (mm) { try { const j = JSON.parse(mm[0]); if (j.answer) { answer = String(j.answer); action = String(j.action || "").slice(0, 60); } } catch {} }
         await afterAI(env, acc);
         await aiGuardHit(env, acc.iph);
-        return json(req, { answer: txt.slice(0, 600) });
+        return json(req, { answer: answer.slice(0, 600), action });
       } catch (e) { return json(req, { error: "divine_failed" }, 500); }
     }
 
@@ -1231,7 +1238,14 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
           `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
         const topic = b.topic ? `\n問事領域：${b.topic}（請多從該領域角度切入）` : "";
         const clarifyTxt = (b.clarify || []).filter(c => c.a && c.a.trim()).map(c => `問：${c.q}\n答：${c.a}`).join("\n");
-        const user = `問事：${b.question}${topic}\n本卦：第${b.benGua.n}卦 ${b.benGua.name}，卦辭「${b.benGua.guaci}」，白話「${b.benGua.baihua}」\n${moving}\n之卦：第${b.zhiGua.n}卦 ${b.zhiGua.name}，卦辭「${b.zhiGua.guaci}」，白話「${b.zhiGua.baihua}」${clarifyTxt ? "\n解卦師先釐清：\n" + clarifyTxt + "\n（請將以上問答納入解卦，解得更貼近他的真實處境）" : ""}\n請依以上起卦結果解卦，只輸出 JSON。`;
+        // 卦象複現雷達：前端挑 1 筆最相關歷史摘要（同卦優先），只帶摘要進 prompt
+        let radarTxt = "";
+        const hs = b.histSummary;
+        if (hs && typeof hs === "object" && hs.ben) {
+          const days = Math.max(0, Math.min(3650, parseInt(hs.daysAgo) || 0));
+          radarTxt = `\n【卦史對照】${days} 天前，他問「${String(hs.q || "").slice(0, 60)}」${hs.topic ? `（領域：${String(hs.topic).slice(0, 12)}）` : ""}，得第${parseInt(hs.benN) || ""}卦 ${String(hs.ben).slice(0, 6)}${hs.zhi ? `→${String(hs.zhi).slice(0, 6)}` : ""}。${hs.outcome ? `後來他回報：${String(hs.outcome).slice(0, 20)}${hs.note ? `，心得「${String(hs.note).slice(0, 60)}」` : ""}。` : "尚未回報後續。"}`;
+        }
+        const user = `問事：${b.question}${topic}\n本卦：第${b.benGua.n}卦 ${b.benGua.name}，卦辭「${b.benGua.guaci}」，白話「${b.benGua.baihua}」\n${moving}\n之卦：第${b.zhiGua.n}卦 ${b.zhiGua.name}，卦辭「${b.zhiGua.guaci}」，白話「${b.zhiGua.baihua}」${clarifyTxt ? "\n解卦師先釐清：\n" + clarifyTxt + "\n（請將以上問答納入解卦，解得更貼近他的真實處境）" : ""}${radarTxt}\n請依以上起卦結果解卦，只輸出 JSON。`;
         const messages = [
           { role: "system", content: SYS },
           { role: "user", content: user },
@@ -1299,8 +1313,9 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (!b.endpoint || !b.p256dh || !b.auth) return json(req, { error: "bad" }, 400);
         await lnEnsurePushCol(env);
         const rid = b.report_id ? String(b.report_id).slice(0, 64) : null;
-        await env.DB.prepare("INSERT INTO push_subs (endpoint, p256dh, auth, created_at, report_id) VALUES (?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, report_id=COALESCE(excluded.report_id, push_subs.report_id)")
-          .bind(String(b.endpoint).slice(0, 500), String(b.p256dh).slice(0, 200), String(b.auth).slice(0, 100), Math.floor(Date.now() / 1000), rid).run();
+        const cid = b.client_id ? String(b.client_id).slice(0, 64) : null;
+        await env.DB.prepare("INSERT INTO push_subs (endpoint, p256dh, auth, created_at, report_id, client_id) VALUES (?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, report_id=COALESCE(excluded.report_id, push_subs.report_id), client_id=COALESCE(excluded.client_id, push_subs.client_id)")
+          .bind(String(b.endpoint).slice(0, 500), String(b.p256dh).slice(0, 200), String(b.auth).slice(0, 100), Math.floor(Date.now() / 1000), rid, cid).run();
         return json(req, { ok: true, report_id: rid });
       } catch (e) { return json(req, { error: "db" }, 500); }
     }
@@ -1327,6 +1342,101 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       } catch (e) { return json(req, { error: "db" }, 500); }
     }
 
+    /* ===== 驗卦回訪（Wave 3）：7/30 天回訪＋匿名聚合 ===== */
+    async function rvEnsureTables(env) {
+      await env.DB.batch([
+        env.DB.prepare("CREATE TABLE IF NOT EXISTS yiwen_reviews(id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT, hist_id TEXT, q TEXT, topic TEXT, ben TEXT, zhi TEXT, at INTEGER, action TEXT, rv7_r TEXT, rv7_note TEXT, rv7_at INTEGER, rv7_closed INTEGER DEFAULT 0, rv30_r TEXT, rv30_note TEXT, rv30_at INTEGER, action_done INTEGER, pushed7 INTEGER DEFAULT 0, pushed30 INTEGER DEFAULT 0, created_at INTEGER, UNIQUE(client_id, hist_id))"),
+        env.DB.prepare("CREATE TABLE IF NOT EXISTS yiwen_agg(ben TEXT, topic TEXT, result TEXT, n INTEGER DEFAULT 0, PRIMARY KEY(ben, topic, result))"),
+      ]);
+    }
+    const RV_RESULTS = ["smooth", "stuck", "pending"];
+    function rvDueStage(r, nowSec) {
+      const age = nowSec - (r.at || 0);
+      if (age >= 30 * 86400 && !r.rv30_r && !r.rv7_closed) return 30;
+      if (age >= 7 * 86400 && !r.rv7_r && !r.rv30_r) return 7;
+      return 0;
+    }
+    if (path === "/api/review/register" && req.method === "POST") {
+      try {
+        await rvEnsureTables(env);
+        const b = await req.json();
+        const cid = String(b.client_id || "").slice(0, 64);
+        const hid = String(b.hist_id || "").slice(0, 64);
+        if (!cid || !hid) return json(req, { error: "bad" }, 400);
+        const at = Math.min(Math.floor(Date.now() / 1000), parseInt(b.at) || Math.floor(Date.now() / 1000));
+        await env.DB.prepare("INSERT INTO yiwen_reviews(client_id, hist_id, q, topic, ben, zhi, at, action, created_at) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(client_id, hist_id) DO UPDATE SET q=excluded.q, topic=excluded.topic, ben=excluded.ben, zhi=excluded.zhi, at=excluded.at, action=COALESCE(excluded.action, yiwen_reviews.action)")
+          .bind(cid, hid, String(b.q || "").slice(0, 120), String(b.topic || "").slice(0, 20), String(b.ben || "").slice(0, 6), String(b.zhi || "").slice(0, 6), at, b.action ? String(b.action).slice(0, 60) : null, Math.floor(Date.now() / 1000)).run();
+        return json(req, { ok: true });
+      } catch (e) { return json(req, { error: "db" }, 500); }
+    }
+    if (path === "/api/review/pending" && req.method === "GET") {
+      try {
+        await rvEnsureTables(env);
+        const cid = String(url.searchParams.get("client_id") || "").slice(0, 64);
+        if (!cid) return json(req, { error: "bad" }, 400);
+        const now = Math.floor(Date.now() / 1000);
+        const rows = await env.DB.prepare("SELECT * FROM yiwen_reviews WHERE client_id = ? ORDER BY at ASC LIMIT 50").bind(cid).all();
+        const pending = [];
+        for (const r of (rows.results || [])) {
+          const stage = rvDueStage(r, now);
+          if (stage) pending.push({ hist_id: r.hist_id, stage, q: r.q, topic: r.topic, ben: r.ben, zhi: r.zhi, at: r.at, action: r.action || "", days: Math.floor((now - r.at) / 86400) });
+        }
+        return json(req, { ok: true, pending });
+      } catch (e) { return json(req, { error: "db" }, 500); }
+    }
+    if (path === "/api/review/answer" && req.method === "POST") {
+      try {
+        await rvEnsureTables(env);
+        const b = await req.json();
+        const cid = String(b.client_id || "").slice(0, 64);
+        const hid = String(b.hist_id || "").slice(0, 64);
+        const stage = parseInt(b.stage) === 30 ? 30 : 7;
+        const result = RV_RESULTS.includes(b.result) ? b.result : null;
+        if (!cid || !hid || !result) return json(req, { error: "bad" }, 400);
+        const r = await env.DB.prepare("SELECT * FROM yiwen_reviews WHERE client_id = ? AND hist_id = ?").bind(cid, hid).first();
+        if (!r) return json(req, { error: "not_found" }, 404);
+        const now = Math.floor(Date.now() / 1000);
+        const note = String(b.note || "").slice(0, 100);
+        const ad = (b.action_done === 0 || b.action_done === 1) ? b.action_done : null;
+        if (stage === 7) {
+          const closed = result === "smooth" ? 1 : 0; // 7 天已順利結案 → 30 天不再打擾
+          await env.DB.prepare("UPDATE yiwen_reviews SET rv7_r = ?, rv7_note = ?, rv7_at = ?, rv7_closed = ?, action_done = COALESCE(?, action_done) WHERE id = ?")
+            .bind(result, note, now, closed, ad, r.id).run();
+        } else {
+          await env.DB.prepare("UPDATE yiwen_reviews SET rv30_r = ?, rv30_note = ?, rv30_at = ?, action_done = COALESCE(?, action_done) WHERE id = ?")
+            .bind(result, note, now, ad, r.id).run();
+        }
+        // 匿名聚合：僅在使用者勾選同意時計入（只計卦象×領域×結果，不含問題文字）
+        if (b.optin === true && r.ben) {
+          await env.DB.prepare("INSERT INTO yiwen_agg(ben, topic, result, n) VALUES(?,?,?,1) ON CONFLICT(ben, topic, result) DO UPDATE SET n = n + 1")
+            .bind(r.ben, r.topic || "", result).run();
+        }
+        return json(req, { ok: true, stage });
+      } catch (e) { return json(req, { error: "db" }, 500); }
+    }
+    if (path === "/api/review/agg" && req.method === "GET") {
+      try {
+        await rvEnsureTables(env);
+        const ben = String(url.searchParams.get("ben") || "").slice(0, 6);
+        const topic = String(url.searchParams.get("topic") || "").slice(0, 20);
+        if (!ben) return json(req, { ok: true, n: 0 });
+        const rows = await env.DB.prepare("SELECT result, n FROM yiwen_agg WHERE ben = ? AND topic = ?").bind(ben, topic).all();
+        const dist = { smooth: 0, stuck: 0, pending: 0 };
+        let total = 0;
+        for (const x of (rows.results || [])) { dist[x.result] = x.n; total += x.n; }
+        if (total < 30) return json(req, { ok: true, n: 0 }); // 最小樣本門檻：未達 30 不引用
+        return json(req, { ok: true, n: total, ...dist });
+      } catch (e) { return json(req, { ok: true, n: 0 }); }
+    }
+    if (path === "/api/review/push-test" && req.method === "POST") {
+      if (req.headers.get("x-admin-key") !== env.ADMIN_KEY) return json(req, { error: "forbidden" }, 403);
+      try {
+        const b = await req.json().catch(() => ({}));
+        const r = await sendReviewPushes(env, { onlyClientId: b.client_id ? String(b.client_id) : null });
+        return json(req, { ok: true, ...r });
+      } catch (e) { return json(req, { error: "push_failed" }, 500); }
+    }
+
     return json(req, { error: "not_found" }, 404);
   }
   ,
@@ -1334,5 +1444,55 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
     await sendDailyPush(env, null);
     const tw = new Date(Date.now() + 8 * 3600 * 1000);
     if (lnMonthlyDue(tw).due) await sendLiunianMonthly(env, {});
+    try { await sendReviewPushes(env, {}); } catch (e) {}
+    try { await sendDecisionPushes(env, {}); } catch (e) {}
+    try { await sendGualiPushes(env, {}); } catch (e) {}
   }
 };
+
+/* ===== 驗卦回訪推播（Wave 3）：到期才推、每階段只推一次 ===== */
+async function sendReviewPushes(env, opts = {}) {
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS yiwen_reviews(id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT, hist_id TEXT, q TEXT, topic TEXT, ben TEXT, zhi TEXT, at INTEGER, action TEXT, rv7_r TEXT, rv7_note TEXT, rv7_at INTEGER, rv7_closed INTEGER DEFAULT 0, rv30_r TEXT, rv30_note TEXT, rv30_at INTEGER, action_done INTEGER, pushed7 INTEGER DEFAULT 0, pushed30 INTEGER DEFAULT 0, created_at INTEGER, UNIQUE(client_id, hist_id))"),
+  ]);
+  await lnEnsurePushCol(env);
+  const now = Math.floor(Date.now() / 1000);
+  let q = "SELECT * FROM yiwen_reviews WHERE (rv30_r IS NULL) AND (rv7_closed IS NULL OR rv7_closed = 0) AND at <= ?";
+  const binds = [now - 7 * 86400];
+  if (opts.onlyClientId) { q += " AND client_id = ?"; binds.push(opts.onlyClientId); }
+  const rows = await env.DB.prepare(q + " LIMIT 200").bind(...binds).all();
+  let sent = 0, gone = 0, failed = 0, due = 0;
+  for (const r of (rows.results || [])) {
+    const age = now - (r.at || 0);
+    let stage = 0;
+    if (age >= 30 * 86400 && !r.pushed30) stage = 30;
+    else if (age >= 7 * 86400 && !r.rv7_r && !r.pushed7) stage = 7;
+    if (!stage) continue;
+    due++;
+    const days = Math.floor(age / 86400);
+    const payload = {
+      title: "易問・驗卦回訪",
+      body: `${days} 天前你問「${String(r.q || "").slice(0, 24)}」得${r.ben}卦，後來如何？回來跟卦對個答案。`,
+      url: `https://yiwen.taicalc.com/?review=${encodeURIComponent(r.hist_id)}`,
+      tag: "yiwen-review",
+    };
+    const subs = await env.DB.prepare("SELECT endpoint, p256dh, auth FROM push_subs WHERE client_id = ?").bind(r.client_id).all();
+    for (const s of (subs.results || [])) {
+      try {
+        const resp = await sendPush(env, s, payload);
+        if (resp.status === 404 || resp.status === 410) {
+          await env.DB.prepare("DELETE FROM push_subs WHERE endpoint = ?").bind(s.endpoint).run();
+          gone++;
+        } else if (resp.ok || resp.status === 201) sent++;
+        else failed++;
+      } catch (e) { failed++; }
+    }
+    if (stage === 30) await env.DB.prepare("UPDATE yiwen_reviews SET pushed30 = 1, pushed7 = 1 WHERE id = ?").bind(r.id).run();
+    else await env.DB.prepare("UPDATE yiwen_reviews SET pushed7 = 1 WHERE id = ?").bind(r.id).run();
+  }
+  return { sent, gone, failed, due };
+}
+
+/* Wave 4/5 推播（建造中，先以空實作避免排程錯誤） */
+async function sendDecisionPushes(env, opts = {}) { return { sent: 0, due: 0 }; }
+async function sendGualiPushes(env, opts = {}) { return { sent: 0, due: 0 }; }

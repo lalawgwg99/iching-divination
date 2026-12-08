@@ -212,9 +212,10 @@ fetch("data/baihua.json").then(r => r.json()).catch(() => ({})),
 ]);
 GUA = g; SYM = s; BH = b;
 buildPick(); renderHist();
+applyGuaParam();
 if (typeof qijuInit === "function") qijuInit(); renderQuota(); renderDaily();
-const _due = getHist().filter(x => !x.rv && Date.now() - x.at >= RV_DUE).length;
-if (_due > 0) setTimeout(() => toast(`有 ${_due} 卦可以寫覆盤了`), 2600);
+const _due = getHist().filter(x => rvStageOf(x, Date.now())).length;
+if (_due > 0) setTimeout(() => toast(`有 ${_due} 筆占問可以驗卦回訪了`), 2600);
 const yr = $("year"); if (yr) yr.textContent = new Date().getFullYear();
 // 2026-10-11 盲點修補：?buy=1 預覽買家下單頁（商家檢核／驗收用，不影響付費牆邏輯）
 if (/[?&]buy=1/.test(location.search)) {
@@ -311,8 +312,8 @@ $("goDivine").textContent = mode === "pick" ? "查 卦" : "起 卦";
 $("q").placeholder = mode === "pick" ? "查卦不用寫問題，直接選卦即可（也可以寫下想了解的角度）" : "把你心裡的事寫下來，越具體越好。例如：我該不該接下這個新專案？";
 }
 function buildPick() { renderModeExtra();}
-/* SEO 卦頁入口：?gua=N 直達查卦典預選該卦 */
-(function () {
+/* SEO 卦頁入口：?gua=N 直達查卦典預選該卦（須在 GUA 載入後執行，load() 內呼叫） */
+function applyGuaParam() {
   const m = location.search.match(/[?&]gua=(\d{1,2})/);
   if (!m) return;
   const g = GUA.find(x => x.n === parseInt(m[1]));
@@ -322,7 +323,7 @@ function buildPick() { renderModeExtra();}
   renderModeExtra();
   pickUpper = g.upper_trigram; pickLower = g.lower_trigram;
   renderPickGrids();
-})();
+}
 const TRI_SYM = {乾:"☰",兌:"☱",離:"☲",震:"☳",巽:"☴",坎:"☵",艮:"☶",坤:"☷"};
 const TRIS = ["乾","兌","離","震","巽","坎","艮","坤"];
 let pickUpper = null, pickLower = null;
@@ -542,12 +543,14 @@ const aiTimer = setInterval(() => { aiStageI = (aiStageI + 1) % AI_STAGES.length
 try {
 const { ben, zhi, yaos, question} = cur;
 const moving = yaos.map((y, i) => y.moving? { label: y.label, ben: ben.yao[i].text, zhi: zhi.yao[i].text, zhiLabel: zhi.yao[i].label}: null).filter(Boolean);
+const radar = radarPick(ben.name, curTopic);
 const r = await fetch(API_BASE + "/divine", {
 method: "POST", headers: authHeaders(),
 body: JSON.stringify({
 question, topic: curTopic, clarify,
 benGua: { name: ben.name, n: ben.n, guaci: ben.guaci, baihua: bhOf(ben.name)},
-moving, zhiGua: { name: zhi.name, n: zhi.n, guaci: zhi.guaci, baihua: bhOf(zhi.name)}
+moving, zhiGua: { name: zhi.name, n: zhi.n, guaci: zhi.guaci, baihua: bhOf(zhi.name)},
+histSummary: radar || undefined
 })
 });
 if (r.status === 402) {
@@ -575,6 +578,11 @@ const zyHTML = d.sanzhi ? sanzhiHTML(d.sanzhi) : (d.zhiyin ? `<div class="zhiyin
 $("aiOut").innerHTML = `<div class="ai-sec">` + blocks.map((b, i) =>
 `<div class="ai-block k-${b[2]}" style="animation-delay:${(i * 0.12).toFixed(2)}s"><h3>${b[0]}</h3><p>${esc(b[1])}</p>${b[2] === "jianyi" ? zyHTML : ""}</div>`).join("") + `<div class="closing">卦已觀畢，心中有數<br><span>決定，永遠在你手上。</span></div></div>`;
 cur.ai = d; saveHist();
+if (radar) {
+  $("aiOut").insertAdjacentHTML("beforeend",
+    `<div class="rv-radar"><b>卦象複現</b>　${radar.daysAgo} 天前你問「${esc(radar.q.slice(0, 40))}」${radar.ben === ben.name ? "也" : ""}得${esc(radar.ben)}卦${radar.outcome ? `，後來你回報：${esc(radar.outcome)}${radar.note ? `（「${esc(radar.note)}」）` : ""}` : ""}。這次的解卦已把那次的經驗放進來對照。</div>`);
+}
+showAggLine(ben.name, curTopic);
 /* 投資理財類問題 → 導流 TaiCalc 看數字 */
 try {
   const MKW = ["投資","理財","股票","基金","買房","房貸","貸款","退休","保險","存錢","加薪","創業","開店","副業","借錢","債務","報酬","etf","ETF"];
@@ -598,10 +606,11 @@ const esc = s => String(s == null? "": s).replace(/[&<>"]/g, c => ({ "&": "&amp;
 /* ---------- 歷史 ---------- */
 function saveHist() {
 let h = []; try { h = JSON.parse(localStorage.getItem("yiwen_hist") || "[]");} catch {}
-const entry = { q: cur.question, topic: curTopic || "", ben: cur.ben.name, zhi: cur.zhi.name, at: cur.at, ai: cur.ai || null};
+const entry = { id: (crypto.randomUUID ? crypto.randomUUID() : "h" + Date.now() + Math.random().toString(36).slice(2, 8)), q: cur.question, topic: curTopic || "", ben: cur.ben.name, benN: cur.ben.n, zhi: cur.zhi.name, zhiN: cur.zhi.n, at: cur.at, ai: cur.ai || null};
 h.unshift(entry);
 setHist(h);
 renderHist();
+registerReview(entry);
 if (ME && ME.loggedIn) {
 fetch(API_BASE + "/api/history/add", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item: entry }) }).catch(() => {});
 }
@@ -622,6 +631,130 @@ const RV_DUE = 30 * 86400 * 1000;
 const RV_LABEL = { hit: "應驗了", part: "部分應驗", miss: "沒發生", pending: "還在發展中" };
 function getHist() { try { return JSON.parse(localStorage.getItem("yiwen_hist") || "[]");} catch { return []; } }
 function setHist(h) { localStorage.setItem("yiwen_hist", JSON.stringify(h.slice(0, 30))); }
+/* ---------- 驗卦回訪（Wave 3）：7/30 天回訪＋複現雷達＋匿名聚合 ---------- */
+function clientId() {
+  let id = null; try { id = localStorage.getItem("yiwen_client_id"); } catch (e) {}
+  if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now() + Math.random().toString(36).slice(2, 10)); try { localStorage.setItem("yiwen_client_id", id); } catch (e) {} }
+  return id;
+}
+const RV3_LABEL = { smooth: "順利", stuck: "卡住", pending: "還沒結果" };
+const RV3_LEGACY = { hit: "順利", part: "部分順利", miss: "卡住", pending: "還沒結果" };
+function rvStageOf(x, now) {
+  if (x.rv) return 0; // 舊版覆盤已完成
+  const age = now - (x.at || 0);
+  if (age >= 30 * 86400000 && !x.rv30 && !(x.rv7 && x.rv7.closed)) return 30;
+  if (age >= 7 * 86400000 && !x.rv7 && !x.rv30) return 7;
+  return 0;
+}
+function rvOutcomeOf(x) {
+  if (x.rv30) return { label: RV3_LABEL[x.rv30.r] || "", note: x.rv30.note || "" };
+  if (x.rv7) return { label: RV3_LABEL[x.rv7.r] || "", note: x.rv7.note || "" };
+  if (x.rv) return { label: RV3_LEGACY[x.rv.r] || "", note: x.rv.note || "" };
+  return null;
+}
+async function registerReview(entry) {
+  try {
+    await fetch(API_BASE + "/api/review/register", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ client_id: clientId(), hist_id: entry.id, q: entry.q, topic: entry.topic || "", ben: entry.ben, zhi: entry.zhi, at: Math.floor(entry.at / 1000), action: entry.action || null }) });
+    bindPushClient();
+  } catch (e) {}
+}
+async function bindPushClient() {
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    const reg = await navigator.serviceWorker.getRegistration("/sw.js") || await navigator.serviceWorker.register("/sw.js");
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    const j = sub.toJSON();
+    await fetch(API_BASE + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, client_id: clientId() }) });
+  } catch (e) {}
+}
+function radarPick(benName, topic) {
+  const now = Date.now();
+  const cands = getHist().filter(x => x.at && now - x.at <= 365 * 86400000 && x.at < now - 3600000);
+  if (!cands.length) return null;
+  let best = null, bestScore = 0;
+  for (const x of cands) {
+    let s = 0;
+    if (x.ben === benName) s += 3;
+    if (topic && x.topic === topic) s += 2;
+    if (rvOutcomeOf(x)) s += 1;
+    if (s > bestScore) { bestScore = s; best = x; }
+  }
+  if (!best || bestScore < 2) return null;
+  const oc = rvOutcomeOf(best);
+  return { ben: best.ben, benN: best.benN || "", zhi: best.zhi, topic: best.topic || "", q: best.q || "",
+    daysAgo: Math.floor((now - best.at) / 86400000), outcome: oc ? oc.label : "", note: oc ? oc.note : "" };
+}
+let _rvCardIdx = -1, _rvCardStage = 0;
+function renderReviewCard(focusId) {
+  const card = $("reviewCard"), box = $("reviewBox");
+  if (!card || !box) return;
+  const now = Date.now();
+  const h = getHist();
+  const pending = h.map((x, i) => ({ x, i, stage: rvStageOf(x, now) })).filter(p => p.stage);
+  if (!pending.length) { card.style.display = "none"; return; }
+  let pick = pending[0];
+  if (focusId) { const f = pending.find(p => p.x.id === focusId); if (f) pick = f; }
+  _rvCardIdx = pick.i; _rvCardStage = pick.stage;
+  const x = pick.x;
+  const days = Math.floor((now - x.at) / 86400000);
+  const stageQ = pick.stage === 7 ? "事情動起來了嗎？" : "結果和當初的判斷差多少？";
+  const actionRow = x.action ? `<label class="rv-check"><input type="checkbox" id="rvActionDone" ${x.actionDone ? "checked" : ""}>微行動「${esc(x.action)}」我做了</label>` : "";
+  card.style.display = "";
+  box.innerHTML = `
+    <div class="rv-card-q">「${esc((x.q || "").slice(0, 60))}」</div>
+    <div class="rv-card-meta">${days} 天前・第${x.benN || ""}卦 ${esc(x.ben)}${x.zhi && x.zhi !== x.ben ? " → " + esc(x.zhi) : ""}${x.topic ? "・" + esc(x.topic) : ""}</div>
+    <div class="rv-stage-q">${stageQ}</div>
+    <div class="rv-opts3" id="rvOpts3">
+      <button data-r="smooth">順利</button><button data-r="stuck">卡住</button><button data-r="pending">還沒結果</button>
+    </div>
+    ${actionRow}
+    <input class="rv-note" id="rvNote3" placeholder="一句話心得（可不填）" maxlength="100">
+    <label class="rv-check"><input type="checkbox" id="rvOptin">同意匿名統計（只計卦象×領域×結果，不含問題文字）</label>
+    <button class="btn rv-submit" id="rvSubmit3">送出回訪</button>
+    ${pending.length > 1 ? `<div class="rv-more">還有 ${pending.length - 1} 筆待回訪，送出後自動顯示下一筆。</div>` : ""}
+    <div class="hint" style="margin-top:8px;">回訪只綁這台裝置的匿名編號，卦史只有你看得到。${pick.stage === 7 ? "選「順利」代表這件事告一段落，30 天後就不再打擾你。" : ""}</div>`;
+  box.querySelector("#rvOpts3").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    box.querySelectorAll("#rvOpts3 button").forEach(x2 => x2.classList.toggle("on", x2 === b));
+  });
+  box.querySelector("#rvSubmit3").onclick = submitReviewCard;
+}
+async function submitReviewCard() {
+  const box = $("reviewBox");
+  const sel = box.querySelector("#rvOpts3 button.on");
+  if (!sel) { toast("先選一個結果"); return; }
+  const h = getHist();
+  const x = h[_rvCardIdx];
+  if (!x) return;
+  const r = sel.dataset.r;
+  const note = box.querySelector("#rvNote3").value.trim().slice(0, 100);
+  const adEl = box.querySelector("#rvActionDone");
+  const actionDone = adEl ? (adEl.checked ? 1 : 0) : null;
+  const rec = { r, note, at: Date.now() };
+  if (_rvCardStage === 7) { rec.closed = r === "smooth"; x.rv7 = rec; } else x.rv30 = rec;
+  if (actionDone !== null) x.actionDone = !!actionDone;
+  setHist(h);
+  try {
+    await fetch(API_BASE + "/api/review/answer", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ client_id: clientId(), hist_id: x.id, stage: _rvCardStage, result: r, note, action_done: actionDone, optin: box.querySelector("#rvOptin").checked }) });
+  } catch (e) {}
+  toast("回訪完成，謝謝你跟卦對答案");
+  renderHist();
+  renderReviewCard();
+}
+async function showAggLine(benName, topic) {
+  try {
+    const r = await fetch(API_BASE + `/api/review/agg?ben=${encodeURIComponent(benName)}&topic=${encodeURIComponent(topic || "")}`);
+    const d = await r.json();
+    if (d && d.n >= 30) {
+      $("aiOut").insertAdjacentHTML("beforeend",
+        `<div class="rv-agg">本站匿名統計：問${topic ? esc(topic) : "事"}得${esc(benName)}卦的 ${d.n} 位使用者中，${d.smooth} 位後來回報順利、${d.stuck} 位卡住（僅供參考，不是機率保證）。</div>`);
+    }
+  } catch (e) {}
+}
 let _statsCache = null;
 async function renderStats() {
 const el = $("cloudStat");
@@ -646,17 +779,21 @@ if (!h.length) { $("histList").innerHTML = ""; $("histCard").style.display = "no
 $("histCard").dataset.shown = "1";
 if (typeof curTab === "undefined" || curTab === "hist") $("histCard").style.display = "";
 const now = Date.now();
-const reviewed = h.filter(x => x.rv);
-const hit = reviewed.filter(x => x.rv.r === "hit").length;
-const stat = reviewed.length ? `<div class="rv-stat">已覆盤 ${reviewed.length} 卦・${hit} 卦應驗</div>` : "";
+const reviewed = h.filter(x => x.rv || x.rv7 || x.rv30);
+const hit = h.filter(x => (x.rv && x.rv.r === "hit") || (x.rv30 && x.rv30.r === "smooth") || (x.rv7 && x.rv7.closed)).length;
+const stat = reviewed.length ? `<div class="rv-stat">已驗卦 ${reviewed.length} 筆・${hit} 筆順利</div>` : "";
 const showAll = histExpanded || h.length <= 5;
 const items = showAll ? h : h.slice(0, 5);
 const toggleBtn = h.length > 5 ? `<button class="hist-toggle" id="histToggle">${showAll ? "收合" : "展開全部 " + h.length + " 筆"}</button>` : "";
 $("histList").innerHTML = `<div id="cloudStat"></div>` + stat + items.map((x, i) => {
 let act;
-if (x.rv) act = `<span class="rv-badge ${x.rv.r}">${RV_LABEL[x.rv.r]}</span>`;
-else if (now - x.at >= RV_DUE) act = `<button class="rv-btn" onclick="openReview(${i})">寫覆盤</button>`;
-else act = `<span class="rv-wait">${Math.ceil((RV_DUE - (now - x.at)) / 86400000)}天後可覆盤</span>`;
+const stg = rvStageOf(x, now);
+if (x.rv30) act = `<span class="rv-badge ${x.rv30.r === "smooth" ? "hit" : x.rv30.r === "stuck" ? "miss" : "pending"}">驗卦：${RV3_LABEL[x.rv30.r]}</span>`;
+else if (x.rv7 && x.rv7.closed) act = `<span class="rv-badge hit">驗卦：順利結案</span>`;
+else if (stg) act = `<button class="rv-btn" onclick="gotoReviewCard()">驗卦回訪</button>`;
+else if (x.rv) act = `<span class="rv-badge ${x.rv.r}">${RV_LABEL[x.rv.r]}</span>`;
+else if (x.rv7) act = `<span class="rv-badge pending">7 天回訪：${RV3_LABEL[x.rv7.r]}・30 天再看</span>`;
+else act = `<span class="rv-wait">${Math.max(1, Math.ceil((7 * 86400000 - (now - x.at)) / 86400000))}天後驗卦回訪</span>`;
 return `<div class="hist-item${x.ai ? " solved" : ""}"><span class="t">${new Date(x.at).toLocaleString("zh-TW")}</span><b>${guaLinesHTML(x.ben, null, true)} ${x.ben}</b> → ${x.zhi}<br><span style="color:var(--ink2);font-size:.88rem;">${esc(x.q.slice(0, 40))}</span><div style="margin-top:6px;">${act}</div></div>`;
 }).join("") + toggleBtn;
 const tg = $("histToggle");
@@ -1053,6 +1190,17 @@ $("qianBtn").addEventListener("click", async () => {
     if (r.status === 402) { $("qianAi").innerHTML = `解籤失敗，請稍後再試。`; btn.disabled = false; btn.textContent = "再求一籤"; return; }
     const d = await r.json();
     $("qianAi").textContent = d.answer || "籤語整理中，請稍後再試";
+    if (d.action) {
+      $("qianAi").insertAdjacentHTML("afterend",
+        `<div class="qian-action" id="qianActionBox"><label class="rv-check"><input type="checkbox" id="qianActionChk">這週就做這件小事：${esc(d.action)}</label><div class="hint">勾選後，7 天後易問會回訪你做了沒、事情如何。</div></div>`);
+      $("qianActionChk").addEventListener("change", e => {
+        if (!e.target.checked) return;
+        const entry = { id: (crypto.randomUUID ? crypto.randomUUID() : "h" + Date.now()), type: "qian", q: `求籤・第${num}籤`, topic: "", ben: g.name, benN: g.n, zhi: g.name, zhiN: g.n, at: Date.now(), ai: null, action: d.action, actionDone: false };
+        const h = getHist(); h.unshift(entry); setHist(h); renderHist(); registerReview(entry);
+        toast("已記下，7 天後回訪");
+        e.target.disabled = true;
+      });
+    }
   } catch (e) { $("qianAi").textContent = "解籤失敗，請稍後再試"; }
   btn.disabled = false; btn.textContent = "再求一籤";
 });
@@ -1632,5 +1780,21 @@ $("q").value = "";
 window.scrollTo({ top: 0, behavior: "smooth" });
 setTimeout(() => { try { $("q").focus({ preventScroll: true }); } catch (e) { $("q").focus(); } }, 650);
 });
+function gotoReviewCard() {
+  renderReviewCard();
+  const c = $("reviewCard");
+  if (c && c.style.display !== "none") c.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 loadMe();
 load();
+renderReviewCard();
+(function handleReviewLink() {
+  const q = new URLSearchParams(location.search);
+  const rid = q.get("review");
+  if (rid) {
+    renderReviewCard(rid);
+    const c = $("reviewCard");
+    if (c && c.style.display !== "none") setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+    history.replaceState(null, "", location.pathname);
+  }
+})();

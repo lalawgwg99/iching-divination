@@ -450,6 +450,25 @@ header.top{position:relative;}
 .rv-btn{border:1px solid var(--cinnabar); color:var(--cinnabar); background:transparent; border-radius:14px;
   padding:4px 14px; font-size:.8rem; font-family:inherit; cursor:pointer;}
 .rv-wait{font-size:.78rem; color:var(--ink2);}
+/* 驗卦回訪卡（Wave 3） */
+.rv-card-q{font-size:1.02rem; line-height:1.8; margin:6px 0 2px;}
+.rv-card-meta{font-size:.85rem; color:var(--ink2); margin-bottom:8px;}
+.rv-stage-q{font-size:.95rem; margin:10px 0 2px;}
+.rv-opts3{display:flex; gap:8px; margin-top:10px;}
+.rv-opts3 button{flex:1; min-height:48px; border:1px solid var(--line); background:#fffdf8; border-radius:8px;
+  font-family:inherit; font-size:.95rem; cursor:pointer; color:var(--ink);}
+.rv-opts3 button.on{background:var(--brand); color:#fff; border-color:var(--brand);}
+.rv-note{width:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); border-radius:8px;
+  font-size:.95rem; font-family:inherit; margin-top:10px; background:#fffdf8; color:var(--ink); min-height:48px;}
+.rv-check{display:flex; align-items:center; gap:10px; min-height:48px; font-size:.9rem; color:var(--ink2); cursor:pointer;}
+.rv-check input{width:22px; height:22px; flex:none;}
+.rv-submit{width:100%; min-height:52px; margin-top:8px;}
+.rv-more{font-size:.85rem; color:var(--ink2); margin-top:10px;}
+.rv-radar{border-left:3px solid var(--brand); padding:2px 0 2px 12px; margin:12px 0 4px; font-size:.92rem; line-height:1.9;}
+.rv-radar b{letter-spacing:.1em;}
+.rv-agg{font-size:.85rem; color:var(--ink2); margin-top:8px; line-height:1.8;}
+.qian-action{margin-top:12px; font-size:.95rem; line-height:1.9;}
+.qian-action .rv-check{color:var(--ink);}
 #rvModal{position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;}
 #rvModal.open{display:flex;}
 .rv-opts{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
@@ -511,6 +530,11 @@ header.top{position:relative;}
   <div class="daily-reflect" id="dailyReflect"></div>
   <div class="daily-yao" id="dailyYao"></div>
   <button id="dailyShare" class="btn ghost" style="margin-top:14px;">存成圖卡</button>
+</section>
+
+<section class="card plain" id="reviewCard" style="display:none;">
+  <h2><span class="vol">驗卦</span><span class="t">回訪這一卦</span></h2>
+  <div id="reviewBox"></div>
 </section>
 
 <section class="card plain" id="qianCard">
