@@ -239,7 +239,7 @@ async function doGenerate() {
     },
   };
   $("genBtn").disabled = true;
-  msg.textContent = "命書撰寫中，約需一分鐘，請不要關閉頁面…";
+  msg.textContent = "命書撰寫中，約需 2–3 分鐘，請不要關閉頁面…";
   try {
     const r = await fetch(API_BASE + "/api/liunian/generate", { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
     const d = await r.json();
