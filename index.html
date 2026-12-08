@@ -57,6 +57,38 @@ textarea::placeholder{font-size:.88rem; color:#a09a89; line-height:30px;}
 .modes button{flex:1; border:1px solid var(--line); background:#fff; border-radius:var(--r-sm);
   padding:12px 4px; font-size:.85rem; white-space:nowrap; line-height:1.5; font-family:inherit; cursor:pointer; color:var(--ink);}
 .modes button.on{background:var(--brand); color:#fff; border-color:var(--brand);}
+.mode-inputs{display:flex; gap:10px; margin-top:10px;}
+.mode-inputs input{flex:1; min-width:0; border:1px solid var(--line); border-radius:var(--r-sm);
+  background:#fff; padding:12px; font-size:1rem; font-family:inherit; color:var(--ink); min-height:44px;}
+.mode-inputs input:focus{outline:none; border-color:var(--cinnabar);}
+.wx-grid{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+.wx-grid button{border:1px solid var(--line); background:#fff; border-radius:999px; padding:10px 14px;
+  font-size:.88rem; font-family:inherit; color:var(--ink); cursor:pointer; min-height:44px;}
+.wx-grid button.on{background:var(--brand); color:#fff; border-color:var(--brand);}
+.wx-dir{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;}
+.wx-dir button{border:1px solid var(--line); background:#fff; border-radius:var(--r-sm); padding:10px 12px;
+  font-size:.88rem; font-family:inherit; color:var(--ink); cursor:pointer; min-height:44px;}
+.wx-dir button.on{background:var(--brand); color:#fff; border-color:var(--brand);}
+.formula-box{margin-top:14px; padding:12px 14px; background:#f7f3e8; border-radius:10px;
+  font-size:.86rem; line-height:1.9; color:var(--ink2);}
+.formula-box b{color:var(--brand);}
+.tiyong-box{margin-top:14px; padding:14px 16px; background:#fffdf8; border:1px solid var(--line);
+  border-radius:10px; line-height:1.9;}
+.tiyong-box .ty-title{font-weight:700; color:var(--brand); letter-spacing:.12em; font-size:.98rem;}
+.tiyong-box p{margin:6px 0 0; font-size:.92rem;}
+.tiyong-box .ty-note{font-size:.8rem; color:var(--ink2); border-top:1px dashed var(--line); padding-top:8px; margin-top:10px;}
+.gl-head{display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap;}
+.gl-score{font-size:3.2rem; font-weight:800; color:var(--brand); line-height:1;}
+.gl-turn{background:var(--cinnabar); color:#fff; border-radius:999px; padding:4px 12px; font-size:.8rem;}
+.gl-meta{font-size:.9rem; color:var(--ink2); line-height:1.8;}
+.gl-curve{margin-top:10px;}
+.gl-days{display:flex; justify-content:space-between; font-size:.72rem; color:var(--ink2); margin-top:2px;}
+.gl-layers{margin-top:10px; font-size:.88rem; line-height:1.9; color:var(--ink);}
+.gl-birth{display:flex; gap:10px; margin-top:10px; align-items:center; flex-wrap:wrap;}
+.gl-birth input{border:1px solid var(--line); border-radius:var(--r-sm); background:#fff; padding:10px 12px;
+  font-size:1rem; font-family:inherit; color:var(--ink); min-height:44px;}
+.gl-birth button{border:1px solid var(--brand); background:var(--brand); color:#fff; border-radius:var(--r-sm);
+  padding:10px 18px; font-size:.92rem; font-family:inherit; cursor:pointer; min-height:44px;}
 /* 命運山水 */
 .life-reading{margin:4px 0 14px; padding:14px 16px; background:#fffdf8;
   border:1px solid var(--line); border-radius:10px; line-height:1.9;}
@@ -559,6 +591,11 @@ header.top{position:relative;}
   <div id="reviewBox"></div>
 </section>
 
+<section class="card plain" id="gualiCard">
+  <h2><span class="vol">卦歷</span><span class="t">今日指數</span></h2>
+  <div id="gualiBox"><div class="hint">卦歷推算中…</div></div>
+</section>
+
 <section class="card plain" id="qianCard">
   <h2><span class="vol">小卷</span><span class="t">求籤</span></h2>
   <div class="hint" style="margin-bottom:10px;">心裡有個小問題，不想大費周章？<br>靜心一秒，抽一支籤，一爻一句話。</div>
@@ -582,6 +619,9 @@ header.top{position:relative;}
   <div class="modes" id="modes">
     <button data-m="coin" class="on">擲錢幣起卦</button>
     <button data-m="time">時間起卦</button>
+    <button data-m="number">數字起卦</button>
+    <button data-m="cezi">測字起卦</button>
+    <button data-m="wuxiang">物象起卦</button>
     <button data-m="pick">查卦典</button>
   </div>
   <div id="modeExtra" style="margin-top:12px;"></div>
@@ -607,6 +647,8 @@ header.top{position:relative;}
   </div>
   <div id="movingWrap"></div>
   <div id="zhiWrap"></div>
+  <div id="formulaWrap"></div>
+  <div id="tiyongWrap"></div>
 </div>
 
 <div class="card plain" id="aiCard" style="display:none;">

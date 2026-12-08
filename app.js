@@ -213,7 +213,7 @@ fetch("data/baihua.json").then(r => r.json()).catch(() => ({})),
 GUA = g; SYM = s; BH = b;
 buildPick(); renderHist();
 applyGuaParam();
-if (typeof qijuInit === "function") qijuInit(); renderQuota(); renderDaily();
+if (typeof qijuInit === "function") qijuInit(); renderQuota(); renderDaily(); renderGuali();
 const _due = getHist().filter(x => rvStageOf(x, Date.now())).length;
 if (_due > 0) setTimeout(() => toast(`有 ${_due} 筆占問可以驗卦回訪了`), 2600);
 const yr = $("year"); if (yr) yr.textContent = new Date().getFullYear();
@@ -285,6 +285,28 @@ return h + "</div>";
 }
 
 let mode = "coin";
+/* 物象取象庫（依《說卦傳》八卦取象，節錄常見物象） */
+const WX_ITEMS = [
+{ label: "天・晴空", tri: "乾" }, { label: "馬", tri: "乾" }, { label: "父親・長者", tri: "乾" }, { label: "金屬・圓物", tri: "乾" },
+{ label: "湖澤・水窪", tri: "兌" }, { label: "羊", tri: "兌" }, { label: "少女", tri: "兌" }, { label: "口・說話聲", tri: "兌" },
+{ label: "火・燈光", tri: "離" }, { label: "太陽", tri: "離" }, { label: "閃電", tri: "離" }, { label: "中女", tri: "離" },
+{ label: "雷聲", tri: "震" }, { label: "龍・蛇", tri: "震" }, { label: "長男", tri: "震" }, { label: "腳・足音", tri: "震" },
+{ label: "風", tri: "巽" }, { label: "樹木・花草", tri: "巽" }, { label: "長女", tri: "巽" }, { label: "雞・鳥", tri: "巽" },
+{ label: "雨・流水", tri: "坎" }, { label: "月亮", tri: "坎" }, { label: "豬", tri: "坎" }, { label: "中男", tri: "坎" },
+{ label: "山・石頭", tri: "艮" }, { label: "狗", tri: "艮" }, { label: "少男", tri: "艮" }, { label: "手", tri: "艮" },
+{ label: "大地・田野", tri: "坤" }, { label: "牛", tri: "坤" }, { label: "母親", tri: "坤" }, { label: "布・衣物", tri: "坤" },
+];
+const WX_DIRS = [
+{ label: "西北", tri: "乾" }, { label: "西", tri: "兌" }, { label: "南", tri: "離" }, { label: "東", tri: "震" },
+{ label: "東南", tri: "巽" }, { label: "北", tri: "坎" }, { label: "東北", tri: "艮" }, { label: "西南", tri: "坤" },
+];
+let wxPick = null, wxDir = null;
+let STROKES = null;
+async function loadStrokes() {
+if (STROKES) return STROKES;
+try { const r = await fetch("data/strokes.json"); STROKES = await r.json(); } catch (e) { STROKES = {}; }
+return STROKES;
+}
 $("modes").addEventListener("click", e => {
 const b = e.target.closest("button"); if (!b) return;
 mode = b.dataset.m;
@@ -295,6 +317,9 @@ function renderModeExtra() {
 const MODE_DESC = {
 coin: "心裡有事，讓機率決定卦象——最傳統的問法。傳統以三枚錢幣擲六次成卦，此處以數位隨機模擬，誠心則靈。",
 time: "用現在的時間起卦，適合隨手一問，不用錢幣。",
+number: "梅花易數數字起卦：憑直覺報兩個數，第一數定上卦、第二數定下卦，兩數和定動爻。算式會攤開給你看。",
+cezi: "梅花易數測字起卦：寫下你心中浮現的一個字，以筆畫數起卦（筆畫依 Unicode Unihan 資料庫）。查不到筆畫的字會請你改用數字起卦。",
+wuxiang: "梅花易數物象起卦：選一個你剛才注意到或心中浮現的物象（取象依《說卦傳》），再選它所在的方位，時辰定動爻。",
 pick: "不問事，直接查卦：當易經辭典用，看某卦的卦辭、爻辭與白話。"
 };
 const ex = $("modeExtra");
@@ -302,12 +327,43 @@ let h = `<div class="hint" style="margin-bottom:10px;">${MODE_DESC[mode]}</div>`
 if (mode === "time") {
 const d = new Date();
 h += `<div class="hint">將以現在時間起卦：${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}時</div>`;
+} else if (mode === "number") {
+h += `<div class="mode-inputs"><input id="numA" inputmode="numeric" placeholder="第一個數（如 7）"><input id="numB" inputmode="numeric" placeholder="第二個數（如 12）"></div>`;
+} else if (mode === "cezi") {
+h += `<div class="mode-inputs"><input id="ceziChar" maxlength="4" placeholder="心中浮現的一個字（如 德）"></div><div class="hint" id="ceziHint" style="margin-top:8px;"></div>`;
+} else if (mode === "wuxiang") {
+wxPick = null; wxDir = null;
+h += `<div class="hint" style="margin-bottom:4px;">第一步・選物象</div><div class="wx-grid" id="wxGrid">` +
+  WX_ITEMS.map((it, i) => `<button data-i="${i}">${it.label}</button>`).join("") + `</div>` +
+  `<div class="hint" style="margin:12px 0 4px;">第二步・選方位</div><div class="wx-dir" id="wxDir">` +
+  WX_DIRS.map((d, i) => `<button data-i="${i}">${d.label}</button>`).join("") + `</div>`;
 } else if (mode === "pick") {
 pickUpper = null; pickLower = null;
 h += `<div id="pickGrids"></div>`;
 }
 ex.innerHTML = h;
 if (mode === "pick") renderPickGrids();
+if (mode === "wuxiang") {
+$("wxGrid").addEventListener("click", e => {
+const b = e.target.closest("button"); if (!b) return;
+wxPick = WX_ITEMS[parseInt(b.dataset.i)];
+document.querySelectorAll("#wxGrid button").forEach(x => x.classList.toggle("on", x === b));
+});
+$("wxDir").addEventListener("click", e => {
+const b = e.target.closest("button"); if (!b) return;
+wxDir = WX_DIRS[parseInt(b.dataset.i)];
+document.querySelectorAll("#wxDir button").forEach(x => x.classList.toggle("on", x === b));
+});
+}
+if (mode === "cezi") {
+$("ceziChar").addEventListener("input", async e => {
+const ch = [...e.target.value.trim()][0] || "";
+const hint = $("ceziHint");
+if (!ch) { hint.textContent = ""; return; }
+const st = await loadStrokes();
+hint.textContent = st[ch] ? `「${ch}」筆畫 ${st[ch]}（Unihan 資料庫）` : `查不到「${ch}」的筆畫資料，請換個字，或改用數字起卦。`;
+});
+}
 $("goDivine").textContent = mode === "pick" ? "查 卦" : "起 卦";
 $("q").placeholder = mode === "pick" ? "查卦不用寫問題，直接選卦即可（也可以寫下想了解的角度）" : "把你心裡的事寫下來，越具體越好。例如：我該不該接下這個新專案？";
 }
@@ -352,7 +408,7 @@ if (!pickUpper || !pickLower) return null;
 return GUA.find(g => g.upper_trigram === pickUpper && g.lower_trigram === pickLower) || null;
 }
 
-function doDivine() {
+async function doDivine() {
 $("followWrap").style.display = "none";
 let q = $("q").value.trim();
 if (!q) {
@@ -360,6 +416,9 @@ if (mode === "pick") { const pg = pickedGua(); if (!pg) { alert("請先選上卦
 else { alert("請先寫下你想問的事"); $("q").focus(); return;}
 }
 let yaos;
+let castFormula = "";
+const triBitsAll = { 乾: [1,1,1], 兌: [1,1,0], 離: [1,0,1], 震: [1,0,0], 巽: [0,1,1], 坎: [0,1,0], 艮: [0,0,1], 坤: [0,0,0]};
+const yaosFromTri = (upN, loN, mvIdx) => [...triBitsAll[loN], ...triBitsAll[upN]].map((b, i) => ({ yang: !!b, moving: i === mvIdx, label: labelOf(!!b, i) }));
 if (mode === "coin") {
 yaos = []; for (let i = 0; i < 6; i++) { const { v, faces } = coinToss(); const yg = (v === 7 || v === 9); yaos.push({yang: yg, moving: (v === 6 || v === 9), label: labelOf(yg, i), faces});}
 } else if (mode === "time") {
@@ -368,11 +427,44 @@ const up = (d.getFullYear() + d.getMonth() + 1 + d.getDate()) % 8;
 const lo = (d.getFullYear() + d.getMonth() + 1 + d.getDate() + d.getHours()) % 8;
 const mv = (d.getFullYear() + d.getMonth() + 1 + d.getDate() + d.getHours()) % 6;
     const mvIdx = mv === 0 ? 5 : mv - 1; // 餘 0 為上爻
-const triBits = { 乾: [1,1,1], 兌: [1,1,0], 離: [1,0,1], 震: [1,0,0], 巽: [0,1,1], 坎: [0,1,0], 艮: [0,0,1], 坤: [0,0,0]};
 const names = ["坤", "乾", "兌", "離", "震", "巽", "坎", "艮"]; // 餘數對應
 const upN = names[up], loN = names[lo];
-const bits = [...triBits[loN],...triBits[upN]];
-yaos = bits.map((b, i) => ({ yang:!!b, moving: i === mvIdx, label: labelOf(!!b, i)}));
+yaos = yaosFromTri(upN, loN, mvIdx);
+castFormula = `時間起卦（本站簡化法，以西曆年月日與時數計）：上卦 (${d.getFullYear()}+${d.getMonth() + 1}+${d.getDate()})÷8 餘 ${up}→${upN}；下卦再加 ${d.getHours()} 時 ÷8 餘 ${lo}→${loN}；動爻 ÷6 餘 ${mv}→第 ${mvIdx + 1} 爻。`;
+} else if (mode === "number") {
+const a = parseInt(($("numA").value || "").replace(/\D/g, ""), 10);
+const b = parseInt(($("numB").value || "").replace(/\D/g, ""), 10);
+if (!a || !b) { alert("請報兩個數（正整數）"); return; }
+const upN = DC_XIAN[a % 8 || 8], loN = DC_XIAN[b % 8 || 8];
+const mv = (a + b) % 6 || 6;
+yaos = yaosFromTri(upN, loN, mv - 1);
+castFormula = `數字起卦（梅花易數）：上卦 ${a}÷8 餘 ${a % 8 || 8}→${upN}；下卦 ${b}÷8 餘 ${b % 8 || 8}→${loN}；動爻 (${a}+${b})÷6 餘 ${mv}→第 ${mv} 爻。先天數：乾1 兌2 離3 震4 巽5 坎6 艮7 坤8。`;
+} else if (mode === "cezi") {
+const chars = [...($("ceziChar").value || "").trim()].filter(c => c.trim());
+if (!chars.length) { alert("請寫下心中浮現的一個字"); return; }
+const st = await loadStrokes();
+const missing = chars.filter(c => !st[c]);
+if (missing.length) { alert(`查不到「${missing[0]}」的筆畫資料（Unihan），請換個字，或改用數字起卦。`); return; }
+let upN, loN, mv, fdesc;
+if (chars.length >= 2) {
+const s1 = st[chars[0]], s2 = st[chars[1]];
+upN = DC_XIAN[s1 % 8 || 8]; loN = DC_XIAN[s2 % 8 || 8]; mv = (s1 + s2) % 6 || 6;
+fdesc = `前字「${chars[0]}」${s1} 畫÷8 餘 ${s1 % 8 || 8}→上卦${upN}；後字「${chars[1]}」${s2} 畫÷8 餘 ${s2 % 8 || 8}→下卦${loN}；動爻 (${s1}+${s2})÷6 餘 ${mv}`;
+} else {
+const s = st[chars[0]];
+upN = DC_XIAN[Math.ceil(s / 2) % 8 || 8]; loN = DC_XIAN[Math.floor(s / 2) % 8 || 8]; mv = s % 6 || 6;
+fdesc = `「${chars[0]}」${s} 畫：上卦 ${Math.ceil(s / 2)}÷8 餘 ${Math.ceil(s / 2) % 8 || 8}→${upN}；下卦 ${Math.floor(s / 2)}÷8 餘 ${Math.floor(s / 2) % 8 || 8}→${loN}；動爻 ${s}÷6 餘 ${mv}`;
+}
+yaos = yaosFromTri(upN, loN, mv - 1);
+castFormula = `測字起卦（梅花易數，筆畫依 Unicode Unihan 資料庫 kTotalStrokes）：${fdesc}→第 ${mv} 爻。先天數：乾1 兌2 離3 震4 巽5 坎6 艮7 坤8。`;
+} else if (mode === "wuxiang") {
+if (!wxPick || !wxDir) { alert("請先選物象與方位"); return; }
+const hour = new Date().getHours();
+const dz = Math.floor(((hour + 1) % 24) / 2) + 1; // 地支序：子1…亥12
+const DZ = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+const mv = dz % 6 || 6;
+yaos = yaosFromTri(wxPick.tri, wxDir.tri, mv - 1);
+castFormula = `物象起卦（本站融合算法）：物象「${wxPick.label}」依《說卦傳》屬${wxPick.tri}→上卦；方位「${wxDir.label}」依先天八卦方位屬${wxDir.tri}→下卦；動爻以${DZ[dz - 1]}時（地支序 ${dz}）÷6 餘 ${mv}→第 ${mv} 爻。`;
 } else {
 const g = pickedGua();
 if (!g) { alert("請先選上卦、下卦"); return; }
@@ -384,7 +476,7 @@ yaos = bits.map((b, i) => ({ yang:!!b, moving: false, label: labelOf(!!b, i)}));
 const ben = findGua(yaos);
 const zhiYaos = yaos.map(y => y.moving? {...y, yang:!y.yang, moving: false}: y);
 const zhi = findGua(zhiYaos);
-cur = { ben, zhi, yaos, zhiYaos, question: q, method: mode, at: Date.now()};
+cur = { ben, zhi, yaos, zhiYaos, question: q, method: mode, at: Date.now(), formula: castFormula };
 const btn = $("goDivine"); const btnTxt = btn.textContent;
 btn.disabled = true; btn.textContent = "觀變中…";
 showEl($("guaCard")); showEl($("aiCard"));
@@ -473,6 +565,147 @@ showEl($("zhiWrap"));
 $("movingWrap").innerHTML = `<div class="hint">無變爻。此卦氣專一，取卦辭斷之。</div>`;
 $("zhiWrap").innerHTML = "";
 }
+renderFormulaTiyong();
+}
+
+/* 起卦算式攤開＋體用雙層（Wave 5）：第一層梅花體用，第二層命卦五行對照（本站融合算法） */
+const TY_DUAN = {
+"用生體": "《梅花易數》體用總訣：「用生體，有進益之喜」——外在條件在幫你，適合順勢推進、接受助力。",
+"體克用": "《梅花易數》體用總訣：「體克用，諸事吉」——你握有主動權，事情在你的掌控範圍內，適合主動出手。",
+"體用比和": "《梅花易數》體用總訣：「體用比和，百事順遂」——內外同氣，節奏合拍，適合照原計劃穩步進行。",
+"體生用": "《梅花易數》體用總訣：「體生用，有耗失之患」——你在向外付出、耗損自己，注意留力、設停損。",
+"用克體": "《梅花易數》體用總訣：「用克體，諸事兇」——外在壓力壓著你，適合先守、先避鋒芒，等壓力過去再動。",
+};
+function mingGuaOf(birthStr) {
+const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthStr || "");
+if (!m || !GUA.length) return null;
+const seed = (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]);
+return GUA[Math.floor(mulberry32(seed)() * 64)];
+}
+function wxRelation(meW, otherW) {
+if (meW === otherW) return { k: "bihe", label: "比和" };
+if (DC_SHENG[otherW] === meW) return { k: "shengwo", label: "生我" };
+if (DC_KE[meW] === otherW) return { k: "woke", label: "我克" };
+if (DC_SHENG[meW] === otherW) return { k: "wosheng", label: "我生" };
+return { k: "kewo", label: "克我" };
+}
+function renderFormulaTiyong() {
+const fw = $("formulaWrap"), tw = $("tiyongWrap");
+if (!fw || !tw || !cur) return;
+fw.innerHTML = cur.formula ? `<div class="formula-box"><b>起卦算式</b><br>${esc(cur.formula)}</div>` : "";
+const { ben, yaos } = cur;
+const mv = yaos.map((y, i) => y.moving ? i : -1).filter(i => i >= 0);
+const ty = dcTiyong(ben, mv);
+let h = `<div class="tiyong-box"><div class="ty-title">體用雙層</div>
+<p><b>第一層・梅花體用</b>：${esc(ty.txt)}。</p>
+<p>${esc(TY_DUAN[ty.rel] || "")}</p>`;
+const birth = (() => { try { return localStorage.getItem("yiwen_birth") || ""; } catch (e) { return ""; } })();
+const ming = mingGuaOf(birth);
+if (ming) {
+const meW = DC_WUXING[ming.lower_trigram], askW = DC_WUXING[ben.lower_trigram];
+const rel = wxRelation(meW, askW);
+const relTxt = {
+shengwo: `此事的卦氣在生你——這件事有助力、有貴人或時機相助，值得投入。`,
+woke: `你克得住此事——主動權在你手上，適合由你主導節奏。`,
+bihe: `此事與你同氣——節奏合拍，不必勉強，順著做即可。`,
+wosheng: `此事在耗你——你要付出時間心力才有進展，先算好成本與停損。`,
+kewo: `此事克你——阻力與壓力偏大，適合先守、先做準備，不宜硬碰。`,
+}[rel.k];
+h += `<p><b>第二層・命卦對照（本站融合算法）</b>：你的命卦「${ming.name}」五行屬${meW}（取下卦${ming.lower_trigram}），本卦「${ben.name}」屬${askW}（取下卦${ben.lower_trigram}），兩者${rel.label}。${relTxt}</p>`;
+} else {
+h += `<p><b>第二層・命卦對照</b>：填了生日（下方「人生命運山水」或卦歷卡）之後，這裡會多一層：你的命卦五行與本卦的生剋對照。</p>`;
+}
+h += `<p class="ty-note">體用定法歷來有分歧：有以動爻所在之卦為用卦、另一卦為體卦（梅花易數通行定法，本站第一層採此）；亦有論者主張「體卦為主、用卦為事」與體用生剋是兩回事。第二層命卦五行對照為本站融合算法，非古法原文，卦五行取下卦（內卦）五行。兩層都只是節奏參考，不是吉凶斷言。</p></div>`;
+tw.innerHTML = h;
+showEl(tw);
+}
+
+/* ---------- 卦歷每日指數（Wave 5）：流日×命卦×問事 三層主軸＋流月微調 ---------- */
+function glGuaForDate(d) {
+const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const r = mulberry32(seed * 7919);
+const g = GUA[Math.floor(r() * 64)];
+const mv = Math.floor(r() * 6);
+return { g, mv, seed };
+}
+function glMonthGua(birthSeed, d) {
+return GUA[Math.floor(mulberry32(birthSeed * 1009 + d.getFullYear() * 12 + (d.getMonth() + 1))() * 64)];
+}
+function glIndexFor(d, birthStr, hist) {
+const { g } = glGuaForDate(d);
+const yang = dcBitsOf(g).reduce((s, b) => s + b, 0);
+let score = 50 + (yang - 3) * 5;
+const dayW = DC_WUXING[g.lower_trigram];
+const layers = [{ name: "流日", txt: `流日${g.name}卦（下卦${g.lower_trigram}・${dayW}），陽爻 ${yang}/6` }];
+let relKey = "";
+const ming = mingGuaOf(birthStr);
+if (ming) {
+const meW = DC_WUXING[ming.lower_trigram];
+const rel = wxRelation(meW, dayW);
+relKey = rel.k;
+score += { shengwo: 18, woke: 12, bihe: 8, wosheng: -10, kewo: -18 }[rel.k];
+layers.push({ name: "命卦", txt: `命卦${ming.name}（${meW}）對流日${rel.label}` });
+const mg = glMonthGua((+birthStr.slice(0, 4)) * 10000 + (+birthStr.slice(5, 7)) * 100 + (+birthStr.slice(8, 10)), d);
+const mrel = wxRelation(meW, DC_WUXING[mg.lower_trigram]);
+score += mrel.k === "shengwo" ? 5 : mrel.k === "kewo" ? -5 : 0;
+layers.push({ name: "流月", txt: `流月${mg.name}卦對命卦${mrel.label}` });
+}
+const last = (hist || []).find(x => x.ben && byName(x.ben));
+if (last) {
+const askW = DC_WUXING[byName(last.ben).lower_trigram];
+let adj = 0, t = "與流日無直接生剋";
+if (DC_SHENG[dayW] === askW) { adj = 8; t = "流日生你的問事卦，事情有被推動的節奏"; }
+else if (DC_KE[dayW] === askW) { adj = -8; t = "流日克你的問事卦，事情容易卡，先守一守"; }
+score += adj;
+layers.push({ name: "問事", txt: `最近問事得${last.ben}卦（${askW}），${t}` });
+}
+score = Math.max(5, Math.min(95, Math.round(score)));
+return { score, g, layers, relKey };
+}
+function glBand(score) {
+if (score >= 70) return { yi: "宜進取", txt: "節奏順，適合推進重要的事、開口談、出手做。" };
+if (score >= 50) return { yi: "宜穩步", txt: "節奏平穩，照計劃做事，不必躁進。" };
+if (score >= 35) return { yi: "宜守成", txt: "節奏偏慢，適合收尾、整理、做準備，不宜開新局。" };
+return { yi: "宜靜養", txt: "節奏逆風，適合休息、避開衝突，重要決定延後一天。" };
+}
+function renderGuali() {
+const box = $("gualiBox");
+if (!box || !GUA.length) return;
+const birth = (() => { try { return localStorage.getItem("yiwen_birth") || ""; } catch (e) { return ""; } })();
+const hist = getHist();
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const days = [];
+for (let i = -3; i <= 3; i++) { const d = new Date(today.getTime() + i * 86400000); days.push({ d, ...glIndexFor(d, birth, hist) }); }
+const curD = days[3], prev = days[2];
+const turning = Math.abs(curD.score - prev.score) >= 20 || (prev.relKey && curD.relKey && ((prev.relKey === "kewo") !== (curD.relKey === "kewo") || (prev.relKey === "shengwo") !== (curD.relKey === "shengwo")));
+const band = glBand(curD.score);
+const W = 320, H = 84, min = 0, max = 100;
+const pts = days.map((x, i) => `${(i * (W / 6)).toFixed(1)},${(H - (x.score - min) / (max - min) * H).toFixed(1)}`).join(" ");
+const dots = days.map((x, i) => `<circle cx="${(i * (W / 6)).toFixed(1)}" cy="${(H - (x.score - min) / (max - min) * H).toFixed(1)}" r="${i === 3 ? 4.5 : 2.5}" fill="${i === 3 ? "#b03a2e" : "#1e3a2f"}"/>`).join("");
+const labels = days.map((x, i) => `<span>${i === 3 ? "今日" : (x.d.getMonth() + 1) + "/" + x.d.getDate()}</span>`).join("");
+let h = `<div class="gl-head"><div class="gl-score">${curD.score}</div>
+<div class="gl-meta">流日第${curD.g.n}卦・${curD.g.name}（${curD.g.lower_trigram}下${curD.g.upper_trigram}上）<br>${band.yi}——${band.txt}</div>
+${turning ? `<span class="gl-turn">轉折日</span>` : ""}</div>
+<p style="font-size:.92rem;line-height:1.9;margin:8px 0 0;">${esc(curD.g.guaci)}<br><span style="color:var(--ink2);">${esc(qsOf(curD.g.name) || bhOf(curD.g.name) || "")}</span></p>
+<div class="gl-curve"><svg viewBox="0 0 ${W} ${H}" width="100%" height="84" preserveAspectRatio="none" aria-label="七日指數曲線"><polyline points="${pts}" fill="none" stroke="#1e3a2f" stroke-width="2"/>${dots}</svg><div class="gl-days">${labels}</div></div>
+<div class="gl-layers">${curD.layers.map(l => `<div><b>${l.name}層</b>：${esc(l.txt)}</div>`).join("")}</div>`;
+if (!birth) {
+h += `<div class="gl-birth"><input type="date" id="glBirth"><button id="glBirthBtn">加入我的命卦層</button></div>
+<div class="hint" style="margin-top:6px;">填生日後，指數會加入你的命卦與流月層，並可在轉折日收到推播提醒（需先開啟每日推播）。生日只存在你的裝置與推播訂閱裡，用來算你的卦歷。</div>`;
+} else {
+h += `<div class="hint" style="margin-top:8px;">指數算法（本站融合算法）：流日卦陽爻比例為底，命卦生剋加減，流月微調，再看流日與你最近問事卦的生剋。轉折日（指數單日變化 ≥20 或生剋翻轉）才會推播提醒，不天天吵你。</div>`;
+}
+box.innerHTML = h;
+const bb = $("glBirthBtn");
+if (bb) bb.onclick = () => {
+const v = $("glBirth").value;
+if (!v) { toast("請選生日"); return; }
+try { localStorage.setItem("yiwen_birth", v); } catch (e) {}
+const bd = $("birthDate"); if (bd) bd.value = v;
+bindPushClient();
+renderGuali();
+toast("已加入命卦層");
+};
 }
 
 /* ---------- AI 解卦 ---------- */
@@ -610,6 +843,7 @@ const entry = { id: (crypto.randomUUID ? crypto.randomUUID() : "h" + Date.now() 
 h.unshift(entry);
 setHist(h);
 renderHist();
+renderGuali();
 registerReview(entry);
 if (ME && ME.loggedIn) {
 fetch(API_BASE + "/api/history/add", { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ item: entry }) }).catch(() => {});
@@ -666,8 +900,9 @@ async function bindPushClient() {
     const sub = await reg.pushManager.getSubscription();
     if (!sub) return;
     const j = sub.toJSON();
+    let birth = ""; try { birth = localStorage.getItem("yiwen_birth") || ""; } catch (e) {}
     await fetch(API_BASE + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, client_id: clientId() }) });
+      body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, client_id: clientId(), birth }) });
   } catch (e) {}
 }
 function radarPick(benName, topic) {
@@ -1951,6 +2186,11 @@ $("dcGo").addEventListener("click", dcGo);
   if (did) {
     renderDcList(did);
     const c = $("decisionCard");
+    if (c) setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+    history.replaceState(null, "", location.pathname);
+  }
+  if (q.get("guali")) {
+    const c = $("gualiCard");
     if (c) setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
     history.replaceState(null, "", location.pathname);
   }

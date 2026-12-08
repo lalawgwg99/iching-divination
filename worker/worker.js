@@ -336,6 +336,9 @@ async function lnEnsurePushCol(env) {
   if (!cols.includes("client_id")) {
     await env.DB.prepare("ALTER TABLE push_subs ADD COLUMN client_id TEXT").run();
   }
+  if (!cols.includes("birth")) {
+    await env.DB.prepare("ALTER TABLE push_subs ADD COLUMN birth TEXT").run();
+  }
   lnPushColReady = true;
 }
 function lnMonthlyDue(tw) {
@@ -1362,8 +1365,9 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         await lnEnsurePushCol(env);
         const rid = b.report_id ? String(b.report_id).slice(0, 64) : null;
         const cid = b.client_id ? String(b.client_id).slice(0, 64) : null;
-        await env.DB.prepare("INSERT INTO push_subs (endpoint, p256dh, auth, created_at, report_id, client_id) VALUES (?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, report_id=COALESCE(excluded.report_id, push_subs.report_id), client_id=COALESCE(excluded.client_id, push_subs.client_id)")
-          .bind(String(b.endpoint).slice(0, 500), String(b.p256dh).slice(0, 200), String(b.auth).slice(0, 100), Math.floor(Date.now() / 1000), rid, cid).run();
+        const birth = (typeof b.birth === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.birth)) ? b.birth : null;
+        await env.DB.prepare("INSERT INTO push_subs (endpoint, p256dh, auth, created_at, report_id, client_id, birth) VALUES (?,?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET p256dh=excluded.p256dh, auth=excluded.auth, report_id=COALESCE(excluded.report_id, push_subs.report_id), client_id=COALESCE(excluded.client_id, push_subs.client_id), birth=COALESCE(excluded.birth, push_subs.birth)")
+          .bind(String(b.endpoint).slice(0, 500), String(b.p256dh).slice(0, 200), String(b.auth).slice(0, 100), Math.floor(Date.now() / 1000), rid, cid, birth).run();
         return json(req, { ok: true, report_id: rid });
       } catch (e) { return json(req, { error: "db" }, 500); }
     }
@@ -1575,6 +1579,14 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         return json(req, { ok: true, ...r });
       } catch (e) { return json(req, { error: "push_failed" }, 500); }
     }
+    if (path === "/api/guali/push-test" && req.method === "POST") {
+      if (req.headers.get("x-admin-key") !== env.ADMIN_KEY) return json(req, { error: "forbidden" }, 403);
+      try {
+        const b = await req.json().catch(() => ({}));
+        const r = await sendGualiPushes(env, { onlyClientId: b.client_id ? String(b.client_id) : null, date: b.date ? String(b.date) : null });
+        return json(req, { ok: true, ...r });
+      } catch (e) { return json(req, { error: "push_failed" }, 500); }
+    }
 
     return json(req, { error: "not_found" }, 404);
   }
@@ -1665,5 +1677,103 @@ async function sendDecisionPushes(env, opts = {}) {
   }
   return { sent, gone, failed, due };
 }
-/* Wave 5 推播（建造中，先以空實作避免排程錯誤） */
-async function sendGualiPushes(env, opts = {}) { return { sent: 0, due: 0 }; }
+/* ===== 卦歷轉折日推播（Wave 5）：只在轉折日推、每裝置每日一次 ===== */
+/* 64 卦下/上卦先天數對照（依卦序，來源 data/gua.json）：1乾 2兌 3離 4震 5巽 6坎 7艮 8坤 */
+const GL_TRI = "11884667166168861521188131137884425728854337874841174752663372547114833835237664274512518258625632534477752434735522652625743663";
+const GL_XIAN = { 1: "乾", 2: "兌", 3: "離", 4: "震", 5: "巽", 6: "坎", 7: "艮", 8: "坤" };
+const GL_WX = { "乾": "金", "兌": "金", "震": "木", "巽": "木", "坎": "水", "離": "火", "坤": "土", "艮": "土" };
+const GL_SHENG = { "木": "火", "火": "土", "土": "金", "金": "水", "水": "木" };
+const GL_KE = { "木": "土", "土": "水", "水": "火", "火": "金", "金": "木" };
+const GL_BITS = { "乾": [1,1,1], "兌": [1,1,0], "離": [1,0,1], "震": [1,0,0], "巽": [0,1,1], "坎": [0,1,0], "艮": [0,0,1], "坤": [0,0,0] };
+function glTriOf(n) { return { lo: GL_XIAN[+GL_TRI[(n - 1) * 2]], up: GL_XIAN[+GL_TRI[(n - 1) * 2 + 1]] }; }
+function glYangOf(n) { const t = glTriOf(n); return GL_BITS[t.lo].concat(GL_BITS[t.up]).reduce((s, b) => s + b, 0); }
+function glRelKey(meW, otherW) {
+  if (meW === otherW) return "bihe";
+  if (GL_SHENG[otherW] === meW) return "shengwo";
+  if (GL_KE[meW] === otherW) return "woke";
+  if (GL_SHENG[meW] === otherW) return "wosheng";
+  return "kewo";
+}
+function glGuaForDate(y, m, d) {
+  const seed = y * 10000 + m * 100 + d;
+  const r = mulberry32(seed * 7919);
+  return DAILY_GUA[Math.floor(r() * 64)];
+}
+function glIndexFor(birthStr, y, m, d, lastBenName) {
+  const g = glGuaForDate(y, m, d);
+  const yang = glYangOf(g.n);
+  let score = 50 + (yang - 3) * 5;
+  const dayW = GL_WX[glTriOf(g.n).lo];
+  let relKey = "";
+  const bm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthStr || "");
+  if (bm) {
+    const bseed = (+bm[1]) * 10000 + (+bm[2]) * 100 + (+bm[3]);
+    const ming = DAILY_GUA[Math.floor(mulberry32(bseed)() * 64)];
+    const meW = GL_WX[glTriOf(ming.n).lo];
+    relKey = glRelKey(meW, dayW);
+    score += { shengwo: 18, woke: 12, bihe: 8, wosheng: -10, kewo: -18 }[relKey];
+    const mg = DAILY_GUA[Math.floor(mulberry32(bseed * 1009 + y * 12 + m)() * 64)];
+    const mrel = glRelKey(meW, GL_WX[glTriOf(mg.n).lo]);
+    score += mrel === "shengwo" ? 5 : mrel === "kewo" ? -5 : 0;
+  }
+  if (lastBenName) {
+    const lb = DAILY_GUA.find(x => x.name === lastBenName);
+    if (lb) {
+      const askW = GL_WX[glTriOf(lb.n).lo];
+      if (GL_SHENG[dayW] === askW) score += 8;
+      else if (GL_KE[dayW] === askW) score -= 8;
+    }
+  }
+  return { score: Math.max(5, Math.min(95, Math.round(score))), gua: g.name, relKey };
+}
+async function sendGualiPushes(env, opts = {}) {
+  await lnEnsurePushCol(env);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS guali_sent(endpoint TEXT, day TEXT, PRIMARY KEY(endpoint, day))").run();
+  let y, m, d;
+  if (opts.date && /^\d{4}-\d{2}-\d{2}$/.test(opts.date)) { y = +opts.date.slice(0, 4); m = +opts.date.slice(5, 7); d = +opts.date.slice(8, 10); }
+  else { const tw = new Date(Date.now() + 8 * 3600 * 1000); y = tw.getUTCFullYear(); m = tw.getUTCMonth() + 1; d = tw.getUTCDate(); }
+  const dayKey = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const prevDate = new Date(Date.UTC(y, m - 1, d) - 86400000);
+  const py = prevDate.getUTCFullYear(), pm = prevDate.getUTCMonth() + 1, pd = prevDate.getUTCDate();
+  let q = "SELECT endpoint, p256dh, auth, client_id, birth FROM push_subs WHERE birth IS NOT NULL AND birth != ''";
+  const binds = [];
+  if (opts.onlyClientId) { q += " AND client_id = ?"; binds.push(opts.onlyClientId); }
+  const subs = await env.DB.prepare(q + " LIMIT 500").bind(...binds).all();
+  let sent = 0, gone = 0, failed = 0, due = 0;
+  let detail = null;
+  for (const s of (subs.results || [])) {
+    let lastBen = null;
+    if (s.client_id) {
+      try {
+        const lr = await env.DB.prepare("SELECT ben FROM yiwen_reviews WHERE client_id = ? ORDER BY at DESC LIMIT 1").bind(s.client_id).first();
+        if (lr) lastBen = lr.ben;
+      } catch (e) {}
+    }
+    const today = glIndexFor(s.birth, y, m, d, lastBen);
+    const yest = glIndexFor(s.birth, py, pm, pd, lastBen);
+    const delta = today.score - yest.score;
+    const turning = Math.abs(delta) >= 20 || (yest.relKey && today.relKey && ((yest.relKey === "kewo") !== (today.relKey === "kewo") || (yest.relKey === "shengwo") !== (today.relKey === "shengwo")));
+    detail = { score: today.score, prevScore: yest.score, delta, gua: today.gua, turning, day: dayKey };
+    if (!turning) continue;
+    const already = await env.DB.prepare("SELECT endpoint FROM guali_sent WHERE endpoint = ? AND day = ?").bind(s.endpoint, dayKey).first();
+    if (already) continue;
+    due++;
+    const payload = {
+      title: "易問・卦歷轉折提醒",
+      body: `今日指數 ${today.score}（流日${today.gua}卦），較昨日${delta >= 0 ? "上升" : "下降"} ${Math.abs(delta)} 點，是節奏轉折日。點開看今日卦歷。`,
+      url: "https://yiwen.taicalc.com/?guali=1",
+      tag: "yiwen-guali",
+    };
+    let okSend = false;
+    try {
+      const resp = await sendPush(env, s, payload);
+      if (resp.status === 404 || resp.status === 410) {
+        await env.DB.prepare("DELETE FROM push_subs WHERE endpoint = ?").bind(s.endpoint).run();
+        gone++; okSend = true;
+      } else if (resp.ok || resp.status === 201) { sent++; okSend = true; }
+      else failed++;
+    } catch (e) { failed++; }
+    if (okSend) await env.DB.prepare("INSERT OR IGNORE INTO guali_sent(endpoint, day) VALUES(?,?)").bind(s.endpoint, dayKey).run();
+  }
+  return { sent, gone, failed, due, ...(detail || {}) };
+}
