@@ -1358,16 +1358,14 @@ async function initPush() {
 }
 initPush();
 
-/* 鍵盤彈出時收起導航，避免浮在鍵盤上方 */
+/* 鍵盤彈出時收起導航，避免浮在鍵盤上方（只認輸入框 focus，不認視窗 resize，避免 iOS 捲動時工具列伸縮造成浮動） */
 (function () {
   const nav = document.getElementById("tabbar");
-  if (!nav || !window.visualViewport) return;
-  let maxH = window.visualViewport.height;
-  window.visualViewport.addEventListener("resize", () => {
-    const cur = window.visualViewport.height;
-    if (cur > maxH) maxH = cur;
-    nav.style.transform = (maxH - cur > 140) ? "translateY(110%)" : "";
+  if (!nav) return;
+  document.addEventListener("focusin", (e) => {
+    if (e.target.matches("input, textarea, select")) nav.style.display = "none";
   });
+  document.addEventListener("focusout", () => { nav.style.display = ""; });
 })();
 /* ---------- 底部分類導航 ---------- */
 const TABMAP = {

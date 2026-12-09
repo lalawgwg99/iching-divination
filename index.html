@@ -218,7 +218,7 @@ textarea::placeholder{font-size:.88rem; color:#a09a89; line-height:30px;}
   align-items:center; justify-content:center; border-radius:50%; border:1px solid var(--line);
   font-family:"Noto Serif TC",serif;}
 #tabbar .tl{font-size:.72rem; letter-spacing:.18em; text-indent:.18em;}
-#tabbar{transition:transform .25s ease;}
+#tabbar{-webkit-backface-visibility:hidden; backface-visibility:hidden;}
 #tabbar button.on{color:var(--brand);}
 #tabbar button.on .ti{background:var(--brand); border-color:var(--brand); color:#fff;}
 /* 求籤 */
@@ -508,9 +508,10 @@ header.top{position:relative;}
 .dc-opt label{display:block; font-size:.85rem; color:var(--ink2); margin-bottom:4px; letter-spacing:.1em;}
 .dc-opt input{width:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); border-radius:8px;
   font-size:.95rem; font-family:inherit; background:#fffdf8; color:var(--ink); min-height:48px;}
-.dc-row{display:flex; gap:10px; margin:10px 0; flex-wrap:wrap;}
-.dc-dl{flex:1; min-width:140px; font-size:.85rem; color:var(--ink2);}
-.dc-dl input,.dc-dl select{display:block; width:100%; box-sizing:border-box; margin-top:4px; padding:10px;
+.dc-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; margin:10px 0;}
+.dc-dl{min-width:0; font-size:.85rem; color:var(--ink2);}
+.dc-dl input,.dc-dl select{display:block; width:100%; min-width:0; box-sizing:border-box; margin-top:4px; padding:10px; height:46px;
+  -webkit-appearance:none; appearance:none;}
   border:1px solid var(--line); border-radius:8px; font-size:.95rem; font-family:inherit; background:#fffdf8; color:var(--ink); min-height:48px;}
 .dc-cols{display:flex; gap:14px; margin-top:14px;}
 .dc-col{flex:1; min-width:0;}
@@ -787,7 +788,7 @@ header.top{position:relative;}
 </nav>
 <script src="qixiang.js?v=20261010a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="app.js?v=20261208b"></script>
+<script src="app.js?v=20261209c"></script>
 
 </body>
 </html>
