@@ -106,8 +106,8 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <div class="wrap">
 {body}
 <footer>
-<div>易問為決策參考工具，卦象解讀僅供思考角度之用，非專業建議。</div>
-<div><a href="/">回易問首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027.html">2027 流年運勢</a></div>
+<div>易問 YIWEN64・易經六十四卦，問事、觀變、看人生。卦象解讀僅供思考角度之用，非專業建議。</div>
+<div><a href="/">回易問 YIWEN64 首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027.html">2027 流年運勢</a></div>
 </footer>
 </div>
 </body>
@@ -149,7 +149,7 @@ def gua_page(g):
     hu = gua_by_bits(bits[1:4] + bits[2:5])
     prev_g = GUA[g["n"] - 2] if g["n"] > 1 else GUA[63]
     next_g = GUA[g["n"]] if g["n"] < 64 else GUA[0]
-    title = f"{name}卦｜易經第{g['n']}卦 卦辭・爻辭・白話解讀 - 易問"
+    title = f"{name}卦｜易問 YIWEN64 六十四卦・易經第{g['n']}卦 卦辭與白話"
     desc = f"易經第{g['n']}卦{name}卦：卦辭「{g['guaci']}」白話：{bh['baihua']}含彖傳、象傳、六爻爻辭與逐爻白話，可用{name}卦問事。"
     yao_html = ""
     for i, y in enumerate(g["yao"]):
@@ -201,7 +201,7 @@ def gua_page(g):
 </main>
 """
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "易問", "item": "https://yiwen.taicalc.com/"},
+        {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen.taicalc.com/"},
         {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"},
         {"@type": "ListItem", "position": 3, "name": f"{name}卦", "item": f"https://yiwen.taicalc.com{url(g)}"}]}
     return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen.taicalc.com/img/gua/{g['n']:02d}.webp")
@@ -212,9 +212,9 @@ def hub_page():
         groups.setdefault(g["upper_trigram"], []).append(g)
     body = """
 <header class="top">
-<a class="back" href="/">← 回易問首頁</a>
+<a class="back" href="/">← 回易問 YIWEN64 首頁</a>
 <h1>六十四卦總覽</h1>
-<p class="hint">《周易》六十四卦，每卦含卦辭、彖傳、象傳、六爻爻辭與本站白話。點任一卦看全文，或用該卦問事。</p>
+<p class="hint">易問 YIWEN64 的 64，就是這六十四卦——八卦相重，六十四種人生處境。《周易》每卦含卦辭、彖傳、象傳、六爻爻辭與本站白話。點任一卦看全文，或用該卦問事。</p>
 </header>
 <main>
 """
@@ -224,10 +224,10 @@ def hub_page():
             body += f'<div class="row"><img class="hub-thumb" src="/img/gua/{g["n"]:02d}.webp" alt="{e(g["name"])}卦意象圖" loading="lazy"><b><a href="{url(g)}">第{g["n"]}卦・{e(g["name"])} {e(SYM[g["name"]])}</a></b><span>{e(BAIHUA[g["name"]]["baihua"])}</span></div>\n'
     body += "</main>"
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "易問", "item": "https://yiwen.taicalc.com/"},
+        {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen.taicalc.com/"},
         {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"}]}
-    return page_shell("六十四卦總覽｜易經卦辭・爻辭・白話 - 易問",
-                      "《周易》六十四卦總覽：每卦卦辭、彖傳、象傳、六爻爻辭與白話解讀，依上卦八組排列，可點卦看全文或用該卦問事。",
+    return page_shell("六十四卦總覽｜易問 YIWEN64・易經卦辭爻辭白話",
+                      "易問 YIWEN64 六十四卦總覽：《周易》每卦卦辭、彖傳、象傳、六爻爻辭與白話解讀，依上卦八組排列，可點卦看全文或用該卦問事。",
                       "/gua/", body, jsonld)
 
 def page_2027():
@@ -254,13 +254,13 @@ def page_2027():
     ])
     body = f"""
 <header class="top">
-<a class="back" href="/">← 回易問首頁</a>
+<a class="back" href="/">← 回易問 YIWEN64 首頁</a>
 <h1>2027 流年運勢</h1>
 <p class="hint">2027 丁未年・易經流年卦與逐月運勢</p>
 </header>
 <main>
 <h2>2027 年怎麼看</h2>
-<p>流年運勢不是一句吉凶定論，而是看一整年的節奏：哪幾個月順風推進、哪幾個月逆風守成。易問的看法分三層：先以你的生日起<strong>命卦</strong>（性格底色），再推 2027 的<strong>流年卦</strong>（全年主題與變爻走向），最後逐月排出<strong>流月卦</strong>（每月卦象、運勢指標與宜忌）。</p>
+<p>流年運勢不是一句吉凶定論，而是看一整年的節奏：哪幾個月順風推進、哪幾個月逆風守成。易問 YIWEN64 的看法分三層：先以你的生日起<strong>命卦</strong>（性格底色），再推 2027 的<strong>流年卦</strong>（全年主題與變爻走向），最後逐月排出<strong>流月卦</strong>（每月卦象、運勢指標與宜忌）。</p>
 <p>這套起卦是本站的算法：以生日為種子確定性推演，同一生日永遠排出同一組卦，與首頁「人生運勢圖」完全一致——你在運勢圖上看到的 2027 年，就是命書裡寫的那一年。</p>
 <a class="cta" href="/liunian.html">免費看我的 2027 預覽</a>
 <h2>12 個月運勢總覽（通用節奏）</h2>
@@ -273,7 +273,7 @@ def page_2027():
 """
     jsonld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
-    return page_shell("2027 流年運勢｜易經看流年卦與逐月運勢 - 易問",
+    return page_shell("2027 流年運勢｜易問 YIWEN64・易經流年卦與逐月運勢",
                       "2027 丁未年流年運勢：以生日起命卦、流年卦與 12 個月流月卦，逐月看運勢節奏與宜忌。免費預覽你的 2027。",
                       "/2027", body, jsonld)
 
