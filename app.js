@@ -688,6 +688,7 @@ const labels = days.map((x, i) => `<span>${i === 3 ? "今日" : (x.d.getMonth() 
 let h = `<div class="gl-head"><div class="gl-score">${curD.score}</div>
 <div class="gl-meta">流日第${curD.g.n}卦・${curD.g.name}（${curD.g.lower_trigram}下${curD.g.upper_trigram}上）<br>${band.yi}——${band.txt}</div>
 ${turning ? `<span class="gl-turn">轉折日</span>` : ""}</div>
+<img class="gl-img" src="img/gua/${String(curD.g.n).padStart(2, "0")}.webp" alt="${esc(curD.g.name)}卦意象圖" loading="lazy">
 <p style="font-size:.92rem;line-height:1.9;margin:8px 0 0;">${esc(curD.g.guaci)}<br><span style="color:var(--ink2);">${esc(qsOf(curD.g.name) || bhOf(curD.g.name) || "")}</span></p>
 <div class="gl-curve"><svg viewBox="0 0 ${W} ${H}" width="100%" height="84" preserveAspectRatio="none" aria-label="七日指數曲線"><polyline points="${pts}" fill="none" stroke="#1e3a2f" stroke-width="2"/>${dots}</svg><div class="gl-days">${labels}</div></div>
 <div class="gl-layers">${curD.layers.map(l => `<div><b>${l.name}層</b>：${esc(l.txt)}</div>`).join("")}</div>`;
