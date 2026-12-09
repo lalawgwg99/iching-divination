@@ -35,7 +35,7 @@
 </head>
 <body>
 <h1>易問・發碼後台</h1>
-<div class="sub">兌換碼試點 Phase 0 ｜ 密碼明碼只顯示一次，請立即複製傳給客人</div>
+<div class="sub">命書收款與開通 ｜ 開通連結只顯示一次，請立即複製傳給客人</div>
 
 <div class="card">
   <h2>管理密鑰</h2>
@@ -44,7 +44,8 @@
   <div class="msg" id="keyMsg"></div>
 </div>
 
-<div class="card">
+<!-- 命書專用簡化（2026-12-09）：到期提醒與 API 金鑰先隱藏，功能保留、需要時移除 display:none 即可 -->
+<div class="card" style="display:none">
   <h2>到期提醒 <button class="mini" id="expBtn" style="float:right;">重新整理</button></h2>
   <div class="hint">3 天內到期的月訂會員。到期前用 LINE 提醒客人續訂，客人回購就再發一組新密碼。</div>
   <div id="expOut"><div class="sub">載入中…</div></div>
@@ -67,7 +68,7 @@
   <div class="msg" id="payMsg"></div>
 </div>
 
-<div class="card">
+<div class="card" style="display:none">
   <h2>API 金鑰 <button class="mini" id="keyReloadBtn" style="float:right;">重新整理</button></h2>
   <div class="hint">別的網站要串接兌換碼系統時，在這裡產生一組 key 給對方。對方只能做你勾選的事（開通／查詢／扣次數），不能發碼、不能看訂單。key 明碼只顯示一次，弄丟就撤銷重發。</div>
   <div class="row2">
@@ -99,14 +100,10 @@
   </div>
   <label>種類</label>
   <select id="fType">
-    <option value="one_time">單次問事（NT$49／客人用 1 次就失效）</option>
-    <option value="subscription">月訂（NT$149／30 天無限問）</option>
-    <option value="quarter">季訂（90 天無限問，價格自己跟客人談）</option>
-    <option value="liunian2027">2027 流年命書（NT$399／生成 1 份）</option>
-    <option value="halfyear">半年訂（180 天無限問，價格自己跟客人談）</option>
+    <option value="liunian2027" selected>2027 流年命書（NT$399／生成 1 份）</option>
   </select>
   <div class="row2">
-    <div><label>買家姓名（方便到期提醒）</label><input id="fBuyer" placeholder="例如：陳先生" maxlength="40"></div>
+    <div><label>買家姓名（方便查訂單）</label><input id="fBuyer" placeholder="例如：陳先生" maxlength="40"></div>
     <div><label>聯絡方式（LINE ID／電話）</label><input id="fContact" placeholder="例如：0912-345678" maxlength="60"></div>
   </div>
   <label>數量（1–100，一次發多組給團購時用）</label>
