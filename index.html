@@ -543,6 +543,9 @@ header.top{position:relative;}
   border-radius:8px; font-family:inherit; font-size:.9rem; cursor:pointer; color:var(--ink);}
 .dc-item .dc-btns button.on{background:var(--brand); color:#fff; border-color:var(--brand);}
 .dc-xlink{display:block; margin-top:10px; font-size:.95rem;}
+.tc-row{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px;}
+.tc-row a{display:inline-flex; align-items:center; min-height:44px; padding:6px 14px; border:1px solid var(--line); border-radius:999px; color:var(--brand); text-decoration:none; font-size:.92rem; background:#fffdf8;}
+.tc-row a:active{background:var(--brand); color:#fff;}
 #rvModal{position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;}
 #rvModal.open{display:flex;}
 .rv-opts{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
@@ -611,7 +614,14 @@ header.top{position:relative;}
 
 <section class="card plain" id="decisionCard">
   <h2><span class="vol">抉擇</span><span class="t">決策卦陣</span></h2>
-  <div class="hint" style="margin-bottom:10px;">兩個選項各起一卦，攤開對照：卦象、體用生剋、風險與節奏。涉及金錢的抉擇，會附上 TaiCalc 試算連結，先算數字、再看時機。</div>
+  <div class="hint" style="margin-bottom:10px;">兩個選項各起一卦，攤開對照：卦象、體用生剋、風險與節奏。涉及金錢的抉擇，先算數字、再看時機——數字面交給姊妹站 TaiCalc：</div>
+  <div class="tc-row" aria-label="TaiCalc 試算連結">
+    <a href="https://taicalc.com/tools/mortgage-calculator" target="_blank" rel="noopener">房貸試算</a>
+    <a href="https://taicalc.com/tools/personal-loan-calculator" target="_blank" rel="noopener">信貸試算</a>
+    <a href="https://taicalc.com/tools/car-loan-calculator" target="_blank" rel="noopener">車貸試算</a>
+    <a href="https://taicalc.com/tools/retirement-combined-calculator" target="_blank" rel="noopener">退休金試算</a>
+    <a href="https://taicalc.com/tools/rent-subsidy-calculator" target="_blank" rel="noopener">租屋補助</a>
+  </div>
   <textarea id="dcQ" placeholder="你要抉擇的事是什麼？例如：要不要買這間房？" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#fffdf8;color:var(--ink);min-height:52px;"></textarea>
   <div class="dc-opts">
     <div class="dc-opt"><label for="dcA">選項 A</label><input id="dcA" placeholder="例如：買下這間房"></div>
@@ -777,6 +787,7 @@ header.top{position:relative;}
   <h2><span class="vol">卷六</span><span class="t">2027 流年命書</span></h2>
   <div class="hint">以你的生日起命卦與 2027 流年卦，逐月看一整年的節奏：四面向運勢、12 個月解讀與宜忌、關鍵月份行動計劃。免費預覽，NT$399 解鎖完整命書。</div>
   <p style="margin-top:12px;"><a class="btn" href="/liunian.html" style="display:inline-block;text-decoration:none;">看我的 2027 預覽</a></p>
+  <p class="hint" style="margin-top:10px;">退休的數字面先算清楚：<a href="https://taicalc.com/tools/retirement-combined-calculator" target="_blank" rel="noopener">TaiCalc 退休金試算 →</a></p>
 </section>
 
 <section class="card plain" id="faqCard">

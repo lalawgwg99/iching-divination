@@ -819,13 +819,13 @@ if (radar) {
     `<div class="rv-radar"><b>卦象複現</b>　${radar.daysAgo} 天前你問「${esc(radar.q.slice(0, 40))}」${radar.ben === ben.name ? "也" : ""}得${esc(radar.ben)}卦${radar.outcome ? `，後來你回報：${esc(radar.outcome)}${radar.note ? `（「${esc(radar.note)}」）` : ""}` : ""}。這次的解卦已把那次的經驗放進來對照。</div>`);
 }
 showAggLine(ben.name, curTopic);
-/* 投資理財類問題 → 導流 TaiCalc 看數字 */
+/* 雙向導流：解卦結果一律附 TaiCalc 試算連結（關鍵字命中給對應工具，否則給通用入口） */
 try {
-  const MKW = ["投資","理財","股票","基金","買房","房貸","貸款","退休","保險","存錢","加薪","創業","開店","副業","借錢","債務","報酬","etf","ETF"];
-  if (MKW.some(k => (cur.question||"").includes(k))) {
-    $("aiOut").insertAdjacentHTML("beforeend",
-      `<a class="xlink" href="https://taicalc.com" target="_blank" rel="noopener">想看數字，上 TaiCalc 試算 →</a>`);
-  }
+  const tcHit = (typeof DC_TAICALC !== "undefined") ? DC_TAICALC.find(t => t.kw.some(k => (cur.question || "").includes(k))) : null;
+  const tcHref = tcHit ? tcHit.url : "https://taicalc.com";
+  const tcName = tcHit ? `TaiCalc ${tcHit.name}` : "TaiCalc 試算";
+  $("aiOut").insertAdjacentHTML("beforeend",
+    `<a class="xlink" href="${tcHref}" target="_blank" rel="noopener">卦看時機，數字看 TaiCalc：${tcName} →</a>`);
 } catch {}
 clearInterval(aiTimer);
 $("shareBtn").disabled = false;
@@ -2178,6 +2178,11 @@ renderDcList();
 $("dcGo").addEventListener("click", dcGo);
 (function handleReviewLink() {
   const q = new URLSearchParams(location.search);
+  const tabParam = q.get("tab");
+  if (tabParam && TABMAP[tabParam]) {
+    switchTab(tabParam);
+    if (q.get("goto") === "decision") setTimeout(() => document.getElementById("decisionCard")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+  }
   const rid = q.get("review");
   if (rid) {
     switchTab("daily");
