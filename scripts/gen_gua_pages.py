@@ -138,8 +138,18 @@ def situations(g):
         ("抉擇", f"抉擇時看{g['name']}卦，先問自己：我現在的處境比較像卦裡的哪一爻？{core}——對上爻位，答案通常就清楚了。"),
     ]
 
+TRI_XIANG = {"乾":"天","坤":"地","震":"雷","巽":"風","坎":"水","離":"火","艮":"山","兌":"澤"}
+DISP_NAME = {"无妄":"無妄","恒":"恆"}
+
+def full_name(g):
+    up, lo, name = g["upper_trigram"], g["lower_trigram"], DISP_NAME.get(g["name"], g["name"])
+    if up == lo:
+        return f"{up}為{TRI_XIANG[up]}"
+    return f"{TRI_XIANG[up]}{TRI_XIANG[lo]}{name}"
+
 def gua_page(g):
     name = g["name"]
+    dname = DISP_NAME.get(name, name)
     bh = BAIHUA[name]
     tx = TX.get(name, {})
     yb = YB.get(name, {})
@@ -149,8 +159,8 @@ def gua_page(g):
     hu = gua_by_bits(bits[1:4] + bits[2:5])
     prev_g = GUA[g["n"] - 2] if g["n"] > 1 else GUA[63]
     next_g = GUA[g["n"]] if g["n"] < 64 else GUA[0]
-    title = f"{name}卦｜易問 YIWEN64 六十四卦・易經第{g['n']}卦 卦辭與白話"
-    desc = f"易經第{g['n']}卦{name}卦：卦辭「{g['guaci']}」白話：{bh['baihua']}含彖傳、象傳、六爻爻辭與逐爻白話，可用{name}卦問事。"
+    title = f"第{g['n']}卦 {full_name(g)}（{dname}卦）：卦辭爻辭白話、事業感情與變爻解析｜易問 YIWEN64"
+    desc = f"易經第{g['n']}卦{full_name(g)}（{dname}卦）：卦辭「{g['guaci']}」白話：{bh['baihua']}含彖傳、象傳、六爻爻辭與逐爻白話，以及事業、感情情境與變爻解析，可用{dname}卦問事。"
     yao_html = ""
     for i, y in enumerate(g["yao"]):
         xx = tx.get("xiaoxiang", [])
@@ -280,7 +290,7 @@ def page_2027():
 def main():
     import os
     os.makedirs("gua", exist_ok=True)
-    urls = ["https://yiwen.taicalc.com/", "https://yiwen.taicalc.com/liunian", "https://yiwen.taicalc.com/2027", "https://yiwen.taicalc.com/gua/"]
+    urls = ["https://yiwen.taicalc.com/", "https://yiwen.taicalc.com/liunian", "https://yiwen.taicalc.com/sample", "https://yiwen.taicalc.com/2027", "https://yiwen.taicalc.com/gua/"]
     for g in GUA:
         p = f"gua/{slug(g)}.html"
         open(p, "w").write(gua_page(g))

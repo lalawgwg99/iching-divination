@@ -1371,10 +1371,10 @@ initPush();
 })();
 /* ---------- 底部分類導航 ---------- */
 const TABMAP = {
-  ask: ["gualiCard", "askCard", "lifeTeaser", "guaCard", "aiCard", "theoryCard", "brand64Card", "faqCard"],
+  ask: ["askCard", "decisionCard", "guaCard", "aiCard", "brand64Card", "theoryCard", "lifeTeaser", "faqCard"],
   qian: ["qianCard", "faqCard"],
   daily: ["dailyCardSec", "gualiCard", "reviewCard", "qijuCard", "faqCard"],
-  fate: ["lifeCard", "decisionCard", "liunianCard", "faqCard"],
+  fate: ["lifeCard", "liunianCard", "faqCard"],
   hist: ["histCard", "reviewCard", "faqCard"],
 };
 let curTab = "ask";
@@ -2180,6 +2180,7 @@ $("dcGo").addEventListener("click", dcGo);
   const q = new URLSearchParams(location.search);
   const rid = q.get("review");
   if (rid) {
+    switchTab("daily");
     renderReviewCard(rid);
     const c = $("reviewCard");
     if (c && c.style.display !== "none") setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
@@ -2193,6 +2194,7 @@ $("dcGo").addEventListener("click", dcGo);
     history.replaceState(null, "", location.pathname);
   }
   if (q.get("guali")) {
+    switchTab("daily");
     const c = $("gualiCard");
     if (c) setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
     history.replaceState(null, "", location.pathname);

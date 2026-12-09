@@ -97,6 +97,8 @@ function renderCredState() {
 function applyTrialUI() {
   if (!TRIAL) return;
   const banner = $("trialBanner"); if (banner) banner.style.display = "";
+  const ts = $("trustSale"); if (ts) ts.style.display = "none";
+  const tt = $("trustTrial"); if (tt) tt.style.display = "";
   const of = $("orderForm"); if (of) of.style.display = "none";
   const rl = document.querySelector('label[for="redeemInput"]'); if (rl) rl.style.display = "none";
   const ri = $("redeemInput"); if (ri) ri.style.display = "none";
