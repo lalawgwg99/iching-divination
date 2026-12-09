@@ -533,6 +533,8 @@ function renderGuaHead() {
 const { ben, yaos } = cur;
 $("gSym").innerHTML = guaLinesHTML(ben.name, yaos.map((y, i) => y.moving ? i : -1).filter(i => i >= 0));
 $("gName").textContent = "第" + ben.n + "卦・" + ben.name;
+const gImg = $("gImg");
+if (gImg) { gImg.src = "img/gua/" + String(ben.n).padStart(2, "0") + ".webp"; gImg.alt = ben.name + "卦意象圖"; gImg.style.display = "block"; }
 $("gTri").textContent = ben.lower_trigram + "下" + ben.upper_trigram + "上";
 $("gGuaci").textContent = "";
 $("gBaihua").textContent = "";

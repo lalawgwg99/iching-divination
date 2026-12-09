@@ -55,6 +55,10 @@ return { seed, age: ag, ming, yearGua, zhiGua, movingIdx, yearScore, months, dom
 const byName = n => GUA.find(g => g.name === n);
 const bhOf = n => (BH[n] && BH[n].baihua) || "";
 const qsOf = n => (BH[n] && BH[n].qishi) || "";
+function guaImgHTML(n, name, small) {
+  if (!n) return "";
+  return `<img class="gua-img${small ? " small" : ""}" src="img/gua/${String(n).padStart(2, "0")}.webp" alt="${esc(name)}卦意象圖" loading="lazy">`;
+}
 function guaLinesHTML(name) {
   const bits = lnBits(name); let h = '<div class="gua-lines" aria-hidden="true">';
   for (let p = 0; p < 6; p++) h += `<i class="${bits[5 - p] ? "yang" : "yin"}"></i>`;
@@ -135,7 +139,7 @@ function renderPreview() {
   $("previewBox").innerHTML = `
     <h3 class="pv-h">你的免費預覽</h3>
     <div class="pv-grid">
-      <div><div class="pv-label">命卦</div>${guaLinesHTML(C.ming.name)}<div class="pv-name">第${C.ming.n}卦・${C.ming.name}</div><p>${esc(C.ming.guaci)}<br>${esc(bhOf(C.ming.name))}</p></div>
+      <div><div class="pv-label">命卦</div>${guaLinesHTML(C.ming.name)}<div class="pv-name">第${C.ming.n}卦・${C.ming.name}</div>${guaImgHTML(C.ming.n, C.ming.name, true)}<p>${esc(C.ming.guaci)}<br>${esc(bhOf(C.ming.name))}</p></div>
       <div><div class="pv-label">2027 流年卦</div>${guaLinesHTML(C.yearGua.name)}<div class="pv-name">第${C.yearGua.n}卦・${C.yearGua.name}</div><p>${esc(C.yearGua.guaci)}<br>${esc(bhOf(C.yearGua.name))}</p></div>
     </div>
     <div class="pv-score"><span class="pv-score-n">${C.yearScore}</span><span>2027 全年運勢指標（本站指標，滿分 100）<br>${scoreHint(C.yearScore)}</span></div>
@@ -269,8 +273,8 @@ function renderReport(c, id) {
     <div class="report-head"><div class="pv-label">易問・2027 流年易經命書</div>
     <h3>${c.title_name ? esc(c.title_name) + "的" : ""}2027 流年命書</h3>
     <p class="hint">2027 年 ${c.age} 歲・命卦第${c.ming.n}卦 ${c.ming.name}・流年卦第${c.year_gua.n}卦 ${c.year_gua.name}・全年運勢指標 ${c.year_gua.score}</p></div>
-    <h4>一、命卦人物</h4>${guaLinesHTML(c.ming.name)}<p class="rm-gua">${esc(c.ming.guaci)}</p><p>${esc(c.ming.text)}</p>
-    <h4>二、2027 總論</h4>${guaLinesHTML(c.year_gua.name)}<p class="rm-gua">${esc(c.year_gua.guaci)}</p>${mv}<p>${esc(c.year_gua.text)}</p>
+    <h4>一、命卦人物</h4>${guaLinesHTML(c.ming.name)}<p class="rm-gua">${esc(c.ming.guaci)}</p>${guaImgHTML(c.ming.n, c.ming.name)}<p>${esc(c.ming.text)}</p>
+    <h4>二、2027 總論</h4>${guaLinesHTML(c.year_gua.name)}<p class="rm-gua">${esc(c.year_gua.guaci)}</p>${mv}${guaImgHTML(c.year_gua.n, c.year_gua.name)}<p>${esc(c.year_gua.text)}</p>
     <h4>三、四面向</h4>${domRows}
     <h4>四、逐月詳解</h4>${mRows}
     <h4>五、關鍵月份行動計劃</h4>${acts}

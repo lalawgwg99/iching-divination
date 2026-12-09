@@ -66,6 +66,10 @@ p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
 .gua-sym{font-size:64px;line-height:1;color:var(--brand)}
 .gua-lines{color:var(--ink);display:block;margin:8px 0}
+.gua-img{width:100%;height:auto;display:block;margin:18px 0 6px}
+.hub-thumb{width:76px;height:57px;object-fit:cover;display:block;flex:none}
+.row{align-items:center}
+.row span{flex:1}
 .jingwen{font-size:1.02rem}
 .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row b{white-space:nowrap}
@@ -80,7 +84,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 @media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
 """
 
-def page_shell(title, desc, canonical, body, jsonld=None):
+def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwen.taicalc.com/og-image.png"):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -94,7 +98,7 @@ def page_shell(title, desc, canonical, body, jsonld=None):
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://yiwen.taicalc.com{canonical}">
-<meta property="og:image" content="https://yiwen.taicalc.com/og-image.png">
+<meta property="og:image" content="{og_image}">
 {ld}
 <style>{CSS}</style>
 </head>
@@ -167,6 +171,7 @@ def gua_page(g):
 <h1>第{g['n']}卦・{e(name)}卦</h1>
 <p class="hint">{e(g['upper_trigram'])}{TRI_SYM[g['upper_trigram']]}上・{e(g['lower_trigram'])}{TRI_SYM[g['lower_trigram']]}下</p>
 {lines_svg(bits)}
+<img class="gua-img" src="/img/gua/{g['n']:02d}.webp" alt="{e(name)}卦意象圖" loading="lazy">
 </header>
 <main data-gua-n="{g['n']}" data-bits="{''.join(map(str,bits))}">
 <h2>卦辭</h2>
@@ -199,7 +204,7 @@ def gua_page(g):
         {"@type": "ListItem", "position": 1, "name": "易問", "item": "https://yiwen.taicalc.com/"},
         {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"},
         {"@type": "ListItem", "position": 3, "name": f"{name}卦", "item": f"https://yiwen.taicalc.com{url(g)}"}]}
-    return page_shell(title, desc, url(g), body, jsonld)
+    return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen.taicalc.com/img/gua/{g['n']:02d}.webp")
 
 def hub_page():
     groups = {}
@@ -216,7 +221,7 @@ def hub_page():
     for tri in ["乾", "兌", "離", "震", "巽", "坎", "艮", "坤"]:
         body += f"<h2>上卦・{tri} {TRI_SYM[tri]}</h2>\n"
         for g in groups[tri]:
-            body += f'<div class="row"><b><a href="{url(g)}">第{g["n"]}卦・{e(g["name"])} {e(SYM[g["name"]])}</a></b><span>{e(BAIHUA[g["name"]]["baihua"])}</span></div>\n'
+            body += f'<div class="row"><img class="hub-thumb" src="/img/gua/{g["n"]:02d}.webp" alt="{e(g["name"])}卦意象圖" loading="lazy"><b><a href="{url(g)}">第{g["n"]}卦・{e(g["name"])} {e(SYM[g["name"]])}</a></b><span>{e(BAIHUA[g["name"]]["baihua"])}</span></div>\n'
     body += "</main>"
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "易問", "item": "https://yiwen.taicalc.com/"},
