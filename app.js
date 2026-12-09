@@ -932,7 +932,8 @@ function renderReviewCard(focusId) {
   const now = Date.now();
   const h = getHist();
   const pending = h.map((x, i) => ({ x, i, stage: rvStageOf(x, now) })).filter(p => p.stage);
-  if (!pending.length) { card.style.display = "none"; return; }
+  if (!pending.length) { card.dataset.shown = "0"; card.style.display = "none"; return; }
+  card.dataset.shown = "1";
   let pick = pending[0];
   if (focusId) { const f = pending.find(p => p.x.id === focusId); if (f) pick = f; }
   _rvCardIdx = pick.i; _rvCardStage = pick.stage;
@@ -940,7 +941,7 @@ function renderReviewCard(focusId) {
   const days = Math.floor((now - x.at) / 86400000);
   const stageQ = pick.stage === 7 ? "事情動起來了嗎？" : "結果和當初的判斷差多少？";
   const actionRow = x.action ? `<label class="rv-check"><input type="checkbox" id="rvActionDone" ${x.actionDone ? "checked" : ""}>微行動「${esc(x.action)}」我做了</label>` : "";
-  card.style.display = "";
+  card.style.display = (typeof curTab === "undefined" || curTab === "daily" || curTab === "hist") ? "" : "none";
   box.innerHTML = `
     <div class="rv-card-q">「${esc((x.q || "").slice(0, 60))}」</div>
     <div class="rv-card-meta">${days} 天前・第${x.benN || ""}卦 ${esc(x.ben)}${x.zhi && x.zhi !== x.ben ? " → " + esc(x.zhi) : ""}${x.topic ? "・" + esc(x.topic) : ""}</div>
@@ -1013,7 +1014,7 @@ el.innerHTML = `<div class="rv-stat">☁️ 雲端同步中・累計占卦 ${s.t
 let histExpanded = false;
 function renderHist() {
 const h = getHist();
-if (!h.length) { $("histList").innerHTML = ""; $("histCard").style.display = "none"; return; }
+if (!h.length) { $("histList").innerHTML = '<div class="hint">還沒有占問記錄。到「問事」起一卦，這裡就會留下你的卦史，之後回訪驗卦也從這裡看。</div>'; $("histCard").dataset.shown = "1"; if (typeof curTab === "undefined" || curTab === "hist") $("histCard").style.display = ""; return; }
 $("histCard").dataset.shown = "1";
 if (typeof curTab === "undefined" || curTab === "hist") $("histCard").style.display = "";
 const now = Date.now();
@@ -1370,11 +1371,11 @@ initPush();
 })();
 /* ---------- 底部分類導航 ---------- */
 const TABMAP = {
-  ask: ["askCard", "lifeTeaser", "guaCard", "aiCard", "theoryCard"],
-  qian: ["qianCard"],
-  daily: ["dailyCardSec", "qijuCard"],
-  fate: ["lifeCard"],
-  hist: ["histCard"],
+  ask: ["gualiCard", "askCard", "lifeTeaser", "guaCard", "aiCard", "theoryCard", "faqCard"],
+  qian: ["qianCard", "faqCard"],
+  daily: ["dailyCardSec", "gualiCard", "reviewCard", "qijuCard", "faqCard"],
+  fate: ["lifeCard", "decisionCard", "liunianCard", "faqCard"],
+  hist: ["histCard", "reviewCard", "faqCard"],
 };
 let curTab = "ask";
 function switchTab(name) {
@@ -1383,8 +1384,8 @@ function switchTab(name) {
   allIds.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
   (TABMAP[name] || []).forEach(id => {
     const el = document.getElementById(id); if (!el) return;
-    // 卦卡/AI卡/記錄卡：只在曾經顯示過時才顯示
-    if ((id === "guaCard" || id === "aiCard" || id === "histCard") && el.dataset.shown !== "1") return;
+    // 卦卡/AI卡/回訪卡：只在曾經顯示過時才顯示（記錄卡永遠顯示，空狀態由 renderHist 處理）
+    if ((id === "guaCard" || id === "aiCard" || id === "reviewCard") && el.dataset.shown !== "1") return;
     el.style.display = "";
   });
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
@@ -2165,9 +2166,10 @@ async function dcChoose(id, choice) {
   toast("已記下你的決定，7 天後回訪結果");
 }
 function gotoReviewCard() {
+  switchTab("daily");
   renderReviewCard();
   const c = $("reviewCard");
-  if (c && c.style.display !== "none") c.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (c && c.style.display !== "none") setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
 }
 loadMe();
 load();
