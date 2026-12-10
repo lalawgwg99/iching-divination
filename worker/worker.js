@@ -757,13 +757,25 @@ export default {
     // 新手機：輸入移轉碼 → 舊憑證作廢 → 發新憑證繼承剩餘權益
     if (path === "/api/transfer/claim" && req.method === "POST") {
       try {
+        const iph = await ipHash(req);
+        const now = Math.floor(Date.now() / 1000);
+        const att = await env.DB.prepare(
+          "SELECT COUNT(*) c FROM redemption_events WHERE ip_hash = ? AND created_at > ? AND event_type = 'transfer_attempt'")
+          .bind(iph, now - 600).first();
+        if (att && att.c >= 30) return json(req, { error: "too_many" }, 429);
+        const logTfFail = async (reason) => {
+          try {
+            await env.DB.prepare(
+              "INSERT INTO redemption_events(code_id, event_type, result, ip_hash, created_at) VALUES(NULL, 'transfer_attempt', ?, ?, ?)")
+              .bind(reason, iph, now).run();
+          } catch {}
+        };
         const b = await req.json();
         const input = String(b.transfer_code || "").replace(/\D/g, "").slice(0, 6);
-        const now = Math.floor(Date.now() / 1000);
-        if (input.length !== 6) return json(req, { error: "bad_code" }, 400);
+        if (input.length !== 6) { await logTfFail("bad_code"); return json(req, { error: "bad_code" }, 400); }
         const h = await sha256hex("transfer|" + input);
         const tc = await env.DB.prepare("SELECT * FROM transfer_codes WHERE code_hash = ?").bind(h).first();
-        if (!tc || tc.used || tc.expires_at < now) return json(req, { error: "invalid_or_expired" }, 400);
+        if (!tc || tc.used || tc.expires_at < now) { await logTfFail("invalid"); return json(req, { error: "invalid_or_expired" }, 400); }
         const cred = await env.DB.prepare("SELECT * FROM credentials WHERE id = ?").bind(tc.credential_id).first();
         if (!cred || cred.revoked) return json(req, { error: "invalid_or_expired" }, 400);
         if (cred.type === "subscription" && cred.expires_at && cred.expires_at < now)
@@ -984,17 +996,23 @@ const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'liunian_trial'
 return !r || r.v !== "0";
 } catch (e) { return true; }
 }
-/* 試用限流鍵：IPv6 以 /64 為單位（同一戶的隱私位址輪替不重置額度），IPv4 用完整位址 */
+/* 試用限流鍵：IPv6 完整展開 :: 後取 /64（同一戶隱私位址輪替不重置額度），IPv4 用完整位址 */
+function normalizeIpv6Prefix64(ip) {
+const clean = ip.split("%")[0].toLowerCase();
+const [leftRaw, rightRaw] = clean.split("::");
+const left = leftRaw ? leftRaw.split(":").filter(Boolean) : [];
+const right = rightRaw ? rightRaw.split(":").filter(Boolean) : [];
+const missing = Math.max(0, 8 - left.length - right.length);
+const full = (clean.includes("::")
+? [...left, ...Array(missing).fill("0"), ...right]
+: left).slice(0, 8);
+while (full.length < 4) full.push("0");
+return full.slice(0, 4).map(h => parseInt(h || "0", 16).toString(16)).join(":") + "::/64";
+}
 async function trialIpKey(req) {
 const fwd = req.headers.get("X-Forwarded-For") || "";
 let ip = (req.headers.get("CF-Connecting-IP") || fwd.split(",")[0].trim() || "unknown").toLowerCase();
-if (ip.includes(":")) {
-const parts = ip.split(":");
-const head = [];
-for (const p of parts) { if (head.length >= 4) break; head.push(p === "" ? "0" : p); }
-while (head.length < 4) head.push("0");
-ip = head.join(":") + "::/64";
-}
+if (ip.includes(":")) ip = normalizeIpv6Prefix64(ip);
 return (await sha256hex("yiwen-trial|" + ip)).slice(0, 32);
 }
 async function lnStat(env, col) {
@@ -1078,27 +1096,22 @@ return json(req, { ok: true, report_id: id, content: JSON.parse(r.content_json)}
 } catch (e) { return json(req, { error: "report_failed"}, 500);}
 }
 if (path === "/api/liunian/generate" && req.method === "POST") {
+let trialReserved = false, trialDay = "", trialKey = "";
+const rollbackTrial = async () => {
+if (!trialReserved) return;
+trialReserved = false;
+try {
+await env.DB.batch([
+env.DB.prepare("UPDATE liunian_trial_ip SET n = MAX(0, n - 1) WHERE day = ? AND ip = ?").bind(trialDay, trialKey),
+env.DB.prepare("UPDATE liunian_stats SET trial_generates = MAX(0, COALESCE(trial_generates, 0) - 1) WHERE day = ?").bind(trialDay),
+]);
+} catch {}
+};
 try {
 await lnEnsureTables(env);
 const cred = await getCred(env, req);
 const paid = !!(cred && cred.type === "liunian2027");
 let trialMode = false;
-if (paid) {
-const exist = await env.DB.prepare(
-"SELECT r.id, r.content_json FROM liunian_reports r JOIN credentials c ON c.id = r.cred_id WHERE c.code_id =? ORDER BY r.created_at ASC LIMIT 1")
-.bind(cred.code_id).first();
-if (exist) return json(req, { ok: true, report_id: exist.id, content: JSON.parse(exist.content_json), reused: true});
-if (!cred.uses_left || cred.uses_left <= 0) return json(req, { error: "quota_exhausted"}, 402);
-} else {
-if (!(await lnTrialOn(env))) return json(req, { error: "need_liunian_cred"}, 402);
-trialMode = true;
-// 全站每日試用上限（防 IP 輪替濫用、控 AI 成本）
-const tstat = await env.DB.prepare("SELECT trial_generates FROM liunian_stats WHERE day =?").bind(twDay()).first();
-if (tstat && (tstat.trial_generates || 0) >= 200) return json(req, { error: "trial_global_limit", message: "今天的免費試用名額已滿，明天再來，或等正式開賣後購買。"}, 429);
-const tiph = await trialIpKey(req);
-const trow = await env.DB.prepare("SELECT n FROM liunian_trial_ip WHERE day =? AND ip =?").bind(twDay(), tiph).first();
-if (trow && trow.n >= 3) return json(req, { error: "trial_limit", message: "今天的免費試用次數已用完（每人每天 3 份），明天再來，或等正式開賣後購買。"}, 429);
-}
 const b = await req.json();
 const y = parseInt(b.y), m = parseInt(b.m), d = parseInt(b.d);
 const focus = LN_FOCUS[b.focus]? b.focus: "all";
@@ -1112,11 +1125,40 @@ const chk = (o, g) => o && o.n === g.n && o.name === g.name;
 if (!chk(T.ming, C.ming) ||!chk(T.year, C.yearGua) ||!chk(T.zhi, C.zhiGua)) return json(req, { error: "gua_mismatch"}, 400);
 const tMonths = Array.isArray(T.months)? T.months: [];
 if (tMonths.length!== 12 || tMonths.some((t, i) =>!chk(t, C.months[i].g))) return json(req, { error: "gua_mismatch"}, 400);
+const iph = await ipHash(req);
+if (!(await aiGuard(env, iph))) return json(req, { error: "busy"}, 429);
+if (paid) {
+const exist = await env.DB.prepare(
+"SELECT r.id, r.content_json FROM liunian_reports r JOIN credentials c ON c.id = r.cred_id WHERE c.code_id =? ORDER BY r.created_at ASC LIMIT 1")
+.bind(cred.code_id).first();
+if (exist) return json(req, { ok: true, report_id: exist.id, content: JSON.parse(exist.content_json), reused: true});
+if (!cred.uses_left || cred.uses_left <= 0) return json(req, { error: "quota_exhausted"}, 402);
+} else {
+if (!(await lnTrialOn(env))) return json(req, { error: "need_liunian_cred"}, 402);
+trialMode = true;
+trialDay = twDay();
+trialKey = await trialIpKey(req);
+// 原子預扣：先佔額度再跑 AI，杜絕併發繞過；失敗時 rollbackTrial() 自動回補
+await env.DB.batch([
+env.DB.prepare("INSERT OR IGNORE INTO liunian_stats(day, trial_generates) VALUES(?, 0)").bind(trialDay),
+env.DB.prepare("INSERT OR IGNORE INTO liunian_trial_ip(day, ip, n) VALUES(?, ?, 0)").bind(trialDay, trialKey),
+]);
+const gRes = await env.DB.prepare(
+"UPDATE liunian_stats SET trial_generates = COALESCE(trial_generates, 0) + 1 WHERE day = ? AND COALESCE(trial_generates, 0) < 200")
+.bind(trialDay).run();
+if (!gRes.meta.changes) return json(req, { error: "trial_global_limit", message: "今天的免費試用名額已滿，明天再來，或等正式開賣後購買。"}, 429);
+const ipRes = await env.DB.prepare(
+"UPDATE liunian_trial_ip SET n = n + 1 WHERE day = ? AND ip = ? AND n < 3")
+.bind(trialDay, trialKey).run();
+if (!ipRes.meta.changes) {
+await env.DB.prepare("UPDATE liunian_stats SET trial_generates = MAX(0, COALESCE(trial_generates, 0) - 1) WHERE day = ?").bind(trialDay).run();
+return json(req, { error: "trial_limit", message: "今天的免費試用次數已用完（同網路每日限 3 份），明天再來，或等正式開賣後購買。"}, 429);
+}
+trialReserved = true;
+}
 const bh = s => String(s || "").slice(0, 200);
 const moving = (Array.isArray(T.moving)? T.moving: []).slice(0, 3)
 .map(x => ({ label: String(x.label || "").slice(0, 6), text: String(x.text || "").slice(0, 120)}));
-const iph = await ipHash(req);
-if (!(await aiGuard(env, iph))) return json(req, { error: "busy"}, 429);
 const SYS_LN = "你是「易問」的命書撰寫者，精通《周易》。你為讀者撰寫 2027 流年易經命書，用台灣繁體中文、白話但典雅的語氣。鐵律：只輸出 JSON；只能引用本次 user 訊息中以「」標示的經文原文（卦辭／爻辭／白話），引用必須一字不差，絕不杜撰經文或把 A 卦爻辭安到 B 卦；不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議，語氣是參謀不是神明；分數是本站運勢指標，解讀時以「節奏與提醒」看待，不宣稱命定；全文繁體中文（台灣用法），嚴禁簡體字。";
 const jw = (g, t) => `第${g.n}卦 ${g.name}，卦辭「${g.guaci}」，白話「${bh(t && t.baihua)}」`;
 const mvTxt = moving.length? moving.map(x => `${x.label}：「${x.text}」`).join("；"): "無變爻";
@@ -1137,8 +1179,10 @@ const part4 = await lnAI(env, SYS_LN,
 `讀者 2027 年關鍵月份（依運勢指標）：高點 ${sorted[0].month} 月（${sorted[0].g.name}卦，${sorted[0].score} 分）、${sorted[1].month} 月（${sorted[1].g.name}卦，${sorted[1].score} 分）；低點 ${sorted[11].month} 月（${sorted[11].g.name}卦，${sorted[11].score} 分）。最關心面向：${LN_FOCUS[focus]}。\n請輸出 JSON：{"actions":[{"month":${sorted[0].month},"title":"行動標題 12 字內","text":"100-150 字：這個高點月具體怎麼做"},{"month":${sorted[1].month},"title":"行動標題 12 字內","text":"100-150 字"},{"month":${sorted[11].month},"title":"行動標題 12 字內","text":"100-150 字：低點月如何守、如何調整"}],"closing":"一句年度提醒（30 字內）"}`, 1600);
 const mText = {};
 for (const p of [part2, part3, part3b]) for (const x of (p.months || [])) mText[x.month] = x;
-if (!part1.ming_text ||!part1.year_text || C.months.some(mo =>!mText[mo.month] ||!mText[mo.month].text))
+if (!part1.ming_text ||!part1.year_text || C.months.some(mo =>!mText[mo.month] ||!mText[mo.month].text)) {
+await rollbackTrial();
 return json(req, { error: "ai_incomplete"}, 502);
+}
 // 字數檢核：太短的段落定向重寫一次（只換更長的版本）
 const shortMonths = C.months.filter(mo => String(mText[mo.month].text).length < 70).map(mo => mo.month - 1);
 if (shortMonths.length) {
@@ -1186,17 +1230,15 @@ env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, c
 .bind(reportId, cred.id, bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000)),
 ]);
 } else {
-await env.DB.batch([
-env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, content_json, created_at) VALUES(?,?,?,?,?,?)")
-.bind(reportId, 0, bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000)),
-env.DB.prepare("INSERT INTO liunian_trial_ip(day, ip, n) VALUES(?,?,1) ON CONFLICT(day, ip) DO UPDATE SET n = n + 1").bind(twDay(), await trialIpKey(req)),
-]);
+await env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, content_json, created_at) VALUES(?,?,?,?,?,?)")
+.bind(reportId, 0, bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000)).run();
+trialReserved = false;
 }
 for (let i = 0; i < 4; i++) await aiGuardHit(env, iph);
 await lnStat(env, "generates");
-if (trialMode) await lnStat(env, "trial_generates");
 return json(req, { ok: true, report_id: reportId, content, trial: trialMode});
 } catch (e) {
+await rollbackTrial();
 return json(req, { error: "generate_failed", detail: String(e && e.message || e).slice(0, 200)}, 500);
 }
 }
