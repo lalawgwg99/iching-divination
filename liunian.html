@@ -32,7 +32,7 @@ body{margin:0; background:var(--paper); color:var(--ink);
 .wrap{max-width:680px; margin:0 auto; padding:0 16px 56px;}
 a{color:var(--brand);}
 header.top{padding:40px 0 8px;}
-header.top .back{font-size:.85rem; letter-spacing:.15em; text-decoration:none; color:var(--ink2);}
+header.top .back{display:inline-flex; align-items:center; min-height:44px; font-size:.88rem; letter-spacing:.15em; text-decoration:none; color:var(--ink2);}
 .hero-year{font-size:64px; line-height:1.05; font-weight:700; color:var(--brand); letter-spacing:.06em; margin:18px 0 4px;}
 h1{font-size:28px; margin:0 0 10px; letter-spacing:.12em; color:var(--ink); font-weight:700;}
 .lede{font-size:1rem; color:var(--ink2); margin:0 0 18px;}
@@ -74,6 +74,21 @@ input:focus{outline:2px solid var(--brand); outline-offset:1px;}
 .pv-name{font-size:1.15rem; font-weight:700; letter-spacing:.1em; margin:4px 0;}
 .pv-score{display:flex; align-items:center; gap:16px; margin:14px 0 4px;}
 .pv-score-n{font-size:48px; font-weight:700; color:var(--cinnabar); line-height:1;}
+.pv-hooks{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:16px 0; padding:14px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+.pv-hook-tag{font-size:.78rem; letter-spacing:.16em; color:var(--ink2);}
+.pv-hook-val{font-size:1.05rem; font-weight:700; color:var(--brand); margin:4px 0 2px;}
+.pv-hook-val.low{color:var(--cinnabar);}
+.pv-doms{margin:16px 0 8px;}
+.pv-dom{margin:10px 0;}
+.pv-dom-top{display:flex; justify-content:space-between; align-items:baseline; font-size:.92rem; margin-bottom:4px;}
+.pv-dom-bar{height:7px; background:var(--paper2); border-radius:4px; overflow:hidden;}
+.pv-dom-bar i{display:block; height:100%; background:var(--brand); border-radius:4px;}
+.pv-dom-bar i.low{background:var(--cinnabar);}
+.copy-inline{display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:6px 14px; margin:6px 0 4px; background:var(--paper2); color:var(--brand); border:1px solid var(--line); border-radius:8px; font-size:.88rem; font-family:inherit; cursor:pointer;}
+.copy-inline:active{opacity:.8;}
+.val-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0 6px; padding:12px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); text-align:center;}
+.val-grid b{display:block; font-size:1.05rem; color:var(--brand);}
+.val-grid span{font-size:.8rem; color:var(--ink2);}
 .mrow{padding:12px 0; border-bottom:1px solid var(--line);}
 .mrow-h{display:flex; align-items:baseline; gap:12px; font-size:.98rem;}
 .mrow-h .mgua{color:var(--ink2); font-size:.9rem; flex:1;}
@@ -108,7 +123,8 @@ input:focus{outline:2px solid var(--brand); outline-offset:1px;}
 details{padding:10px 0; border-bottom:1px solid var(--line);}
 summary{cursor:pointer; font-size:.98rem; min-height:44px; display:flex; align-items:center;}
 details p{font-size:.93rem; color:var(--ink2); margin-top:6px;}
-footer{margin-top:40px; text-align:center; color:var(--ink2); font-size:.8rem; line-height:2;}
+footer{margin-top:40px; text-align:center; color:var(--ink2); font-size:.84rem; line-height:2;}
+footer a{display:inline-flex; align-items:center; min-height:44px; padding:0 6px;}
 /* 手機鐵律第1條：命書頁 sticky 分類導覽 */
 #lnToc,#lnPreview,#buySec,#reportSec,#lnFaq{scroll-margin-top:68px;}
 .secnav{position:sticky; top:0; z-index:40; margin:0 -16px; padding:8px 16px; background:var(--paper);
@@ -121,7 +137,7 @@ footer{margin-top:40px; text-align:center; color:var(--ink2); font-size:.8rem; l
 footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left;}
 .seal-sm{display:inline-block; background:var(--cinnabar); color:#fff; padding:2px 8px; border-radius:3px; letter-spacing:.3em; font-size:.8rem;}
 .toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--brand); color:#fff; padding:12px 20px; border-radius:8px; font-size:.95rem; z-index:99; max-width:90vw; text-align:center;}
-@media (max-width:480px){ .pv-grid{grid-template-columns:1fr;} .hero-year{font-size:52px;} }
+@media (max-width:480px){ .pv-grid,.pv-hooks{grid-template-columns:1fr;} .val-grid{grid-template-columns:1fr; text-align:left;} .hero-year{font-size:52px;} }
 @media print{
   body{background:#fff;} header.top, section:not(#reportSec), footer, .report-tools, #genBox, .ln-push, .secnav{display:none !important;}
   .wrap{max-width:none; padding:0;} #reportBox{display:block !important;}
@@ -155,10 +171,10 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
   <div class="toc-row"><span>關鍵月份行動計劃</span><span>高點月怎麼推進、低點月怎麼守</span></div>
   <div class="sample" id="sampleBox">
     <p class="hint">範例節錄（虛構生辰 1990-01-15，非真人命書）：命卦屯・2027 流年萃</p>
-    <p id="sampleText"><strong>命卦人物</strong>——屯卦的人生起步較艱難，需要在草創時期付出更多努力，守成不宜急進。這種性格底色使得他們在面對挑戰時，往往會先謹慎觀察，蓄積能量，待時機成熟才會行動。</p>
-    <p><strong>2027 總論</strong>——在 2027 年，流年卦為萃卦，與命卦屯卦的互動下，今年的運勢將呈現出「聚集精華，人才薈萃」的局面。萃卦的大勢是團結合作，宜聚集優秀的人才和資源，共同推動事業的發展。之卦革卦則提示「變革維新」，意味著今年可能是進行改革和創新的好時機。</p>
-    <p><strong>1 月・大有（運勢指標 68）</strong>——1 月的處境與節奏是大有所獲，豐收之時，宜謙遜分享，防驕奢。這個月的運勢指標是 68 分，屬於較高的運勢，宜謹慎行事，避免驕傲自滿。宜：謙虛。忌：驕奢。</p>
-    <p class="hint">完整命書含四面向、12 個月逐月詳解與關鍵月份行動計劃，範例僅節錄三段。<a href="/sample">看完整命書樣張 →</a>（命卦、總論、四面向全文，逐月完整呈現 2 個月）</p>
+    <p id="sampleText"><strong>命卦人物</strong>——「屯」是草木破土而出前的狀態，所以屯卦底色的人，很少是一上場就光鮮亮麗的類型，反而是「把泥土撥開、替自己打地基」的開荒者。你最核心的優勢不是跑得快，而是耐得住初期的混亂、懂得找對人一起把局面撐起來。</p>
+    <p><strong>2027 總論</strong>——2027 年對屯卦底色的人來說，是一個「從單打獨鬥轉向借力整合」的關鍵年份。萃卦提醒你把時間花在找對合作對象與關鍵決策者；最終走向之卦革卦，代表下半年很有機會迎來一次實質轉型，前提是先拿出讓人信服的成果，再推動改變。</p>
+    <p><strong>1 月・大有（運勢指標 68）</strong>——開年就拿到全年高點之一，過去一年累積的口碑會在這個月浮出檯面。適合主動向主管或合作方提出今年的關鍵提案；同時把功勞分給幫過你的人，姿態放低一點，後面十一個月會更好走。宜：主動提案並分享功勞。忌：剛開年就過度承諾或鬆懈。</p>
+    <p class="hint">完整命書含四面向、12 個月逐月詳解與關鍵月份行動計劃，範例僅節錄三段。<a href="/sample" style="display:inline-flex;align-items:center;min-height:44px;">看完整命書樣張 →</a></p>
   </div>
 </section>
 
@@ -186,7 +202,12 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
   <h2><span class="vol">卷三</span><span class="t">解鎖完整命書</span></h2>
   <div class="sample" id="trustSale">
     <p><strong>買之前，先知道你買到什麼</strong></p>
-    <p class="hint">完整命書正文約 3,000–4,000 字：命卦人物、2027 總論、四面向（事業・財運・感情・健康）、12 個月逐月詳解與宜忌、關鍵月份行動計劃。起卦算法固定：同一生日永遠排出同一組卦，生成前後都可複算驗證，不會每次不同。NT$399 一次買斷、不續訂、不自動扣款；生成後給你專屬保存連結，永久回看，閱讀頁可列印成 PDF 保存。購買前請先看<a href="/sample">公開樣張</a>與免費預覽，確認寫法合你再下單。</p>
+    <div class="val-grid">
+      <div><b>3,000–4,000 字</b><span>完整命卦・總論・四面向・12 月宜忌</span></div>
+      <div><b>12 個月流月推播</b><span>每月 1 日提醒本月卦象，跟著走完 2027</span></div>
+      <div><b>一次買斷・不續訂</b><span>永久保存連結＋PDF 列印・未生成前全額退費</span></div>
+    </div>
+    <p class="hint">同一生日永遠排出同一組卦，生成前後皆可複算驗證，非隨機抽籤。購買前請先看<a href="/sample" style="display:inline-flex;align-items:center;min-height:44px;">公開樣張</a>與上方免費預覽，確認寫法合你再下單。</p>
   </div>
   <div class="sample" id="trustTrial" style="display:none;">
     <p><strong>試用期先看清楚，再決定</strong></p>
