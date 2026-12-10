@@ -109,12 +109,21 @@ details{padding:10px 0; border-bottom:1px solid var(--line);}
 summary{cursor:pointer; font-size:.98rem; min-height:44px; display:flex; align-items:center;}
 details p{font-size:.93rem; color:var(--ink2); margin-top:6px;}
 footer{margin-top:40px; text-align:center; color:var(--ink2); font-size:.8rem; line-height:2;}
+/* 手機鐵律第1條：命書頁 sticky 分類導覽 */
+#lnToc,#lnPreview,#buySec,#reportSec,#lnFaq{scroll-margin-top:68px;}
+.secnav{position:sticky; top:0; z-index:40; margin:0 -16px; padding:8px 16px; background:var(--paper);
+  border-bottom:1px solid var(--line); display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;}
+.secnav::-webkit-scrollbar{display:none;}
+.secnav a{flex:none; display:inline-flex; align-items:center; min-height:44px; padding:6px 14px;
+  color:var(--ink2); text-decoration:none; font-size:14px; white-space:nowrap; border-radius:999px;}
+.secnav a.on{background:var(--brand); color:#fff;}
 footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left;}
 .seal-sm{display:inline-block; background:var(--cinnabar); color:#fff; padding:2px 8px; border-radius:3px; letter-spacing:.3em; font-size:.8rem;}
 .toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:var(--brand); color:#fff; padding:12px 20px; border-radius:8px; font-size:.95rem; z-index:99; max-width:90vw; text-align:center;}
 @media (max-width:480px){ .pv-grid{grid-template-columns:1fr;} .hero-year{font-size:52px;} }
 @media print{
-  body{background:#fff;} header.top, section:not(#reportSec), footer, .report-tools, #genBox, .ln-push{display:none !important;}
+  body{background:#fff;} header.top, section:not(#reportSec), footer, .report-tools, #genBox, .ln-push, .secnav{display:none !important;}
   .wrap{max-width:none; padding:0;} #reportBox{display:block !important;}
   h4{page-break-after:avoid;} .rm-row,.dom-row,.act-row{page-break-inside:avoid;}
 }
@@ -130,7 +139,14 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
   <div class="price-line"><span class="price-n">NT$399</span><span class="price-d">一次付清・完整命書正文約 3,000–4,000 字<br>即時生成，不用等寄送・可列印 PDF<br>每月 1 日推播本月流月，命書跟著你走完 2027</span></div>
 </header>
 
-<section>
+<nav class="secnav" id="lnNav" aria-label="本頁分段導覽">
+  <a href="#lnToc" data-sec="lnToc">命書目錄</a>
+  <a href="#lnPreview" data-sec="lnPreview">免費預覽</a>
+  <a href="#buySec" data-sec="buySec">解鎖命書</a>
+  <a href="#lnFaq" data-sec="lnFaq">常見問題</a>
+</nav>
+
+<section id="lnToc">
   <h2><span class="vol">卷一</span><span class="t">命書目錄</span></h2>
   <div class="toc-row"><span>命卦人物</span><span>你的命卦格局與性格底色</span></div>
   <div class="toc-row"><span>2027 總論</span><span>流年卦大勢與變爻走向</span></div>
@@ -146,7 +162,7 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
   </div>
 </section>
 
-<section>
+<section id="lnPreview">
   <h2><span class="vol">卷二</span><span class="t">免費預覽</span></h2>
   <p class="hint">輸入生日，立刻看你的命卦、2027 流年卦與 12 個月運勢曲線，1 月開放試閱。預覽在你的瀏覽器計算，不需付費。想先看完整命書長什麼樣？<a href="/sample">公開樣張在這裡</a>。</p>
   <label class="fl" for="birthDate">生日</label>
@@ -204,7 +220,7 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
   <div id="reportBox" style="display:none;"></div>
 </section>
 
-<section>
+<section id="lnFaq">
   <h2><span class="vol">卷四</span><span class="t">常見問題</span></h2>
   <details><summary>命書是 AI 生成的嗎？</summary><p>是。命書由 AI 依本站起卦系統排出的命卦、流年卦與流月卦撰寫，經文引用一律出自《周易》原文。定位是決策反思的參考，不是命定預言。</p></details>
   <details><summary>流年卦怎麼來的？準不準？</summary><p>本站以生日為種子起命卦，再推 2027 流年卦與逐月流月卦，與首頁「人生運勢圖」同一套算法，同一生日永遠排出同一組卦。準不準請以「這段話有沒有幫你把事情想清楚」來衡量——易經是三千年的決策參考書，決定永遠在你手上。</p></details>
@@ -221,6 +237,6 @@ footer .disc{border-top:1px solid var(--line); padding-top:14px; text-align:left
   <div>觀變玩占・<a href="/">回首頁問事</a>・<a href="/2027.html">2027 流年運勢總覽</a></div>
 </footer>
 </div>
-<script src="liunian.js?v=20261209a"></script>
+<script src="liunian.js?v=20261209b"></script>
 </body>
 </html>

@@ -350,10 +350,31 @@ async function loadReport(id) {
   } catch (e) {}
   return false;
 }
+/* 手機鐵律第1條：命書頁 sticky 分段導覽 */
+function initSecNav() {
+  const nav = document.getElementById("lnNav");
+  if (!nav) return;
+  const links = [...nav.querySelectorAll("a")];
+  links.forEach(a => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const t = document.getElementById(a.dataset.sec);
+    if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  const secs = ["lnToc", "lnPreview", "buySec", "lnFaq"]
+    .map(id => document.getElementById(id)).filter(Boolean);
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(a => a.classList.toggle("on", a.dataset.sec === en.target.id));
+    });
+  }, { rootMargin: "-70px 0px -60% 0px" });
+  secs.forEach(s => io.observe(s));
+}
 async function init() {
   await loadData();
   await loadCred();
   initOrder();
+  initSecNav();
   $("previewBtn").addEventListener("click", doPreview);
   $("orderBtn").addEventListener("click", submitOrder);
   $("redeemBtn").addEventListener("click", () => doRedeem());

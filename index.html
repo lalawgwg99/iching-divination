@@ -34,6 +34,15 @@ body{margin:0; background:var(--paper); color:var(--ink);
   font-family:"Noto Serif TC","Songti TC","PMingLiU",serif; line-height:1.75;}
 .wrap{max-width:640px; margin:0 auto; padding:0 20px 48px;}
 #guaCard,#aiCard{scroll-margin-top:16px;}
+/* 手機鐵律第1條：長頁 sticky 分類導覽（問事分頁） */
+#askCard,#decisionCard,#guaCard,#aiCard,#brand64Card,#theoryCard,#lifeTeaser{scroll-margin-top:68px;}
+.secnav{position:sticky; top:0; z-index:40; margin:0 -20px; padding:8px 20px; background:var(--paper);
+  border-bottom:1px solid var(--line); display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;}
+.secnav::-webkit-scrollbar{display:none;}
+.secnav a{flex:none; display:inline-flex; align-items:center; min-height:44px; padding:6px 14px;
+  color:var(--ink2); text-decoration:none; font-size:14px; white-space:nowrap; border-radius:999px;}
+.secnav a.on{background:var(--brand); color:#fff;}
 header.top{text-align:center; padding:10px 0 4px;}
 header.top .hero-img{display:block; width:100%; aspect-ratio:8/3; object-fit:cover; object-position:50% 58%;}
 header.top .seal{display:inline-flex; align-items:center; justify-content:center; background:var(--cinnabar); color:#fff;
@@ -596,6 +605,15 @@ header.top{position:relative;}
   <div id="authBox" class="authbox"></div>
 </header>
 
+<nav class="secnav" id="askNav" aria-label="本頁分段導覽">
+  <a href="#askCard" data-sec="askCard">問事</a>
+  <a href="#decisionCard" data-sec="decisionCard">決策卦陣</a>
+  <a href="#guaCard" data-sec="guaCard">觀卦解卦</a>
+  <a href="#brand64Card" data-sec="brand64Card">為何是 64</a>
+  <a href="#theoryCard" data-sec="theoryCard">易經原理</a>
+  <a href="#lifeTeaser" data-sec="lifeTeaser">命書</a>
+</nav>
+
 <div class="card" id="askCard">
   <h2><span class="vol">卷一</span><span class="t">問事</span></h2>
   <textarea id="q" placeholder="把你心裡的事寫下來，越具體越好。例如：我該不該接下這個新專案？"></textarea>
@@ -828,7 +846,7 @@ header.top{position:relative;}
 </nav>
 <script src="qixiang.js?v=20261010a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="app.js?v=20261209f"></script>
+<script src="app.js?v=20261209g"></script>
 
 </body>
 </html>

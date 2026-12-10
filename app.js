@@ -1392,6 +1392,43 @@ function switchTab(name) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll("#tabbar button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+/* 手機鐵律第1條：問事分頁 sticky 分段導覽（只在問事分頁顯示） */
+const _switchTabOrig = switchTab;
+switchTab = function (name) {
+  _switchTabOrig(name);
+  const nav = document.getElementById("askNav");
+  if (nav) nav.style.display = name === "ask" ? "" : "none";
+};
+(function initAskNav() {
+  const nav = document.getElementById("askNav");
+  if (!nav) return;
+  const links = [...nav.querySelectorAll("a")];
+  const targetOf = (sec) => {
+    if (sec === "guaCard") {
+      const g = document.getElementById("guaCard"), a = document.getElementById("aiCard");
+      if (g && g.style.display !== "none") return g;
+      if (a && a.style.display !== "none") return a;
+      return document.getElementById("askCard");
+    }
+    return document.getElementById(sec);
+  };
+  links.forEach(a => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const t = targetOf(a.dataset.sec);
+    if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  const secs = ["askCard", "decisionCard", "guaCard", "brand64Card", "theoryCard", "lifeTeaser"]
+    .map(id => document.getElementById(id)).filter(Boolean);
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const id = en.target.id === "aiCard" ? "guaCard" : en.target.id;
+      links.forEach(a => a.classList.toggle("on", a.dataset.sec === id));
+    });
+  }, { rootMargin: "-70px 0px -60% 0px" });
+  secs.forEach(s => io.observe(s));
+  const ai = document.getElementById("aiCard"); if (ai) io.observe(ai);
+})();
 // showEl 記住顯示狀態，供分頁判斷
 const _showEl = showEl;
 showEl = function (el) { el.dataset.shown = "1"; _showEl(el); };
