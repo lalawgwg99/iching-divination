@@ -290,7 +290,9 @@ def page_2027():
 def main():
     import os
     os.makedirs("gua", exist_ok=True)
-    urls = ["https://yiwen.taicalc.com/", "https://yiwen.taicalc.com/liunian", "https://yiwen.taicalc.com/sample", "https://yiwen.taicalc.com/2027", "https://yiwen.taicalc.com/gua/"]
+    urls = ["https://yiwen.taicalc.com/", "https://yiwen.taicalc.com/liunian", "https://yiwen.taicalc.com/sample", "https://yiwen.taicalc.com/2027", "https://yiwen.taicalc.com/gua/",
+            "https://yiwen.taicalc.com/ask/", "https://yiwen.taicalc.com/ask/buy-house", "https://yiwen.taicalc.com/ask/change-job",
+            "https://yiwen.taicalc.com/ask/break-up", "https://yiwen.taicalc.com/ask/start-business"]
     for g in GUA:
         p = f"gua/{slug(g)}.html"
         open(p, "w").write(gua_page(g))
