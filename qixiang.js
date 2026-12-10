@@ -88,14 +88,18 @@ function pseudoMoves(b, x, y) {
   } else if (k === 'R') {
     slide(ORTH, false);
   } else if (k === 'C') {
-    slide(ORTH, false); // 不吃子走法
-    // 吃子：跳 exactly 一子（上面 slide 已處理不吃；這裡只加吃子）
+    // 炮：走空位不吃子，隔正好一子才吃子
     for (const [dx, dy] of ORTH) {
       let nx = x + dx, ny = y + dy, jumped = false;
       while (inBoard(nx, ny)) {
         const t = b[ny][nx];
-        if (!jumped) { if (t) jumped = true; }
-        else if (t) { if (colorOf(t) !== me) ms.push({ fx: x, fy: y, tx: nx, ty: ny, cap: t }); break; }
+        if (!jumped) {
+          if (!t) ms.push({ fx: x, fy: y, tx: nx, ty: ny, cap: null });
+          else jumped = true;
+        } else if (t) {
+          if (colorOf(t) !== me) ms.push({ fx: x, fy: y, tx: nx, ty: ny, cap: t });
+          break;
+        }
         nx += dx; ny += dy;
       }
     }

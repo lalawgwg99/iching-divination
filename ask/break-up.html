@@ -19,9 +19,13 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif T
 .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
 a{color:var(--brand)}
 header.top{padding:36px 0 4px}
-.back{font-size:.85rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.secnav{position:sticky;top:0;z-index:30;margin:8px -16px 0;padding:8px 16px;background:rgba(246,242,232,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;color:var(--ink2);text-decoration:none;font-size:14px;white-space:nowrap;border-radius:999px}
+.secnav a:hover,.secnav a:active{background:var(--brand);color:#fff}
 h1{font-size:28px;margin:14px 0 6px;letter-spacing:.1em}
-h2{font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
+h2{scroll-margin-top:68px;font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
 h3{font-size:17px;margin:20px 0 4px}
 p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
@@ -34,14 +38,17 @@ p{margin:8px 0;font-size:.98rem}
 .jingwen{font-size:1.02rem}
 .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row b{white-space:nowrap}
+.row b a,.yao a,.hint a{display:inline-flex;align-items:center;min-height:44px}
 .yao{padding:14px 0;border-bottom:1px solid var(--line)}
 .yao .lab{color:var(--cinnabar);font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
-.cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
+.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
-.rel a{margin-right:14px}
+.navrow a{display:inline-flex;align-items:center;min-height:44px}
+.rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
 footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:.85rem;text-align:center;line-height:2}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 @media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
 </style>
 </head>
@@ -53,12 +60,18 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <h1>該不該分手？</h1>
 <p class="hint">分手是最難問卦的問題之一，因為問的人心裡往往已經有答案，只是需要有人幫他把話說清楚。易經在這裡不做裁判，只幫你把兩邊攤開。</p>
 </header>
+<nav class="secnav" aria-label="本頁分段導覽">
+<a href="#sec-three">三個問法</a>
+<a href="#sec-guas">相關卦象</a>
+<a href="#sec-opts">選項對照</a>
+<a href="#sec-faq">常見問題</a>
+</nav>
 <main>
 <p>會問「該不該分手」的人，多半不是不愛了，而是卡住了：溝通修不好、價值觀合不來、或者單純覺得累。卡住的時候，最容易做的錯事是把一個問題說成全部——一次吵架說成「我們不合」，一次冷淡說成「他不愛我了」。先把問題拆開，看到底是哪裡出了問題，再決定要不要修、修不修得好。</p>
-<h2>先把問題問清楚</h2>
+<h2 id="sec-three">先把問題問清楚</h2>
 <p>易經問事的第一步不是起卦，是把問題說具體。同一句「該不該」，背後可能是三個完全不同的問題，先分清楚，卦才有辦法對上：</p>
 <h3>問題出在哪裡？</h3><p>是具體事件（出軌、失信、冷暴力），還是長期累積（溝通方式、生活習慣、價值觀）？前者有明確的界線要處理，後者需要長時間磨合，兩種問題的解法完全不同。</p><h3>還修不修得好？</h3><p>雙方都還願意談、願意改嗎？修復需要兩個人，一個人努力是修不好的。誠實問自己：對方有沒有意願，你有沒有力氣。</p><h3>分開的代價是什麼？</h3><p>共同生活、共同朋友、經濟牽連、情感依賴。代價不是叫你不要分，而是提醒你：分開之後的生活也要想清楚，不是分了就沒事了。</p>
-<h2>易經怎麼看這類問題</h2>
+<h2 id="sec-guas">易經怎麼看這類問題</h2>
 <p>下面幾卦，是這類問題最常對上的處境。卦辭引自《周易》原文，白話為本站解讀——卦象給的是換個角度看事情的線索，不是答案：</p>
 <div class="yao"><div><span class="lab">第38卦・睽</span> <span class="jingwen">睽：小事吉。</span></div>
 <p class="bh">本站白話：意見相左，如兩女同居而志異，宜求同存異，和而不同。</p>
@@ -67,13 +80,13 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <p><a href="/gua/31-xian">看咸卦全文（卦辭、彖傳、六爻白話）→</a></p></div><div class="yao"><div><span class="lab">第54卦・歸妹</span> <span class="jingwen">歸妹：征凶，無攸利。</span></div>
 <p class="bh">本站白話：如妹出嫁，宜守正待時，位不當則凶，不宜躁進。</p>
 <p><a href="/gua/54-guimei">看歸妹卦全文（卦辭、彖傳、六爻白話）→</a></p></div>
-<h2>兩個選項，對照著想</h2>
+<h2 id="sec-opts">兩個選項，對照著想</h2>
 <p>決策卦陣的做法是兩個選項各起一卦，攤開對照。起卦之前，可以先用這張表想一想，兩邊各自的代價與節奏：</p>
 <div class="row"><b>分：結束關係</b><span>代價是失去熟悉與陪伴、面對一段空窗；節奏是先斷、再重建。適合問題明確、雙方都已無修復意願，且你想清楚分開後的生活的人。</span></div><div class="row"><b>留：再努力一次</b><span>代價是繼續面對同樣的問題；節奏是先談、再觀察。適合問題可以具體說清楚、雙方都還願意談的人——給關係一個有期限的修復期，而不是無限拖下去。</span></div>
 <p>想完這張表，再去起卦，卦象才對得上你真正在乎的事。</p>
 <a class="cta" href="/?tab=ask&goto=decision">用決策卦陣對照兩個選項 →</a>
 <p class="hint">今天的節奏如何？<a href="/?tab=daily">看今日一卦</a>，或到<a href="/liunian.html">2027 流年命書</a>看整年的節奏。</p>
-<h2>常見問題</h2>
+<h2 id="sec-faq">常見問題</h2>
 <h3>易經會告訴我該不該分手嗎？</h3><p>不會。感情的決定沒有人能替你做。卦象只能幫你看清處境：睽卦提醒你背離在哪裡、咸卦提醒你感應還在不在；分或留，永遠是你自己的決定。</p><h3>歸妹卦出現，是不是代表這段關係不好？</h3><p>不是。歸妹卦講的是「位置不當」的處境，提醒你檢視這段關係裡的位置與節奏是否對等。它是提醒，不是判決。</p><h3>如果兩個人都想留，但一直吵怎麼辦？</h3><p>先把吵的內容寫下來：是同一件事反覆吵，還是每次都換新題目？同一件事反覆吵，代表核心問題沒被處理，需要一次認真的談，而不是再吵一次。</p>
 <p class="hint">提醒：本站解讀僅供思考角度之用，非專業建議。涉及金錢、法律、醫療的決定，請另行諮詢專業人士；決定永遠在你手上。</p>
 <div class="navrow"><a href="/ask/">← 回問事題庫</a><a href="/">回首頁問事 →</a></div>

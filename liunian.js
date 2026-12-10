@@ -96,6 +96,8 @@ function renderCredState() {
 }
 function applyTrialUI() {
   if (!TRIAL) return;
+  const pl = document.querySelector(".price-line");
+  if (pl) pl.innerHTML = `<span class="price-n">免費試用</span><span class="price-d"><del style="color:var(--ink2);margin-right:6px;">原價 NT$399</del>試用期免費生成・完整正文約 3,000–4,000 字<br>同網路（IP）每日限 3 份・生成後保存連結永久有效<br>每月 1 日推播本月流月，命書跟著你走完 2027</span>`;
   const banner = $("trialBanner"); if (banner) banner.style.display = "";
   const ts = $("trustSale"); if (ts) ts.style.display = "none";
   const tt = $("trustTrial"); if (tt) tt.style.display = "";
@@ -104,7 +106,7 @@ function applyTrialUI() {
   const ri = $("redeemInput"); if (ri) ri.style.display = "none";
   const rb = $("redeemBtn"); if (rb) rb.style.display = "none";
   const faq = $("faqPay");
-  if (faq) faq.innerHTML = `<summary>試用期間要付費嗎？</summary><p>不用。命書原價 NT$399，試用期間免費生成完整命書，不用付款、不用開通碼，每人每天最多 3 份。正式開賣後恢復 NT$399，試用期生成的命書保存連結照常有效。</p>`;
+  if (faq) faq.innerHTML = `<summary>試用期間要付費嗎？</summary><p>不用。命書原價 NT$399，試用期間免費生成完整命書，不用付款、不用開通碼，同網路（IP）每日最多 3 份。正式開賣後恢復 NT$399，試用期生成的命書保存連結照常有效。</p>`;
   renderCredState();
 }
 function doPreview() {
@@ -257,7 +259,7 @@ async function doGenerate() {
       await loadCred();
       return;
     }
-    msg.textContent = d.error === "trial_limit" ? (d.message || "今天的免費試用次數已用完，明天再來。") : d.error === "need_liunian_cred" ? "尚未開通命書，請先購買或輸入開通碼" : d.error === "busy" ? "現在人多，請稍後再試" : "生成失敗，請再試一次";
+    msg.textContent = (d.error === "trial_limit" || d.error === "trial_global_limit") ? (d.message || "今天的免費試用名額已用完，明天再來。") : d.error === "need_liunian_cred" ? "尚未開通命書，請先購買或輸入開通碼" : d.error === "busy" ? "現在人多，請稍後再試" : "生成失敗，請再試一次";
   } catch (e) { msg.textContent = "連線失敗，請再試一次（不會扣次數）"; }
   $("genBtn").disabled = false;
 }

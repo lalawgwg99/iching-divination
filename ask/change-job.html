@@ -19,9 +19,13 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif T
 .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
 a{color:var(--brand)}
 header.top{padding:36px 0 4px}
-.back{font-size:.85rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.secnav{position:sticky;top:0;z-index:30;margin:8px -16px 0;padding:8px 16px;background:rgba(246,242,232,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;color:var(--ink2);text-decoration:none;font-size:14px;white-space:nowrap;border-radius:999px}
+.secnav a:hover,.secnav a:active{background:var(--brand);color:#fff}
 h1{font-size:28px;margin:14px 0 6px;letter-spacing:.1em}
-h2{font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
+h2{scroll-margin-top:68px;font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
 h3{font-size:17px;margin:20px 0 4px}
 p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
@@ -34,14 +38,17 @@ p{margin:8px 0;font-size:.98rem}
 .jingwen{font-size:1.02rem}
 .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row b{white-space:nowrap}
+.row b a,.yao a,.hint a{display:inline-flex;align-items:center;min-height:44px}
 .yao{padding:14px 0;border-bottom:1px solid var(--line)}
 .yao .lab{color:var(--cinnabar);font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
-.cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
+.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
-.rel a{margin-right:14px}
+.navrow a{display:inline-flex;align-items:center;min-height:44px}
+.rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
 footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:.85rem;text-align:center;line-height:2}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 @media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
 </style>
 </head>
@@ -53,12 +60,18 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <h1>該不該轉職？</h1>
 <p class="hint">轉職問的從來不只是薪水。是留下來的成長空間、離開的代價，以及你現在的狀態撐不撐得住一次變動。</p>
 </header>
+<nav class="secnav" aria-label="本頁分段導覽">
+<a href="#sec-three">三個問法</a>
+<a href="#sec-guas">相關卦象</a>
+<a href="#sec-opts">選項對照</a>
+<a href="#sec-faq">常見問題</a>
+</nav>
 <main>
 <p>想轉職的人，心裡通常同時有兩種聲音：一種說「這裡待不下去了」，一種說「外面未必更好」。兩種聲音都可能是對的——前者講的是你現在的狀態，後者講的是不確定性。把問題拆開，才能聽清楚自己到底在不滿什麼：是薪水、是主管、是成長停了，還是單純累了。不同的不滿，答案完全不同。</p>
-<h2>先把問題問清楚</h2>
+<h2 id="sec-three">先把問題問清楚</h2>
 <p>易經問事的第一步不是起卦，是把問題說具體。同一句「該不該」，背後可能是三個完全不同的問題，先分清楚，卦才有辦法對上：</p>
 <h3>為什麼想走？</h3><p>是薪水不到位、升遷無望、工作內容不合，還是人際耗損？寫下來，越具體越好。原因不同，對策不同——薪水問題可以談，成長停滯才需要走。</p><h3>下一站是什麼樣子？</h3><p>新工作的新與舊比，到底好在哪裡？職位、薪資、工時、產業前景，一項一項列出來比較，不要只憑「聽起來不錯」就走。</p><h3>現在走的代價是什麼？</h3><p>年終、特休、年資、熟悉的環境，離開都有成本。把代價算清楚，再問時機對不對。</p>
-<h2>易經怎麼看這類問題</h2>
+<h2 id="sec-guas">易經怎麼看這類問題</h2>
 <p>下面幾卦，是這類問題最常對上的處境。卦辭引自《周易》原文，白話為本站解讀——卦象給的是換個角度看事情的線索，不是答案：</p>
 <div class="yao"><div><span class="lab">第33卦・遯</span> <span class="jingwen">遯：亨。小利貞。</span></div>
 <p class="bh">本站白話：退避藏鋒，時不利則退，如鹿遠遁，保存實力。</p>
@@ -67,13 +80,13 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <p><a href="/gua/35-jin">看晉卦全文（卦辭、彖傳、六爻白話）→</a></p></div><div class="yao"><div><span class="lab">第49卦・革</span> <span class="jingwen">革：已日乃孚，元亨。利貞。悔亡。</span></div>
 <p class="bh">本站白話：變革維新，如澤中有火，除舊布新，時機已到就改。</p>
 <p><a href="/gua/49-ge">看革卦全文（卦辭、彖傳、六爻白話）→</a></p></div>
-<h2>兩個選項，對照著想</h2>
+<h2 id="sec-opts">兩個選項，對照著想</h2>
 <p>決策卦陣的做法是兩個選項各起一卦，攤開對照。起卦之前，可以先用這張表想一想，兩邊各自的代價與節奏：</p>
 <div class="row"><b>走：現在轉職</b><span>代價是重新適應、放棄年資與熟悉感；節奏是主動求變。適合已經談過、試過改善，且下一站具體條件確實更好的人。</span></div><div class="row"><b>留：再待一陣子</b><span>代價是繼續忍受現況的不滿；節奏是蓄勢、準備。適合還沒談過條件、或下一站還不夠具體的人——先把籌碼準備好再走。</span></div>
 <p>想完這張表，再去起卦，卦象才對得上你真正在乎的事。</p>
 <a class="cta" href="/?tab=ask&goto=decision">用決策卦陣對照兩個選項 →</a>
 <p class="hint">數字面先算清楚：<a href="https://taicalc.com/tools/salary-calculator" target="_blank" rel="noopener">TaiCalc 薪資試算 →</a></p>
-<h2>常見問題</h2>
+<h2 id="sec-faq">常見問題</h2>
 <h3>遯卦出現，是不是叫我趕快辭職？</h3><p>不是。遯卦講的是「退避藏鋒」的處境：時機不利就先退一步、保存實力。它提醒你不要硬碰硬，不代表要你立刻走人。</p><h3>轉職前，數字要先算什麼？</h3><p>新舊薪資對照、年終與獎金落差、通勤與工時變化。TaiCalc 薪資試算可以先把薪資面攤開，數字清楚了，再用決策卦陣看時機。</p><h3>晉卦和革卦有什麼不同？</h3><p>晉卦是柔進而上、循序漸進的前進；革卦是除舊布新的變革。想走的人可以對照：你現在需要的是穩穩往上，還是徹底換一個局面？</p>
 <p class="hint">提醒：本站解讀僅供思考角度之用，非專業建議。涉及金錢、法律、醫療的決定，請另行諮詢專業人士；決定永遠在你手上。</p>
 <div class="navrow"><a href="/ask/">← 回問事題庫</a><a href="/">回首頁問事 →</a></div>

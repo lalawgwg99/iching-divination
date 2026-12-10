@@ -19,9 +19,13 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif T
 .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
 a{color:var(--brand)}
 header.top{padding:36px 0 4px}
-.back{font-size:.85rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.secnav{position:sticky;top:0;z-index:30;margin:8px -16px 0;padding:8px 16px;background:rgba(246,242,232,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;color:var(--ink2);text-decoration:none;font-size:14px;white-space:nowrap;border-radius:999px}
+.secnav a:hover,.secnav a:active{background:var(--brand);color:#fff}
 h1{font-size:28px;margin:14px 0 6px;letter-spacing:.1em}
-h2{font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
+h2{scroll-margin-top:68px;font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
 h3{font-size:17px;margin:20px 0 4px}
 p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
@@ -34,14 +38,17 @@ p{margin:8px 0;font-size:.98rem}
 .jingwen{font-size:1.02rem}
 .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row b{white-space:nowrap}
+.row b a,.yao a,.hint a{display:inline-flex;align-items:center;min-height:44px}
 .yao{padding:14px 0;border-bottom:1px solid var(--line)}
 .yao .lab{color:var(--cinnabar);font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
-.cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
+.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
-.rel a{margin-right:14px}
+.navrow a{display:inline-flex;align-items:center;min-height:44px}
+.rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
 footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:.85rem;text-align:center;line-height:2}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 @media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
 </style>
 </head>
@@ -53,8 +60,11 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <h1>六十四卦總覽</h1>
 <p class="hint">易問 YIWEN64 的 64，就是這六十四卦——八卦相重，六十四種人生處境。《周易》每卦含卦辭、彖傳、象傳、六爻爻辭與本站白話。點任一卦看全文，或用該卦問事。</p>
 </header>
+<nav class="secnav" aria-label="上卦快速跳轉">
+<a href="#tri-乾">乾 ☰</a><a href="#tri-兌">兌 ☱</a><a href="#tri-離">離 ☲</a><a href="#tri-震">震 ☳</a><a href="#tri-巽">巽 ☴</a><a href="#tri-坎">坎 ☵</a><a href="#tri-艮">艮 ☶</a><a href="#tri-坤">坤 ☷</a>
+</nav>
 <main>
-<h2>上卦・乾 ☰</h2>
+<h2 id="tri-乾">上卦・乾 ☰</h2>
 <div class="row"><img class="hub-thumb" src="/img/gua/01.webp" alt="乾卦意象圖" loading="lazy"><b><a href="/gua/01-qian">第1卦・乾 ䷀</a></b><span>剛健進取，元亨利貞，時機大好，利於積極行動。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/06.webp" alt="訟卦意象圖" loading="lazy"><b><a href="/gua/06-song">第6卦・訟 ䷅</a></b><span>爭執難免，宜和解退讓；興訟兩敗俱傷，見好就收。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/10.webp" alt="履卦意象圖" loading="lazy"><b><a href="/gua/10-lu">第10卦・履 ䷉</a></b><span>如履虎尾，處境險而宜慎，謹守分寸禮數，可保平安。</span></div>
@@ -63,7 +73,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <div class="row"><img class="hub-thumb" src="/img/gua/25.webp" alt="无妄卦意象圖" loading="lazy"><b><a href="/gua/25-wuwang">第25卦・无妄 ䷘</a></b><span>順其自然，不妄動妄求，誠心正意則無災，大利。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/33.webp" alt="遯卦意象圖" loading="lazy"><b><a href="/gua/33-dun">第33卦・遯 ䷠</a></b><span>退避藏鋒，時不利則退，如鹿遠遁，保存實力。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/44.webp" alt="姤卦意象圖" loading="lazy"><b><a href="/gua/44-gou">第44卦・姤 ䷫</a></b><span>不期而遇，如風行天下，防微杜漸，慎始為要。</span></div>
-<h2>上卦・兌 ☱</h2>
+<h2 id="tri-兌">上卦・兌 ☱</h2>
 <div class="row"><img class="hub-thumb" src="/img/gua/17.webp" alt="隨卦意象圖" loading="lazy"><b><a href="/gua/17-sui">第17卦・隨 ䷐</a></b><span>隨順時勢，如影隨形，順水推舟，靈活應變則吉。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/28.webp" alt="大過卦意象圖" loading="lazy"><b><a href="/gua/28-daguo">第28卦・大過 ䷛</a></b><span>非常之時行非常之事，如棟樑彎曲，宜果斷擔當，獨立不懼。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/31.webp" alt="咸卦意象圖" loading="lazy"><b><a href="/gua/31-xian">第31卦・咸 ䷞</a></b><span>感應相通，如少男少女相感，心意相合，無心之感最真。</span></div>
@@ -72,7 +82,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <div class="row"><img class="hub-thumb" src="/img/gua/47.webp" alt="困卦意象圖" loading="lazy"><b><a href="/gua/47-kun2">第47卦・困 ䷮</a></b><span>困頓受限，如澤無水，堅守信念，困而不失其所，終亨。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/49.webp" alt="革卦意象圖" loading="lazy"><b><a href="/gua/49-ge">第49卦・革 ䷰</a></b><span>變革維新，如澤中有火，除舊布新，時機已到就改。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/58.webp" alt="兌卦意象圖" loading="lazy"><b><a href="/gua/58-dui">第58卦・兌 ䷹</a></b><span>喜悅和合，如澤水相說，以誠相說，朋友自來。</span></div>
-<h2>上卦・離 ☲</h2>
+<h2 id="tri-離">上卦・離 ☲</h2>
 <div class="row"><img class="hub-thumb" src="/img/gua/14.webp" alt="大有卦意象圖" loading="lazy"><b><a href="/gua/14-dayou">第14卦・大有 ䷍</a></b><span>大有所獲，豐收之時，宜謙遜分享，防驕奢。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/21.webp" alt="噬嗑卦意象圖" loading="lazy"><b><a href="/gua/21-shike">第21卦・噬嗑 ䷔</a></b><span>排除障礙，如噬咬硬物，果斷處置，咬緊牙關過關。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/30.webp" alt="離卦意象圖" loading="lazy"><b><a href="/gua/30-li">第30卦・離 ䷝</a></b><span>光明附麗，如火依附而明，宜依附正道，文明外顯。</span></div>
@@ -81,7 +91,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <div class="row"><img class="hub-thumb" src="/img/gua/50.webp" alt="鼎卦意象圖" loading="lazy"><b><a href="/gua/50-ding">第50卦・鼎 ䷱</a></b><span>鼎新革故，如大烹養賢，穩重器局，可承擔大任。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/56.webp" alt="旅卦意象圖" loading="lazy"><b><a href="/gua/56-lu2">第56卦・旅 ䷷</a></b><span>羈旅在外，如客居他鄉，謹慎柔順，守正可亨。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/64.webp" alt="未濟卦意象圖" loading="lazy"><b><a href="/gua/64-weiji">第64卦・未濟 ䷿</a></b><span>未竟之業，如火水未濟，前景可期，慎始敬終。</span></div>
-<h2>上卦・震 ☳</h2>
+<h2 id="tri-震">上卦・震 ☳</h2>
 <div class="row"><img class="hub-thumb" src="/img/gua/16.webp" alt="豫卦意象圖" loading="lazy"><b><a href="/gua/16-yu">第16卦・豫 ䷏</a></b><span>歡愉和樂，宜未雨綢繆，防樂極生悲，建侯行師皆利。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/32.webp" alt="恒卦意象圖" loading="lazy"><b><a href="/gua/32-heng">第32卦・恒 ䷟</a></b><span>恆久不變，持之以恆，如雷風相與，細水長流。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/34.webp" alt="大壯卦意象圖" loading="lazy"><b><a href="/gua/34-dazhuang">第34卦・大壯 ䷡</a></b><span>壯大強盛，如羊觸藩，宜守正不逞強，防過剛則折。</span></div>
@@ -90,7 +100,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <div class="row"><img class="hub-thumb" src="/img/gua/54.webp" alt="歸妹卦意象圖" loading="lazy"><b><a href="/gua/54-guimei">第54卦・歸妹 ䷵</a></b><span>如妹出嫁，宜守正待時，位不當則凶，不宜躁進。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/55.webp" alt="豐卦意象圖" loading="lazy"><b><a href="/gua/55-feng">第55卦・豐 ䷶</a></b><span>豐盛之極，如日中天，宜防盛極而衰，居安思危。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/62.webp" alt="小過卦意象圖" loading="lazy"><b><a href="/gua/62-xiaoguo">第62卦・小過 ䷽</a></b><span>小有過越，如鳥飛過高，宜謹小慎微，不宜大事。</span></div>
-<h2>上卦・巽 ☴</h2>
+<h2 id="tri-巽">上卦・巽 ☴</h2>
 <div class="row"><img class="hub-thumb" src="/img/gua/09.webp" alt="小畜卦意象圖" loading="lazy"><b><a href="/gua/09-xiaoxu">第9卦・小畜 ䷈</a></b><span>小有積蓄，密雲不雨，時機未熟，暫且蓄勢，宜小不宜大。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/20.webp" alt="觀卦意象圖" loading="lazy"><b><a href="/gua/20-guan">第20卦・觀 ䷓</a></b><span>觀察省思，如樓觀示人，以身作則，靜觀其變。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/37.webp" alt="家人卦意象圖" loading="lazy"><b><a href="/gua/37-jiaren">第37卦・家人 ䷤</a></b><span>齊家之道，內外有序，女正位乎內，家和萬事興。</span></div>
@@ -99,7 +109,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <div class="row"><img class="hub-thumb" src="/img/gua/57.webp" alt="巽卦意象圖" loading="lazy"><b><a href="/gua/57-xun">第57卦・巽 ䷸</a></b><span>巽順入微，如風無孔不入，以柔克剛，循循善誘。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/59.webp" alt="渙卦意象圖" loading="lazy"><b><a href="/gua/59-huan">第59卦・渙 ䷺</a></b><span>渙散待聚，如風行水上，宜凝聚人心，化解離心。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/61.webp" alt="中孚卦意象圖" loading="lazy"><b><a href="/gua/61-zhongfu">第61卦・中孚 ䷼</a></b><span>誠信為本，如澤上有風，心誠則靈，信及豚魚。</span></div>
-<h2>上卦・坎 ☵</h2>
+<h2 id="tri-坎">上卦・坎 ☵</h2>
 <div class="row"><img class="hub-thumb" src="/img/gua/03.webp" alt="屯卦意象圖" loading="lazy"><b><a href="/gua/03-zhun">第3卦・屯 ䷂</a></b><span>萬事起頭難，草創維艱，宜守不宜進，先蓄勢待發。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/05.webp" alt="需卦意象圖" loading="lazy"><b><a href="/gua/05-xu">第5卦・需 ䷄</a></b><span>時機未到，如人待食，耐心等待，養精蓄銳，終將得遂。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/08.webp" alt="比卦意象圖" loading="lazy"><b><a href="/gua/08-bi">第8卦・比 ䷇</a></b><span>親附合作，擇善而從，眾星拱月，團結則吉。</span></div>
@@ -108,7 +118,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <div class="row"><img class="hub-thumb" src="/img/gua/48.webp" alt="井卦意象圖" loading="lazy"><b><a href="/gua/48-jing">第48卦・井 ䷯</a></b><span>井養不窮，如水井惠人，宜修德惠人，默默滋養。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/60.webp" alt="節卦意象圖" loading="lazy"><b><a href="/gua/60-jie2">第60卦・節 ䷻</a></b><span>節制有度，如澤上有水，不過不及，守分為要。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/63.webp" alt="既濟卦意象圖" loading="lazy"><b><a href="/gua/63-jiji">第63卦・既濟 ䷾</a></b><span>大功告成，如水火既濟，慎終如始，防初吉終亂。</span></div>
-<h2>上卦・艮 ☶</h2>
+<h2 id="tri-艮">上卦・艮 ☶</h2>
 <div class="row"><img class="hub-thumb" src="/img/gua/04.webp" alt="蒙卦意象圖" loading="lazy"><b><a href="/gua/04-meng">第4卦・蒙 ䷃</a></b><span>蒙昧待啟，有如學童，宜虛心學習請益，不宜自作主張。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/18.webp" alt="蠱卦意象圖" loading="lazy"><b><a href="/gua/18-gu">第18卦・蠱 ䷑</a></b><span>積弊待革，器皿生蟲，宜整頓改革，振衰起敝。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/22.webp" alt="賁卦意象圖" loading="lazy"><b><a href="/gua/22-bi2">第22卦・賁 ䷕</a></b><span>文飾外表，內實外華，適度包裝有助成事，小事可為。</span></div>
@@ -117,7 +127,7 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <div class="row"><img class="hub-thumb" src="/img/gua/27.webp" alt="頤卦意象圖" loading="lazy"><b><a href="/gua/27-yi2">第27卦・頤 ䷚</a></b><span>頤養之道，慎言語、節飲食，養生養德，觀其所養。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/41.webp" alt="損卦意象圖" loading="lazy"><b><a href="/gua/41-sun">第41卦・損 ䷨</a></b><span>減損奉獻，捨小取大，損下益上，損己利人終有益。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/52.webp" alt="艮卦意象圖" loading="lazy"><b><a href="/gua/52-gen">第52卦・艮 ䷳</a></b><span>止於當止，如山靜止，知止不殆，動靜有度。</span></div>
-<h2>上卦・坤 ☷</h2>
+<h2 id="tri-坤">上卦・坤 ☷</h2>
 <div class="row"><img class="hub-thumb" src="/img/gua/02.webp" alt="坤卦意象圖" loading="lazy"><b><a href="/gua/02-kun">第2卦・坤 ䷁</a></b><span>柔順包容，以靜制動，順勢而為則吉，不宜搶先強出頭。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/07.webp" alt="師卦意象圖" loading="lazy"><b><a href="/gua/07-shi">第7卦・師 ䷆</a></b><span>如軍出征，需紀律、領導與人和，眾志成城可成大事。</span></div>
 <div class="row"><img class="hub-thumb" src="/img/gua/11.webp" alt="泰卦意象圖" loading="lazy"><b><a href="/gua/11-tai">第11卦・泰 ䷊</a></b><span>天地交泰，上下通達，小往大來，把握良機。</span></div>

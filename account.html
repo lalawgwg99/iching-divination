@@ -1,49 +1,215 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>我的權益｜易問</title>
+<title>我的權益｜易問 YIWEN64</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  body { font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; max-width: 520px; margin: 0 auto; padding: 24px 16px; color: #2b2620; background: #faf8f3; }
-  h1 { font-size: 1.25rem; text-align: center; }
-  .hint { font-size: .85rem; color: #8a7f6d; line-height: 1.8; }
-  .card { background: #fff; border: 1px solid #e5ddcf; border-radius: 12px; padding: 16px; margin: 12px 0; }
-  .big { font-size: 1.1rem; line-height: 2; text-align: center; }
-  input { width: 100%; padding: 12px; border: 1px solid #d8cfbc; border-radius: 8px; font-size: 1.3rem; letter-spacing: .3em; text-align: center; box-sizing: border-box; }
-  button { width: 100%; margin-top: 10px; padding: 12px; border: none; border-radius: 8px; background: #2f5d3a; color: #fff; font-size: 1rem; letter-spacing: .15em; cursor: pointer; }
-  button.ghost { background: #fff; color: #2f5d3a; border: 1px solid #2f5d3a; }
-  button:disabled { opacity: .5; }
-  .code { font-size: 2.2rem; letter-spacing: .4em; text-align: center; padding: 16px; background: #f3efe6; border-radius: 8px; margin: 10px 0; }
-  .msg { min-height: 1.4em; font-size: .9rem; margin-top: 8px; text-align: center; }
-  .ok { color: #2f7d3a; } .err { color: #b03a2e; }
-  .back { display: block; text-align: center; margin-top: 16px; font-size: .9rem; color: #2f5d3a; }
+  :root {
+    --paper: #f6f2e8;
+    --ink: #22201b;
+    --ink2: #5c564a;
+    --brand: #1e3a2f;
+    --cinnabar: #b03a2e;
+    --line: #ddd3bd;
+    --soft: #efe9d8;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 17px; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 600px; margin: 0 auto; padding: 28px 18px 64px; }
+  a { color: var(--brand); }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: .92rem;
+    letter-spacing: .12em;
+    text-decoration: none;
+    color: var(--ink2);
+  }
+  .back:hover { color: var(--brand); }
+  header.top { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  h1 {
+    font-size: 28px;
+    margin: 6px 0 8px;
+    letter-spacing: .14em;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .lede { margin: 0; font-size: .95rem; color: var(--ink2); }
+  section { padding: 28px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+  h2 {
+    font-size: 20px;
+    margin: 0 0 12px;
+    letter-spacing: .1em;
+    color: var(--brand);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .vol {
+    font-size: .82rem;
+    color: var(--cinnabar);
+    letter-spacing: .16em;
+    font-weight: 600;
+  }
+  .status-big {
+    font-size: 1.18rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.8;
+    margin: 4px 0 8px;
+  }
+  .hint { font-size: .92rem; color: var(--ink2); line-height: 1.85; margin: 6px 0; }
+  .hint a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+  label.fl {
+    display: block;
+    font-size: .9rem;
+    color: var(--ink2);
+    margin: 14px 0 6px;
+    letter-spacing: .06em;
+  }
+  input {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    border: 1px solid #c9bea5;
+    border-radius: 8px;
+    background: #fffdf8;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 1.35rem;
+    letter-spacing: .32em;
+    text-align: center;
+  }
+  input:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: var(--brand); }
+  button.btn {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 14px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--brand);
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    letter-spacing: .16em;
+    cursor: pointer;
+    transition: opacity .15s ease;
+  }
+  button.btn:active { opacity: .85; }
+  button.btn:disabled { opacity: .5; cursor: not-allowed; }
+  button.btn.ghost {
+    background: transparent;
+    color: var(--brand);
+    border: 1.5px solid var(--brand);
+  }
+  .code-display {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: .38em;
+    text-align: center;
+    padding: 18px 12px;
+    background: var(--soft);
+    border-radius: 8px;
+    margin: 14px 0 8px;
+    color: var(--brand);
+  }
+  .msg { min-height: 1.5em; font-size: .92rem; margin-top: 10px; line-height: 1.7; }
+  .msg.ok { color: var(--brand); font-weight: 600; }
+  .msg.err { color: var(--cinnabar); }
+  .quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-top: 10px;
+  }
+  .quick-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: .94rem;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  footer {
+    margin-top: 36px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--ink2);
+    font-size: .88rem;
+    text-align: center;
+  }
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 6px;
+    color: var(--ink2);
+    text-decoration: none;
+  }
+  footer a:hover { color: var(--brand); }
 </style>
 </head>
 <body>
-<h1>🎫 我的權益</h1>
-<div class="card">
-  <div class="big" id="statusBox">查詢中…</div>
-  <div class="hint" id="statusHint" style="text-align:center;"></div>
-</div>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
+    <h1>我的權益與裝置移轉</h1>
+    <p class="lede">檢視目前這支手機的開通憑證，或在換手機時把剩餘權益安全移轉過去。</p>
+  </header>
 
-<div class="card" id="oldPhoneCard" style="display:none;">
-  <h3 style="margin-top:0;">📱 換手機（舊手機操作）</h3>
-  <div class="hint">按下面按鈕產生一組 6 位移轉碼，<b>10 分鐘內</b>在新手機輸入，剩餘天數／次數就會搬過去，舊手機自動失效。</div>
-  <button id="genBtn" onclick="genTransfer()">產生移轉碼</button>
-  <div id="transferOut"></div>
-  <div class="msg" id="genMsg"></div>
-</div>
+  <section aria-labelledby="sec-status">
+    <h2 id="sec-status"><span class="vol">卷一</span><span>目前狀態</span></h2>
+    <div class="status-big" id="statusBox">查詢中…</div>
+    <p class="hint" id="statusHint"></p>
+    <div class="quick-links" id="quickLinks" style="display:none;">
+      <a href="/liunian.html">前往 2027 流年命書（限時免費試用）→</a>
+      <a href="/">回首頁免費起卦問事 →</a>
+    </div>
+  </section>
 
-<div class="card">
-  <h3 style="margin-top:0;">📲 我是新手機</h3>
-  <div class="hint">在舊手機「我的權益」按「產生移轉碼」，把 6 位數字填在下面：</div>
-  <input id="tcode" placeholder="6 位數字" maxlength="6" inputmode="numeric" autocomplete="off" style="margin-top:8px;">
-  <button class="ghost" onclick="claimTransfer()">移轉權益到這支手機</button>
-  <div class="msg" id="claimMsg"></div>
-</div>
+  <section id="oldPhoneCard" style="display:none;" aria-labelledby="sec-old">
+    <h2 id="sec-old"><span class="vol">卷二</span><span>換手機・舊機操作</span></h2>
+    <p class="hint">產生一組 6 位一次性移轉碼，<b>10 分鐘內</b>在新手機輸入，剩餘天數或次數就會移轉過去，舊手機憑證自動作廢。</p>
+    <button class="btn" id="genBtn" onclick="genTransfer()">產生 6 位移轉碼</button>
+    <div id="transferOut" aria-live="polite"></div>
+    <div class="msg" id="genMsg" role="status"></div>
+  </section>
 
-<a class="back" href="/">← 回易問首頁</a>
+  <section aria-labelledby="sec-new">
+    <h2 id="sec-new"><span class="vol">卷三</span><span>換手機・新機接收</span></h2>
+    <p class="hint">請先在舊手機的「我的權益」產生移轉碼，再將 6 位數字輸入下方：</p>
+    <label class="fl" for="tcode">6 位移轉碼</label>
+    <input id="tcode" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
+    <button class="btn ghost" id="claimBtn" onclick="claimTransfer()">移轉權益到這支手機</button>
+    <div class="msg" id="claimMsg" role="status"></div>
+  </section>
+
+  <footer>
+    <div>易問 YIWEN64・憑證以 SHA-256 雜湊保護，僅存於你的裝置</div>
+    <div><a href="/">首頁問事</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/gua/">六十四卦</a></div>
+  </footer>
+</div>
 
 <script>
 const API = "https://yiwen-api.taicalc.com";
@@ -63,24 +229,31 @@ async function loadStatus() {
     const d = await r.json();
     const c = d.cred;
     if (!c) {
-      $("statusBox").innerHTML = `這支手機目前沒有開通的權益`;
-      $("statusHint").textContent = "有密碼的話，去首頁「輸入密碼開通」；換手機的話，在下面輸入移轉碼。";
+      $("statusBox").textContent = "目前這支手機無需開通碼，可直接使用";
+      $("statusHint").textContent = "全站問事、求籤、每日卦歷皆免費開放；2027 流年命書目前限時免費試用（同網路每日限 3 份）。若你是換新手機且舊機有既有憑證，請在下方輸入 6 位移轉碼。";
+      $("quickLinks").style.display = "flex";
+      $("oldPhoneCard").style.display = "none";
       return;
     }
+    $("quickLinks").style.display = "none";
     if (c.type === "subscription") {
       const days = Math.max(0, Math.ceil((c.expires_at - Date.now() / 1000) / 86400));
-      $("statusBox").innerHTML = `月訂會員・無限解卦<br><span style="font-size:.9rem;color:#8a7f6d;">有效期至 ${fmtDate(c.expires_at)}（剩約 ${days} 天）</span>`;
+      $("statusBox").innerHTML = `月訂會員・無限解卦<br><span style="font-size:.94rem;color:var(--ink2);font-weight:400;">有效期至 ${fmtDate(c.expires_at)}（剩約 ${days} 天）</span>`;
+    } else if (c.type === "liunian2027") {
+      $("statusBox").innerHTML = c.uses_left > 0
+        ? `2027 流年命書開通憑證・可生成 <b>${c.uses_left}</b> 份`
+        : `2027 流年命書開通憑證已使用（可透過保存連結永久回看）`;
     } else {
       $("statusBox").innerHTML = c.uses_left > 0
-        ? `單次密碼・還可解卦 <b>${c.uses_left}</b> 次`
-        : `單次密碼已用完`;
+        ? `單次開通憑證・還可解卦 <b>${c.uses_left}</b> 次`
+        : `單次開通憑證已用完`;
     }
     $("statusHint").textContent = "";
-    if ((c.type === "subscription") || (c.type === "one_time" && c.uses_left > 0)) {
+    if ((c.type === "subscription") || ((c.type === "one_time" || c.type === "liunian2027") && c.uses_left > 0)) {
       $("oldPhoneCard").style.display = "";
     }
   } catch (e) {
-    $("statusBox").textContent = "連線失敗，請重整再試";
+    $("statusBox").textContent = "暫時無法連線，請重新整理再試";
   }
 }
 
@@ -93,11 +266,11 @@ async function genTransfer() {
     const d = await r.json();
     if (d.ok) {
       let left = d.expires_in;
-      $("transferOut").innerHTML = `<div class="code">${d.code}</div><div class="hint" style="text-align:center;" id="cdLine"></div>`;
+      $("transferOut").innerHTML = `<div class="code-display">${d.code}</div><p class="hint" style="text-align:center;" id="cdLine"></p>`;
       const tick = () => {
         const m = Math.floor(left / 60), s = left % 60;
         const el = $("cdLine");
-        if (el) el.innerHTML = `在新手機輸入這組號碼，剩餘 <b>${m}:${String(s).padStart(2, "0")}</b> 有效`;
+        if (el) el.innerHTML = `請在新手機輸入此號碼，剩餘 <b>${m}:${String(s).padStart(2, "0")}</b> 有效`;
         if (left <= 0) { clearInterval(countdownTimer); if (el) el.textContent = "已過期，請重新產生"; }
         left--;
       };
@@ -106,27 +279,34 @@ async function genTransfer() {
       $("genMsg").textContent = d.error === "no_cred" ? "這支手機沒有有效憑證" : d.error === "expired" ? "會員已到期" : d.error === "quota_exhausted" ? "次數已用完" : "產生失敗，請再試一次";
       $("genMsg").className = "msg err";
     }
-  } catch (e) { $("genMsg").textContent = "連線失敗"; $("genMsg").className = "msg err"; }
-  $("genBtn").disabled = false; $("genBtn").textContent = "產生移轉碼";
+  } catch (e) { $("genMsg").textContent = "連線失敗，請檢查網路"; $("genMsg").className = "msg err"; }
+  $("genBtn").disabled = false; $("genBtn").textContent = "產生 6 位移轉碼";
 }
 
 async function claimTransfer() {
   const code = $("tcode").value.replace(/\D/g, "");
   if (code.length !== 6) { $("claimMsg").textContent = "請輸入 6 位數字"; $("claimMsg").className = "msg err"; return; }
+  $("claimBtn").disabled = true;
   $("claimMsg").textContent = "移轉中…"; $("claimMsg").className = "msg";
   try {
     const r = await fetch(API + "/api/transfer/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transfer_code: code }) });
     const d = await r.json();
     if (d.ok) {
       try { localStorage.setItem("yiwen_cred_token", d.token); } catch (e) {}
-      $("claimMsg").textContent = "✅ 移轉成功！權益已搬到這支手機，舊手機自動失效。";
+      $("claimMsg").textContent = "移轉成功，權益已搬到這支手機，舊手機自動失效。";
       $("claimMsg").className = "msg ok";
+      $("tcode").value = "";
       loadStatus();
     } else {
-      $("claimMsg").textContent = d.error === "invalid_or_expired" ? "移轉碼不對或已過期，請在舊手機重新產生" : d.error === "expired" ? "原會員已到期" : d.error === "quota_exhausted" ? "原密碼次數已用完" : "移轉失敗，請再試一次";
+      $("claimMsg").textContent = d.error === "too_many" ? "嘗試太多次，請 10 分鐘後再試"
+        : d.error === "invalid_or_expired" ? "移轉碼不對或已過期，請在舊手機重新產生"
+        : d.error === "expired" ? "原會員已到期"
+        : d.error === "quota_exhausted" ? "原憑證次數已用完"
+        : "移轉失敗，請再試一次";
       $("claimMsg").className = "msg err";
     }
-  } catch (e) { $("claimMsg").textContent = "連線失敗"; $("claimMsg").className = "msg err"; }
+  } catch (e) { $("claimMsg").textContent = "連線失敗，請檢查網路"; $("claimMsg").className = "msg err"; }
+  $("claimBtn").disabled = false;
 }
 loadStatus();
 </script>
