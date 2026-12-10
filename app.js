@@ -908,7 +908,8 @@ try {
   const tcHref = tcHit ? tcHit.url : "https://taicalc.com";
   const tcName = tcHit ? `TaiCalc ${tcHit.name}` : "TaiCalc 試算";
   $("aiOut").insertAdjacentHTML("beforeend",
-    `<a class="xlink" href="${tcHref}" target="_blank" rel="noopener">卦看時機，數字看 TaiCalc：${tcName} →</a>`);
+    `<a class="xlink" href="${tcHref}" target="_blank" rel="noopener">卦看時機，數字看 TaiCalc：${tcName} →</a>` +
+    `<a class="xlink" href="/liunian.html" style="border-color:var(--cinnabar);color:var(--cinnabar);">想看 2027 哪個月最適合出手？免費看你的流年節奏預覽 →</a>`);
 } catch {}
 clearInterval(aiTimer);
 $("shareBtn").disabled = false;
@@ -1857,7 +1858,8 @@ function selectLife(i) {
   $("lifeInfo").innerHTML = `<div class="yr">${d.age}歲・${d.year}年</div>
     <div class="gname">第${g.n}卦・${g.name}</div>
     <div>${esc(g.guaci)}</div>
-    <div style="color:var(--ink2);font-size:.85rem;">${d.moving > 0 ? "動盪 " + d.moving + " 爻" : "平穩無動爻"}・運勢 ${d.c}</div>`;
+    <div style="color:var(--ink2);font-size:.85rem;">${d.moving > 0 ? "動盪 " + d.moving + " 爻" : "平穩無動爻"}・運勢 ${d.c}</div>
+    <div style="margin-top:8px;"><a class="xlink" href="/liunian.html" style="margin:4px auto 0;border-color:var(--cinnabar);color:var(--cinnabar);">已記住你的生日・一鍵看 2027 逐月詳解與宜忌 →</a></div>`;
   drawLife();
 }
 /* ---------- 命運格局解讀 ---------- */

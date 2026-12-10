@@ -66,6 +66,20 @@ function guaLinesHTML(name) {
 }
 function scoreHint(s) { return s >= 70 ? "節奏偏順，適合主動推進。" : s >= 50 ? "穩中求進，按部就班最划算。" : "節奏偏守，先穩住基本盤。"; }
 function toast(msg) { const el = document.createElement("div"); el.className = "toast"; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 3400); }
+function copyText(txt, okMsg) {
+  const done = () => toast(okMsg);
+  const fallback = () => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      if (document.execCommand("copy")) { document.body.removeChild(ta); done(); }
+      else { document.body.removeChild(ta); toast("請手動選取複製"); }
+    } catch (e) { toast("請手動選取複製"); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  else fallback();
+}
 
 async function loadData() {
   const [g, b, s] = await Promise.all([
@@ -107,21 +121,26 @@ function applyTrialUI() {
   const rb = $("redeemBtn"); if (rb) rb.style.display = "none";
   const faq = $("faqPay");
   if (faq) faq.innerHTML = `<summary>試用期間要付費嗎？</summary><p>不用。命書原價 NT$399，試用期間免費生成完整命書，不用付款、不用開通碼，同網路（IP）每日最多 3 份。正式開賣後恢復 NT$399，試用期生成的命書保存連結照常有效。</p>`;
+  const pb = $("pvGotoBuy");
+  if (pb) pb.textContent = "免費生成我的 2027 完整命書 ↓";
   renderCredState();
 }
-function doPreview() {
+function doPreview(silent) {
   const v = $("birthDate").value;
   const msg = $("previewMsg");
-  if (!v) { msg.textContent = "請先選你的生日"; return; }
+  if (!v) { if (!silent) msg.textContent = "請先選你的生日"; return; }
   const [y, m, d] = v.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
-  if (!(y >= 1900 && y <= 2026) || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) { msg.textContent = "生日不正確，請再檢查"; return; }
+  if (!(y >= 1900 && y <= 2026) || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) { if (!silent) msg.textContent = "生日不正確，請再檢查"; return; }
   msg.textContent = "";
+  try { localStorage.setItem("yiwen_birth", v); } catch (e) {}
   PRE = { y, m, d, C: lnCompute(y, m, d) };
   renderPreview();
-  fetch(API_BASE + "/api/liunian/preview-log", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+  if (!silent) {
+    fetch(API_BASE + "/api/liunian/preview-log", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+  }
   renderCredState();
-  $("previewBox").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!silent) $("previewBox").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function curveSVG(months) {
   const W = 640, H = 150, pl = 8, pr = 8, pt = 16, pb = 24;
@@ -134,12 +153,20 @@ function curveSVG(months) {
 }
 function renderPreview() {
   const C = PRE.C;
-  const jan = C.months[0];
+  const sortedM = [...C.months].sort((a, b) => b.score - a.score);
+  const hiM = sortedM[0], loM = sortedM[11];
+  const DOM_LBL = { career: "事業", wealth: "財運", love: "感情", health: "健康" };
+  const minDom = [...C.domains].sort((a, b) => a.score - b.score)[0];
+  const domBars = C.domains.map(d => {
+    const isLow = d.key === minDom.key;
+    return `<div class="pv-dom"><div class="pv-dom-top"><span>${DOM_LBL[d.key]}${isLow ? ' <span class="trial-tag" style="margin-left:6px;">今年最需留意</span>' : ""}</span><b>${d.score}</b></div><div class="pv-dom-bar"><i class="${isLow ? "low" : ""}" style="width:${d.score}%"></i></div></div>`;
+  }).join("");
   const rows = C.months.map((mo, i) => {
     if (i === 0) return `<div class="mrow open"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${mo.g.name} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div>
       <p class="mtrial"><span class="trial-tag">試閱</span>${esc(mo.g.guaci)}<br>${esc(bhOf(mo.g.name))} ${esc(qsOf(mo.g.name))}<br>${scoreHint(mo.score)}完整命書會把這個月寫成一段專屬解讀，並給出「宜／忌」各一項。</p></div>`;
     return `<div class="mrow"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${mo.g.name} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="mlock">逐月解讀與宜忌，解鎖全文後揭曉。</p></div>`;
   }).join("");
+  const ctaLabel = TRIAL ? "免費生成我的 2027 完整命書 ↓" : "解鎖完整命書（NT$399・看 12 個月詳解與行動計劃）↓";
   $("previewBox").innerHTML = `
     <h3 class="pv-h">你的免費預覽</h3>
     <div class="pv-grid">
@@ -147,10 +174,18 @@ function renderPreview() {
       <div><div class="pv-label">2027 流年卦</div>${guaLinesHTML(C.yearGua.name)}<div class="pv-name">第${C.yearGua.n}卦・${C.yearGua.name}</div><p>${esc(C.yearGua.guaci)}<br>${esc(bhOf(C.yearGua.name))}</p></div>
     </div>
     <div class="pv-score"><span class="pv-score-n">${C.yearScore}</span><span>2027 全年運勢指標（本站指標，滿分 100）<br>${scoreHint(C.yearScore)}</span></div>
+    <div class="pv-hooks">
+      <div><div class="pv-hook-tag">全年推進窗口（高點）</div><div class="pv-hook-val">${hiM.month} 月・${hiM.g.name}卦（${hiM.score} 分）</div><div class="hint">完整命書詳解本月該如何出手</div></div>
+      <div><div class="pv-hook-tag">全年防雷守成（低谷）</div><div class="pv-hook-val low">${loM.month} 月・${loM.g.name}卦（${loM.score} 分）</div><div class="hint">完整命書詳解本月該避開什麼</div></div>
+    </div>
+    <div class="pv-doms"><div class="pv-label">2027 四面向指標預覽（專屬解讀於完整命書解鎖）</div>${domBars}</div>
     ${curveSVG(C.months)}
     <div class="mrows">${rows}</div>
-    <p class="hint">預覽只露卦象與指標。完整命書含：命卦人物、2027 總論、事業／財運／感情／健康四面向、12 個月逐月解讀與宜忌、關鍵月份行動計劃。</p>`;
+    <p class="hint">預覽只露卦象與指標。完整命書（約 3,000–4,000 字）含：命卦人物、2027 總論、四面向專屬解法、12 個月逐月解讀與宜忌、關鍵月份行動計劃。</p>
+    <button class="btn full" type="button" id="pvGotoBuy">${ctaLabel}</button>`;
   $("previewBox").style.display = "block";
+  const pb = $("pvGotoBuy");
+  if (pb) pb.onclick = () => { const b = $("buySec"); if (b) b.scrollIntoView({ behavior: "smooth", block: "start" }); };
 }
 /* ---------- 下單（沿用 payinfo/order） ---------- */
 let __payinfo = null;
@@ -174,8 +209,15 @@ async function initOrder() {
     const sel = document.querySelector('input[name="pm"]:checked'); const mm = sel ? sel.value : methods[0];
     box.querySelectorAll(".pm").forEach(l => l.classList.toggle("on", l.dataset.m === mm));
     const det = $("payDetail");
-    if (mm === "bank") det.innerHTML = `<p class="hint">轉帳帳號：${esc(pi.bank.account)}<br>金額 NT$399。轉帳完成後填帳號末五碼：</p><input id="ordLast5" placeholder="5 位數字" maxlength="5" inputmode="numeric" autocomplete="off">`;
-    else det.innerHTML = `<p class="hint">${pi.linepay.code ? `打開 LINE → 錢包 → LINE Pay → 掃描，輸入轉帳代碼：<b>${esc(pi.linepay.code)}</b>` : "請向商家索取 LINE Pay 轉帳代碼"}${pi.linepay.name ? `<br>收款人：${esc(pi.linepay.name)}` : ""}<br>金額 NT$399。轉帳完成後填你的 LINE 顯示名稱：</p><input id="ordPayRef" placeholder="例如：陳小明" maxlength="40" autocomplete="off">`;
+    if (mm === "bank") {
+      det.innerHTML = `<p class="hint">轉帳帳號：<b>${esc(pi.bank.account)}</b><br><button type="button" class="copy-inline" id="copyPayBtn">複製轉帳帳號</button><br>金額 NT$399。轉帳完成後填帳號末五碼：</p><input id="ordLast5" placeholder="5 位數字" maxlength="5" inputmode="numeric" autocomplete="off">`;
+      const cb = $("copyPayBtn");
+      if (cb) cb.onclick = () => copyText(pi.bank.account, "已複製轉帳帳號");
+    } else {
+      det.innerHTML = `<p class="hint">${pi.linepay.code ? `打開 LINE → 錢包 → LINE Pay → 掃描，輸入轉帳代碼：<b>${esc(pi.linepay.code)}</b><br><button type="button" class="copy-inline" id="copyPayBtn">複製轉帳代碼</button>` : "請向商家索取 LINE Pay 轉帳代碼"}${pi.linepay.name ? `<br>收款人：${esc(pi.linepay.name)}` : ""}<br>金額 NT$399。轉帳完成後填你的 LINE 顯示名稱：</p><input id="ordPayRef" placeholder="例如：陳小明" maxlength="40" autocomplete="off">`;
+      const cb = $("copyPayBtn");
+      if (cb && pi.linepay.code) cb.onclick = () => copyText(pi.linepay.code, "已複製轉帳代碼");
+    }
   };
   box.querySelectorAll('input[name="pm"]').forEach(r => r.addEventListener("change", render));
   render();
@@ -377,12 +419,21 @@ async function init() {
   await loadCred();
   initOrder();
   initSecNav();
-  $("previewBtn").addEventListener("click", doPreview);
+  $("previewBtn").addEventListener("click", () => doPreview(false));
   $("orderBtn").addEventListener("click", submitOrder);
   $("redeemBtn").addEventListener("click", () => doRedeem());
   $("genBtn").addEventListener("click", doGenerate);
   const q = new URLSearchParams(location.search);
   if (q.get("report")) await loadReport(q.get("report"));
+  else {
+    try {
+      const savedBirth = localStorage.getItem("yiwen_birth");
+      if (savedBirth && /^\d{4}-\d{2}-\d{2}$/.test(savedBirth)) {
+        $("birthDate").value = savedBirth;
+        doPreview(true);
+      }
+    } catch (e) {}
+  }
   if (q.get("code")) { $("redeemInput").value = q.get("code"); await doRedeem(q.get("code")); history.replaceState(null, "", location.pathname); }
 }
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);
