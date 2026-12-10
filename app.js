@@ -691,7 +691,11 @@ ${turning ? `<span class="gl-turn">轉折日</span>` : ""}</div>
 <img class="gl-img" src="img/gua/${String(curD.g.n).padStart(2, "0")}.webp" alt="${esc(curD.g.name)}卦意象圖" loading="lazy">
 <p style="font-size:.92rem;line-height:1.9;margin:8px 0 0;">${esc(curD.g.guaci)}<br><span style="color:var(--ink2);">${esc(qsOf(curD.g.name) || bhOf(curD.g.name) || "")}</span></p>
 <div class="gl-curve"><svg viewBox="0 0 ${W} ${H}" width="100%" height="84" preserveAspectRatio="none" aria-label="七日指數曲線"><polyline points="${pts}" fill="none" stroke="#1e3a2f" stroke-width="2"/>${dots}</svg><div class="gl-days">${labels}</div></div>
-<div class="gl-layers">${curD.layers.map(l => `<div><b>${l.name}層</b>：${esc(l.txt)}</div>`).join("")}</div>`;
+<div class="gl-layers">${curD.layers.map(l => `<div><b>${l.name}層</b>：${esc(l.txt)}</div>`).join("")}</div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+<button class="btn" id="gualiShareBtn" style="margin-top:0;">分享今日卦象</button>
+<button class="btn ghost" id="gualiCopyBtn" style="margin-top:0;">複製今日卦象連結</button>
+</div>`;
 if (!birth) {
 h += `<div class="gl-birth"><input type="date" id="glBirth"><button id="glBirthBtn">加入我的命卦層</button></div>
 <div class="hint" style="margin-top:6px;">填生日後，指數會加入你的命卦與流月層，並可在轉折日收到推播提醒（需先開啟每日推播）。生日只存在你的裝置與推播訂閱裡，用來算你的卦歷。</div>`;
@@ -699,6 +703,10 @@ h += `<div class="gl-birth"><input type="date" id="glBirth"><button id="glBirthB
 h += `<div class="hint" style="margin-top:8px;">指數算法（本站融合算法）：流日卦陽爻比例為底，命卦生剋加減，流月微調，再看流日與你最近問事卦的生剋。轉折日（指數單日變化 ≥20 或生剋翻轉）才會推播提醒，不天天吵你。</div>`;
 }
 box.innerHTML = h;
+const gs = $("gualiShareBtn");
+if (gs) gs.onclick = () => { gualiShareCard(); };
+const gc = $("gualiCopyBtn");
+if (gc) gc.onclick = () => { copyGualiLink(); };
 const bb = $("glBirthBtn");
 if (bb) bb.onclick = () => {
 const v = $("glBirth").value;
@@ -709,6 +717,80 @@ bindPushClient();
 renderGuali();
 toast("已加入命卦層");
 };
+}
+
+/* ---------- A3：每日卦象分享圖卡（9:16，1080×1920） ---------- */
+async function gualiShareCard() {
+  const today = new Date();
+  const { g } = glGuaForDate(today);
+  const birth = (() => { try { return localStorage.getItem("yiwen_birth") || ""; } catch (e) { return ""; } })();
+  const band = glBand(glIndexFor(today, birth, getHist()).score);
+  const c = $("gualiCanvas"), x = c.getContext("2d");
+  const W = 1080, H = 1920;
+  const SERIF = '"Noto Serif TC", "Songti TC", serif';
+  const ls = v => { try { x.letterSpacing = v; } catch (e) {} };
+  x.fillStyle = "#f6f2e8"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = "#1e3a2f"; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72);
+  x.lineWidth = 2; x.strokeRect(54, 54, W - 108, H - 108);
+  x.textAlign = "center";
+  const wd = ["日", "一", "二", "三", "四", "五", "六"][today.getDay()];
+  ls("10px"); x.fillStyle = "#8a8474"; x.font = `30px ${SERIF}`;
+  x.fillText("今日卦象", W / 2, 150);
+  ls("4px"); x.font = `26px ${SERIF}`;
+  x.fillText(`${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日・星期${wd}`, W / 2, 198);
+  try {
+    const img = new Image();
+    img.src = `img/gua/${String(g.n).padStart(2, "0")}.webp`;
+    await img.decode();
+    const iw = 972, ih = 700, ix = 54, iy = 240;
+    const s = Math.max(iw / img.width, ih / img.height);
+    const sw = iw / s, sh = ih / s;
+    x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, ix, iy, iw, ih);
+  } catch (e) {}
+  const bits = dcBitsOf(g);
+  const topY = 1000, lh = 24, lw = 150, cx = W / 2;
+  x.fillStyle = "#22201b";
+  bits.forEach((b, i) => {
+    const y = topY + (5 - i) * lh;
+    if (b) x.fillRect(cx - lw / 2, y, lw, 11);
+    else { x.fillRect(cx - lw / 2, y, lw / 2 - 11, 11); x.fillRect(cx + 11, y, lw / 2 - 11, 11); }
+  });
+  ls("8px"); x.fillStyle = "#5c564a"; x.font = `34px ${SERIF}`;
+  x.fillText(`第${g.n}卦・${g.name}`, W / 2, 1240);
+  ls("6px"); x.fillStyle = "#22201b"; x.font = `46px ${SERIF}`;
+  let yy = 1340;
+  wrapLinesC(x, g.guaci, 860, 2).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 68; });
+  const bh = qsOf(g.name) || bhOf(g.name) || "";
+  ls("2px"); x.fillStyle = "#5c564a"; x.font = `30px ${SERIF}`;
+  wrapLinesC(x, bh, 860, 3).forEach(ln => { x.fillText(ln, W / 2, yy + 20); yy += 46; });
+  ls("6px"); x.fillStyle = "#1e3a2f"; x.font = `32px ${SERIF}`;
+  x.fillText(`${band.yi}——${band.txt}`, W / 2, 1690);
+  const ss = 96, sx = W - 140 - ss, sy = 96;
+  x.fillStyle = "#b03a2e";
+  if (x.roundRect) { x.beginPath(); x.roundRect(sx, sy, ss, ss, 12); x.fill(); }
+  else x.fillRect(sx, sy, ss, ss);
+  ls("0px"); x.fillStyle = "#fff"; x.font = `44px ${SERIF}`;
+  x.fillText("易", sx + ss / 2, sy + 46);
+  x.fillText("問", sx + ss / 2, sy + 88);
+  ls("2px"); x.fillStyle = "#8a8474"; x.font = `26px ${SERIF}`;
+  x.fillText("易問 YIWEN64 ・ yiwen.taicalc.com", W / 2, H - 84);
+  ls("0px");
+  showCardPreview(c.toDataURL("image/png"), `易問_今日卦象_${today.getMonth() + 1}${today.getDate()}.png`);
+}
+function copyGualiLink() {
+  const { g } = glGuaForDate(new Date());
+  const url = `https://yiwen.taicalc.com/?gua=${g.n}`;
+  const done = () => toast("已複製今日卦象連結");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(() => copyFallback(url, done));
+  } else copyFallback(url, done);
+}
+function copyFallback(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { toast("複製失敗，請手動複製連結"); }
+  document.body.removeChild(ta);
 }
 
 /* ---------- AI 解卦 ---------- */
