@@ -41,21 +41,27 @@ def ask_page(t):
 <h1>{e(t['h1'])}</h1>
 <p class="hint">{e(t['lede'])}</p>
 </header>
+<nav class="secnav" aria-label="本頁分段導覽">
+<a href="#sec-three">三個問法</a>
+<a href="#sec-guas">相關卦象</a>
+<a href="#sec-opts">選項對照</a>
+<a href="#sec-faq">常見問題</a>
+</nav>
 <main>
 <p>{e(t['intro'])}</p>
-<h2>先把問題問清楚</h2>
+<h2 id="sec-three">先把問題問清楚</h2>
 <p>易經問事的第一步不是起卦，是把問題說具體。同一句「該不該」，背後可能是三個完全不同的問題，先分清楚，卦才有辦法對上：</p>
 {three}
-<h2>易經怎麼看這類問題</h2>
+<h2 id="sec-guas">易經怎麼看這類問題</h2>
 <p>下面幾卦，是這類問題最常對上的處境。卦辭引自《周易》原文，白話為本站解讀——卦象給的是換個角度看事情的線索，不是答案：</p>
 {guas}
-<h2>兩個選項，對照著想</h2>
+<h2 id="sec-opts">兩個選項，對照著想</h2>
 <p>決策卦陣的做法是兩個選項各起一卦，攤開對照。起卦之前，可以先用這張表想一想，兩邊各自的代價與節奏：</p>
 {opts}
 <p>想完這張表，再去起卦，卦象才對得上你真正在乎的事。</p>
 <a class="cta" href="/?tab=ask&goto=decision">用決策卦陣對照兩個選項 →</a>
 {tc}
-<h2>常見問題</h2>
+<h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in t["faqs"])}
 <p class="hint">提醒：本站解讀僅供思考角度之用，非專業建議。涉及金錢、法律、醫療的決定，請另行諮詢專業人士；決定永遠在你手上。</p>
 <div class="navrow"><a href="/ask/">← 回問事題庫</a><a href="/">回首頁問事 →</a></div>

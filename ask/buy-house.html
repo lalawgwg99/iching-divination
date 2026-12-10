@@ -19,9 +19,13 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif T
 .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
 a{color:var(--brand)}
 header.top{padding:36px 0 4px}
-.back{font-size:.85rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.secnav{position:sticky;top:0;z-index:30;margin:8px -16px 0;padding:8px 16px;background:rgba(246,242,232,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;color:var(--ink2);text-decoration:none;font-size:14px;white-space:nowrap;border-radius:999px}
+.secnav a:hover,.secnav a:active{background:var(--brand);color:#fff}
 h1{font-size:28px;margin:14px 0 6px;letter-spacing:.1em}
-h2{font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
+h2{scroll-margin-top:68px;font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
 h3{font-size:17px;margin:20px 0 4px}
 p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
@@ -34,14 +38,17 @@ p{margin:8px 0;font-size:.98rem}
 .jingwen{font-size:1.02rem}
 .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row b{white-space:nowrap}
+.row b a,.yao a,.hint a{display:inline-flex;align-items:center;min-height:44px}
 .yao{padding:14px 0;border-bottom:1px solid var(--line)}
 .yao .lab{color:var(--cinnabar);font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
-.cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
+.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
-.rel a{margin-right:14px}
+.navrow a{display:inline-flex;align-items:center;min-height:44px}
+.rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
 footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:.85rem;text-align:center;line-height:2}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 @media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
 </style>
 </head>
@@ -53,12 +60,18 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <h1>該不該買房？</h1>
 <p class="hint">買房是多數人一生最大的一筆決定。易經不替你回答買或不買，它幫你把問題拆開：錢夠不夠、時機對不對、這間房合不合你的節奏。</p>
 </header>
+<nav class="secnav" aria-label="本頁分段導覽">
+<a href="#sec-three">三個問法</a>
+<a href="#sec-guas">相關卦象</a>
+<a href="#sec-opts">選項對照</a>
+<a href="#sec-faq">常見問題</a>
+</nav>
 <main>
 <p>買房的問題很少真的只有「買或不買」。多數人卡住，是因為三件事纏在一起：頭期款與月付金夠不夠、現在是不是進場的時機、以及這間房子本身值不值得。纏在一起想，越想越亂；拆開來想，每一件都有自己的算法與節奏。易經在這裡的角色，是幫你把三件事分開，再一個一個看。</p>
-<h2>先把問題問清楚</h2>
+<h2 id="sec-three">先把問題問清楚</h2>
 <p>易經問事的第一步不是起卦，是把問題說具體。同一句「該不該」，背後可能是三個完全不同的問題，先分清楚，卦才有辦法對上：</p>
 <h3>錢：我付得起嗎？</h3><p>頭期款、月付金、裝潢與稅費加總後，你的生活還剩多少彈性？這題不用問卦，用數字回答：TaiCalc 房貸試算把月付金與總利息攤開，看到數字再往下想。</p><h3>時機：現在買，還是再等？</h3><p>房價、利率、你的工作穩定度都在變。時機這題，卦象可以幫你看節奏：現在是該積極出手，還是該再等一陣子把準備做齊。</p><h3>房子：這間合適嗎？</h3><p>地點、屋況、格局、鄰里，合不合你未來五到十年的生活？這題要看現場、看合約、看清楚每一條條款，卦象只能提醒你留意哪個面向。</p>
-<h2>易經怎麼看這類問題</h2>
+<h2 id="sec-guas">易經怎麼看這類問題</h2>
 <p>下面幾卦，是這類問題最常對上的處境。卦辭引自《周易》原文，白話為本站解讀——卦象給的是換個角度看事情的線索，不是答案：</p>
 <div class="yao"><div><span class="lab">第6卦・訟</span> <span class="jingwen">訟：有孚，窒，惕，中吉，終凶。利見大人，不利涉大川。</span></div>
 <p class="bh">本站白話：爭執難免，宜和解退讓；興訟兩敗俱傷，見好就收。</p>
@@ -67,13 +80,13 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <p><a href="/gua/05-xu">看需卦全文（卦辭、彖傳、六爻白話）→</a></p></div><div class="yao"><div><span class="lab">第2卦・坤</span> <span class="jingwen">坤：元亨。利牝馬之貞。君子有攸往，先迷後得主。利西南得朋，東北喪朋。安貞，吉。</span></div>
 <p class="bh">本站白話：柔順包容，以靜制動，順勢而為則吉，不宜搶先強出頭。</p>
 <p><a href="/gua/02-kun">看坤卦全文（卦辭、彖傳、六爻白話）→</a></p></div>
-<h2>兩個選項，對照著想</h2>
+<h2 id="sec-opts">兩個選項，對照著想</h2>
 <p>決策卦陣的做法是兩個選項各起一卦，攤開對照。起卦之前，可以先用這張表想一想，兩邊各自的代價與節奏：</p>
 <div class="row"><b>買：現在買</b><span>代價是現金流被綁住、選擇變少；節奏是先求安定，再慢慢調整。適合已經算過數字、也看過房子本身沒大問題的人。</span></div><div class="row"><b>不買：再等等</b><span>代價是租金繼續付、房價可能變動；節奏是保留彈性、繼續準備。適合數字還沒算清楚、或對這間房仍有疑慮的人。</span></div>
 <p>想完這張表，再去起卦，卦象才對得上你真正在乎的事。</p>
 <a class="cta" href="/?tab=ask&goto=decision">用決策卦陣對照兩個選項 →</a>
 <p class="hint">數字面先算清楚：<a href="https://taicalc.com/tools/mortgage-calculator" target="_blank" rel="noopener">TaiCalc 房貸試算 →</a></p>
-<h2>常見問題</h2>
+<h2 id="sec-faq">常見問題</h2>
 <h3>易經會直接告訴我買或不買嗎？</h3><p>不會。本站不鐵口直斷。卦象給的是處境與節奏的參考，例如訟卦提醒你注意契約細節、需卦提醒你等待的價值；買或不買的決定，永遠在你手上。</p><h3>買房前最該先做什麼？</h3><p>先算數字：頭期款、月付金、總利息，用 TaiCalc 房貸試算攤開看。數字清楚了，再用決策卦陣對照買與不買的節奏。</p><h3>訟卦出現，是不是代表這間房不能買？</h3><p>不是。訟卦講的是「爭執與契約」這個處境，提醒你把合約、產權、屋況查清楚，必要時請專業人士看過。它是提醒，不是判決。</p>
 <p class="hint">提醒：本站解讀僅供思考角度之用，非專業建議。涉及金錢、法律、醫療的決定，請另行諮詢專業人士；決定永遠在你手上。</p>
 <div class="navrow"><a href="/ask/">← 回問事題庫</a><a href="/">回首頁問事 →</a></div>

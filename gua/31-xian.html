@@ -19,9 +19,13 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif T
 .wrap{max-width:680px;margin:0 auto;padding:0 16px 56px}
 a{color:var(--brand)}
 header.top{padding:36px 0 4px}
-.back{font-size:.85rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:.88rem;letter-spacing:.15em;text-decoration:none;color:var(--ink2)}
+.secnav{position:sticky;top:0;z-index:30;margin:8px -16px 0;padding:8px 16px;background:rgba(246,242,232,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.secnav::-webkit-scrollbar{display:none}
+.secnav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;color:var(--ink2);text-decoration:none;font-size:14px;white-space:nowrap;border-radius:999px}
+.secnav a:hover,.secnav a:active{background:var(--brand);color:#fff}
 h1{font-size:28px;margin:14px 0 6px;letter-spacing:.1em}
-h2{font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
+h2{scroll-margin-top:68px;font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
 h3{font-size:17px;margin:20px 0 4px}
 p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
@@ -34,14 +38,17 @@ p{margin:8px 0;font-size:.98rem}
 .jingwen{font-size:1.02rem}
 .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .row b{white-space:nowrap}
+.row b a,.yao a,.hint a{display:inline-flex;align-items:center;min-height:44px}
 .yao{padding:14px 0;border-bottom:1px solid var(--line)}
 .yao .lab{color:var(--cinnabar);font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
-.cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
+.cta{display:inline-flex;align-items:center;justify-content:center;background:var(--brand);color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;margin:14px 0;min-height:44px}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
-.rel a{margin-right:14px}
+.navrow a{display:inline-flex;align-items:center;min-height:44px}
+.rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
 footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:.85rem;text-align:center;line-height:2}
+footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 @media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
 </style>
 </head>
@@ -56,18 +63,25 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <svg class="gua-lines" width="120" height="102" viewBox="0 0 120 102" role="img" aria-label="卦象爻線"><rect x="6" y="6" width="48" height="9" fill="currentColor"/><rect x="66" y="6" width="48" height="9" fill="currentColor"/><rect x="6" y="22" width="108" height="9" fill="currentColor"/><rect x="6" y="38" width="108" height="9" fill="currentColor"/><rect x="6" y="54" width="108" height="9" fill="currentColor"/><rect x="6" y="70" width="48" height="9" fill="currentColor"/><rect x="66" y="70" width="48" height="9" fill="currentColor"/><rect x="6" y="86" width="48" height="9" fill="currentColor"/><rect x="66" y="86" width="48" height="9" fill="currentColor"/></svg>
 <img class="gua-img" src="/img/gua/31.webp" alt="咸卦意象圖" loading="lazy">
 </header>
+<nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guaci">卦辭</a>
+<a href="#sec-tuan">彖象傳</a>
+<a href="#sec-yao">六爻白話</a>
+<a href="#sec-sit">現代情境</a>
+<a href="#sec-rel">相關卦</a>
+</nav>
 <main data-gua-n="31" data-bits="001110">
-<h2>卦辭</h2>
+<h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">咸：亨。利貞。取女吉。</p>
 <p>白話：感應相通，如少男少女相感，心意相合，無心之感最真。</p>
 <p class="hint">一句啟示：真誠相待，感應自然來。</p>
 <div class="row"><b>上卦・兌</b><span>兌為澤：喜悅、交流、口舌。</span></div>
 <div class="row"><b>下卦・艮</b><span>艮為山：止步、界線、沉穩。</span></div>
-<h2>彖傳</h2>
+<h2 id="sec-tuan">彖傳</h2>
 <p class="jingwen">咸，感也。柔上而剛下，二氣感應以相與，止而說，男下女，是以亨利貞，取女吉也。天地感而萬物化生，聖人感人心而天下和平；觀其所感，而天地萬物之情可見矣！</p>
 <h2>大象傳</h2>
 <p class="jingwen">山上有澤，咸；君子以虛受人。</p>
-<h2>六爻爻辭與白話</h2>
+<h2 id="sec-yao">六爻爻辭與白話</h2>
 <div class="yao" id="yao-1">
 <div><span class="lab">初六</span> <span class="jingwen">咸其拇。</span></div>
 <p class="bh">本站白話：開始交往時，心思已在對方，注意自己的初衷</p>
@@ -103,9 +117,9 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 <h2>命卦是咸的人</h2>
 <p>心有靈犀，靠感覺走路，感應往往比分析更準。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
-<h2>現代情境</h2>
+<h2 id="sec-sit">現代情境</h2>
 <div class="row"><b>事業</b><span>真誠相待，感應自然來。職場上抽到咸卦，多半是提醒你把力氣花在對的地方：感應相通，如少男少女相感，心意相合，無心之感最真。</span></div><div class="row"><b>感情</b><span>咸卦在感情裡的關鍵是艮與兌的互動——感應相通，如少男少女相感，心意相合，無心之感最真。先照顧好自己的狀態，再談對方的回應。</span></div><div class="row"><b>抉擇</b><span>做決定前先默念這一卦的啟示：真誠相待，感應自然來。如果你的選項與它相衝，先緩一緩，資訊補齊再出手。</span></div>
-<h2>相關卦</h2>
+<h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/41-sun">損卦</a><br>
 綜卦（上下顛倒，換立場看）：<a href="/gua/32-heng">恒卦</a><br>
 互卦（中間四爻，看內在過程）：<a href="/gua/44-gou">姤卦</a></p>
