@@ -107,6 +107,14 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <meta property="og:url" content="https://yiwen.taicalc.com{canonical}">
 <meta property="og:image" content="{og_image}">
 {ld}
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', 'G-1T4PRD48L1');
+</script>
 <style>{CSS}</style>
 </head>
 <body>

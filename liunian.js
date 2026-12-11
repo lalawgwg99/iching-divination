@@ -137,6 +137,7 @@ function doPreview(silent) {
   PRE = { y, m, d, C: lnCompute(y, m, d) };
   renderPreview();
   if (!silent) {
+    try { if (window.gtag) gtag("event", "liunian_preview"); } catch (e) {}
     fetch(API_BASE + "/api/liunian/preview-log", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
   }
   renderCredState();

@@ -1,5 +1,11 @@
 /* 易問 app.js */
 const API_BASE = "https://yiwen-api.taicalc.com";
+/* GA4 事件（G-1T4PRD48L1）：gtag 未載入時靜默略過 */
+function gaEvent(name, params) { try { if (window.gtag) gtag("event", name, params || {}); } catch (e) {} }
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href*="taicalc.com"]');
+  if (a && !a.href.includes("yiwen.taicalc.com")) gaEvent("crosslink_taicalc_click", { link_url: a.href });
+});
 // 2026-10-11 兌換碼制：憑證走 Authorization Bearer，不再依賴 cookie
 //（iPhone Safari 擋跨站 credentials:include 會導致請求直接失敗）
 function credToken() { try { return localStorage.getItem("yiwen_cred_token") || ""; } catch (e) { return ""; } }
@@ -704,9 +710,9 @@ h += `<div class="hint" style="margin-top:8px;">指數算法（本站融合算�
 }
 box.innerHTML = h;
 const gs = $("gualiShareBtn");
-if (gs) gs.onclick = () => { gualiShareCard(); };
+if (gs) gs.onclick = () => { gaEvent("share_card_click"); gualiShareCard(); };
 const gc = $("gualiCopyBtn");
-if (gc) gc.onclick = () => { copyGualiLink(); };
+if (gc) gc.onclick = () => { gaEvent("copy_link_click"); copyGualiLink(); };
 const bb = $("glBirthBtn");
 if (bb) bb.onclick = () => {
 const v = $("glBirth").value;
