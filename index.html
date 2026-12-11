@@ -49,6 +49,9 @@ header.top .seal{display:inline-flex; align-items:center; justify-content:center
   width:34px; height:34px; font-size:20px; line-height:1; border-radius:3px; vertical-align:middle; margin-left:6px;
   letter-spacing:0; text-indent:0;
   box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);}
+header.top .seal-img{width:42px; height:42px; vertical-align:middle; margin-left:8px; border-radius:7px;
+  box-shadow:0 2px 8px rgba(30,58,47,.35);}
+.seal-foot{border-radius:7px; box-shadow:0 2px 8px rgba(30,58,47,.3); margin-bottom:10px;}
 header.top h1{margin:10px 0 0; font-size:2.2rem; letter-spacing:.4em; font-weight:700;}
 header.top p{margin:10px 0 0; color:var(--ink2); font-size:.88rem; letter-spacing:.3em;}
 .brand64{margin:10px 0 0; font-size:1.05rem; letter-spacing:.32em; color:var(--brand); font-weight:700;}
@@ -604,7 +607,7 @@ header.top{position:relative;}
 <div class="wrap">
 <header class="top">
   <img class="hero-img" src="img/hero.webp" alt="水墨山水：遠山江河與太極雲氣" fetchpriority="high">
-  <h1>易問<span class="seal">易</span></h1>
+  <h1>易問<img class="seal-img" src="img/seal.webp" alt="易" width="42" height="42"></h1>
   <div class="brand64">YIWEN<span>64</span></div>
   <p class="core64">六十四卦，六十四種人生處境——問事、觀變、看清下一步。</p>
   <p class="motto">君子以觀變，玩占知所向</p>
@@ -838,7 +841,7 @@ header.top{position:relative;}
   <div class="disc">易問 YIWEN64 為決策參考工具，卦象解讀僅供思考角度之用，非專業建議（醫療、法律、投資請諮詢專業人士）；問事與運勢圖的生日只存於你的瀏覽器；生成命書時生日會送到伺服器起卦，以雜湊保存、不存原文。</div>
   <div style="margin-bottom:8px;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;"><a href="/liunian.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;">2027 流年命書</a><a href="/2027.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;">2027 流年運勢</a><a href="/gua/" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;">六十四卦</a><a href="/ask/" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;">問事題庫</a><a href="mailto:mumu9988@muse.ai" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;">聯絡我們</a></div>
   <div class="colophon">
-    <div><span class="seal-sm">易問</span> <span class="yr">YIWEN64</span></div>
+    <div><img class="seal-img seal-foot" src="img/seal.webp" alt="易問" width="40" height="40"> <span class="yr">YIWEN64</span></div>
     <div class="yr">觀變玩占・<span id="year"></span></div>
   </div>
 </footer>
