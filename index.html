@@ -630,6 +630,40 @@ header.top{position:relative;}
 #tabbar button:active .tag{transform:translateY(2px) scale(.94);}
 #tabbar button.on:active .tag{transform:translateY(6px) scale(.96);}
 .wrap{padding-bottom:128px;}
+
+/* 問事卷軸＋方章（2026-12-11 榮德選 B） */
+#askCard{padding-left:6px; padding-right:6px;}
+#askCard .rod{height:10px; border-radius:5px; background:linear-gradient(#3d5c4c,#1e3a2f); position:relative; margin:0 -4px;}
+#askCard .rod::before,#askCard .rod::after{content:""; position:absolute; top:50%; width:16px; height:16px; border-radius:50%; background:#8a6d3b; transform:translateY(-50%);}
+#askCard .rod::before{left:-7px;} #askCard .rod::after{right:-7px;}
+#askCard .scroll-body{border-left:1px solid var(--line); border-right:1px solid var(--line); padding:16px 14px 20px; margin:0 2px;}
+#askCard h2{border-bottom:none; padding-bottom:2px;}
+#askCard .paper{position:relative; padding-left:20px; margin-top:6px;
+  background:repeating-linear-gradient(transparent,transparent 35px,#e3dac6 36px);}
+#askCard .paper::before{content:""; position:absolute; left:6px; top:2px; bottom:6px; width:2px; background:rgba(176,58,46,.55);}
+#askCard #q{background:transparent; border:none; box-shadow:none; padding:4px 2px; line-height:36px; font-size:1rem; min-height:108px;}
+#askCard #q:focus{outline:none;}
+#askCard .topics button{position:relative; border:1.5px solid #b3a888; background:#fdfaf2; border-radius:6px; padding:8px 14px 8px 22px;}
+#askCard .topics button::before{content:""; position:absolute; left:8px; top:50%; width:6px; height:6px; border-radius:50%; border:1.5px solid #b3a888; transform:translateY(-50%);}
+#askCard .topics button.on{background:var(--brand); border-color:var(--brand); color:#f6f2e8;}
+#askCard .topics button.on::before{border-color:rgba(246,242,232,.75);}
+#askCard .modes{display:grid; grid-template-columns:repeat(3,1fr); gap:14px 10px; margin-top:20px;}
+#askCard .modes button{flex:none; min-height:0; border:none; background:transparent; padding:0;
+  display:flex; flex-direction:column; align-items:center; gap:7px; font-family:inherit; cursor:pointer;}
+#askCard .modes .sq{width:64px; height:64px; border:2px solid #b3a888; border-radius:10px; background:#fdfaf2;
+  display:flex; align-items:center; justify-content:center; font-size:1.75rem; font-weight:700; color:var(--ink);
+  position:relative; transition:transform .3s cubic-bezier(.34,1.56,.64,1), background .25s ease, border-color .25s ease, color .25s ease;}
+#askCard .modes .sq::after{content:""; position:absolute; inset:4px; border:1px solid #d8cebc; border-radius:7px; pointer-events:none;}
+#askCard .modes .lb{font-size:.85rem; letter-spacing:.14em; color:var(--ink2);}
+#askCard .modes button.on .sq{background:var(--brand); border-color:var(--brand); color:#f6f2e8; transform:rotate(-2deg) scale(1.04);
+  box-shadow:0 8px 16px rgba(30,58,47,.28);}
+#askCard .modes button.on .sq::after{border-color:rgba(246,242,232,.5);}
+#askCard .modes button.on .lb{color:var(--brand); font-weight:700;}
+#askCard .modes button:active .sq{transform:scale(.93);}
+#askCard #goDivine{position:relative; background:var(--brand); color:#f6f2e8; border:none; letter-spacing:.6em; text-indent:.6em;}
+#askCard #goDivine::after{content:"易"; position:absolute; right:16px; top:50%; transform:translateY(-50%) rotate(-4deg);
+  width:30px; height:30px; line-height:30px; font-size:.95rem; letter-spacing:0; text-indent:0;
+  background:var(--cinnabar); border-radius:5px; color:#f6f2e8;}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
@@ -667,19 +701,23 @@ header.top{position:relative;}
 </nav>
 
 <div class="card" id="askCard">
+  <div class="rod" aria-hidden="true"></div>
+  <div class="scroll-body">
   <h2><span class="vol">卷一</span><span class="t">問事</span></h2>
-  <textarea id="q" placeholder="把你心裡的事寫下來，越具體越好。例如：我該不該接下這個新專案？"></textarea>
+  <div class="paper"><textarea id="q" placeholder="把你心裡的事寫下來，越具體越好。例如：我該不該接下這個新專案？"></textarea></div>
   <div class="topics" id="topics"><span class="topics-label">不知道怎麼問？</span><button data-t="求職">求職</button><button data-t="感情">感情</button><button data-t="創業">創業</button><button data-t="考試">考試</button><button data-t="人際">人際</button><button data-t="抉擇">抉擇</button><button data-t="商戰">商戰</button></div>
   <div class="modes" id="modes">
-    <button data-m="coin" class="on">擲錢幣起卦</button>
-    <button data-m="time">時間起卦</button>
-    <button data-m="number">數字起卦</button>
-    <button data-m="cezi">測字起卦</button>
-    <button data-m="wuxiang">物象起卦</button>
-    <button data-m="pick">查卦典</button>
+    <button data-m="coin" class="on"><span class="sq">錢</span><span class="lb">擲錢幣</span></button>
+    <button data-m="time"><span class="sq">時</span><span class="lb">時間</span></button>
+    <button data-m="number"><span class="sq">數</span><span class="lb">數字</span></button>
+    <button data-m="cezi"><span class="sq">字</span><span class="lb">測字</span></button>
+    <button data-m="wuxiang"><span class="sq">物</span><span class="lb">物象</span></button>
+    <button data-m="pick"><span class="sq">典</span><span class="lb">查卦典</span></button>
   </div>
   <div id="modeExtra" style="margin-top:12px;"></div>
   <button class="btn" id="goDivine">起 卦</button>
+  </div>
+  <div class="rod" aria-hidden="true"></div>
 </div>
 
 <section class="card plain" id="decisionCard">
