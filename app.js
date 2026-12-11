@@ -1472,16 +1472,30 @@ function switchTab(name) {
   curTab = name;
   const allIds = [...new Set(Object.values(TABMAP).flat())];
   allIds.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
+  let stagger = 0;
   (TABMAP[name] || []).forEach(id => {
     const el = document.getElementById(id); if (!el) return;
     // 卦卡/AI卡/回訪卡：只在曾經顯示過時才顯示（記錄卡永遠顯示，空狀態由 renderHist 處理）
     if ((id === "guaCard" || id === "aiCard" || id === "reviewCard") && el.dataset.shown !== "1") return;
     el.style.display = "";
+    el.classList.add("in");
+    el.classList.remove("tab-in"); void el.offsetWidth;
+    el.style.animationDelay = (stagger++ * 70) + "ms";
+    el.classList.add("tab-in");
   });
   document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll("#tabbar button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+/* 動效層：捲動浮現（JS 加 class，無 JS 時內容照常顯示） */
+(function initReveal() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, { threshold: 0.06, rootMargin: "0px 0px -4% 0px" });
+  document.querySelectorAll(".card").forEach(el => { el.classList.add("rv"); io.observe(el); });
+})();
 /* 手機鐵律第1條：問事分頁 sticky 分段導覽（只在問事分頁顯示） */
 const _switchTabOrig = switchTab;
 switchTab = function (name) {
