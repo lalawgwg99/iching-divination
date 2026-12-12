@@ -1260,7 +1260,7 @@ x.fillStyle = "#5c564a"; x.font = "32px serif";
 x.fillText(`${cur.ben.lower_trigram}下${cur.ben.upper_trigram}上`, W / 2, 690);
 // 爻
 cur.yaos.forEach((y, i) => {
-const yy = H - 620 + (5 - i) * 62, cx = W / 2, hw = 200;
+const yy = H - 640 + (5 - i) * 54, cx = W / 2, hw = 200;
 x.fillStyle = y.moving? "#b03a2e": "#22201b";
 if (y.yang) x.fillRect(cx - hw, yy, hw * 2, 14);
 else { x.fillRect(cx - hw, yy, hw - 24, 14); x.fillRect(cx + 24, yy, hw - 24, 14);}
@@ -1282,13 +1282,13 @@ function wrapLines(text, maxW, maxLines) {
 }
 x.textAlign = "center";
 x.fillStyle = "#5c564a"; x.font = "30px serif";
-wrapLines("問：" + cur.question, 880, 2).forEach((ln, i) => x.fillText(ln, W / 2, H - 250 + i * 44));
+wrapLines("問：" + cur.question, 880, 2).forEach((ln, i) => x.fillText(ln, W / 2, H - 310 + i * 44));
 if (cur.ai && cur.ai.jianyi) {
   x.fillStyle = "#1e3a2f"; x.font = "28px serif";
-  wrapLines(cur.ai.jianyi, 880, 3).forEach((ln, i) => x.fillText(ln, W / 2, H - 140 + i * 42));
+  wrapLines(cur.ai.jianyi, 880, 3).forEach((ln, i) => x.fillText(ln, W / 2, H - 210 + i * 42));
 }
 x.fillStyle = "#8a8474"; x.font = "24px serif";
-x.fillText("易問・觀變玩占", W / 2, H - 78);
+x.fillText("易問・觀變玩占", W / 2, H - 72);
 showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`);
 }
 
