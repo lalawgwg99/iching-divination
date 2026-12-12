@@ -1,0 +1,578 @@
+[
+ {
+  "n": 1,
+  "pinyin": "Qian",
+  "name_en": "The Creative",
+  "keyword": "strength, initiative, leadership, heaven",
+  "judgment_legge": "Khien (represents) what is great and originating, penetrating, advantageous, correct and firm.",
+  "image_legge": "Heaven, in its motion, (gives the idea of) strength. The superior man, in accordance with this, nerves himself to ceaseless activity.",
+  "plain_en": "Pure creative energy is available and the timing favors action. Move with confidence, but stay principled; strength works best when it does not push past its limit."
+ },
+ {
+  "n": 2,
+  "pinyin": "Kun",
+  "name_en": "The Receptive",
+  "keyword": "receptivity, patience, support, earth",
+  "judgment_legge": "Khwăn (represents) what is great and originating, penetrating, advantageous, correct and having the firmness of a mare. When the superior man (here",
+  "image_legge": "The (capacity and sustaining) power of the earth is what is denoted by Khwăn. The superior man, in accordance with this, with his large virtue supports (men and) things.",
+  "plain_en": "This is a time to receive rather than lead. Follow the situation instead of forcing it, support others steadily, and let quiet endurance carry you through."
+ },
+ {
+  "n": 3,
+  "pinyin": "Zhun",
+  "name_en": "Difficulty at the Beginning",
+  "keyword": "new beginnings, difficulty, patience, sprouting",
+  "judgment_legge": "Kun (indicates that in the case which it presupposes) there will be great progress and success, and the advantage will come from being correct and firm. (But) any movement in advance should not be (lightly) undertaken. There will be advantage in appointing feudal princes.",
+  "image_legge": "(The trigram representing) clouds and (that representing) thunder form Kun. The superior man, in accordance with this, (adjusts his measures of government) as in sorting the threads of the warp and woof.",
+  "plain_en": "Everything is hard at the start, like a sprout pushing through soil. Do not rush ahead; gather help, build foundations, and let the new thing take root."
+ },
+ {
+  "n": 4,
+  "pinyin": "Meng",
+  "name_en": "Youthful Folly",
+  "keyword": "learning, inexperience, guidance, humility",
+  "judgment_legge": "Măng (indicates that in the case which it presupposes) there will be progress and success. I do not (go and) seek the youthful and inexperienced,",
+  "image_legge": "(The trigram representing) a mountain, and beneath it that for a spring issuing forth form Măng. The superior man, in accordance with this, strives to be resolute in his conduct and nourishes his virtue.",
+  "plain_en": "You are the student here, and that is fine. Ask questions, find a good teacher, and stay humble; pretending to know more than you do creates the real problem."
+ },
+ {
+  "n": 5,
+  "pinyin": "Xu",
+  "name_en": "Waiting",
+  "keyword": "waiting, timing, nourishment, patience",
+  "judgment_legge": "Hsü intimates that, with the sincerity which is declared in it, there will be brilliant success. With firmness there will be good fortune; and it will be advantageous to cross the great stream.",
+  "image_legge": "(The trigram for) clouds ascending over that",
+  "plain_en": "The moment has not arrived yet. Wait calmly, eat well, and prepare instead of forcing an outcome; patience now protects you from trouble later."
+ },
+ {
+  "n": 6,
+  "pinyin": "Song",
+  "name_en": "Conflict",
+  "keyword": "conflict, dispute, compromise, caution",
+  "judgment_legge": "Sung intimates how, though there is sincerity in one's contention, he will yet meet with opposition and obstruction; but if he cherish an apprehensive caution, there will be good fortune, while, if he must prosecute the contention to the (bitter) end, there will be evil. It will be advantageous to see the great man; it will not be advantageous to cross the great stream.",
+  "image_legge": "(The trigram representing) heaven and (that representing) water, moving away from each other, form Sung. The superior man, in accordance with this, in the transaction of affairs takes good counsel about his first steps.",
+  "plain_en": "A disagreement is brewing and winning it outright may cost more than it is worth. Meet halfway early, get clear agreements, and avoid letting pride escalate things."
+ },
+ {
+  "n": 7,
+  "pinyin": "Shi",
+  "name_en": "The Army",
+  "keyword": "teamwork, discipline, leadership, organization",
+  "judgment_legge": "Sze indicates how, in the case which it supposes, with firmness and correctness, and (a leader of) age",
+  "image_legge": "(The trigram representing) the earth and in the midst of it that representing water, form Sze. The superior man, in accordance with this, nourishes and educates the people, and collects (from among them) the multitudes (of the hosts).",
+  "plain_en": "A group effort needs clear leadership and discipline, like an army on campaign. Organize people around a shared purpose and keep everyone pulling in one direction."
+ },
+ {
+  "n": 8,
+  "pinyin": "Bi",
+  "name_en": "Holding Together",
+  "keyword": "union, alliance, belonging, cooperation",
+  "judgment_legge": "Pî indicates that (under the conditions which it supposes) there is good fortune. But let (the principal party intended in it) re-examine himself, (as if)",
+  "image_legge": "(The trigram representing) the earth, and over it (that representing) water, form Pî. The ancient kings, in accordance with this, established the various states and maintained an affectionate relation to their princes.",
+  "plain_en": "Closeness and cooperation are favored. Choose your allies carefully, commit to the group, and remember that unity works when it is built on genuine trust."
+ },
+ {
+  "n": 9,
+  "pinyin": "Xiao Xu",
+  "name_en": "The Taming Power of the Small",
+  "keyword": "small gains, restraint, gathering, waiting",
+  "judgment_legge": "Hsiâo Khû indicates that (under its conditions) there will be progress and success. (We see) dense clouds, but no rain coming from our borders in the west.",
+  "image_legge": "(The trigram representing) the sky, and that representing wind moving above it, form Hsiâo Khû The superior man, in accordance with this, adorns the outward manifestation of his virtue.",
+  "plain_en": "Small resources are gathering but the rain has not fallen yet. Make modest progress, refine what you have, and do not attempt anything large until conditions ripen."
+ },
+ {
+  "n": 10,
+  "pinyin": "Lu",
+  "name_en": "Treading",
+  "keyword": "careful conduct, etiquette, risk, manners",
+  "judgment_legge": "(Lî suggests the idea of) one treading on the tail of a tiger, which does not bite him. There will be progress and success.",
+  "image_legge": "(The trigram representing) the sky above, and below it (that representing the waters of) a marsh, form Lî. The superior man, in accordance with this, discriminates between high and low, and gives settlement to the aims of the people.",
+  "plain_en": "You are walking close to something dangerous, like stepping on a tiger's tail. Mind your manners, watch your footing, and courtesy will carry you safely through."
+ },
+ {
+  "n": 11,
+  "pinyin": "Tai",
+  "name_en": "Peace",
+  "keyword": "harmony, flow, prosperity, balance",
+  "judgment_legge": "In Thâi (we see) the little gone and the great come. (It indicates that) there will be good fortune, with progress and success.",
+  "image_legge": "(The trigrams for) heaven and earth in communication together form Thâi. The (sage) sovereign, in harmony with this, fashions and completes (his regulations) after the courses of heaven and earth, and assists the application of the adaptations furnished by them,--in order to benefit the people.",
+  "plain_en": "Heaven and earth are in communication and things flow smoothly. Use this harmonious period well, share the good fortune, and remember that ease does not last forever."
+ },
+ {
+  "n": 12,
+  "pinyin": "Pi",
+  "name_en": "Standstill",
+  "keyword": "stagnation, blockage, withdrawal, patience",
+  "judgment_legge": "In Phî there is the want of good understanding between the (different classes of) men, and its indication is unfavourable to the firm and correct",
+  "image_legge": "(The trigrams of) heaven and earth, not in intercommunication, form Phî. The superior man, in accordance with this, restrains (the manifestation) of) his virtue, and avoids the calamities (that threaten him). There is no opportunity of conferring on him the glory of emolument.",
+  "plain_en": "Communication is blocked and progress stalls. Do not force your way through; conserve your energy, keep your integrity, and wait for the season to turn."
+ },
+ {
+  "n": 13,
+  "pinyin": "Tong Ren",
+  "name_en": "Fellowship with Men",
+  "keyword": "community, fellowship, openness, shared goals",
+  "judgment_legge": "Thung Zăn (or 'Union of men') appears here (as we find it) in the (remote districts of the) country, indicating progress and success. It will be advantageous to cross the great stream. It will be advantageous to maintain the firm correctness of the superior man.",
+  "image_legge": "(The trigrams for) heaven and fire form Thung Zăn. The superior man, in accordance with this), distinguishes things according to their kinds and classes.",
+  "plain_en": "Open fellowship with others brings strength. Be transparent about your aims, welcome people beyond your usual circle, and shared purpose will carry the work further."
+ },
+ {
+  "n": 14,
+  "pinyin": "Da You",
+  "name_en": "Possession in Great Measure",
+  "keyword": "abundance, success, generosity, humility",
+  "judgment_legge": "Tâ Yû indicates that, (under the circumstances which it implies), there will be great progress and success.",
+  "image_legge": "(The trigram for) heaven and (that of) fire above it form Tâ Yû The superior man, in accordance with this, represses what is evil and gives distinction to what is good, in sympathy with the excellent Heaven-conferred (nature).",
+  "plain_en": "Abundance and visibility are at a high point. Enjoy the harvest, share it generously, and stay humble; arrogance is the fastest way to lose what you gained."
+ },
+ {
+  "n": 15,
+  "pinyin": "Qian",
+  "name_en": "Modesty",
+  "keyword": "modesty, humility, balance, respect",
+  "judgment_legge": "Khien indicates progress and success. The superior man, (being humble as it implies), will have a (good) issue (to his undertakings).",
+  "image_legge": "(The trigram for) the earth and (that of) a mountain in the midst of it form Khien. The superior man, in accordance with this, diminishes what is excessive (in himself), and increases where there is any defect, bringing about an equality, according to the nature of the case, in his treatment (of himself and others).",
+  "plain_en": "Modesty is quietly powerful here. Lower yourself a little, credit others, and keep things balanced; people gladly support someone who does not need to show off."
+ },
+ {
+  "n": 16,
+  "pinyin": "Yu",
+  "name_en": "Enthusiasm",
+  "keyword": "enthusiasm, joy, preparation, momentum",
+  "judgment_legge": "Yü indicates that, (in the state which it implies), feudal princes may be set up, and the hosts put in motion, with advantage.",
+  "image_legge": "(The trigrams for) the earth and thunder issuing from it with its crashing noise form Yü. The ancient kings, in accordance with this, composed their music and did honour to virtue, presenting it especially and most grandly to God,",
+  "plain_en": "Energy and enthusiasm are rising, good for rallying people and starting things. Enjoy the momentum, but prepare for setbacks so celebration does not turn into carelessness."
+ },
+ {
+  "n": 17,
+  "pinyin": "Sui",
+  "name_en": "Following",
+  "keyword": "adaptation, following, flexibility, timing",
+  "judgment_legge": "Sui indicates that (under its conditions) there will be great progress and success. But it will be advantageous to be firm and correct. There will (then) be no error.",
+  "image_legge": "(The trigram for the waters of) a marsh and (that for) thunder (hidden) in the midst of it form Sui. The superior man in accordance with this, when it is getting towards dark, enters (his house) and rests.",
+  "plain_en": "Adapt to the current instead of fighting it. Following the right lead, or the natural flow of events, brings more progress than insisting on your own way."
+ },
+ {
+  "n": 18,
+  "pinyin": "Gu",
+  "name_en": "Work on What Has Been Spoiled",
+  "keyword": "repair, reform, decay, renewal",
+  "judgment_legge": "Kû indicates great progress and success (to him who deals properly with the condition represented by it). There will be advantage in (efforts like that of) crossing the great stream. (He should weigh well, however, the events of) three days before the turning point, and those (to be done) three days after it.",
+  "image_legge": "(The trigram for) a mountain, and below it that for wind, form Kû. The superior man, in accordance with this, (addresses himself to) help the people and nourish his own virtue.",
+  "plain_en": "Something neglected has spoiled and needs repair. Face the mess honestly, fix the root cause rather than the symptoms, and the cleanup itself becomes renewal."
+ },
+ {
+  "n": 19,
+  "pinyin": "Lin",
+  "name_en": "Approach",
+  "keyword": "approach, influence, leadership, responsibility",
+  "judgment_legge": "Lin (indicates that under the conditions supposed in it) there will be great progress and success, while it will be advantageous to be firmly correct. In the eighth month there will be evil.",
+  "image_legge": "(The trigram for) the waters of a marsh and that for the earth above it form Lin. The superior man, in accordance with this, has his purposes of instruction that are inexhaustible, and nourishes and supports the people without limit.",
+  "plain_en": "You are in a position of growing influence over others. Lead with warmth and integrity, draw close to people, and remember that this favorable phase will eventually turn."
+ },
+ {
+  "n": 20,
+  "pinyin": "Guan",
+  "name_en": "Contemplation",
+  "keyword": "observation, reflection, example, perspective",
+  "judgment_legge": "Kwân shows (how he whom it represents should be like) the worshipper who has washed his hands, but not (yet) presented his offerings;--with sincerity",
+  "image_legge": "(The trigram representing) the earth, and that for wind moving above it, form Kwan. The ancient kings, in accordance with this, examined the (different) regions (of the kingdom), to see the (ways of the) people, and set forth their instructions.",
+  "plain_en": "Step back and observe before acting. Watch how things actually work, examine your own conduct, and let your example speak louder than instructions to others."
+ },
+ {
+  "n": 21,
+  "pinyin": "Shi He",
+  "name_en": "Biting Through",
+  "keyword": "obstacles, decisiveness, justice, breakthrough",
+  "judgment_legge": "Shih Ho indicates successful progress (in the condition of things which it supposes). It will be advantageous to use legal constraints.",
+  "image_legge": "(The trigrams representing) thunder and lightning form Shih Ho. The ancient kings, in accordance with this, framed their penalties with intelligence, and promulgated their laws.",
+  "plain_en": "An obstacle blocks the way and must be bitten through. Deal with the problem directly and fairly; half measures will leave the blockage exactly where it is."
+ },
+ {
+  "n": 22,
+  "pinyin": "Bi",
+  "name_en": "Grace",
+  "keyword": "beauty, form, presentation, refinement",
+  "judgment_legge": "Pî indicates that there should be free course (in what it denotes). There will be little advantage (however) if it be allowed to advance (and take the lead).",
+  "image_legge": "(The trigram representing) a mountain and that for fire under it form Pî. The superior man, in accordance with this, throws a brilliancy around his various processes of government, but does not dare (in a similar way) to decide cases of criminal litigation.",
+  "plain_en": "Appearance and presentation matter now. A little polish helps small matters succeed, but keep substance underneath; decoration should reveal the truth, not replace it."
+ },
+ {
+  "n": 23,
+  "pinyin": "Bo",
+  "name_en": "Splitting Apart",
+  "keyword": "decline, erosion, letting go, endurance",
+  "judgment_legge": "Po indicates that (in the state which it symbolises) it will not be advantageous to make a movement in any direction whatever.",
+  "image_legge": "(The trigrams representing) the earth, and (above it) that for a mountain, which adheres to the earth, form Po. Superiors, in accordance with this, seek to strengthen those below them, to secure the peace and stability of their own position.",
+  "plain_en": "Things are eroding from below and expansion would be unwise. Protect what remains, avoid risky moves, and endure; decline is a season, not the whole story."
+ },
+ {
+  "n": 24,
+  "pinyin": "Fu",
+  "name_en": "Return",
+  "keyword": "return, renewal, turning point, recovery",
+  "judgment_legge": "Fû indicates that there will be free course and progress (in what it denotes). (The subject of it) finds no one to distress him in his exits and",
+  "image_legge": "(The trigram representing) the earth and that for thunder in the midst of it form Fû. The ancient kings, in accordance with this, on the day. of the (winter) solstice, shut the gates of the passes (from one state to another), so that the travelling merchants could not (then) pursue their journeys, nor the princes go on with the inspection of their states.",
+  "plain_en": "The turning point has arrived and energy begins to return. Go back to what is essential, restart gently, and let recovery unfold at its natural pace."
+ },
+ {
+  "n": 25,
+  "pinyin": "Wu Wang",
+  "name_en": "Innocence",
+  "keyword": "innocence, naturalness, sincerity, spontaneity",
+  "judgment_legge": "Wû Wang indicates great progress and success, while there will be advantage in being firm and",
+  "image_legge": "The thunder rolls all under the sky, and to (every)thing there is given (its nature), free from all insincerity. The ancient kings, in accordance with this, (made their regulations) in complete accordance with the seasons, thereby nourishing all things.",
+  "plain_en": "Act naturally and without hidden agendas. Sincere, unforced behavior avoids trouble; scheming or forcing outcomes is what invites the unexpected setback here."
+ },
+ {
+  "n": 26,
+  "pinyin": "Da Xu",
+  "name_en": "The Taming Power of the Great",
+  "keyword": "accumulation, restraint, preparation, potential",
+  "judgment_legge": "Under the conditions of Tâ Khû it will be advantageous to be firm and correct. (If its subject do not seek to) enjoy his revenues in his own family (without taking service at court), there will be good fortune. It will be advantageous for him to cross the great stream.",
+  "image_legge": "(The trigram representing) a mountain, and in the midst of it that (representing) heaven, form Tâ Khû. The superior man, in accordance with this, stores largely in his memory the words and deeds of former men, to subserve the accumulation of his virtue.",
+  "plain_en": "Great strength is being stored up and held in check. Keep learning, save resources, and wait for the right moment; accumulated power will matter when it is released."
+ },
+ {
+  "n": 27,
+  "pinyin": "Yi",
+  "name_en": "The Corners of the Mouth",
+  "keyword": "nourishment, speech, health, self-care",
+  "judgment_legge": "Î indicates that with firm correctness there will be good fortune (in what is denoted by it). We must look at what we are seeking to nourish, and by the exercise of our thoughts seek for the proper aliment.",
+  "image_legge": "(The trigram representing) a mountain and under it that for thunder form Î. The superior man, in accordance with this, (enjoins) watchfulness over our words, and the temperate regulation of our eating and drinking.",
+  "plain_en": "Pay attention to what you take in and what you say. Nourish yourself and others well, choose words carefully, and watch how people reveal themselves by what they feed."
+ },
+ {
+  "n": 28,
+  "pinyin": "Da Guo",
+  "name_en": "Preponderance of the Great",
+  "keyword": "overload, crisis, courage, extraordinary times",
+  "judgment_legge": "Tâ Kwo suggests to us a beam that is weak. There will be advantage in moving (under its conditions) in any direction whatever; there will be success.",
+  "image_legge": "(The trigram representing) trees hidden beneath that for the waters of a marsh forms Tâ Kwo. The superior man, in accordance with this, stands up alone and has no fear, and keeps retired from the world without regret.",
+  "plain_en": "The beam is bending under too much weight. Extraordinary times call for decisive, independent action; lighten the load or act boldly before the structure gives way."
+ },
+ {
+  "n": 29,
+  "pinyin": "Kan",
+  "name_en": "The Abysmal",
+  "keyword": "danger, difficulty, perseverance, water",
+  "judgment_legge": "Khan, here repeated, shows the possession of sincerity, through which the mind is. penetrating. Action (in accordance with this) will be of high value.",
+  "image_legge": "(The representation of) water flowing on continuously forms the repeated Khan. The superior man, in accordance with this, maintains constantly the virtue (of his heart) and (the integrity of) his conduct, and practises the business of instruction.",
+  "plain_en": "Difficulty repeats like one deep pit after another. Keep moving steadily, hold to your principles, and treat each obstacle as practice; flow like water around what blocks you."
+ },
+ {
+  "n": 30,
+  "pinyin": "Li",
+  "name_en": "The Clinging",
+  "keyword": "clarity, fire, attachment, awareness",
+  "judgment_legge": "Lî indicates that, (in regard to what it denotes), it will be advantageous to be firm and correct, and that thus there will be free course and success.",
+  "image_legge": "(The trigram for) brightness, repeated, forms Lî. The great man, in accordance with this, cultivates more and more his brilliant (virtue), and diffuses its brightness over the four quarters (of the land).",
+  "plain_en": "Clarity comes from what you attach yourself to, like fire clinging to fuel. Choose worthy commitments, keep your light steady, and tend it so it does not burn out."
+ },
+ {
+  "n": 31,
+  "pinyin": "Xian",
+  "name_en": "Influence",
+  "keyword": "attraction, influence, openness, connection",
+  "judgment_legge": "Hsien indicates that, (on the fulfilment of the conditions implied in it), there will be free course and success. Its advantageousness will depend on the being firm and correct, (as) in marrying a young lady. There will be good fortune.",
+  "image_legge": "(The trigram representing) a mountain and above it that for (the waters of) a marsh form Hsien. The superior man, in accordance with this, keeps his mind free from pre-occupation, and open to receive (the influences of) others.",
+  "plain_en": "Mutual influence and attraction are at work. Stay open and receptive rather than forcing connection; genuine responsiveness between people moves things more than pressure does."
+ },
+ {
+  "n": 32,
+  "pinyin": "Heng",
+  "name_en": "Duration",
+  "keyword": "perseverance, consistency, commitment, endurance",
+  "judgment_legge": "Hăng indicates successful progress and no error (in what it denotes). But the advantage will come from being firm and correct; and movement in any direction whatever will be advantageous.",
+  "image_legge": "(The trigram representing) thunder and that for wind form Hăng. The superior man, in accordance with this, stands firm, and does not change his method (of operation).",
+  "plain_en": "Consistency wins over intensity. Keep a steady rhythm in work and relationships, honor your commitments, and let small repeated efforts build something that lasts."
+ },
+ {
+  "n": 33,
+  "pinyin": "Dun",
+  "name_en": "Retreat",
+  "keyword": "retreat, withdrawal, strategy, timing",
+  "judgment_legge": "Thun indicates successful progress (in its circumstances). To a small extent it will (still) be advantageous to be firm and correct.",
+  "image_legge": "(The trigram representing) the sky and below it that for a mountain form Thun. The superior man, in accordance with this, keeps small men at a distance, not by showing that he hates them, but by his own. dignified gravity.",
+  "plain_en": "Retreating now is strategy, not defeat. Withdraw from a losing position, preserve your strength, and wait for a better moment instead of fighting on unfavorable ground."
+ },
+ {
+  "n": 34,
+  "pinyin": "Da Zhuang",
+  "name_en": "The Power of the Great",
+  "keyword": "strength, power, restraint, confidence",
+  "judgment_legge": "Tâ Kwang indicates that (under the conditions which it symbolises) it will be advantageous to be firm and correct.",
+  "image_legge": "(The trigram representing) heaven and above it that for thunder form Tâ Kwang. The superior man, in accordance with this, does not take a step which is not according to propriety.",
+  "plain_en": "Your strength is considerable, which is exactly why restraint matters. Use power correctly and do not ram against barriers; force without judgment injures the one using it."
+ },
+ {
+  "n": 35,
+  "pinyin": "Jin",
+  "name_en": "Progress",
+  "keyword": "progress, advancement, recognition, sunrise",
+  "judgment_legge": "In Žin we see a prince who secures the tranquillity (of the people) presented on that account with numerous horses (by the king), and three times in a day received at interviews.",
+  "image_legge": "(The trigram representing) the earth and that for the bright (sun) coming forth above it form Žin. The superior man, according to this, gives himself to make more brilliant his bright virtue.",
+  "plain_en": "The sun is rising and progress comes easily. Step forward, accept recognition graciously, and use your visibility to benefit others as well as yourself."
+ },
+ {
+  "n": 36,
+  "pinyin": "Ming Yi",
+  "name_en": "Darkening of the Light",
+  "keyword": "adversity, concealment, resilience, patience",
+  "judgment_legge": "Ming Î indicates that (in the circumstances which it denotes) it will be advantageous to realise the",
+  "image_legge": "(The trigram representing) the earth and that for the bright (sun) entering within it form Ming Î. The superior man, in accordance with this, conducts his management of men;--he shows his intelligence by keeping it obscured.",
+  "plain_en": "Your light is injured and the environment is hostile. Keep a low profile, protect your inner clarity, and endure quietly until conditions allow you to shine again."
+ },
+ {
+  "n": 37,
+  "pinyin": "Jia Ren",
+  "name_en": "The Family",
+  "keyword": "family, home, roles, harmony",
+  "judgment_legge": "For (the realisation of what is taught in) Kiâ Zăn, (or for the regulation of the family), what is",
+  "image_legge": "(The trigram representing) fire, and that for wind coming forth from it, form Kiâ Zăn. The superior man, in accordance with this, orders his words according to (the truth of) things, and his conduct so that it is uniformly consistent.",
+  "plain_en": "Order at home creates strength everywhere else. Clarify roles, speak with warmth and consistency, and tend the household; harmony inside supports everything outside it."
+ },
+ {
+  "n": 38,
+  "pinyin": "Kui",
+  "name_en": "Opposition",
+  "keyword": "opposition, difference, misunderstanding, small steps",
+  "judgment_legge": "Khwei indicates that, (notwithstanding the condition of things which it denotes), in small matters there will (still) be good success.",
+  "image_legge": "(The trigram representing) fire above, and that for (the waters of) a marsh below, form Khwei. The superior man, in accordance with this, where there is a general agreement, yet admits diversity.",
+  "plain_en": "People see things differently and tension follows. Seek common ground without surrendering your position, handle small matters first, and let differences coexist where they must."
+ },
+ {
+  "n": 39,
+  "pinyin": "Jian",
+  "name_en": "Obstruction",
+  "keyword": "obstruction, difficulty, reflection, detour",
+  "judgment_legge": "In (the state indicated by) Kien advantage will be found in the south-west, and the contrary in the north-east. It will be advantageous (also) to meet",
+  "image_legge": "(The trigram representing) a mountain, and above it that for water, form Kien. The superior man, in accordance with this, turns round (and examines) himself, and cultivates his virtue.",
+  "plain_en": "The path ahead is blocked and pushing harder will not help. Stop, reflect, seek advice from people you trust, and consider whether a different route serves you better."
+ },
+ {
+  "n": 40,
+  "pinyin": "Jie",
+  "name_en": "Deliverance",
+  "keyword": "release, relief, resolution, forgiveness",
+  "judgment_legge": "In (the state indicated by) Kieh advantage will be found in the south-west. If no (further) operations be called for, there will be good fortune in coming back (to the old conditions). If some operations be called for, there will be good fortune in the early conducting of them.",
+  "image_legge": "(The trigram representing) thunder and that for rain, with these phenomena in a state of manifestation, form Kieh. The superior man, in accordance with this, forgives errors, and deals gently with crimes.",
+  "plain_en": "The knot is loosening and relief is near. Resolve what remains quickly, forgive what can be forgiven, and move forward before old tensions tie themselves again."
+ },
+ {
+  "n": 41,
+  "pinyin": "Sun",
+  "name_en": "Decrease",
+  "keyword": "decrease, sacrifice, simplicity, giving",
+  "judgment_legge": "In (what is denoted by) Sun, if there be sincerity (in him who employs it), there will be great good fortune:--freedom from error; firmness and correctness that can be maintained; and advantage in every",
+  "image_legge": "(The trigram representing) a mountain and beneath it that for the waters of a marsh form Sun. The superior man, in accordance with this, restrains his wrath and represses his desires.",
+  "plain_en": "Giving something up now creates room for what matters. Simplify, offer sincere effort rather than expensive gestures, and trust that well-chosen sacrifice returns as benefit."
+ },
+ {
+  "n": 42,
+  "pinyin": "Yi",
+  "name_en": "Increase",
+  "keyword": "increase, generosity, growth, support",
+  "judgment_legge": "Yî indicates that (in the state which it denotes) there will be advantage in every movement which shall be undertaken, that it will be advantageous (even) to cross the great stream.",
+  "image_legge": "(The trigram representing) wind and that for thunder form Yî. The superior man, in accordance with this, when he sees what is good, moves towards it; and when he sees his errors, he turns from them.",
+  "plain_en": "Resources and support are increasing. Share the benefit downward, help others rise, and act while the wind is favorable; generosity now multiplies what comes back later."
+ },
+ {
+  "n": 43,
+  "pinyin": "Guai",
+  "name_en": "Break-through",
+  "keyword": "breakthrough, resolution, decisiveness, honesty",
+  "judgment_legge": "Kwâi requires (in him who would fulfil its meaning) the exhibition (of the culprit's guilt) in the royal court, and a sincere and earnest appeal (for sympathy",
+  "image_legge": "(The trigram representing) heaven and that for the waters of a marsh mounting above it form Kwâi. The superior man, in accordance with this, bestows emolument on those below him, and dislikes allowing his gifts to accumulate (undispensed).",
+  "plain_en": "A decisive breakthrough is needed. Address the problem openly and firmly, without anger or hidden dealing, and finish what has been left unresolved for too long."
+ },
+ {
+  "n": 44,
+  "pinyin": "Gou",
+  "name_en": "Coming to Meet",
+  "keyword": "encounter, temptation, caution, beginnings",
+  "judgment_legge": "Kâu shows a female who is bold and strong. It will not be good to marry (such) a female.",
+  "image_legge": "(The trigram representing) wind and that for the sky above it form Kâu. The sovereign, in accordance with this, delivers his charges, and promulgates his announcements throughout the four quarters (of the kingdom).",
+  "plain_en": "An unexpected encounter arrives with strong attraction. Enjoy meeting what is new, but stay discerning; small influences accepted carelessly at the start can grow into large problems."
+ },
+ {
+  "n": 45,
+  "pinyin": "Cui",
+  "name_en": "Gathering Together",
+  "keyword": "gathering, community, assembly, unity",
+  "judgment_legge": "In (the state denoted by) Žhui, the king will repair to his ancestral temple. It will be advantageous",
+  "image_legge": "(The trigram representing the) earth and that for the waters of a marsh raised above it form Žhui. The superior man, in accordance with this, has his weapons of war put in good repair, to be prepared against unforeseen contingencies.",
+  "plain_en": "People and resources are gathering together. Give the group a clear center and shared purpose, prepare for the unexpected, and unity will turn numbers into strength."
+ },
+ {
+  "n": 46,
+  "pinyin": "Sheng",
+  "name_en": "Pushing Upward",
+  "keyword": "growth, advancement, steady progress, effort",
+  "judgment_legge": "Shăng indicates that (under its conditions) there will be great progress and success. Seeking by",
+  "image_legge": "(The trigram representing) wood and that for the earth with the wood growing in the midst of it form Shăng. The superior man, in accordance with this, pays careful attention to his virtue, and accumulates the small developments of it till it is high and great.",
+  "plain_en": "Growth is steady, like a tree pushing up through soil. Advance step by step, seek guidance from experienced people, and do not fear small beginnings done consistently."
+ },
+ {
+  "n": 47,
+  "pinyin": "Kun",
+  "name_en": "Oppression",
+  "keyword": "exhaustion, adversity, endurance, integrity",
+  "judgment_legge": "In (the condition denoted by) Khwăn there may (yet be) progress and success. For the firm and",
+  "image_legge": "(The trigram representing) a marsh, and (below it that for a defile, which has drained the other dry so that there is) no water in it, form Khwăn. The superior man, in accordance with this, will sacrifice his life in order to carry out his purpose.",
+  "plain_en": "You feel drained and constrained, like a lake with no water. Hold to your values, speak less and endure more; integrity under pressure is what eventually opens the way."
+ },
+ {
+  "n": 48,
+  "pinyin": "Jing",
+  "name_en": "The Well",
+  "keyword": "resources, community, nourishment, reliability",
+  "judgment_legge": "(Looking at) Žing, (we think of) how (the site of) a town may be changed, while (the fashion of) its",
+  "image_legge": "(The trigram representing) wood and above it that for water form Žing. The superior man, in accordance with this, comforts the people, and. stimulates them to mutual helpfulness.",
+  "plain_en": "The well serves everyone and never runs dry when maintained. Tend your shared resources, be reliably useful to your community, and finish what you draw up."
+ },
+ {
+  "n": 49,
+  "pinyin": "Ge",
+  "name_en": "Revolution",
+  "keyword": "change, reform, renewal, timing",
+  "judgment_legge": "(What takes place as indicated by) Ko is believed in only after it has been accomplished. There will be great progress and success. Advantage will come from being firm and correct. (In that case) occasion for repentance will disappear.",
+  "image_legge": "(The trigram representing the waters of) a marsh and that for fire in the midst of them form Ko. The superior man, in accordance with this, regulates his (astronomical) calculations, and makes clear the seasons and times.",
+  "plain_en": "The time for real change has come. Reform what is outdated, but only when the moment is ripe and people trust the change; forced revolution before its time fails."
+ },
+ {
+  "n": 50,
+  "pinyin": "Ding",
+  "name_en": "The Caldron",
+  "keyword": "transformation, culture, nourishment, refinement",
+  "judgment_legge": "Ting gives the intimation of great progress and success.",
+  "image_legge": "(The trigram representing) wood and above it that for fire form Ting. The superior man, in accordance with this, keeps his every position correct, and maintains secure the appointment (of Heaven).",
+  "plain_en": "Raw material is being transformed into something nourishing, like food in a great vessel. Refine your skills, support talented people, and let steady cultivation produce lasting value."
+ },
+ {
+  "n": 51,
+  "pinyin": "Zhen",
+  "name_en": "The Arousing",
+  "keyword": "shock, awakening, thunder, alertness",
+  "judgment_legge": "Kăn gives the intimation of ease and development. When (the time of) movement (which it indicates) comes, (the subject of the hexagram) will be found looking out with apprehension, and yet",
+  "image_legge": "(The trigram representing) thunder, being repeated, forms Kăn. The superior man, in accordance with this, is fearful and apprehensive, cultivates (his virtue), and examines (his faults).",
+  "plain_en": "A sudden shock wakes everyone up. Stay composed, let the alarm sharpen rather than scatter you, and use the jolt to set important things in order."
+ },
+ {
+  "n": 52,
+  "pinyin": "Gen",
+  "name_en": "Keeping Still",
+  "keyword": "stillness, meditation, boundaries, rest",
+  "judgment_legge": "When one's resting is like that of the back, and he loses all consciousness of self; when he walks",
+  "image_legge": "(Two trigrams representing) a mountain, one over the other, form Kăn. The superior man, in",
+  "plain_en": "Know when to stop. Stillness, clear boundaries, and rest restore judgment; do not let your thoughts race beyond the present moment or your proper place."
+ },
+ {
+  "n": 53,
+  "pinyin": "Jian",
+  "name_en": "Development",
+  "keyword": "gradual progress, patience, proper order, growth",
+  "judgment_legge": "Kien suggests to us the marriage of a young lady, and the good fortune (attending it). There will be advantage in being firm and correct.",
+  "image_legge": "(The trigram representing) a mountain and above it that for a tree form Kien. The superior man, in accordance with this, attains to and maintains his extraordinary virtue, and makes the manners of the people good.",
+  "plain_en": "Progress comes gradually and in proper order, like a wild goose advancing step by step. Do things in sequence, respect the process, and lasting results will follow."
+ },
+ {
+  "n": 54,
+  "pinyin": "Gui Mei",
+  "name_en": "The Marrying Maiden",
+  "keyword": "relationships, roles, caution, position",
+  "judgment_legge": "Kwei Mei indicates that (under the conditions which it denotes) action will be evil, and in no wise advantageous.",
+  "image_legge": "(The trigram representing the waters of) a marsh and over it that for thunder form Kwei Mei. The superior man, in accordance with this, having regard to the far-distant end, knows the mischief (that may be done at the beginning).",
+  "plain_en": "You are entering a situation where your position is not the leading one. Act with propriety and patience, understand the terms clearly, and avoid rushing into commitments."
+ },
+ {
+  "n": 55,
+  "pinyin": "Feng",
+  "name_en": "Abundance",
+  "keyword": "abundance, peak, clarity, fullness",
+  "judgment_legge": "Făng intimates progress and development. When a king has reached the point (which the name denotes)",
+  "image_legge": "(The trigrams representing) thunder and lightning combine to form Făng. The superior man, in accordance with this, decides cases of litigation, and apportions punishments with exactness.",
+  "plain_en": "Abundance reaches its peak like the sun at noon. Act decisively while light is full, share the prosperity, and prepare calmly for the natural decline that follows fullness."
+ },
+ {
+  "n": 56,
+  "pinyin": "Lu",
+  "name_en": "The Wanderer",
+  "keyword": "travel, transience, caution, adaptability",
+  "judgment_legge": "Lü intimates that (in the condition which it denotes) there may be some little attainment and progress. If the stranger or traveller be firm and correct as he ought to be, there will be good fortune.",
+  "image_legge": "(The trigram representing) a mountain and above it that for fire form Lü. The superior man, in accordance with this, exerts his wisdom and caution in the use of punishments and not allowing litigations to continue.",
+  "plain_en": "You are a guest in unfamiliar territory. Travel light, behave courteously, keep your resources safe, and remember that a wanderer's security comes from adaptability, not possessions."
+ },
+ {
+  "n": 57,
+  "pinyin": "Xun",
+  "name_en": "The Gentle",
+  "keyword": "gentleness, influence, penetration, persistence",
+  "judgment_legge": "Sun intimates that (under the conditions which it denotes) there will be some little attainment and progress. There will be advantage in movement",
+  "image_legge": "(Two trigrams representing) wind, following each other, form Sun. The superior man, in accordance with this, reiterates his orders, and secures the practice of his affairs.",
+  "plain_en": "Gentle, persistent influence works like wind entering every opening. Repeat your message patiently, adapt to people, and small consistent pressure shapes outcomes better than force."
+ },
+ {
+  "n": 58,
+  "pinyin": "Dui",
+  "name_en": "The Joyous",
+  "keyword": "joy, communication, openness, pleasure",
+  "judgment_legge": "Tui intimates that (under its conditions) there will be progress and attainment. (But) it will be advantageous to be firm and correct.",
+  "image_legge": "(Two symbols representing) the waters of a marsh, one over the other, form Tui. The superior man, in accordance with this, (encourages) the conversation of friends and (the stimulus of) their (common) practice.",
+  "plain_en": "Joy shared with others is the theme. Speak openly, enjoy good company, and let genuine delight encourage people; keep pleasure sincere rather than performative or excessive."
+ },
+ {
+  "n": 59,
+  "pinyin": "Huan",
+  "name_en": "Dispersion",
+  "keyword": "dispersion, dissolution, regrouping, release",
+  "judgment_legge": "Hwân intimates that (under its conditions) there will be progress and success. The king goes to his ancestral temple; and it will be advantageous to",
+  "image_legge": "(The trigram representing) water and that for wind moving above the water form Hwân. The ancient kings, in accordance with this, presented offerings to God and established the ancestral temple.",
+  "plain_en": "Things are scattering like mist over water. Dissolve rigid barriers, gather people around a shared center, and let what needs to disperse go without clinging."
+ },
+ {
+  "n": 60,
+  "pinyin": "Jie",
+  "name_en": "Limitation",
+  "keyword": "limits, moderation, discipline, boundaries",
+  "judgment_legge": "Kieh intimates that (under its conditions) there will be progress and attainment. (But) if the regulations (which it prescribes) be severe and difficult, they cannot be permanent.",
+  "image_legge": "(The trigram representing) a lake, and above it that for water, form Kieh. The superior man, in accordance with this, constructs his (methods of) numbering and measurement, and discusses (points of) virtue and conduct.",
+  "plain_en": "Healthy limits create freedom. Set clear boundaries on spending, time, and appetite, but do not make restrictions so harsh that nobody, including you, can live with them."
+ },
+ {
+  "n": 61,
+  "pinyin": "Zhong Fu",
+  "name_en": "Inner Truth",
+  "keyword": "sincerity, trust, truth, integrity",
+  "judgment_legge": "Kung Fû (moves even) pigs and fish, and leads to good fortune. There will be advantage in crossing",
+  "image_legge": "(The trigram representing the waters of) a marsh and that for wind above it form Kung Fû. The superior man, in accordance with this, deliberates about cases of litigation and delays (the infliction of) death.",
+  "plain_en": "Sincerity is your strongest currency. Be inwardly truthful and consistent, and trust will reach even people who are hard to convince; empty words persuade no one for long."
+ },
+ {
+  "n": 62,
+  "pinyin": "Xiao Guo",
+  "name_en": "Preponderance of the Small",
+  "keyword": "small matters, caution, humility, detail",
+  "judgment_legge": "Hsiâo Kwo indicates that (in the circumstances which it implies) there will be progress and attainment.",
+  "image_legge": "(The trigram representing) a hill and that for thunder above it form Hsiâo Kwo. The superior man, in accordance with this, in his conduct exceeds in humility, in mourning exceeds in sorrow, and in his expenditure exceeds in economy.",
+  "plain_en": "Small things deserve care and big ambitions should wait. Stay low, handle details attentively, and exceed expectations slightly in modesty, thrift, and courtesy rather than grand gestures."
+ },
+ {
+  "n": 63,
+  "pinyin": "Ji Ji",
+  "name_en": "After Completion",
+  "keyword": "completion, order, vigilance, maintenance",
+  "judgment_legge": "Kî Žî intimates progress and success in small matters. There will be advantage in being firm",
+  "image_legge": "(The trigram representing) fire and that for water above it form Kî Žî. The superior",
+  "plain_en": "Everything is in place and the task is complete. Stay vigilant now; success breeds carelessness, and careful maintenance at the end protects what the beginning achieved."
+ },
+ {
+  "n": 64,
+  "pinyin": "Wei Ji",
+  "name_en": "Before Completion",
+  "keyword": "incompletion, transition, hope, caution",
+  "judgment_legge": "Wei Žî intimates progress and success (in the circumstances which it implies). (We see) a young fox that has nearly crossed (the stream), when its tail gets immersed. There will be no advantage in any way.",
+  "image_legge": "(The trigram representing) water and that for fire above it form Wei Žî. The superior man, in accordance with this, carefully discriminates among (the qualities of) things, and the (different) positions they (naturally) occupy.",
+  "plain_en": "The crossing is nearly done but not finished, like a young fox wetting its tail. Proceed carefully, distinguish what belongs where, and the final steps will complete the journey."
+ }
+]

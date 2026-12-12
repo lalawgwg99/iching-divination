@@ -91,7 +91,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 @media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
 """
 
-def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwen.taicalc.com/og-image.png"):
+def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwen.taicalc.com/og-image.png", hreflang_en=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -101,6 +101,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="https://yiwen.taicalc.com{canonical}">
+{f'<link rel="alternate" hreflang="zh-Hant" href="https://yiwen.taicalc.com{canonical}"><link rel="alternate" hreflang="en" href="https://yiwen.taicalc.com{hreflang_en}"><link rel="alternate" hreflang="x-default" href="https://yiwen.taicalc.com{canonical}">' if hreflang_en else ""}
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="article">
@@ -236,7 +237,7 @@ def gua_page(g):
         {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen.taicalc.com/"},
         {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"},
         {"@type": "ListItem", "position": 3, "name": f"{name}卦", "item": f"https://yiwen.taicalc.com{url(g)}"}]}
-    return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen.taicalc.com/img/gua/{g['n']:02d}.webp")
+    return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen.taicalc.com/img/gua/{g['n']:02d}.webp", hreflang_en=f"/en/gua/{slug(g)}")
 
 def hub_page():
     groups = {}

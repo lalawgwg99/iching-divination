@@ -515,7 +515,7 @@ if (i >= 6) { renderGuaRest(); btn.disabled = false; btn.textContent = btnTxt; r
 const y = cur.yaos[i];
 const st = $("coinStage");
 st.style.display = "";
-st.innerHTML = `<div class="round-lbl">第${NUM[i]}爻・靜心擲</div><div class="coins">` +
+st.innerHTML = `<div class="round-lbl">${LANG === "en" ? `Line ${i + 1} · cast with a quiet mind` : `第${NUM[i]}爻・靜心擲`}</div><div class="coins">` +
 y.faces.map(f => `<div class="coin ${f === 3 ? "toss-zi" : "toss-hua"}"><div class="face front">字</div><div class="face back">花</div></div>`).join("") + `</div>`;
 clink(0); clink(0.13); clink(0.26);
 setTimeout(() => {
@@ -692,7 +692,7 @@ const pts = days.map((x, i) => `${(i * (W / 6)).toFixed(1)},${(H - (x.score - mi
 const dots = days.map((x, i) => `<circle cx="${(i * (W / 6)).toFixed(1)}" cy="${(H - (x.score - min) / (max - min) * H).toFixed(1)}" r="${i === 3 ? 4.5 : 2.5}" fill="${i === 3 ? "#b03a2e" : "#1e3a2f"}"/>`).join("");
 const labels = days.map((x, i) => `<span>${i === 3 ? "今日" : (x.d.getMonth() + 1) + "/" + x.d.getDate()}</span>`).join("");
 let h = `<div class="gl-head"><div class="gl-score">${curD.score}</div>
-<div class="gl-meta">流日第${curD.g.n}卦・${curD.g.name}（${curD.g.lower_trigram}下${curD.g.upper_trigram}上）<br>${band.yi}——${band.txt}</div>
+<div class="gl-meta">流日${guaLabel(curD.g.n, curD.g.name)}（${curD.g.lower_trigram}下${curD.g.upper_trigram}上）<br>${band.yi}——${band.txt}</div>
 ${turning ? `<span class="gl-turn">轉折日</span>` : ""}</div>
 <img class="gl-img" src="img/gua/${String(curD.g.n).padStart(2, "0")}.webp" alt="${esc(curD.g.name)}卦意象圖" loading="lazy">
 <p style="font-size:.92rem;line-height:1.9;margin:8px 0 0;">${esc(curD.g.guaci)}<br><span style="color:var(--ink2);">${esc(qsOf(curD.g.name) || bhOf(curD.g.name) || "")}</span></p>
@@ -743,7 +743,7 @@ async function gualiShareCard() {
   ls("10px"); x.fillStyle = "#8a8474"; x.font = `30px ${SERIF}`;
   x.fillText("今日卦象", W / 2, 150);
   ls("4px"); x.font = `26px ${SERIF}`;
-  x.fillText(`${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日・星期${wd}`, W / 2, 198);
+  x.fillText(fmtDate(today, true), W / 2, 198);
   try {
     const img = new Image();
     img.src = `img/gua/${String(g.n).padStart(2, "0")}.webp`;
@@ -762,7 +762,7 @@ async function gualiShareCard() {
     else { x.fillRect(cx - lw / 2, y, lw / 2 - 11, 11); x.fillRect(cx + 11, y, lw / 2 - 11, 11); }
   });
   ls("8px"); x.fillStyle = "#5c564a"; x.font = `34px ${SERIF}`;
-  x.fillText(`第${g.n}卦・${g.name}`, W / 2, 1240);
+  x.fillText(`${guaLabel(g.n, g.name)}`, W / 2, 1240);
   ls("6px"); x.fillStyle = "#22201b"; x.font = `46px ${SERIF}`;
   let yy = 1340;
   wrapLinesC(x, g.guaci, 860, 2).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 68; });
@@ -819,7 +819,7 @@ function renderQuotaMember() {
   // 2026-10-11：登入制已退役，僅 grandfather 舊會話；新用戶走兌換碼
   const box = $("quotaBox");
   if (ME.plan === "monthly") {
-    box.innerHTML = `月訂會員・無限解卦 <span style="color:var(--ink2);font-size:.85rem;">有效期至 ${new Date(ME.expiresAt * 1000).toLocaleDateString("zh-TW")}</span>`;
+    box.innerHTML = `月訂會員・無限解卦 <span style="color:var(--ink2);font-size:.85rem;">有效期至 ${new Date(ME.expiresAt * 1000).toLocaleDateString(LANG === "en" ? "en-US" : "zh-TW")}</span>`;
     return;
   }
   const parts = [];
@@ -841,7 +841,7 @@ try {
   const { ben, zhi, question } = cur;
   const cr = await fetch(API_BASE + "/divine/clarify", {
     method: "POST", headers: authHeaders(),
-    body: JSON.stringify({ question, topic: curTopic, benGua: { name: ben.name, n: ben.n }, zhiGua: { name: zhi.name, n: zhi.n } })
+    body: JSON.stringify({ lang: LANG, question, topic: curTopic, benGua: { name: ben.name, n: ben.n }, zhiGua: { name: zhi.name, n: zhi.n } })
   });
   const cj = await cr.json();
   const qs = (cj.questions || []).filter(q => q && q.trim());
@@ -872,7 +872,7 @@ const radar = radarPick(ben.name, curTopic);
 const r = await fetch(API_BASE + "/divine", {
 method: "POST", headers: authHeaders(),
 body: JSON.stringify({
-question, topic: curTopic, clarify,
+lang: LANG, question, topic: curTopic, clarify,
 benGua: { name: ben.name, n: ben.n, guaci: ben.guaci, baihua: bhOf(ben.name)},
 moving, zhiGua: { name: zhi.name, n: zhi.n, guaci: zhi.guaci, baihua: bhOf(zhi.name)},
 histSummary: radar || undefined
@@ -1200,7 +1200,7 @@ try {
 const r = await fetch(API_BASE + "/divine/follow", {
 method: "POST", headers: authHeaders(),
 body: JSON.stringify({
-question: cur.question, topic: curTopic,
+lang: LANG, question: cur.question, topic: curTopic,
 benGua: { name: cur.ben.name, n: cur.ben.n, guaci: cur.ben.guaci, baihua: bhOf(cur.ben.name) },
 zhiGua: { name: cur.zhi.name, n: cur.zhi.n, guaci: cur.zhi.guaci, baihua: bhOf(cur.zhi.name) },
 moving: cur.yaos.map((y, i) => y.moving ? { label: y.label, ben: cur.ben.yao[i].text, zhi: cur.zhi.yao[i].text, zhiLabel: cur.zhi.yao[i].label } : null).filter(Boolean),
@@ -1255,7 +1255,7 @@ if (b) { x.fillRect(cx - lw / 2, y, lw, 12); }
 else { x.fillRect(cx - lw / 2, y, lw / 2 - 12, 12); x.fillRect(cx + 12, y, lw / 2 - 12, 12); }
 });
 })();
-x.font = "54px serif"; x.fillText(`第${cur.ben.n}卦・${cur.ben.name}`, W / 2, 640);
+x.font = "54px serif"; x.fillText(`${guaLabel(cur.ben.n, cur.ben.name)}`, W / 2, 640);
 x.fillStyle = "#5c564a"; x.font = "32px serif";
 x.fillText(`${cur.ben.lower_trigram}下${cur.ben.upper_trigram}上`, W / 2, 690);
 // 爻
@@ -1318,9 +1318,9 @@ function renderDaily() {
   const yi = Math.floor(rnd() * 6);
   DAILY = { g, yi, date: now };
   const wd = ["日", "一", "二", "三", "四", "五", "六"][now.getDay()];
-  $("dailyDate").textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日・星期${wd}`;
+  $("dailyDate").textContent = fmtDate(now, true);
   $("dailyHex").innerHTML = guaLinesHTML(g.name);
-  $("dailyName").textContent = `第${g.n}卦・${g.name}`;
+  $("dailyName").textContent = `${guaLabel(g.n, g.name)}`;
   $("dailyGuaci").textContent = g.guaci;
   $("dailyBaihua").textContent = bhOf(g.name);
   $("dailyQs").innerHTML = `<b>今日啟示</b><br>${esc(qsOf(g.name))}`;
@@ -1361,7 +1361,7 @@ function dailyCard() {
   x.fillText("每日一卦", W / 2, 150);
   ls("4px");
   x.font = `26px ${SERIF}`;
-  x.fillText(`${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日・星期${wd}`, W / 2, 198);
+  x.fillText(fmtDate(date, true), W / 2, 198);
   // 卦爻小圖
   const bits = yaoBitsOf(g.name);
   const topY = 258, lh = 26, lw = 150, cx = W / 2;
@@ -1374,7 +1374,7 @@ function dailyCard() {
   // 卦名小字
   ls("8px");
   x.fillStyle = "#5c564a"; x.font = `34px ${SERIF}`;
-  x.fillText(`第${g.n}卦・${g.name}`, W / 2, 500);
+  x.fillText(`${guaLabel(g.n, g.name)}`, W / 2, 500);
   // 主角：籤語大字
   ls("10px");
   x.fillStyle = "#22201b"; x.font = `64px ${SERIF}`;
@@ -1556,15 +1556,15 @@ $("qianBtn").addEventListener("click", async () => {
   await new Promise(r => setTimeout(r, 950));
   st.style.display = "none"; st.classList.remove("rising");
   const rs = $("qianResult"); rs.style.display = ""; showEl(rs);
-  $("qianSeal").textContent = `第${num}籤`;
-  $("qianMeta").textContent = `第${g.n}卦・${g.name}・${yao.label}`;
+  $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
+  $("qianMeta").textContent = `${guaLabel(g.n, g.name)}・${yao.label}`;
   $("qianYao").textContent = yao.text;
   $("qianAi").innerHTML = `<div class="loading">解籤中…</div>`;
   rs.scrollIntoView({ behavior: "smooth", block: "nearest" });
   try {
     const r = await fetch(API_BASE + "/divine/yao", { method: "POST",
       headers: authHeaders(),
-      body: JSON.stringify({ guaN: g.n, guaName: g.name, yaoLabel: yao.label, yaoText: yao.text }) });
+      body: JSON.stringify({ lang: LANG, guaN: g.n, guaName: g.name, yaoLabel: yao.label, yaoText: yao.text }) });
     if (r.status === 402) { $("qianAi").innerHTML = `解籤失敗，請稍後再試。`; btn.disabled = false; btn.textContent = "再求一籤"; return; }
     const d = await r.json();
     $("qianAi").textContent = d.answer || "籤語整理中，請稍後再試";
@@ -1876,7 +1876,7 @@ function selectLife(i) {
   if (LIFE.view !== "dec") $("lifeYearSel").value = String(i);
   const g = d.g;
   $("lifeInfo").innerHTML = `<div class="yr">${d.age}歲・${d.year}年</div>
-    <div class="gname">第${g.n}卦・${g.name}</div>
+    <div class="gname">${guaLabel(g.n, g.name)}</div>
     <div>${esc(g.guaci)}</div>
     <div style="color:var(--ink2);font-size:.85rem;">${d.moving > 0 ? "動盪 " + d.moving + " 爻" : "平穩無動爻"}・運勢 ${d.c}</div>
     <div style="margin-top:8px;"><a class="xlink" href="/liunian.html" style="margin:4px auto 0;border-color:var(--cinnabar);color:var(--cinnabar);">已記住你的生日・一鍵看 2027 逐月詳解與宜忌 →</a></div>`;
@@ -1989,7 +1989,7 @@ function lifeGo() {
   LIFE = buildLife(yy, mm, dd);
   const mg = LIFE.ming;
   const mingTxt = MING_TXT[mg.name] || "";
-  $("lifeMing").innerHTML = `<div style="color:var(--ink2);font-size:.85rem;letter-spacing:.2em;">你的命卦</div><div style="font-size:1.35rem;letter-spacing:.12em;margin:6px 0;"><b>第${mg.n}卦・${mg.name}</b></div>${guaLinesHTML(mg.name)}<div class="ming-txt">${esc(mingTxt)}</div><div style="color:var(--ink2);font-size:.9rem;margin-top:6px;">${esc(mg.guaci)}</div>`;
+  $("lifeMing").innerHTML = `<div style="color:var(--ink2);font-size:.85rem;letter-spacing:.2em;">你的命卦</div><div style="font-size:1.35rem;letter-spacing:.12em;margin:6px 0;"><b>${guaLabel(mg.n, mg.name)}</b></div>${guaLinesHTML(mg.name)}<div class="ming-txt">${esc(mingTxt)}</div><div style="color:var(--ink2);font-size:.9rem;margin-top:6px;">${esc(mg.guaci)}</div>`;
   ["lifeSwitch", "lifeCanvas", "lifePick", "lifeInfo", "lifeShare"].forEach(id => $(id).style.display = "");
   $("lifeReading").innerHTML = lifeReadingHTML();
   const sc = $("lifeScroll"); sc.style.display = "";
@@ -2044,7 +2044,7 @@ $("lifeShare").addEventListener("click", () => {
   x.font = "44px serif"; x.fillText("易問・人生命運山水", W / 2, 150);
   const mg = LIFE.ming;
   x.fillStyle = "#b03a2e"; x.font = "bold 64px serif";
-  x.fillText(`第${mg.n}卦・${mg.name}`, W / 2, 250);
+  x.fillText(`${guaLabel(mg.n, mg.name)}`, W / 2, 250);
   x.fillStyle = "#3a352c"; x.font = "36px serif";
   wrapText(x, MING_TXT[mg.name] || "", 880).forEach((ln, i) => x.fillText(ln, W / 2, 320 + i * 52));
   const sc = document.createElement("canvas"); sc.width = 960; sc.height = 400;
@@ -2067,7 +2067,7 @@ $("lifeShare").addEventListener("click", () => {
   x.fillText("易問", 0, 18); x.restore();
   x.fillStyle = "#8a8474"; x.font = "28px serif";
   const dt = new Date();
-  x.fillText(`${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日`, W / 2, H - 90);
+  x.fillText(fmtDate(dt, false), W / 2, H - 90);
   const link = document.createElement("a");
   link.download = "易問-命運山水.png";
   link.href = cv.toDataURL("image/png");
@@ -2227,7 +2227,7 @@ function dcColHTML(tag, o, aiPart) {
   return `<div class="dc-col"><h3>選項 ${tag}：${esc(o.label)}</h3>
     ${guaLinesHTML(o.benGua.name)}
     <div class="dc-score">${ty.score}</div>
-    <div class="hint">第${o.benGua.n}卦・${o.benGua.name}${o.zhiGua.name !== o.benGua.name ? ` → ${o.zhiGua.name}` : ""}・卦象指標（本站算法）</div>
+    <div class="hint">${guaLabel(o.benGua.n, o.benGua.name)}${o.zhiGua.name !== o.benGua.name ? ` → ${o.zhiGua.name}` : ""}・卦象指標（本站算法）</div>
     <p class="rm-gua" style="font-size:.9rem;">${esc(o.benGua.guaci)}</p>
     <div class="dc-formula">${esc(o.formula)}<br>${esc(ty.txt)}</div>
     ${aiPart ? `<p style="font-size:.93rem;line-height:1.9;">${esc(aiPart.xiankuang || "")}</p><p style="font-size:.9rem;color:var(--cinnabar);">風險：${esc(aiPart.risk || "")}</p>` : ""}
@@ -2246,7 +2246,7 @@ async function dcGo() {
   const btn = $("dcGo"); btn.disabled = true;
   try {
     const r = await fetch(API_BASE + "/divine/decision", { method: "POST", headers: authHeaders(),
-      body: JSON.stringify({ question: q, a: A, b: B }) });
+      body: JSON.stringify({ lang: LANG, question: q, a: A, b: B }) });
     const d = await r.json();
     if (!d.verdict) throw new Error(d.error || "busy");
     const tc = DC_TAICALC.find(t => t.kw.some(k => (q + la + lb).includes(k)));
@@ -2280,7 +2280,7 @@ function renderDcList(focusId) {
   const now = Date.now();
   box.innerHTML = `<h3 style="margin:16px 0 4px;font-size:1rem;letter-spacing:.1em;">待決策清單</h3>` + list.map(x => {
     const dl = x.dc.deadline ? new Date(x.dc.deadline * 1000) : null;
-    const dlTxt = dl ? `期限 ${dl.toLocaleDateString("zh-TW")}${x.dc.choice ? "" : (x.dc.deadline * 1000 - now < 86400000 ? "（快到了）" : "")}` : "未設期限";
+    const dlTxt = dl ? `期限 ${dl.toLocaleDateString(LANG === "en" ? "en-US" : "zh-TW")}${x.dc.choice ? "" : (x.dc.deadline * 1000 - now < 86400000 ? "（快到了）" : "")}` : "未設期限";
     const btns = x.dc.choice
       ? `<span class="rv-badge hit">已決定：${x.dc.choice === "none" ? "都不選" : "選項 " + x.dc.choice}</span>`
       : `<div class="dc-btns"><button data-choice="A" data-id="${x.id}">選 A</button><button data-choice="B" data-id="${x.id}">選 B</button><button data-choice="none" data-id="${x.id}">都不選</button></div>`;

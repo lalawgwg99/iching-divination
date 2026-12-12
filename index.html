@@ -670,6 +670,24 @@ header.top{position:relative;}
 #askCard .topics-label{flex:1 1 100%; margin-bottom:2px;}
 #askCard .topics button{flex:1 1 21%; text-align:center; padding-left:22px; padding-right:10px;}
 .tc-row button, .rv-opts button{flex:1 1 auto;}
+
+#langBtn{position:fixed; top:calc(8px + env(safe-area-inset-top)); left:12px; z-index:70;
+  min-height:44px; min-width:52px; border-radius:999px; border:1px solid var(--line); padding:0 14px;
+  font-size:.85rem; font-family:inherit; letter-spacing:.08em;
+  background:rgba(253,251,244,.94); color:var(--brand); cursor:pointer; font-weight:700;}
+#langBtn:active{background:var(--paper2);}
+
+/* EN mode: longer words must not overflow (2026-12-12) */
+html[lang="en"] .grid64 .g64{min-width:0;}
+html[lang="en"] .grid64 .g64 .kw{letter-spacing:0; font-size:.68rem; text-align:center; overflow-wrap:anywhere;}
+html[lang="en"] .topics button{min-width:0; flex:1 1 30%; padding:8px 6px 8px 18px; font-size:.85rem;}
+html[lang="en"] body{overflow-x:hidden;}
+html[lang="en"] #askCard .modes button{min-width:0;}
+html[lang="en"] #askCard .modes .lb{letter-spacing:0; font-size:.78rem; overflow-wrap:anywhere;}
+html[lang="en"] .tabbar button, html[lang="en"] #tabbar button{min-width:0;}
+html[lang="en"] #tabbar .tag{width:54px;}
+html[lang="en"] #tabbar .tag i{font-size:.92rem; letter-spacing:0;}
+html[lang="en"] #dailyName, html[lang="en"] .gname{letter-spacing:.04em;}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
@@ -681,6 +699,7 @@ header.top{position:relative;}
 </script>
 </head>
 <body>
+<button id="langBtn" aria-label="Switch to English">EN</button>
 <button id="gearBtn" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22"><path fill-rule="evenodd" fill="#9a7a34" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM8.7 8.7h6.6v6.6H8.7z"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#7a5c26" stroke-width="1"/></svg>設定</button>
 <div id="gearPanel" style="display:none;">
   <div class="gp-title">設定</div>
@@ -944,7 +963,8 @@ header.top{position:relative;}
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="app.js?v=20261211b"></script>
+<script src="i18n.js?v=20261212a"></script>
+<script src="app.js?v=20261212a"></script>
 
 </body>
 </html>

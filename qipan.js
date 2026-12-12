@@ -92,7 +92,7 @@ function load() {
   S.board = QX.parseFEN(S.puz.fen);
   S.sel = null; S.dots = []; S.hintOn = false;
   S.done = localStorage.getItem('yiwen_qiju_done') === S.dayKey;
-  document.getElementById('qjHint').textContent = `第 ${S.puz.id} 局・紅先・一步觀變`;
+  document.getElementById('qjHint').textContent = (typeof LANG !== 'undefined' && LANG === 'en') ? `Puzzle ${S.puz.id} · Red to move · one move, watch the change` : `第 ${S.puz.id} 局・紅先・一步觀變`;
   if (S.done) {
     S.board = QX.applyMove(S.board, { fx: S.puz.sol.fx, fy: S.puz.sol.fy, tx: S.puz.sol.tx, ty: S.puz.sol.ty, cap: null });
     drawAll(); win(false);

@@ -24,6 +24,11 @@ const SYS = `你是「易問」的解卦師，精通《周易》經文與象數�
 11. 【無變爻】當 user 訊息寫「無變爻」時，bianhua 欄位改為描述本卦的靜態格局與當下處境的延續（例如此卦象提示的長期態勢、適合守成的節奏、當下該穩住的重點），不可虛構「正在變化」「即將轉為之卦」之類的情節。
 12. 【卦史對照】若 user 訊息附「【卦史對照】」，那是問事者過去的占問與回訪結果。請在 xiankuang 或 jianyi 中自然引用一次對照（如「上次你問類似的事時…」），只用對照中提供的事實，不可擴寫未提供的細節、不可編造日期或結果；對照與本次卦象無關時可輕輕帶過，不硬湊。`;
 
+
+// 英文模式：覆寫語言要求（2026-12-12 中英切換）
+const EN_OVERRIDE = "\n\nLANGUAGE OVERRIDE (highest priority): Ignore every instruction above that requires Traditional Chinese. Write every output value entirely in clear, natural English for a reader who knows nothing about the I Ching. Keep any quoted classical Chinese exactly as provided in the user message, then explain it in plain English. When a Chinese concept first appears (hexagram, changing line, trigram), add a one-phrase explanation. JSON keys and structure stay exactly the same. Never predict fortune as certainty; no medical, legal, or investment advice.";
+function langSys(base, lang) { return lang === "en" ? base + EN_OVERRIDE : base; }
+
 // 簡體字偵測（僅簡體寫法才有的字）
 const SIMP_RE = /[龙门见观变发过还请让说认为时来对现点开关无远运进实适这个么与后样]/;
 
@@ -1277,11 +1282,11 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
         const b = await req.json();
         const messages = [
-          { role: "system", content: "你是「易問」的解籤人，精通《周易》爻辭。你用台灣繁體中文、白話但典雅的語氣，針對抽到的爻給 2-4 句籤語短解：先點出這一爻在說什麼處境，再給一句今天可用的提醒；另外給一個 7 天內可以完成的小行動（微行動），具體、不用花大錢、一句話。引用爻辭時必須與 user 提供的原文一字不差，絕對不准杜撰或改寫爻辭。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出 JSON：{\"answer\":\"籤語短解\",\"action\":\"7 天微行動一句話（20 字內）\"}，不要其他文字。全文一律繁體中文（台灣用法），嚴禁簡體字。" },
+          { role: "system", content: langSys("你是「易問」的解籤人，精通《周易》爻辭。你用台灣繁體中文、白話但典雅的語氣，針對抽到的爻給 2-4 句籤語短解：先點出這一爻在說什麼處境，再給一句今天可用的提醒；另外給一個 7 天內可以完成的小行動（微行動），具體、不用花大錢、一句話。引用爻辭時必須與 user 提供的原文一字不差，絕對不准杜撰或改寫爻辭。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出 JSON：{\"answer\":\"籤語短解\",\"action\":\"7 天微行動一句話（20 字內）\"}，不要其他文字。全文一律繁體中文（台灣用法），嚴禁簡體字。", b.lang) },
           { role: "user", content: `第${b.guaN}卦${b.guaName}・${b.yaoLabel}：「${b.yaoText}」\n請給籤語短解與 7 天微行動。` },
         ];
         let txt = await callAI(env, messages);
-        if (SIMP_RE.test(txt)) {
+        if (b.lang !== "en" && SIMP_RE.test(txt)) {
           messages.push({ role: "user", content: "請將上述內容全部改寫為繁體中文（台灣用法），嚴禁簡體字，只輸出 JSON。" });
           txt = await callAI(env, messages);
         }
@@ -1312,11 +1317,11 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
           `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
         const jingwen = `【本次經文（只能引用以下原文）】\n本卦：${jw(b.benGua)}\n${mvTxt}\n之卦：${jw(b.zhiGua)}`;
         const messages = [
-          { role: "system", content: "你是「易問」的解卦師，精通《周易》。針對使用者的追問，用台灣繁體中文、白話但典雅的語氣回答（2-5句），緊扣原本的卦象與先前的解卦，不要重複整段解卦內容。回答只能引用【本次經文】中提供的經文原文；未提供的爻辭一律不引用、不杜撰、不編造出處；引用爻辭時必須與原文一字不差。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出回答文字，不要輸出 JSON。全文一律繁體中文（台灣用法），嚴禁簡體字。" },
+          { role: "system", content: langSys("你是「易問」的解卦師，精通《周易》。針對使用者的追問，用台灣繁體中文、白話但典雅的語氣回答（2-5句），緊扣原本的卦象與先前的解卦，不要重複整段解卦內容。回答只能引用【本次經文】中提供的經文原文；未提供的爻辭一律不引用、不杜撰、不編造出處；引用爻辭時必須與原文一字不差。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出回答文字，不要輸出 JSON。全文一律繁體中文（台灣用法），嚴禁簡體字。", b.lang) },
           { role: "user", content: `${jingwen}\n原問事：${b.question}${topic}\n先前建議：${b.prev || ""}${hist ? "\n先前追問：\n" + hist : ""}\n本次追問：${b.follow}` },
         ];
         let txt = await callAI(env, messages, null, null, false);
-        if (SIMP_RE.test(txt)) {
+        if (b.lang !== "en" && SIMP_RE.test(txt)) {
           messages.push({ role: "user", content: "請將上述內容全部改寫為繁體中文（台灣用法），嚴禁簡體字。" });
           txt = await callAI(env, messages, null, null, false);
         }
@@ -1335,7 +1340,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         // 明顯具體的問題（夠長）直接跳過，不浪費一次 AI 判斷
         if ((b.question || "").trim().length >= 15) return json(req, { questions: [] });
         const messages = [
-          { role: "system", content: "你是「易問」的解卦師。用戶剛起了一卦，準備請你解卦。你先判斷他的問題是否具體到可以準確解卦。\n- 若問題含糊籠統（如「幫我看看」「最近怎麼樣」「問事業」但沒說情境），回傳 1-2 個最關鍵的釐清問題（繁體中文、口語、每個不超過 30 字），幫你解得更準。\n- 若問題已有明確的人、事或抉擇點（例如已說出選項、數字、時間），一律回傳空陣列，直接解卦，不要多問。寧可少問，不可擾民。\n只輸出 JSON：{\"questions\": [\"問題1\", \"問題2\"]}，不要其他文字。全文繁體中文（台灣用法），嚴禁簡體字。" },
+          { role: "system", content: langSys("你是「易問」的解卦師。用戶剛起了一卦，準備請你解卦。你先判斷他的問題是否具體到可以準確解卦。\n- 若問題含糊籠統（如「幫我看看」「最近怎麼樣」「問事業」但沒說情境），回傳 1-2 個最關鍵的釐清問題（繁體中文、口語、每個不超過 30 字），幫你解得更準。\n- 若問題已有明確的人、事或抉擇點（例如已說出選項、數字、時間），一律回傳空陣列，直接解卦，不要多問。寧可少問，不可擾民。\n只輸出 JSON：{\"questions\": [\"問題1\", \"問題2\"]}，不要其他文字。全文繁體中文（台灣用法），嚴禁簡體字。", b.lang) },
           { role: "user", content: `問事：${b.question || ""}${b.topic ? "\n領域：" + b.topic : ""}\n本卦：第${b.benGua.n}卦 ${b.benGua.name}；之卦：第${b.zhiGua.n}卦 ${b.zhiGua.name}` },
         ];
         let txt = await callAI(env, messages, null, 300);
@@ -1369,11 +1374,11 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         }
         const user = `問事：${b.question}${topic}\n本卦：第${b.benGua.n}卦 ${b.benGua.name}，卦辭「${b.benGua.guaci}」，白話「${b.benGua.baihua}」\n${moving}\n之卦：第${b.zhiGua.n}卦 ${b.zhiGua.name}，卦辭「${b.zhiGua.guaci}」，白話「${b.zhiGua.baihua}」${clarifyTxt ? "\n解卦師先釐清：\n" + clarifyTxt + "\n（請將以上問答納入解卦，解得更貼近他的真實處境）" : ""}${radarTxt}\n請依以上起卦結果解卦，只輸出 JSON。`;
         const messages = [
-          { role: "system", content: SYS },
+          { role: "system", content: langSys(SYS, b.lang) },
           { role: "user", content: user },
         ];
         let txt = await callAI(env, messages);
-        if (SIMP_RE.test(txt)) {
+        if (b.lang !== "en" && SIMP_RE.test(txt)) {
           messages.push({ role: "user", content: "請將上述內容全部改寫為繁體中文（台灣用法），嚴禁簡體字，只輸出 JSON。" });
           txt = await callAI(env, messages);
         }
@@ -1575,11 +1580,11 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
 4. 不可鐵口直斷，不可給醫療、法律、投資買賣點建議；涉及金錢時提醒數字面以試算為準（本站會附試算連結），你只談時機與節奏。
 5. 語氣是參謀，不是神明；最後把決定權留給使用者。全文繁體中文（台灣用法），嚴禁簡體字。`;
         const messages = [
-          { role: "system", content: SYS_DC },
+          { role: "system", content: langSys(SYS_DC, b.lang) },
           { role: "user", content: `抉擇問題：${String(b.question || "").slice(0, 200)}\n${fmtOpt(b.a, "A")}\n${fmtOpt(b.b, "B")}\n請輸出對照 JSON。` },
         ];
         let txt = await callAI(env, messages, null, 1800);
-        if (SIMP_RE.test(txt)) {
+        if (b.lang !== "en" && SIMP_RE.test(txt)) {
           messages.push({ role: "user", content: "請將上述內容全部改寫為繁體中文（台灣用法），嚴禁簡體字，只輸出 JSON。" });
           txt = await callAI(env, messages, null, 1800);
         }
