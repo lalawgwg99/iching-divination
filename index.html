@@ -694,6 +694,20 @@ html[lang="en"] .secnav{padding-right:158px;}
 html[lang="en"] .topics button{font-size:.82rem; text-align:center;}
 html[lang="en"] #tabbar .tl{letter-spacing:.04em; white-space:nowrap;}
 #gearBtn,#langBtn{background:#fdfbf4;}
+
+/* 設定整合進導覽列（2026-12-12 榮德定）：紅底設定籤在問事左邊，語言切換在設定面板內 */
+.secnav{padding:8px 20px;}
+html[lang="en"] .secnav{padding-right:20px;}
+.secnav #gearBtn{position:static; min-width:0; background:var(--cinnabar,#b03a2e); color:#fff; border:none;}
+.secnav .secnav-gear{flex:none; display:inline-flex; align-items:center; min-height:44px; padding:6px 16px;
+  border:none; border-radius:999px; background:var(--cinnabar,#b03a2e); color:#fff; cursor:pointer;
+  font-family:inherit; font-size:14px; letter-spacing:.12em;}
+.secnav .secnav-gear:active{transform:scale(.94);}
+#gearPanel{top:calc(64px + env(safe-area-inset-top)); left:12px; right:auto;}
+.lang-seg{display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden;}
+.lang-seg button{border:none; background:transparent; min-height:44px; padding:6px 16px; cursor:pointer;
+  font-family:inherit; font-size:.9rem; color:var(--ink2);}
+.lang-seg button.on{background:var(--brand); color:#fff; font-weight:700;}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
@@ -705,10 +719,9 @@ html[lang="en"] #tabbar .tl{letter-spacing:.04em; white-space:nowrap;}
 </script>
 </head>
 <body>
-<button id="langBtn" aria-label="Switch to English">EN</button>
-<button id="gearBtn" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22"><path fill-rule="evenodd" fill="#9a7a34" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM8.7 8.7h6.6v6.6H8.7z"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#7a5c26" stroke-width="1"/></svg>設定</button>
 <div id="gearPanel" style="display:none;">
   <div class="gp-title">設定</div>
+  <div class="gp-row"><span>語言</span><span class="lang-seg"><button id="langZh" type="button">中文</button><button id="langEn" type="button">EN</button></span></div>
   <div class="gp-row" id="pushRow"><span>每日推播</span><button id="pushToggle" class="switch" aria-label="每日推播開關"><i></i></button></div>
   <div class="gp-note">每天早上 7 點推送今日一卦。iPhone 需先「加入主畫面」才能收到。</div>
 </div>
@@ -723,6 +736,7 @@ html[lang="en"] #tabbar .tl{letter-spacing:.04em; white-space:nowrap;}
 </header>
 
 <nav class="secnav" id="askNav" aria-label="本頁分段導覽">
+  <button id="gearBtn" class="secnav-gear" aria-label="設定">設定</button>
   <a href="#askCard" data-sec="askCard">問事</a>
   <a href="#decisionCard" data-sec="decisionCard">決策卦陣</a>
   <a href="#guaCard" data-sec="guaCard">觀卦解卦</a>
@@ -969,8 +983,8 @@ html[lang="en"] #tabbar .tl{letter-spacing:.04em; white-space:nowrap;}
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="i18n.js?v=20261212b"></script>
-<script src="app.js?v=20261212a"></script>
+<script src="i18n.js?v=20261212c"></script>
+<script src="app.js?v=20261212b"></script>
 
 </body>
 </html>

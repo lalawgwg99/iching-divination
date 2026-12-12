@@ -1415,7 +1415,6 @@ function renderPushBtn(on) {
 }
 async function initPush() {
   const gear = $("gearBtn"), panel = $("gearPanel");
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { gear.style.display = "none"; return; }
   gear.onclick = (e) => {
     e.stopPropagation();
     panel.style.display = panel.style.display === "none" ? "" : "none";
@@ -1423,10 +1422,11 @@ async function initPush() {
   document.addEventListener("click", (e) => {
     if (panel.style.display !== "none" && !panel.contains(e.target)) panel.style.display = "none";
   });
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { const pr = $("pushRow"); if (pr) pr.style.display = "none"; return; }
   const btn = $("pushToggle");
   let reg;
   try { reg = await navigator.serviceWorker.register("/sw.js"); }
-  catch (e) { gear.style.display = "none"; return; }
+  catch (e) { const pr = $("pushRow"); if (pr) pr.style.display = "none"; return; }
   let sub = null;
   try { sub = await reg.pushManager.getSubscription(); } catch (e) {}
   renderPushBtn(!!sub);

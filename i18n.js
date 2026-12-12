@@ -20,6 +20,7 @@ Object.assign(I18N_EN, {"運":"Fate","記":"Log"});
 
 Object.assign(I18N_EN, {"錢":"錢","時":"時","數":"數","字":"字","物":"物","典":"典",
 "創業":"Business","人際":"People","商戰":"Rivalry","抉擇":"Decision"});
+Object.assign(I18N_EN, {"語言":"Language"});
 const I18N_KEYS = Object.keys(I18N_EN).filter(k => k.length >= 3).sort((a, b) => b.length - a.length);
 function i18nText(t) {
   const trimmed = t.trim();
@@ -55,11 +56,12 @@ function setLang(l) {
   location.reload();
 }
 document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.getElementById("langBtn");
-  if (btn) {
-    btn.textContent = LANG === "en" ? "中文" : "EN";
-    btn.setAttribute("aria-label", LANG === "en" ? "Switch to Chinese" : "Switch to English");
-    btn.onclick = () => setLang(LANG === "en" ? "zh" : "en");
+  const lz = document.getElementById("langZh"), le = document.getElementById("langEn");
+  if (lz && le) {
+    lz.classList.toggle("on", LANG !== "en");
+    le.classList.toggle("on", LANG === "en");
+    lz.onclick = () => { if (LANG !== "zh") setLang("zh"); };
+    le.onclick = () => { if (LANG !== "en") setLang("en"); };
   }
   if (LANG === "en") {
     const tl = { ask: "Ask", qian: "Stick", daily: "Daily", fate: "Fortune", hist: "History" };
