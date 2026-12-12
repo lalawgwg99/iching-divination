@@ -17,6 +17,9 @@ function fmtDate(d, withWeekday) {
   return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` + (withWeekday ? `・星期${wd}` : "");
 }
 Object.assign(I18N_EN, {"運":"Fate","記":"Log"});
+
+Object.assign(I18N_EN, {"錢":"錢","時":"時","數":"數","字":"字","物":"物","典":"典",
+"創業":"Business","人際":"People","商戰":"Rivalry","抉擇":"Decision"});
 const I18N_KEYS = Object.keys(I18N_EN).filter(k => k.length >= 3).sort((a, b) => b.length - a.length);
 function i18nText(t) {
   const trimmed = t.trim();
@@ -57,6 +60,13 @@ document.addEventListener("DOMContentLoaded", () => {
     btn.textContent = LANG === "en" ? "中文" : "EN";
     btn.setAttribute("aria-label", LANG === "en" ? "Switch to Chinese" : "Switch to English");
     btn.onclick = () => setLang(LANG === "en" ? "zh" : "en");
+  }
+  if (LANG === "en") {
+    const tl = { ask: "Ask", qian: "Stick", daily: "Daily", fate: "Fortune", hist: "History" };
+    document.querySelectorAll("#tabbar button").forEach(b => {
+      const s = b.querySelector(".tl");
+      if (s && tl[b.dataset.tab]) s.textContent = tl[b.dataset.tab];
+    });
   }
   if (LANG !== "en") return;
   document.documentElement.lang = "en";
