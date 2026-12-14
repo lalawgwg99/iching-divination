@@ -1090,6 +1090,22 @@ await lnStat(env, "previews");
 return json(req, { ok: true});
 } catch (e) { return json(req, { ok: true});}
 }
+if (path === "/api/liunian/waitlist" && req.method === "POST") {
+try {
+await lnEnsureTables(env);
+await env.DB.prepare("CREATE TABLE IF NOT EXISTS liunian_waitlist(email TEXT PRIMARY KEY, created_at INTEGER)").run();
+await env.DB.prepare("CREATE TABLE IF NOT EXISTS liunian_waitlist_ip(day TEXT, ip TEXT, n INTEGER DEFAULT 0, PRIMARY KEY(day, ip))").run();
+const body = await req.json().catch(() => ({}));
+const email = String(body.email || "").trim().toLowerCase();
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254) return json(req, { error: "bad_email", message: "email 格式看起來不對，再檢查一下。" }, 400);
+const iph = await ipHash(req); const day = twDay();
+const row = await env.DB.prepare("SELECT n FROM liunian_waitlist_ip WHERE day = ? AND ip = ?").bind(day, iph).first();
+if (row && row.n >= 5) return json(req, { error: "too_many", message: "今天登記次數太多了，明天再試。" }, 429);
+await env.DB.prepare("INSERT INTO liunian_waitlist_ip(day, ip, n) VALUES(?, ?, 1) ON CONFLICT(day, ip) DO UPDATE SET n = n + 1").bind(day, iph).run();
+const ins = await env.DB.prepare("INSERT OR IGNORE INTO liunian_waitlist(email, created_at) VALUES(?, ?)").bind(email, Date.now()).run();
+return json(req, { ok: true, already: !ins.meta.changes });
+} catch (e) { return json(req, { error: "waitlist_failed" }, 500); }
+}
 if (path === "/api/liunian/report" && req.method === "GET") {
 try {
 await lnEnsureTables(env);

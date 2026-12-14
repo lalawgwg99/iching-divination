@@ -421,6 +421,7 @@ async function init() {
   initOrder();
   initSecNav();
   $("previewBtn").addEventListener("click", () => doPreview(false));
+  $("waitlistBtn").addEventListener("click", submitWaitlist);
   $("orderBtn").addEventListener("click", submitOrder);
   $("redeemBtn").addEventListener("click", () => doRedeem());
   $("genBtn").addEventListener("click", doGenerate);
@@ -436,5 +437,26 @@ async function init() {
     } catch (e) {}
   }
   if (q.get("code")) { $("redeemInput").value = q.get("code"); await doRedeem(q.get("code")); history.replaceState(null, "", location.pathname); }
+}
+
+async function submitWaitlist() {
+  const email = $("waitlistEmail").value.trim();
+  const msg = $("waitlistMsg");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "email 格式看起來不對，再檢查一下。"; return; }
+  $("waitlistBtn").disabled = true;
+  try {
+    const r = await fetch(API_BASE + "/api/liunian/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.ok) {
+      msg.textContent = d.already ? "這個 email 已經登記過了，開賣時會通知你。" : "已登記，正式開賣時會寄信通知你。";
+      try { if (window.gtag) gtag("event", "waitlist_signup"); } catch (e) {}
+    } else {
+      msg.textContent = d.message || "登記失敗，請稍後再試。";
+      $("waitlistBtn").disabled = false;
+    }
+  } catch (e) {
+    msg.textContent = "連線失敗，請稍後再試。";
+    $("waitlistBtn").disabled = false;
+  }
 }
 if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", init);

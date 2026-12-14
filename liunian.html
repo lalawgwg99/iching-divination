@@ -170,6 +170,9 @@ input,select,textarea{background:rgba(243,236,220,.06)!important;color:var(--ink
 .secnav a.on,.secnav a:hover,.secnav a:active{background:var(--cinnabar);color:#fff}
 .toast{background:#0e2018;border:1px solid var(--line);color:var(--ink)}
 .gua-img{border:1px solid var(--line)}
+#waitlistBox{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+#waitlistBox input[type="email"]{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:1rem;font-family:inherit}
+#waitlistBtn{display:block;width:100%;max-width:480px;margin:14px auto 0}
 @media (min-width:1024px){.wrap{max-width:860px}}
 @media print{
   :root{--paper:#fff;--paper2:#efe9da;--soft:#efe9d8;--ink:#22201b;--ink2:#5c564a;
@@ -230,6 +233,13 @@ input,select,textarea{background:rgba(243,236,220,.06)!important;color:var(--ink
   <button class="btn full" id="previewBtn">看我的免費預覽</button>
   <div class="msg" id="previewMsg"></div>
   <div id="previewBox" style="display:none;"></div>
+  <div id="waitlistBox">
+    <p class="hint" style="font-size:1rem;line-height:1.9;">2027 命書目前免費試用。想在正式開賣時收到通知，留 email 就好，不寄廣告。你的 email 只用於開賣通知，不會外流，也可來信要求刪除。</p>
+    <label class="fl" for="waitlistEmail">email</label>
+    <input type="email" id="waitlistEmail" placeholder="you@example.com" maxlength="254" autocomplete="email">
+    <button class="btn" id="waitlistBtn">開賣時通知我</button>
+    <div class="msg" id="waitlistMsg"></div>
+  </div>
 </section>
 
 <section id="buySec">
@@ -292,6 +302,6 @@ input,select,textarea{background:rgba(243,236,220,.06)!important;color:var(--ink
   <div>觀變玩占・<a href="/">回首頁問事</a>・<a href="/2027.html">2027 流年運勢總覽</a></div>
 </footer>
 </div>
-<script src="liunian.js?v=20261211a"></script>
+<script src="liunian.js?v=20261215a"></script>
 </body>
 </html>
