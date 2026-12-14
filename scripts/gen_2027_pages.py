@@ -216,7 +216,7 @@ def quiz_page():
 </header>
 <main>
 <p><label for="birthDate">你的生日</label><br>
-<input type="date" id="birthDate" min="1900-01-01" max="2026-12-31" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:#fff;color:#22201b;box-sizing:border-box;"></p>
+<input type="date" id="birthDate" min="1900-01-01" max="2026-12-31" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box;"></p>
 <button class="cta" id="goBtn" disabled style="border:none;cursor:pointer;width:100%;font-family:inherit;">看我的關鍵 3 個月 →</button>
 <p class="hint" id="msg"></p>
 <div id="result" style="display:none;"></div>
@@ -282,11 +282,11 @@ def gift_page():
 </header>
 <main>
 <p><label for="toName">送給誰（稱呼）</label><br>
-<input type="text" id="toName" maxlength="12" placeholder="例如：媽媽、阿哲、親愛的" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:#fff;color:#22201b;box-sizing:border-box;"></p>
+<input type="text" id="toName" maxlength="12" placeholder="例如：媽媽、阿哲、親愛的" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box;"></p>
 <p><label for="wish">祝福語（一句話）</label><br>
-<input type="text" id="wish" maxlength="60" placeholder="願你 2027 年，節奏對、步子穩" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:#fff;color:#22201b;box-sizing:border-box;"></p>
+<input type="text" id="wish" maxlength="60" placeholder="願你 2027 年，節奏對、步子穩" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box;"></p>
 <p><label for="code">命書兌換碼（選填，開賣後填）</label><br>
-<input type="text" id="code" maxlength="24" placeholder="留空則連到免費預覽" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:#fff;color:#22201b;box-sizing:border-box;"></p>
+<input type="text" id="code" maxlength="24" placeholder="留空則連到免費預覽" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box;"></p>
 <button class="cta" id="makeBtn" style="border:none;cursor:pointer;width:100%;font-family:inherit;">做我的紅包卡 →</button>
 <p class="hint">圖片會直接下載，用 LINE 傳給對方即可。</p>
 {CTA}

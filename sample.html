@@ -51,6 +51,32 @@ footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
   gtag('js', new Date());
   gtag('config', 'G-1T4PRD48L1');
 </script>
+
+<style>
+/* C 深青綠沉浸覆寫（2026-12-14 榮德選定，全站統一） */
+:root{--paper:#14291f;--paper2:rgba(243,236,220,.08);--soft:rgba(243,236,220,.08);
+  --ink:#f3ecdc;--ink2:#b9bfae;--brand:#d9c9a3;--cinnabar:#c0392b;
+  --line:rgba(217,201,163,.28);--card:rgba(243,236,220,.05);}
+body{background:var(--paper);color:var(--ink)}
+input,select,textarea{background:rgba(243,236,220,.06)!important;color:var(--ink)!important;
+  border-color:var(--line)!important;color-scheme:dark}
+.focus-row span,.pm span{background:rgba(243,236,220,.06);color:var(--ink)}
+.focus-row input:checked + span{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+.pm.on span{border-color:var(--brand);color:var(--brand)}
+.btn,button.btn,.cta{background:var(--cinnabar)!important;color:#fff!important;border-color:var(--cinnabar)!important}
+.btn.ghost,button.btn.ghost{background:transparent!important;color:var(--brand)!important;border-color:var(--brand)!important}
+.secnav{background:rgba(20,41,31,.94)!important}
+.secnav a.on,.secnav a:hover,.secnav a:active{background:var(--cinnabar);color:#fff}
+.toast{background:#0e2018;border:1px solid var(--line);color:var(--ink)}
+.gua-img{border:1px solid var(--line)}
+@media (min-width:1024px){.wrap{max-width:860px}}
+@media print{
+  :root{--paper:#fff;--paper2:#efe9da;--soft:#efe9d8;--ink:#22201b;--ink2:#5c564a;
+    --brand:#1e3a2f;--cinnabar:#b03a2e;--line:#ddd3bd;--card:#fffdf7;}
+  body{background:#fff!important;color:#22201b!important}
+  input,select,textarea{background:#fff!important;color:#22201b!important}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
