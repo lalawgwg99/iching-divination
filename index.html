@@ -712,11 +712,23 @@ html[lang="en"] .secnav{padding-right:20px;}
 /* 桌機版面（2026-12-14 榮德截圖指正）：寬螢幕不再用手機窄欄 */
 @media (min-width:1024px){
   .wrap{max-width:980px; padding:0 32px 150px;}
-  .secnav{justify-content:center; margin:0 -32px;}
+  .secnav{justify-content:center; margin:0 -32px; top:57px;}
   #askCard .modes{grid-template-columns:repeat(6,1fr);}
   .topics button{flex:1 1 0;}
-  #tabbar{left:50%; right:auto; transform:translateX(-50%); width:min(720px,100%);
-    border-radius:18px 18px 0 0; box-shadow:0 -6px 24px rgba(30,58,47,.10);}
+  /* 桌機分類在上方（2026-12-14 榮德指正：電腦網頁誰把分類放下面） */
+  #tabbar{top:0; bottom:auto; left:0; right:0; width:100%; transform:none;
+    justify-content:center; gap:8px; padding:8px 16px;
+    background:rgba(246,242,232,.96); border-top:none; border-bottom:1px solid var(--line);
+    box-shadow:0 4px 18px rgba(30,58,47,.08);}
+  #tabbar button{flex:0 0 auto; flex-direction:row; align-items:center; gap:8px; padding:6px 18px; border-radius:999px;}
+  #tabbar .tag{width:30px; height:30px; border-radius:6px;}
+  #tabbar .tag::before,#tabbar .tag::after{display:none;}
+  #tabbar .tag i{font-size:1rem; margin-top:0;}
+  #tabbar button.on .tag{transform:none; box-shadow:none;}
+  #tabbar button.on .tag i::after{display:none;}
+  #tabbar .tl{font-size:.95rem;}
+  body{padding-top:64px;}
+  .wrap{padding-bottom:64px;}
   .hero-img{max-height:340px;}
 }
 </style>
