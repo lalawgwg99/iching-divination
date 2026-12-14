@@ -731,6 +731,112 @@ html[lang="en"] .secnav{padding-right:20px;}
   .wrap{padding-bottom:64px;}
   .hero-img{max-height:340px;}
 }
+
+/* ═══ C 版深青綠沉浸覆寫（2026-12-14 榮德選定，設計師 C）═══
+   tokens：底 #14291f、更深 #0e1f17、宣紙白 #f3ecdc、朱紅 #c0392b、金 #b9975b */
+:root{
+  --paper:#14291f; --paper2:#0e1f17; --ink:#f3ecdc; --ink2:rgba(243,236,220,.62);
+  --brand:#d9c9a3; --cinnabar:#c0392b; --line:rgba(243,236,220,.16); --card:#0e1f17;
+}
+html{background:#14291f;}
+body{background:#14291f; color:#f3ecdc; padding-top:58px;}
+a{color:#d9c9a3;}
+::placeholder{color:rgba(243,236,220,.38);}
+/* 卡片/區塊：透明或深一層、細線、無陰影無白卡 */
+.card{background:transparent; border:none; border-top:1px solid var(--line); box-shadow:none; border-radius:0;}
+.card.plain{background:transparent;}
+.teaser{background:rgba(243,236,220,.04);}
+.tiyong-box,.life-reading,.qj-gua,.sz-box,.clarify-box,.zhiyin-box,.plan-card,
+.auth-panel,.cardmodal-box,.tri-cell{background:#0e1f17; border-color:var(--line); box-shadow:none;}
+#gearPanel{background:#0e1f17 !important; border:1px solid var(--line); color:#f3ecdc;}
+.moving-list .mi,.qian-ai{background:rgba(243,236,220,.05);}
+/* 輸入與按鈕 */
+input,textarea,select{background:rgba(243,236,220,.05) !important; color:#f3ecdc !important; border-color:var(--line) !important;}
+.modes button,.wx-grid button,.wx-dir button,.rv-opts3 button,.dc-item .dc-btns button,
+.auth-btn,.mini-btn,.chip{background:transparent; color:#f3ecdc; border-color:var(--line);}
+.modes button.on,.wx-grid button.on,.wx-dir button.on,.tri-cell.on{background:#f3ecdc; color:#14291f; border-color:#f3ecdc;}
+.tri-cell.on .ts,.tri-cell.on .tn{color:#14291f;}
+.btn{background:#c0392b; color:#fff; box-shadow:none;}
+.btn.ghost{background:transparent; color:#f3ecdc; border:1px solid rgba(243,236,220,.4);}
+#askCard #goDivine{background:#c0392b; color:#fff; border:none;}
+.google-btn{background:#f3ecdc; color:#14291f;}
+.switch{background:rgba(243,236,220,.18);}
+.switch.on{background:#c0392b;}
+.switch .knob{background:#f3ecdc;}
+/* 首屏 header：水墨圖壓暗＋漸層罩 */
+header.top{position:relative; padding:26px 8px 30px; margin:0 -20px; overflow:hidden;}
+header.top .hero-img{position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto;
+  object-fit:cover; object-position:50% 42%; filter:saturate(.78) brightness(.6);}
+header.top::after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg,rgba(20,41,31,.66),rgba(20,41,31,.34) 45%,rgba(20,41,31,.9) 92%,#14291f);}
+header.top > *:not(.hero-img){position:relative; z-index:2;}
+header.top h1{color:#f3ecdc;}
+header.top p{color:rgba(243,236,220,.75);}
+.brand64{color:#f3ecdc;}
+.brand64 i{color:rgba(243,236,220,.62);}
+header.top .core64{color:#f3ecdc;}
+/* 分類導覽：上方固定，桌機手機一致 */
+#tabbar{top:0; bottom:auto; left:0; right:0; width:100%; transform:none;
+  background:rgba(14,31,23,.94); border-top:none; border-bottom:1px solid var(--line);
+  backdrop-filter:blur(6px); padding:6px 8px; justify-content:center; gap:2px;}
+#tabbar button{flex:1 1 0; max-width:150px; flex-direction:row; align-items:center; justify-content:center;
+  gap:7px; padding:8px 4px; color:rgba(243,236,220,.62); position:relative; min-height:44px;}
+#tabbar .tag{width:26px; height:26px; border-radius:5px; background:transparent;
+  border:1px solid rgba(243,236,220,.35); transform:none; box-shadow:none;}
+#tabbar .tag::before,#tabbar .tag::after{display:none;}
+#tabbar .tag i{font-size:.92rem; margin-top:0; color:inherit;}
+#tabbar button.on{color:#f3ecdc;}
+#tabbar button.on .tag{background:transparent; border-color:rgba(243,236,220,.7); transform:none; box-shadow:none;}
+#tabbar button.on .tag i{color:#f3ecdc;}
+#tabbar button.on .tag i::after{display:none;}
+#tabbar button.on::after{content:""; position:absolute; left:50%; bottom:2px; width:18px; height:2px;
+  background:#c0392b; transform:translateX(-50%);}
+#tabbar .tl{font-size:.9rem; letter-spacing:.22em; text-indent:.22em; white-space:nowrap;}
+.wrap{padding-bottom:64px;}
+/* secnav 避開上方 tabbar */
+.secnav{top:57px; background:rgba(20,41,31,.96);}
+.secnav a{color:rgba(243,236,220,.62);}
+.secnav a.on{background:#f3ecdc; color:#14291f;}
+#gearBtn.secnav-gear{background:#c0392b; color:#fff;}
+#askCard,#decisionCard,#guaCard,#aiCard,#brand64Card,#theoryCard,#lifeTeaser{scroll-margin-top:124px;}
+/* 問事卷軸：軸桿改深色細線、輸入底線、主題籤細框、方章細框反白、起卦朱紅 */
+#askCard .rod{height:1px; background:var(--line); margin:0;}
+#askCard .rod::before,#askCard .rod::after{display:none;}
+#askCard .scroll-body{border-left:none; border-right:none; padding:16px 2px 20px; margin:0;}
+#askCard .paper{background:none;}
+#askCard .paper::before{background:rgba(192,57,43,.7);}
+#askCard #q{background:transparent !important; border-bottom:1px solid rgba(243,236,220,.35) !important; color:#f3ecdc !important;}
+#askCard .topics button{background:transparent; border:1px solid rgba(243,236,220,.35); color:#f3ecdc;}
+#askCard .topics button::before{border-color:rgba(243,236,220,.5);}
+#askCard .topics button.on{background:#f3ecdc; border-color:#f3ecdc; color:#14291f;}
+#askCard .modes button{background:transparent; border:none; color:rgba(243,236,220,.75);}
+#askCard .modes .sq{border:1px solid rgba(243,236,220,.4); background:transparent; color:#f3ecdc;}
+#askCard .modes button.on{background:transparent; color:#f3ecdc;}
+#askCard .modes button.on .sq{background:#f3ecdc; color:#14291f; border-color:#f3ecdc; box-shadow:none;}
+#castBtn,.cast-btn{background:#c0392b !important; color:#fff !important;}
+/* 卦象/爻線/格子 */
+.grid64 .g64{background:transparent; border-color:var(--line); color:#f3ecdc;}
+.grid64 .g64:active{background:rgba(243,236,220,.06);}
+.gua-img,.gl-img{filter:saturate(.85) brightness(.92);}
+footer{color:rgba(243,236,220,.5); border-top:1px solid var(--line);}
+.hint{color:rgba(243,236,220,.55);}
+@media (max-width:560px){
+  body{padding-top:54px;}
+  #tabbar button{gap:4px; padding:7px 1px;}
+  #tabbar .tag{width:22px; height:22px;}
+  #tabbar .tag i{font-size:.8rem;}
+  #tabbar .tl{font-size:.78rem; letter-spacing:.08em; text-indent:.08em;}
+  .secnav{top:53px;}
+}
+@media (min-width:1024px){
+  body{padding-top:62px;}
+  .secnav{top:61px;}
+  header.top{margin:0 -32px;}
+}
+
+.tc-row a{background:transparent !important; border:1px solid rgba(243,236,220,.35); color:#f3ecdc !important;}
+html[lang="en"] #tabbar .tag{display:none;}
+html[lang="en"] #tabbar .tl{letter-spacing:.06em; text-indent:.06em;}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
