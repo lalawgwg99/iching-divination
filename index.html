@@ -840,6 +840,19 @@ html[lang="en"] #tabbar .tl{letter-spacing:.06em; text-indent:.06em;}
 
 /* 起卦鈕不滿版拉長（2026-12-14 榮德指正） */
 #askCard #goDivine{max-width:480px; margin-left:auto; margin-right:auto; display:block; width:100%;}
+
+/* 設計課 2026-12-14（Kinfolk/雲門：滿版圖＋大字主角＋元件固定尺寸）
+   桌機首屏真滿版（原 margin -32px 抵不掉 wrap 的 clamp 邊距，左右各留 25px 空隙）、
+   主角字級放大、問事區元件收回 920px 不跟螢幕拉長。手機版不動。 */
+@media (min-width:1024px){
+  header.top{margin:0 calc(-1*clamp(24px,4vw,64px)); padding:76px 64px 68px;}
+  header.top h1{font-size:clamp(56px,6vw,84px); line-height:1.15;}
+  header.top .seal-img{width:62px; height:62px;}
+  header.top .core64{font-size:20px; margin-top:18px;}
+  header.top .motto{font-size:14px; margin-top:12px;}
+  #askCard .scroll-body{max-width:920px; margin:0 auto;}
+  #askCard .topics button{flex:0 1 auto; padding-left:30px; padding-right:18px;}
+}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
