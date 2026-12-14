@@ -863,6 +863,21 @@ html[lang="en"] #tabbar .tl{letter-spacing:.06em; text-indent:.06em;}
 }
 /* 英文版 h1 已譯為 YIWEN64，下方 brand64 同字重複——主角只出現一次 */
 html[lang="en"] header.top .brand64{display:none;}
+
+/* 深色漏網補洞（2026-12-14 榮德截圖：起卦算式白區塊） */
+.formula-box{background:rgba(243,236,220,.05)!important; color:#f3ecdc!important;
+  border:1px solid rgba(243,236,220,.16)!important; border-radius:10px;}
+.formula-box b{color:#d9c9a3!important;}
+[id$="-verifynote"]{background:rgba(217,201,163,.10)!important; color:#f3ecdc!important;
+  border-color:rgba(217,201,163,.4)!important;}
+select,#rvNote{background:#0e1f17!important; color:#f3ecdc!important;}
+.dc-item[style]{background:rgba(192,57,43,.14)!important;}
+
+/* 手機 secnav 膠囊縮小不遮字（2026-12-14 榮德截圖） */
+@media (max-width:640px){
+  .secnav{padding:6px 12px; gap:6px;}
+  .secnav a,.secnav button{padding:6px 14px!important; font-size:.88rem!important; min-height:36px;}
+}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
