@@ -708,6 +708,17 @@ html[lang="en"] .secnav{padding-right:20px;}
 .lang-seg button{border:none; background:transparent; min-height:44px; padding:6px 16px; cursor:pointer;
   font-family:inherit; font-size:.9rem; color:var(--ink2);}
 .lang-seg button.on{background:var(--brand); color:#fff; font-weight:700;}
+
+/* 桌機版面（2026-12-14 榮德截圖指正）：寬螢幕不再用手機窄欄 */
+@media (min-width:1024px){
+  .wrap{max-width:980px; padding:0 32px 150px;}
+  .secnav{justify-content:center; margin:0 -32px;}
+  #askCard .modes{grid-template-columns:repeat(6,1fr);}
+  .topics button{flex:1 1 0;}
+  #tabbar{left:50%; right:auto; transform:translateX(-50%); width:min(720px,100%);
+    border-radius:18px 18px 0 0; box-shadow:0 -6px 24px rgba(30,58,47,.10);}
+  .hero-img{max-height:340px;}
+}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
