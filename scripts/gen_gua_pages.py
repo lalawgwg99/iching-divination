@@ -10,6 +10,8 @@ BAIHUA = json.load(open("data/baihua.json"))
 SYM = json.load(open("data/gua_symbols.json"))
 TX = json.load(open("data/tuanxiang.json"))
 YB = json.load(open("data/yao_baihua.json"))
+import os
+EXPLAIN = json.load(open("data/gua_explain.json")) if os.path.exists("data/gua_explain.json") else {}
 
 app = open("app.js").read()
 ming_block = re.search(r"const MING_TXT = \{([\s\S]*?)\n\};", app).group(1)
@@ -180,13 +182,23 @@ def gua_page(g):
     next_g = GUA[g["n"]] if g["n"] < 64 else GUA[0]
     title = f"第{g['n']}卦 {full_name(g)}（{dname}卦）：卦辭爻辭白話、事業感情與變爻解析｜易問 YIWEN64"
     desc = f"易經第{g['n']}卦{full_name(g)}（{dname}卦）：卦辭「{g['guaci']}」白話：{bh['baihua']}含彖傳、象傳、六爻爻辭與逐爻白話，以及事業、感情情境與變爻解析，可用{dname}卦問事。"
+    ex = EXPLAIN.get(str(g["n"]), {})
+    explain_html = ""
+    if ex.get("guayi"):
+        explain_html = f"""<h2 id="sec-explain">白話解說</h2>
+<p>{e(ex['guayi'])}</p>
+<div class="row"><b>適合問</b><span>{e(ex.get('ask_fit',''))}</span></div>
+<div class="row"><b>問前注意</b><span>{e(ex.get('ask_unfit',''))}</span></div>
+"""
     yao_html = ""
     for i, y in enumerate(g["yao"]):
         xx = tx.get("xiaoxiang", [])
         xx_txt = xx[i] if i < len(xx) else ""
+        tip = ex.get("yao_tips", [])[i] if i < len(ex.get("yao_tips", [])) else ""
         yao_html += f"""<div class="yao" id="yao-{i+1}">
 <div><span class="lab">{e(y['label'])}</span> <span class="jingwen">{e(y['text'])}</span></div>
 <p class="bh">本站白話：{e(yb.get(y['label'], ''))}</p>
+{f'<p class="bh">這一爻提醒：{e(tip)}</p>' if tip else ''}
 {f'<p class="xx">象曰：{e(xx_txt)}</p>' if xx_txt else ''}
 </div>
 """
@@ -204,6 +216,7 @@ def gua_page(g):
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
 <a href="#sec-guaci">卦辭</a>
+<a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
 <a href="#sec-yao">六爻白話</a>
 <a href="#sec-sit">現代情境</a>
@@ -214,6 +227,7 @@ def gua_page(g):
 <p class="jingwen">{e(g['guaci'])}</p>
 <p>白話：{e(bh['baihua'])}</p>
 <p class="hint">一句啟示：{e(bh['qishi'])}</p>
+{explain_html}
 <div class="row"><b>上卦・{e(g['upper_trigram'])}</b><span>{e(TRI_MEAN[g['upper_trigram']])}</span></div>
 <div class="row"><b>下卦・{e(g['lower_trigram'])}</b><span>{e(TRI_MEAN[g['lower_trigram']])}</span></div>
 <h2 id="sec-tuan">彖傳</h2>
