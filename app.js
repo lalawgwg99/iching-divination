@@ -2115,7 +2115,7 @@ function selectLife(i) {
     <div class="gname">${guaLabel(g.n, g.name)}</div>
     <div>${esc(g.guaci)}</div>
     <div style="color:var(--ink2);font-size:.85rem;">${d.moving > 0 ? "動盪 " + d.moving + " 爻" : "平穩無動爻"}・運勢 ${d.c}</div>
-    <div style="margin-top:8px;"><a class="xlink" href="/liunian.html" style="margin:4px auto 0;border-color:var(--cinnabar);color:var(--cinnabar);">已記住你的生日・一鍵看 2027 逐月詳解與宜忌 →</a></div>`;
+    <div style="margin-top:8px;"><a class="xlink" href="/liunian.html" style="margin:4px auto 0;">已記住你的生日・一鍵看 2027 逐月詳解與宜忌 →</a></div>`;
   drawLife();
 }
 /* ---------- 命運格局解讀 ---------- */

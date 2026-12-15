@@ -148,7 +148,7 @@ function renderCredState() {
     el.textContent = `已透過「贈友一卦」解鎖 ${REF_STATE.ln_left} 份免費命書額度：填好生日完成預覽後，按下方按鈕即可生成。`;
     $("genBtn").disabled = !PRE;
   } else if (TRIAL) {
-    el.textContent = "免費試用中：填好生日看完預覽，按下方按鈕直接生成完整命書。";
+    el.textContent = "免費試用中，不用開通碼：填好生日後按下方按鈕即可生成。";
     $("genBtn").disabled = !PRE;
   } else {
     el.textContent = "尚未開通命書。可透過下方「贈友一卦」0 元解鎖，或付款取得開通碼。";
@@ -159,7 +159,7 @@ function applyTrialUI() {
   if (!TRIAL) return;
   const pl = document.querySelector(".price-line");
   if (pl) pl.innerHTML = `<span class="price-n">免費試用</span><span class="price-d"><del style="color:var(--ink2);margin-right:6px;">原價 NT$399</del>試用期免費生成・完整正文約 3,000–4,000 字<br>同網路（IP）每日限 3 份・生成後保存連結永久有效<br>每月 1 日推播本月流月，命書跟著你走完 2027</span>`;
-  const banner = $("trialBanner"); if (banner) banner.style.display = "";
+  const banner = $("trialBanner"); if (banner) banner.style.display = "none"; /* 試用說明已合併進 trustTrial，不再重複顯示 */
   const ts = $("trustSale"); if (ts) ts.style.display = "none";
   const tt = $("trustTrial"); if (tt) tt.style.display = "";
   const of = $("orderForm"); if (of) of.style.display = "none";
