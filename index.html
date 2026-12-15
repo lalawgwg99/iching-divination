@@ -918,8 +918,27 @@ header.top .motto{color:rgba(243,236,220,.92);text-shadow:0 1px 12px rgba(0,0,0,
 textarea{resize:none}
 html[lang="en"] .card h2 .vol{writing-mode:horizontal-tb;letter-spacing:.18em;color:#d9c9a3;font-size:.72rem}
 html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
-/* Wave 1 衝 9 分：390px 首屏聚焦（夜色主角＋問事輸入＋起卦鈕同屏可見） */
+/* Wave 1 衝 9 分：390px 首屏聚焦＋鎏金主按鈕（設定紅底籤 #gearBtn 維持原紅底不動） */
 html,body{overflow-x:clip}
+.btn,button.btn,.cta,#castBtn,.cast-btn,#askCard #goDivine{
+  background:linear-gradient(180deg,#e4d4ad,#d2be8f)!important;
+  color:#14291f!important;
+  border:1px solid rgba(255,248,225,.42)!important;
+  font-weight:700;
+  box-shadow:0 6px 22px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,252,240,.5);
+  transition:filter .2s ease,transform .2s ease;
+}
+.btn:hover,button.btn:hover,.cta:hover,#askCard #goDivine:hover{filter:brightness(1.06)}
+.btn:active,button.btn:active,.cta:active,#askCard #goDivine:active{filter:brightness(.96);transform:scale(.99)}
+.btn.ghost,button.btn.ghost{
+  background:transparent!important;
+  color:#e8d9b5!important;
+  border:1px solid rgba(217,201,163,.55)!important;
+  box-shadow:none!important;
+  font-weight:600;
+}
+#gearBtn.secnav-gear{background:#c0392b!important;color:#fff!important;border-color:#c0392b!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){.btn,button.btn,.cta{transition:none!important;transform:none!important}}
 @media(max-width:640px){
   header.top{min-height:224px!important;padding:18px 16px 14px!important;justify-content:flex-end}
   header.top .hero-img{object-position:50% 40%}
