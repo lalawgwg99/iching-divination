@@ -1118,7 +1118,7 @@ try {
   const tcName = tcHit ? `TaiCalc ${tcHit.name}` : "TaiCalc 試算";
   $("aiOut").insertAdjacentHTML("beforeend",
     `<a class="xlink" href="${tcHref}" target="_blank" rel="noopener">卦看時機，數字看 TaiCalc：${tcName} →</a>` +
-    `<a class="xlink" href="/liunian.html" style="border-color:var(--cinnabar);color:var(--cinnabar);">想看 2027 哪個月最適合出手？免費看你的流年節奏預覽 →</a>`);
+    `<a class="xlink" href="/liunian.html" style="border-color:rgba(217,201,163,.65);color:#e8d5a8;">想看 2027 哪個月最適合出手？免費看你的流年節奏預覽 →</a>`);
 } catch {}
 clearInterval(aiTimer);
 $("shareBtn").disabled = false;
@@ -1893,6 +1893,15 @@ function drawLife() {
   if (LIFE.view === "curve") drawCurve(x, W, H);
   else if (LIFE.view === "dec") drawDec(x, W, H);
   else drawYears(x, W, H);
+  const lg = $("lifeLegend");
+  if (lg) {
+    const en = typeof LANG !== "undefined" && LANG === "en";
+    lg.textContent = LIFE.view === "curve"
+      ? (en ? "The gold line is your smoothed life rhythm; peaks mark strong years. The dashed line is this year." : "金線是平滑後的人生起伏，金點標的是高峰年齡與卦名，虛線是今年。")
+      : LIFE.view === "dec"
+      ? (en ? "Each bar is a decade — rust-red rises, pine-green falls; the number is the fortune score at decade's end. Taller small bars below mean more change that decade. Tap a bar for year by year." : "每根柱子是十年：赭紅往上、松綠往下，數字是十年末的運勢分數；下方小柱越高，那十年變動越大。點柱子看逐年。")
+      : (en ? "Each bar is a year — rust-red rises, pine-green falls; the number is that year's fortune score. The gold line is the five-year average. Small bars below show changing lines: taller means more change." : "每根柱子是一年：赭紅往上、松綠往下，數字是當年運勢分數；金線是近五年平均，看大方向；下方小柱是當年動爻數，越高變動越大。");
+  }
 }
 function drawCurve(x, W, H) {
   const padL = 12, padR = 12, padT = 34, padB = 36;
@@ -1922,82 +1931,155 @@ function drawCurve(x, W, H) {
   const nPts = Math.max(2, Math.ceil(pts.length * e));
   const sub = pts.slice(0, nPts);
   const gr = x.createLinearGradient(0, padT, 0, H - padB);
-  gr.addColorStop(0, "rgba(176,58,46,.16)"); gr.addColorStop(1, "rgba(176,58,46,0)");
+  gr.addColorStop(0, "rgba(217,184,119,.22)"); gr.addColorStop(1, "rgba(217,184,119,0)");
   smoothLine(x, sub);
   x.lineTo(sub[nPts - 1].x, H - padB); x.lineTo(sub[0].x, H - padB); x.closePath();
   x.fillStyle = gr; x.fill();
+  // 淡金網格＋50 中軸
+  x.save(); x.lineWidth = 1;
+  [25, 75].forEach(v => { x.strokeStyle = "rgba(217,201,163,.08)"; x.beginPath(); x.moveTo(padL, py(v)); x.lineTo(W - padR, py(v)); x.stroke(); });
+  x.strokeStyle = "rgba(217,201,163,.32)"; x.setLineDash([4, 5]);
+  x.beginPath(); x.moveTo(padL, py(50)); x.lineTo(W - padR, py(50)); x.stroke(); x.setLineDash([]);
+  x.fillStyle = "rgba(203,189,151,.75)"; x.font = "10px serif"; x.textAlign = "left";
+  x.fillText("50", padL + 2, py(50) - 4); x.restore();
   smoothLine(x, sub);
-  x.strokeStyle = "#b03a2e"; x.lineWidth = 2.6; x.lineJoin = "round"; x.stroke();
+  x.strokeStyle = "#d9b877"; x.lineWidth = 2.4; x.lineJoin = "round";
+  x.shadowColor = "rgba(232,200,122,.45)"; x.shadowBlur = 6; x.stroke(); x.shadowBlur = 0;
   // 高峰標註（動畫走完才彈出）
   if (ap >= 0.98) {
   const pop = Math.min(1, (ap - 0.98) / 0.02);
   x.textAlign = "center"; x.font = "12px serif";
   LIFE.peaks.forEach(p => {
     const d = LIFE.years[p];
-    x.fillStyle = "#b03a2e";
+    x.fillStyle = "#e8c87a";
     x.beginPath(); x.arc(px(p), py(d.sc), 4.5 * (0.5 + 0.5 * pop), 0, 7); x.fill();
-    x.fillStyle = "#8a8474";
+    x.strokeStyle = "rgba(232,200,122,.55)"; x.lineWidth = 1;
+    x.beginPath(); x.arc(px(p), py(d.sc), 8 * (0.5 + 0.5 * pop), 0, 7); x.stroke();
+    x.fillStyle = "#cbbd97";
     x.fillText(`${p}歲・${d.g.name}`, px(p), py(d.sc) - 12);
   });
   // 「今」標記
   const nowA = Math.max(0, Math.min(90, new Date().getFullYear() - LIFE.y));
-  x.strokeStyle = "#b03a2e"; x.setLineDash([5, 4]); x.lineWidth = 1.2;
+  x.strokeStyle = "rgba(232,200,122,.8)"; x.setLineDash([5, 4]); x.lineWidth = 1.2;
   x.beginPath(); x.moveTo(px(nowA), padT - 6); x.lineTo(px(nowA), H - padB); x.stroke(); x.setLineDash([]);
-  x.fillStyle = "#b03a2e";
+  x.fillStyle = "#12241b";
   const tw = 30;
   const bx = Math.min(Math.max(px(nowA) - tw / 2, padL), W - padR - tw);
-  x.beginPath(); x.roundRect(bx, 2, tw, 22, 5); x.fill();
-  x.fillStyle = "#fff"; x.font = "13px serif";
+  x.beginPath(); x.roundRect(bx, 2, tw, 22, 4); x.fill();
+  x.strokeStyle = "#d9c9a3"; x.lineWidth = 1; x.stroke();
+  x.fillStyle = "#e8d5a8"; x.font = "13px serif";
   x.fillText("今", bx + tw / 2, 18);
   }
   // 選中年
   if (LIFE.sel != null) {
     const d = LIFE.years[LIFE.sel];
-    x.fillStyle = "#1e3a2f";
+    x.fillStyle = "#e8c87a";
     x.beginPath(); x.arc(px(LIFE.sel), py(d.sc), 5.5, 0, 7); x.fill();
-    x.fillStyle = "#fff";
+    x.fillStyle = "#12241b";
     x.beginPath(); x.arc(px(LIFE.sel), py(d.sc), 2.2, 0, 7); x.fill();
   }
   // X 軸
-  x.fillStyle = "#8a8474"; x.font = "11px serif";
+  x.fillStyle = "#a9a58f"; x.font = "11px serif";
   for (let a = 0; a <= 90; a += 10) x.fillText(a + "歲", px(a), H - 12);
   LIFE._geom = { kind: "curve", padL, padR, W };
 }
-function drawKBase(x, W, H, data, labels) {
-  const padL = 8, padR = 8, padT = 16, padB = 34, volH = 46;
-  const priceH = H - padT - padB - volH - 8;
+function drawKBase(x, W, H, data, labels, opts) {
+  opts = opts || {};
+  const padL = 8, padR = 8, padT = 30, padB = 34, volH = 42;
+  const priceH = H - padT - padB - volH - 14;
   const py = v => padT + (100 - v) / 100 * priceH;
-  const n = data.length, step = (W - padL - padR) / n, cw = Math.max(4, step * 0.55);
-  x.strokeStyle = "#ece4cf"; x.lineWidth = 1;
-  [0, 50, 100].forEach(v => { x.beginPath(); x.moveTo(padL, py(v)); x.lineTo(W - padR, py(v)); x.stroke(); });
+  const n = data.length, step = (W - padL - padR) / n, cw = Math.max(4, Math.min(26, step * 0.42));
+  // 進場升起（reduced-motion 靜態）
+  let p = 1;
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduced && LIFE._kT0) {
+    p = Math.min(1, (performance.now() - LIFE._kT0) / 750);
+    if (p < 1 && !LIFE._kRaf) { LIFE._kRaf = true; requestAnimationFrame(() => { LIFE._kRaf = false; drawLife(); }); }
+  }
+  const e = easeOut(p), grow = v => 50 + (v - 50) * e;
+  // 淡金網格＋50 中軸
+  x.save(); x.lineWidth = 1;
+  [0, 25, 75, 100].forEach(v => { x.strokeStyle = "rgba(217,201,163,.08)"; x.beginPath(); x.moveTo(padL, py(v)); x.lineTo(W - padR, py(v)); x.stroke(); });
+  x.strokeStyle = "rgba(217,201,163,.34)"; x.setLineDash([4, 5]);
+  x.beginPath(); x.moveTo(padL, py(50)); x.lineTo(W - padR, py(50)); x.stroke(); x.setLineDash([]);
+  x.fillStyle = "rgba(203,189,151,.8)"; x.font = "10px serif"; x.textAlign = "left";
+  x.fillText("50", padL + 2, py(50) - 4);
+  // 量柱基線
+  x.strokeStyle = "rgba(217,201,163,.14)";
+  x.beginPath(); x.moveTo(padL, H - padB); x.lineTo(W - padR, H - padB); x.stroke();
+  x.restore();
   const vmax = Math.max(...data.map(d => d.moving), 1);
+  const cs = data.map(d => d.c), cMax = Math.max(...cs), cMin = Math.min(...cs);
   data.forEach((d, i) => {
     const cx = padL + step * (i + 0.5);
-    const col = d.c >= d.o ? "#b03a2e" : "#2f5d43";
-    x.strokeStyle = col; x.fillStyle = col; x.lineWidth = Math.max(1.2, cw * 0.3);
-    x.beginPath(); x.moveTo(cx, py(d.h)); x.lineTo(cx, py(d.l)); x.stroke();
-    const yO = py(d.o), yC = py(d.c);
-    x.fillRect(cx - cw / 2, Math.min(yO, yC), cw, Math.max(2, Math.abs(yC - yO)));
-    x.globalAlpha = 0.28;
-    x.fillRect(cx - cw / 2, H - padB - d.moving / vmax * volH, cw, d.moving / vmax * volH);
-    x.globalAlpha = 1;
+    const up = d.c >= d.o;
+    const gBody = x.createLinearGradient(0, py(Math.max(d.o, d.c)), 0, py(Math.min(d.o, d.c)));
+    if (up) { gBody.addColorStop(0, "#c46a52"); gBody.addColorStop(1, "#96422f"); }
+    else { gBody.addColorStop(0, "#4a7d63"); gBody.addColorStop(1, "#2c5040"); }
+    const edge = up ? "rgba(238,190,160,.6)" : "rgba(165,205,180,.55)";
+    const wick = up ? "rgba(196,106,82,.9)" : "rgba(90,140,112,.9)";
+    // 「今」柱金框
+    if (opts.nowIdx === i) {
+      x.save(); x.strokeStyle = "rgba(232,200,122,.85)"; x.lineWidth = 1.2;
+      x.beginPath(); x.roundRect(cx - step / 2 + 3, padT - 24, step - 6, priceH + 30, 5); x.stroke();
+      x.fillStyle = "#12241b"; x.beginPath(); x.roundRect(cx - 13, padT - 27, 26, 18, 4); x.fill();
+      x.strokeStyle = "#d9c9a3"; x.stroke();
+      x.fillStyle = "#e8d5a8"; x.font = "11px serif"; x.textAlign = "center";
+      x.fillText(typeof LANG !== "undefined" && LANG === "en" ? "Now" : "今", cx, padT - 14);
+      x.restore();
+    }
+    // 影線（細）
+    x.strokeStyle = wick; x.lineWidth = 1.3;
+    x.beginPath(); x.moveTo(cx, py(grow(d.h))); x.lineTo(cx, py(grow(d.l))); x.stroke();
+    // 柱體（漸層＋細邊，選中金邊光暈）
+    const yO = py(grow(d.o)), yC = py(grow(d.c));
+    const top = Math.min(yO, yC), bh = Math.max(2.5, Math.abs(yC - yO));
+    x.save();
+    if (opts.selIdx === i) { x.shadowColor = "rgba(232,200,122,.65)"; x.shadowBlur = 9; }
+    x.fillStyle = gBody;
+    x.beginPath(); x.roundRect(cx - cw / 2, top, cw, bh, 2); x.fill();
+    x.shadowBlur = 0;
+    x.strokeStyle = opts.selIdx === i ? "#e8c87a" : edge;
+    x.lineWidth = opts.selIdx === i ? 1.6 : 1; x.stroke();
+    x.restore();
+    // 分數標籤（最高金字加點、最低淡字）
+    x.save(); x.globalAlpha = p; x.textAlign = "center";
+    const isMax = d.c === cMax, isMin = d.c === cMin && cMin !== cMax;
+    x.font = (isMax ? "bold 12px" : "11px") + " serif";
+    x.fillStyle = isMax ? "#e8c87a" : isMin ? "#8f9a8c" : "#cbbd97";
+    const ly = Math.max(11, py(Math.max(d.o, d.c)) - 7);
+    x.fillText(String(d.c), cx, opts.nowIdx === i ? Math.max(ly, padT - 2) : ly);
+    if (isMax) { x.fillStyle = "#e8c87a"; x.beginPath(); x.arc(cx, ly + 5, 1.8, 0, 7); x.fill(); }
+    x.restore();
+    // 量柱（同色系半透明漸層）
+    const vh = d.moving / vmax * volH * e;
+    if (vh > 0.5) {
+      const gVol = x.createLinearGradient(0, H - padB - vh, 0, H - padB);
+      gVol.addColorStop(0, up ? "rgba(196,106,82,.55)" : "rgba(90,140,112,.55)");
+      gVol.addColorStop(1, up ? "rgba(150,66,47,.18)" : "rgba(44,80,64,.18)");
+      x.fillStyle = gVol;
+      x.beginPath(); x.roundRect(cx - cw / 2, H - padB - vh, cw, vh, 2); x.fill();
+    }
   });
-  x.fillStyle = "#8a8474"; x.font = "11px serif"; x.textAlign = "center";
+  x.fillStyle = "#a9a58f"; x.font = "11px serif"; x.textAlign = "center";
   labels.forEach((lbl, i) => { if (lbl) x.fillText(lbl, padL + step * (i + 0.5), H - 12); });
-  return { padL, step, n };
+  return { padL, step, n, padT, priceH };
 }
 function drawDec(x, W, H) {
-  LIFE._geom = { kind: "dec", ...drawKBase(x, W, H, LIFE.decades, LIFE.decades.map((d, i) => i % 2 === 0 ? d.label : null)) };
+  const nowDec = Math.min(8, Math.floor(lifeNowAge() / 10));
+  LIFE._geom = { kind: "dec", ...drawKBase(x, W, H, LIFE.decades, LIFE.decades.map((d, i) => i % 2 === 0 ? d.label : null), { nowIdx: nowDec }) };
 }
 function drawYears(x, W, H) {
   const seg = LIFE.years.slice(LIFE.decSel * 10, LIFE.decSel * 10 + 10);
-  const g = drawKBase(x, W, H, seg, seg.map((d, i) => i % 2 === 0 ? d.age + "歲" : null));
-  // MA5
-  const padT = 16, priceH = H - padT - 34 - 46 - 8;
-  const py = v => padT + (100 - v) / 100 * priceH;
-  x.strokeStyle = "#b98a2f"; x.lineWidth = 1.6; x.beginPath();
+  const nowAge = lifeNowAge();
+  const g = drawKBase(x, W, H, seg, seg.map((d, i) => i % 2 === 0 ? d.age + "歲" : null),
+    { nowIdx: seg.findIndex(d => d.age === nowAge), selIdx: seg.findIndex(d => d.age === LIFE.sel) });
+  // 近五年平均金線
+  const py = v => g.padT + (100 - v) / 100 * g.priceH;
+  x.strokeStyle = "#d9b877"; x.lineWidth = 1.6; x.lineJoin = "round";
+  x.shadowColor = "rgba(232,200,122,.4)"; x.shadowBlur = 4; x.beginPath();
   seg.forEach((d, i) => { const cx = g.padL + g.step * (i + 0.5); i ? x.lineTo(cx, py(d.ma)) : x.moveTo(cx, py(d.ma)); });
-  x.stroke();
+  x.stroke(); x.shadowBlur = 0;
   LIFE._geom = { kind: "years", ...g };
 }
 function buildLifeSel() {
@@ -2017,7 +2099,7 @@ function buildLifeSel() {
   };
 }
 function drillDec(j) {
-  LIFE.view = "years"; LIFE.decSel = j;
+  LIFE.view = "years"; LIFE.decSel = j; LIFE._kT0 = performance.now();
   document.querySelectorAll("#lifeSwitch button").forEach(x => x.classList.toggle("on", x.dataset.v === "dec"));
   $("lifeBack").style.display = "";
   buildLifeSel();
@@ -2102,7 +2184,7 @@ function lifeStoryHTML() {
 function lifeReadingHTML() {
   const [name, desc] = lifePattern();
   return `<div class="life-reading"><div class="story-head">◈ 你的自傳</div>` + lifeStoryHTML() +
-    `<div class="story-tail"><b>命運格局・${name}</b><p>${desc}</p><p class="how">怎麼看：曲線是運勢起伏・<span style="color:var(--cinnabar)">紅點</span>是人生高峰・<span style="color:var(--cinnabar)">「今」</span>是你現在的位置・點曲線看那一年</p></div></div>`;
+    `<div class="story-tail"><b>命運格局・${name}</b><p>${desc}</p><p class="how">怎麼看：曲線是運勢起伏・<span style="color:#8a6d2f">金點</span>是人生高峰・<span style="color:#8a6d2f">「今」</span>是你現在的位置・點曲線看那一年</p></div></div>`;
 }
 /* ---------- 命運山水音效（WebAudio 合成） ---------- */
 let _lifeAC = null;
@@ -2144,7 +2226,7 @@ function lifeGo() {
   const mg = LIFE.ming;
   const mingTxt = MING_TXT[mg.name] || "";
   $("lifeMing").innerHTML = `<div style="color:var(--ink2);font-size:.85rem;letter-spacing:.2em;">你的命卦</div><div style="font-size:1.35rem;letter-spacing:.12em;margin:6px 0;"><b>${guaLabel(mg.n, mg.name)}</b></div>${guaLinesHTML(mg.name)}<div class="ming-txt">${esc(mingTxt)}</div><div style="color:var(--ink2);font-size:.9rem;margin-top:6px;">${esc(mg.guaci)}</div>`;
-  ["lifeSwitch", "lifeCanvas", "lifePick", "lifeInfo", "lifeShare"].forEach(id => $(id).style.display = "");
+  ["lifeSwitch", "lifeCanvas", "lifeLegend", "lifePick", "lifeInfo", "lifeShare"].forEach(id => $(id).style.display = "");
   $("lifeReading").innerHTML = lifeReadingHTML();
   const sc = $("lifeScroll"); sc.style.display = "";
   sc.classList.remove("unroll"); void sc.offsetWidth; sc.classList.add("unroll");
@@ -2160,7 +2242,7 @@ const lifeNowAge = () => Math.max(0, Math.min(90, new Date().getFullYear() - LIF
 const lifeDecHint = () => { $("lifeInfo").innerHTML = `<div style="color:var(--ink2);font-size:.9rem;">點一根柱子，看那十年每一年的運勢。</div>`; };
 document.querySelectorAll("#lifeSwitch button").forEach(b => b.onclick = () => {
   if (!LIFE) return;
-  LIFE.view = b.dataset.v;
+  LIFE.view = b.dataset.v; LIFE._kT0 = performance.now();
   document.querySelectorAll("#lifeSwitch button").forEach(x => x.classList.toggle("on", x === b));
   $("lifeBack").style.display = "none";
   buildLifeSel();
@@ -2169,7 +2251,7 @@ document.querySelectorAll("#lifeSwitch button").forEach(b => b.onclick = () => {
 });
 $("lifeBack").addEventListener("click", () => {
   if (!LIFE) return;
-  LIFE.view = "dec"; LIFE.sel = null;
+  LIFE.view = "dec"; LIFE.sel = null; LIFE._kT0 = performance.now();
   document.querySelectorAll("#lifeSwitch button").forEach(x => x.classList.toggle("on", x.dataset.v === "dec"));
   $("lifeBack").style.display = "none";
   buildLifeSel();
