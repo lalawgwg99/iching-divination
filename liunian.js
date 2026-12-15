@@ -149,8 +149,10 @@ function curveSVG(months) {
   const py = s => pt + (100 - s) / 100 * (H - pt - pb);
   const pts = months.map((mo, i) => `${px(i).toFixed(1)},${py(mo.score).toFixed(1)}`).join(" ");
   let dots = "";
-  months.forEach((mo, i) => { dots += `<circle cx="${px(i).toFixed(1)}" cy="${py(mo.score).toFixed(1)}" r="3.2" fill="#b03a2e"/><text x="${px(i).toFixed(1)}" y="${H - 6}" font-size="11" fill="#5c564a" text-anchor="middle">${mo.month}月</text>`; });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2027 十二個月運勢曲線" style="width:100%;height:auto;display:block;"><polyline points="${pts}" fill="none" stroke="#1e3a2f" stroke-width="2.2"/>${dots}</svg>`;
+  const hi = Math.max(...months.map(mo => mo.score)), lo = Math.min(...months.map(mo => mo.score));
+  months.forEach((mo, i) => { const col = mo.score === hi ? "#e8c87a" : mo.score === lo ? "#c0392b" : "#d9c9a3"; dots += `<circle cx="${px(i).toFixed(1)}" cy="${py(mo.score).toFixed(1)}" r="${mo.score === hi || mo.score === lo ? 4.6 : 3.2}" fill="${col}"/><text x="${px(i).toFixed(1)}" y="${H - 6}" font-size="11" fill="rgba(243,236,220,.72)" text-anchor="middle">${mo.month}月</text>`; });
+  const refs = [25, 50, 75].map(v => `<line x1="${pl}" y1="${py(v).toFixed(1)}" x2="${W - pr}" y2="${py(v).toFixed(1)}" stroke="rgba(217,201,163,.16)" stroke-width="1"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2027 十二個月運勢曲線" style="width:100%;height:auto;display:block;">${refs}<polyline points="${pts}" fill="none" stroke="#d9c9a3" stroke-width="2.4" stroke-linejoin="round"/>${dots}</svg>`;
 }
 function renderPreview() {
   const C = PRE.C;
@@ -179,10 +181,23 @@ function renderPreview() {
       <div><div class="pv-hook-tag">全年推進窗口（高點）</div><div class="pv-hook-val">${hiM.month} 月・${hiM.g.name}卦（${hiM.score} 分）</div><div class="hint">完整命書詳解本月該如何出手</div></div>
       <div><div class="pv-hook-tag">全年防雷守成（低谷）</div><div class="pv-hook-val low">${loM.month} 月・${loM.g.name}卦（${loM.score} 分）</div><div class="hint">完整命書詳解本月該避開什麼</div></div>
     </div>
-    <div class="pv-doms"><div class="pv-label">2027 四面向指標預覽（專屬解讀於完整命書解鎖）</div>${domBars}</div>
+    <div class="pv-label" style="margin-top:18px;">2027 十二個月運勢曲線</div>
     ${curveSVG(C.months)}
+    <div class="pv-doms"><div class="pv-label">2027 四面向指標預覽（專屬解讀於完整命書解鎖）</div>${domBars}</div>
     <div class="mrows">${rows}</div>
-    <p class="hint">預覽只露卦象與指標。完整命書（約 3,000–4,000 字）含：命卦人物、2027 總論、四面向專屬解法、12 個月逐月解讀與宜忌、關鍵月份行動計劃。</p>
+    <div class="pv-sample">
+      <h3>完整命書長這樣（範例節錄）</h3>
+      <p class="hint">約 3,000–4,000 字・相當於 8–10 頁 A4 排版・可一鍵存 PDF。以下節錄自公開樣張（虛構生辰 1990-01-15）：</p>
+      <p><strong>命卦人物</strong>——「屯」是草木破土而出前的狀態，所以屯卦底色的人，很少是一上場就光鮮亮麗的類型，反而是把泥土撥開、替自己打地基的開荒者。</p>
+      <p><strong>2027 總論</strong>——這一年是「從單打獨鬥轉向借力整合」的關鍵年份：先拿出讓人信服的成果，再推動改變。</p>
+      <p><strong>1 月・大有（68）</strong>——開年拿到全年高點，適合主動提出關鍵提案；宜主動提案並分享功勞，忌剛開年就過度承諾。</p>
+      <p class="hint"><a href="/sample" style="display:inline-flex;align-items:center;min-height:44px;">看完整命書樣張 →</a></p>
+    </div>
+    <div class="pv-fit">
+      <div><h4>適合誰</h4><p>2027 有轉職、創業、買房、感情抉擇，想先看清哪幾個月該衝、哪幾個月該守的人。</p></div>
+      <div class="no"><h4>不適合誰</h4><p>想聽鐵口直斷「必發財／必分手」，或要投資買賣點位的人——這本命書不給這些。</p></div>
+    </div>
+    <p class="pv-assure">先免費看預覽，確認節奏與寫法合你再決定。<br>一次買斷不續訂，未生成前全額退費。</p>
     <button class="btn full" type="button" id="pvGotoBuy">${ctaLabel}</button>`;
   $("previewBox").style.display = "block";
   const pb = $("pvGotoBuy");

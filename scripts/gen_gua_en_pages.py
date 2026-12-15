@@ -45,6 +45,9 @@ def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/og-image.
   gtag('config', 'G-1T4PRD48L1');
 </script>
 <style>{CSS}h1{{letter-spacing:.02em}}h2{{letter-spacing:.02em}}.back{{letter-spacing:.05em}}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
@@ -143,6 +146,9 @@ def landing_page():
 <link rel="alternate" hreflang="zh-Hant" href="https://yiwen.taicalc.com/">
 <link rel="alternate" hreflang="x-default" href="https://yiwen.taicalc.com/">
 <script>try{localStorage.setItem("yw-lang","en")}catch(e){}location.replace("/");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <p>YIWEN64 — Ask the I Ching. <a href="/">Continue to the free hexagram reading</a> · <a href="/en/gua/">Browse the 64 hexagrams</a></p>
