@@ -793,7 +793,8 @@ async function cardSeal(x, W, H) {
 function cardFooter(x, W, H) {
   x.fillStyle = "#8a9a8c"; x.font = `26px ${CARD_SERIF}`; x.textAlign = "center";
   try { x.letterSpacing = "2px"; } catch (e) {}
-  x.fillText("易問 YIWEN64 ・ yiwen.taicalc.com", W / 2, H - 58);
+  const rc = (typeof refMyCode === "function" && refMyCode()) ? `/?ref=${refMyCode()}` : "";
+  x.fillText(`易問 YIWEN64 ・ yiwen.taicalc.com${rc}`, W / 2, H - 58);
   try { x.letterSpacing = "0px"; } catch (e) {}
 }
 
@@ -828,11 +829,13 @@ async function gualiShareCard() {
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
   showCardPreview(c.toDataURL("image/png"), `易問_今日卦象_${today.getMonth() + 1}${today.getDate()}.png`);
+  refClaimShareBonus("guali_card");
 }
 function copyGualiLink() {
   const { g } = glGuaForDate(new Date());
-  const url = `https://yiwen.taicalc.com/?gua=${g.n}`;
-  const done = () => toast("已複製今日卦象連結");
+  const rc = refMyCode();
+  const url = `https://yiwen.taicalc.com/?gua=${g.n}${rc ? "&ref=" + rc : ""}`;
+  const done = () => { toast("已複製今日卦象連結"); refClaimShareBonus("guali_link"); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(done).catch(() => copyFallback(url, done));
   } else copyFallback(url, done);
@@ -855,10 +858,156 @@ function useQuota() {
 let q; try { q = JSON.parse(localStorage.getItem(quotaKey()) || '{"n":0}');} catch { q = { n: 0};}
 q.n++; localStorage.setItem(quotaKey(), JSON.stringify(q)); renderQuota();
 }
+/* ---------- 贈友一卦・引薦增長飛輪（3次/日基本版、分享+1、1/3/5人升階） ---------- */
+let REF_STATE = null;
+function refMyCode() {
+  if (REF_STATE && REF_STATE.ref_code) return REF_STATE.ref_code;
+  try { return localStorage.getItem("yiwen_ref_code") || ""; } catch (e) { return ""; }
+}
+function refFromCode() {
+  try { return localStorage.getItem("yiwen_ref_from") || ""; } catch (e) { return ""; }
+}
+function refInviteUrl() {
+  const c = refMyCode();
+  return c ? `https://yiwen.taicalc.com/?ref=${c}` : "https://yiwen.taicalc.com/";
+}
+function refLineShareUrl() {
+  const txt = `我剛在易問算了一卦，贈你一卦同參。點這裡完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${refInviteUrl()}`;
+  return "https://line.me/R/msg/text/?" + encodeURIComponent(txt);
+}
+function refCopyInvite(el) {
+  const url = refInviteUrl();
+  const done = () => {
+    gaEvent("ref_copy_link", { code: refMyCode() });
+    if (el) { const old = el.textContent; el.textContent = "已複製贈友連結"; setTimeout(() => { el.textContent = old; }, 2200); }
+    toast("已複製贈友連結，貼給好友即可同享進階版");
+    refClaimShareBonus("ref_copy");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(() => copyFallback(url, done));
+  } else copyFallback(url, done);
+}
+function refCaptureParam() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const raw = (q.get("ref") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (raw.length === 6 && raw !== refMyCode()) {
+      if (!localStorage.getItem("yiwen_ref_from")) {
+        localStorage.setItem("yiwen_ref_from", raw);
+      }
+      fetch(API_BASE + "/api/ref/visit", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ref_code: raw, client_id: clientId() })
+      }).catch(() => {});
+      q.delete("ref");
+      const qs = q.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    }
+  } catch (e) {}
+}
+async function refInit() {
+  try {
+    const r = await fetch(API_BASE + "/api/ref/init", {
+      method: "POST", headers: authHeaders(),
+      body: JSON.stringify({ client_id: clientId() })
+    });
+    const d = await r.json();
+    const s = d && (d.status || d);
+    if (d && d.ok && s && s.ref_code) {
+      REF_STATE = s;
+      try { localStorage.setItem("yiwen_ref_code", s.ref_code); } catch (e) {}
+      renderQuota();
+      renderGearRef();
+      renderFollowHint();
+    }
+  } catch (e) {}
+}
+async function refClaimShareBonus(source) {
+  if (REF_STATE && (REF_STATE.is_pro || REF_STATE.share_bonus_claimed)) return;
+  try {
+    const r = await fetch(API_BASE + "/api/ref/share-bonus", {
+      method: "POST", headers: authHeaders(),
+      body: JSON.stringify({ client_id: clientId() })
+    });
+    const d = await r.json();
+    const s = d && (d.status || d);
+    if (d && d.ok && s) {
+      REF_STATE = s;
+      renderQuota();
+      renderGearRef();
+      if (d.granted) {
+        gaEvent("ref_share_bonus", { source: source || "card" });
+        toast("分享成功！今日解卦額度立刻 +1 次");
+      }
+    }
+  } catch (e) {}
+}
+function refTriggerQuickShare() {
+  if (cur) { shareCard(); return; }
+  if (DAILY) { dailyCard(); return; }
+  gualiShareCard();
+}
+function refUnlockCardHTML(reason) {
+  const s = REF_STATE || { valid_count: 0, share_bonus_claimed: false, daily_limit: 3, is_pro: false };
+  const canSharePlus1 = !s.is_pro && !s.share_bonus_claimed && reason === "daily_quota_exhausted";
+  let eyebrow = "贈友一卦・解鎖觀變進階版";
+  let title = "今日 3 次免費解卦已用完";
+  let desc = "分享一張卦卡立刻 +1 次今日額度；或贈友一卦，朋友完成首次解卦後，你與朋友雙雙立即開通 7 天進階版（每日 8 次、無限追問、決策卦陣對照）＋免費 2027 完整流年命書 1 份。";
+  if (reason === "need_pro_follow") {
+    title = "進階深度追問・贈友 1 位即免費開通";
+    desc = "免費版每卦含 1 輪追問。將專屬連結分享給 1 位朋友完成首卦，雙方立刻解鎖 7 天觀變進階版（無限追問＋每日 8 次＋2027 完整命書 1 份）。";
+  } else if (reason === "need_pro_decision") {
+    title = "雙卦與指標已免費排出・解鎖 AI 深度對照";
+    desc = "決策卦陣的 A/B 雙卦與陽爻體用指標完全免費。贈友 1 位完成首卦，雙方立刻解鎖 7 天觀變進階版，開啟 AI 雙選項深度對照與風險分析。";
+  }
+  const shareBtn = canSharePlus1
+    ? `<button type="button" class="ref-btn-gold" onclick="refTriggerQuickShare()">分享卦卡・今日立刻 +1 次</button>`
+    : `<button type="button" class="ref-btn-gold" onclick="refCopyInvite(this)">複製贈友連結（已邀 ${s.valid_count}/5）</button>`;
+  const secondBtn = canSharePlus1
+    ? `<button type="button" class="ref-btn-ghost" onclick="refCopyInvite(this)">複製贈友連結（邀 1 人解鎖 7 天）</button>`
+    : `<a class="ref-btn-ghost" href="${refLineShareUrl()}" target="_blank" rel="noopener">用 LINE 贈友一卦</a>`;
+  return `<div class="ref-card">
+    <div class="ref-card-eyebrow">${eyebrow}</div>
+    <h3 class="ref-card-title">${title}</h3>
+    <p class="ref-card-desc">${desc}</p>
+    <div class="ref-card-actions">${shareBtn}${secondBtn}</div>
+    <div class="ref-card-foot">
+      <span>你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.12em;">${esc(refMyCode() || "載入中")}</b>（1人7天・3人30天・5人永久創始席）</span>
+      <span><a href="/account.html#refSec">查看進度與兌換碼 →</a></span>
+    </div>
+  </div>`;
+}
+function renderGearRef() {
+  const box = $("gearRefBox");
+  if (!box) return;
+  const s = REF_STATE;
+  if (!s) { box.innerHTML = ""; return; }
+  const pct = Math.min(100, Math.round((s.valid_count / 5) * 100));
+  const tierLabel = s.permanent
+    ? `創始觀變會員・第 #${String(s.founder_seat || 1).padStart(4, "0")} 席`
+    : (s.is_pro ? `觀變進階版（剩 ${Math.max(1, Math.ceil((s.pro_until - Date.now() / 1000) / 86400))} 天）` : `基本版（今日剩 ${s.daily_left}/${s.daily_limit} 次）`);
+  box.innerHTML = `<div class="gp-ref-head"><span>贈友一卦</span><span class="gp-ref-code">${esc(s.ref_code)}</span></div>
+    <div style="font-size:.82rem;color:#b9bfae;">${tierLabel}・已引薦 <b style="color:#f3ecdc;">${s.valid_count}</b> / 5 位${s.ln_left > 0 ? `・命書額度 ${s.ln_left} 份` : ""}</div>
+    <div class="gp-ref-bar"><i style="width:${pct}%"></i></div>
+    <button type="button" class="gp-ref-btn" onclick="refCopyInvite(this)">複製贈友連結</button>
+    <a class="gp-ref-link" href="/account.html#refSec">查看完整進度與免費解鎖命書 →</a>`;
+}
 function renderQuota() {
-  // 2026-11-26 先開放：額度顯示拿掉
   const box = $("quotaBox");
-  if (box) box.innerHTML = "";
+  if (!box) return;
+  if (!REF_STATE) { box.innerHTML = ""; return; }
+  const s = REF_STATE;
+  if (s.permanent) {
+    box.innerHTML = `<div class="ref-bar"><span>創始觀變會員 <b>第 #${String(s.founder_seat || 1).padStart(4, "0")} 席</b>・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次</span><a class="ref-bar-btn" href="/account.html#refSec">會員進度</a></div>`;
+    return;
+  }
+  if (s.is_pro) {
+    const days = Math.max(1, Math.ceil((s.pro_until - Date.now() / 1000) / 86400));
+    box.innerHTML = `<div class="ref-bar"><span>觀變進階版（剩 ${days} 天）・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次・已引薦 <b>${s.valid_count}/5</b></span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">贈友一卦</button></div>`;
+    return;
+  }
+  const bonusHint = s.share_bonus_claimed ? "今日分享加碼已領" : "分享圖卡立刻 +1 次";
+  box.innerHTML = `<div class="ref-bar"><span>今日免費解卦剩 <b>${s.daily_left}</b>/${s.daily_limit} 次・${bonusHint}</span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">贈友 1 位解鎖 7 天＋命書</button></div>`;
 }
 function renderQuotaMember() {
   // 2026-10-11：登入制已退役，僅 grandfather 舊會話；新用戶走兌換碼
@@ -918,6 +1067,7 @@ const r = await fetch(API_BASE + "/divine", {
 method: "POST", headers: authHeaders(),
 body: JSON.stringify({
 lang: LANG, question, topic: curTopic, clarify,
+client_id: clientId(), ref_code: refFromCode() || undefined,
 benGua: { name: ben.name, n: ben.n, guaci: ben.guaci, baihua: bhOf(ben.name)},
 moving, zhiGua: { name: zhi.name, n: zhi.n, guaci: zhi.guaci, baihua: bhOf(zhi.name)},
 histSummary: radar || undefined
@@ -925,14 +1075,22 @@ histSummary: radar || undefined
 });
 if (r.status === 402) {
   clearInterval(aiTimer);
-  $("aiOut").innerHTML = `<div class="loading">解卦失敗，請稍後再試。<div style="margin-top:12px;"><button class="btn" id="aiRetry" style="width:auto;padding:10px 26px;letter-spacing:.15em;">再觀一次</button></div></div>`;
-  $("aiRetry").onclick = () => runDivine(clarify, btn, btnTxt);
+  let errCode = "daily_quota_exhausted";
+  try { const ej = await r.json(); if (ej && ej.error) errCode = ej.error; } catch (e) {}
+  $("aiOut").innerHTML = refUnlockCardHTML(errCode);
+  refInit();
   btn.disabled = false; btn.textContent = btnTxt; return;
 }
 if (!r.ok) throw new Error("服務暫時忙線中（" + r.status + "）");
 const d = await r.json();
 if (!d.xiankuang) throw new Error("解卦內容空白，請再試一次");
 if (ME && ME.loggedIn) { loadMe(); }
+if (d._ref_reward && d._ref_reward.ok) {
+  try { localStorage.removeItem("yiwen_ref_from"); } catch (e) {}
+  gaEvent("ref_reward_unlocked", { tier: d._ref_reward.inviter_tier || 1 });
+  toast("贈友一卦生效！你與邀請人雙雙解鎖 7 天進階版＋2027 完整命書");
+}
+refInit();
 resetFollow();
 const blocks = [["現況", d.xiankuang, "xiankuang"], ["變數", d.bianhua, "bianhua"], ["建議", d.jianyi, "jianyi"], ["提醒", d.tixing, "tixing"]];
 function sanzhiHTML(sz) {
@@ -1229,8 +1387,15 @@ $("followWrap").style.display = "";
 renderFollowHint();
 }
 function renderFollowHint() {
-const logged = ME && ME.loggedIn;
-$("followHint").textContent = "想到什麼就繼續問，不用客氣";
+const el = $("followHint");
+if (!el) return;
+if (REF_STATE && !REF_STATE.is_pro) {
+  el.textContent = followHist.length >= 2
+    ? "基本版每卦含 1 輪追問；贈友 1 位完成首卦即解鎖 7 天無限追問"
+    : "想到什麼就繼續問（基本版每卦含 1 輪免費追問）";
+  return;
+}
+el.textContent = "想到什麼就繼續問，不用客氣";
 }
 async function sendFollow() {
 const q = $("followQ").value.trim();
@@ -1246,6 +1411,7 @@ const r = await fetch(API_BASE + "/divine/follow", {
 method: "POST", headers: authHeaders(),
 body: JSON.stringify({
 lang: LANG, question: cur.question, topic: curTopic,
+client_id: clientId(),
 benGua: { name: cur.ben.name, n: cur.ben.n, guaci: cur.ben.guaci, baihua: bhOf(cur.ben.name) },
 zhiGua: { name: cur.zhi.name, n: cur.zhi.n, guaci: cur.zhi.guaci, baihua: bhOf(cur.zhi.name) },
 moving: cur.yaos.map((y, i) => y.moving ? { label: y.label, ben: cur.ben.yao[i].text, zhi: cur.zhi.yao[i].text, zhiLabel: cur.zhi.yao[i].label } : null).filter(Boolean),
@@ -1253,7 +1419,8 @@ prev: cur.ai.jianyi || "", history: followHist, follow: q
 })
 });
 if (r.status === 402) {
-$("followList").innerHTML += `<div class="f-a">追問失敗，請稍後再試。</div>`;
+const last = $("followList").lastElementChild;
+if (last) last.outerHTML = refUnlockCardHTML("need_pro_follow");
 btn.disabled = false; return;
 }
 if (!r.ok) throw new Error("busy");
@@ -1303,6 +1470,7 @@ if (cur.ai && cur.ai.jianyi) {
 await cardSeal(x, W, H);
 cardFooter(x, W, H);
 showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`);
+refClaimShareBonus("divine_card");
 }
 
 /* ---------- v3：每日一卦 ---------- */
@@ -1382,6 +1550,7 @@ async function dailyCard() {
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
   showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`);
+  refClaimShareBonus("daily_card");
 }
 $("dailyShare").addEventListener("click", dailyCard);
 
@@ -1548,9 +1717,10 @@ $("qianBtn").addEventListener("click", async () => {
   try {
     const r = await fetch(API_BASE + "/divine/yao", { method: "POST",
       headers: authHeaders(),
-      body: JSON.stringify({ lang: LANG, guaN: g.n, guaName: g.name, yaoLabel: yao.label, yaoText: yao.text }) });
-    if (r.status === 402) { $("qianAi").innerHTML = `解籤失敗，請稍後再試。`; btn.disabled = false; btn.textContent = "再求一籤"; return; }
+      body: JSON.stringify({ lang: LANG, client_id: clientId(), guaN: g.n, guaName: g.name, yaoLabel: yao.label, yaoText: yao.text }) });
+    if (r.status === 402) { $("qianAi").innerHTML = refUnlockCardHTML("daily_quota_exhausted"); refInit(); btn.disabled = false; btn.textContent = "再求一籤"; return; }
     const d = await r.json();
+    refInit();
     $("qianAi").textContent = d.answer || "籤語整理中，請稍後再試";
     if (d.action) {
       $("qianAi").insertAdjacentHTML("afterend",
@@ -2225,9 +2395,14 @@ async function dcGo() {
   const btn = $("dcGo"); btn.disabled = true;
   try {
     const r = await fetch(API_BASE + "/divine/decision", { method: "POST", headers: authHeaders(),
-      body: JSON.stringify({ lang: LANG, question: q, a: A, b: B }) });
+      body: JSON.stringify({ lang: LANG, client_id: clientId(), question: q, a: A, b: B }) });
+    if (r.status === 402) {
+      out.innerHTML = `<div class="dc-cols">${dcColHTML("A", A, null)}${dcColHTML("B", B, null)}</div>` + refUnlockCardHTML("need_pro_decision");
+      btn.disabled = false; return;
+    }
     const d = await r.json();
     if (!d.verdict) throw new Error(d.error || "busy");
+    refInit();
     const tc = DC_TAICALC.find(t => t.kw.some(k => (q + la + lb).includes(k)));
     out.innerHTML = `<div class="dc-cols">${dcColHTML("A", A, d.a)}${dcColHTML("B", B, d.b)}</div>
       <div class="dc-verdict"><b>對照結論</b><br>${esc(d.verdict)}</div>
@@ -2292,6 +2467,8 @@ function gotoReviewCard() {
   const c = $("reviewCard");
   if (c && c.style.display !== "none") setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
 }
+refCaptureParam();
+refInit();
 loadMe();
 load();
 renderReviewCard();
