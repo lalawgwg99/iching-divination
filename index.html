@@ -887,6 +887,22 @@ select,#rvNote{background:#0e1f17!important; color:#f3ecdc!important;}
   gtag('js', new Date());
   gtag('config', 'G-1T4PRD48L1');
 </script>
+
+<style>
+/* 全網美術升級 2026-12-15：首頁真圖主角＋漏網白底全掃＋動畫一致 */
+header.top{min-height:min(58vh,520px);display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:44px}
+header.top .hero-img{filter:saturate(.92) brightness(.82);object-position:50% 46%}
+header.top::after{background:linear-gradient(180deg,rgba(20,41,31,.38),rgba(20,41,31,.12) 42%,rgba(20,41,31,.88) 94%,#14291f)}
+header.top h1{text-shadow:0 2px 28px rgba(0,0,0,.6)}
+#dcQ,#rvNote{background:rgba(243,236,220,.05)!important;color:#f3ecdc!important}
+.cardmodal-box{background:#0e1f17!important;color:#f3ecdc;border:1px solid var(--line)}
+@media(min-width:1024px){header.top{min-height:min(66vh,620px)}}
+@media(prefers-reduced-motion:no-preference){
+ header.top h1,header.top .core64,header.top .motto{animation:artUp .9s ease both}
+ header.top .core64{animation-delay:.14s}header.top .motto{animation-delay:.26s}
+ @keyframes artUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+</style>
 </head>
 <body>
 <div id="gearPanel" style="display:none;">
@@ -897,7 +913,7 @@ select,#rvNote{background:#0e1f17!important; color:#f3ecdc!important;}
 </div>
 <div class="wrap">
 <header class="top">
-  <img class="hero-img" src="img/hero.webp" alt="水墨山水：遠山江河與太極雲氣" fetchpriority="high">
+  <img class="hero-img" src="img/home-hero.webp" alt="觀星台夜色：雲海山巒、滿月與宮燈" fetchpriority="high">
   <h1>易問<img class="seal-img" src="img/seal.webp" alt="易" width="42" height="42"></h1>
   <div class="brand64">YIWEN<span>64</span></div>
   <p class="core64">六十四卦，就是六十四種人生處境。你帶著問題來，我們陪你看清自己站在哪裡、下一步往哪走。</p>

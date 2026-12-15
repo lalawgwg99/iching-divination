@@ -77,10 +77,22 @@ input,select,textarea{background:rgba(243,236,220,.06)!important;color:var(--ink
   input,select,textarea{background:#fff!important;color:#22201b!important}
 }
 </style>
+
+<style>
+/* 全網美術升級 2026-12-15 */
+.art-hero{width:100vw;margin:0 calc(50% - 50vw) 8px;overflow:hidden;background:#0e1f17}
+.art-hero img{display:block;width:100%;height:min(42vh,380px);object-fit:cover;object-position:50% 72%;filter:saturate(.94) brightness(.9)}
+header.top h1{font-size:34px;letter-spacing:.14em}
+.cta,.btn{border-radius:999px!important}
+@media(min-width:1024px){.art-hero img{height:min(50vh,460px)}header.top h1{font-size:42px}}
+@media(prefers-reduced-motion:no-preference){.art-hero img{animation:artKen 26s ease-in-out infinite alternate}@keyframes artKen{from{transform:scale(1.02)}to{transform:scale(1.08)}}header.top{animation:artUp .9s ease both}@keyframes artUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
+@media print{.art-hero{display:none!important}}
+</style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
+<div class="art-hero"><img src="/img/liunian-hero.webp" alt="夜書房裡的線裝命書與宮燈"></div>
 <a class="back" href="/liunian.html">← 回 2027 流年命書</a>
 <p style="margin-top:16px;"><span class="tag">公開樣張</span></p>
 <h1>2027 流年命書・樣張</h1>

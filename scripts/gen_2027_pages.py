@@ -285,7 +285,7 @@ def gift_page():
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
 <h1>2027 命書紅包送禮卡：把一年的節奏，送給重要的人</h1>
 <p class="hint">過年送禮不用想破頭。填對方的稱呼和一句祝福，我們幫你做一張紅包卡圖片，附上 2027 流年命書的入口。送的不是紅包，是一整年的節奏提醒。</p>
-<img class="hero-img" src="/img/hero.webp" alt="易問水墨主視覺" loading="lazy">
+<img class="hero-img" src="/img/home-hero.webp" alt="觀星台夜色：雲海山巒、滿月與宮燈" loading="lazy">
 </header>
 <main>
 <p><label for="toName">送給誰（稱呼）</label><br>
@@ -389,6 +389,7 @@ LAMP_CSS = """
 @media (min-width:1024px){
  .wrap{max-width:1100px}
  .lamp-hero{min-height:96svh}
+ .lamp-hero{min-height:88svh}.lamp-img{object-position:50% 40%}.press-stage img{height:600px;object-position:50% 34%}.result-lamp img{object-position:50% 38%}
  .lamp-grid{display:grid;grid-template-columns:1fr 430px;gap:64px;align-items:start}
  .tie-col{position:sticky;top:76px}
  .tie{max-width:410px}

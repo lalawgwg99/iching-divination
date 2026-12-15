@@ -181,11 +181,45 @@ input,select,textarea{background:rgba(243,236,220,.06)!important;color:var(--ink
   input,select,textarea{background:#fff!important;color:#22201b!important}
 }
 </style>
+
+<style>
+/* 全網美術升級 2026-12-15：命書主角圖首屏＋金句排版＋去框（列印白底不變） */
+header.top{padding-top:0}
+.ln-hero{width:100vw;margin-left:calc(50% - 50vw);position:relative;overflow:hidden;background:#0e1f17}
+.ln-hero img{display:block;width:100%;height:min(64vh,560px);object-fit:cover;object-position:50% 78%}
+.ln-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,41,31,.42),transparent 34%,transparent 55%,rgba(20,41,31,.94) 96%,#14291f)}
+.ln-hero .back{position:absolute;z-index:2;top:6px;left:20px;color:#f3ecdc;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.hero-year{margin-top:-92px;position:relative;z-index:2;font-size:76px;color:#f3ecdc;text-shadow:0 2px 24px rgba(0,0,0,.55)}
+header.top h1{font-size:34px;letter-spacing:.18em}
+.lede{font-size:1.02rem;line-height:1.95;max-width:620px}
+.price-line{border:none;padding:18px 0 4px;gap:18px}
+.price-n{font-size:52px}
+section{margin-top:52px}
+h2 .t{font-size:1.35rem}
+.sample{border-left:none;padding:0}
+.val-grid{border:none;gap:18px}
+.val-grid b{font-size:1.25rem}
+input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type="email"]{border:none!important;border-bottom:1px solid rgba(217,201,163,.45)!important;border-radius:0;background:transparent!important;padding-left:2px}
+.focus-row span,.pm span{border-radius:999px}
+.btn{border-radius:999px;letter-spacing:.24em}
+.btn.full{max-width:480px;display:flex;margin-left:auto;margin-right:auto;width:100%}
+.pv-name{font-size:1.5rem}.pv-score-n{font-size:64px}
+.closing{font-size:1.35rem;line-height:1.9}
+@media(min-width:1024px){.ln-hero img{height:min(72vh,640px);object-position:50% 72%}.hero-year{font-size:96px}header.top h1{font-size:44px}.wrap{max-width:920px}}
+@media(prefers-reduced-motion:no-preference){
+ .ln-hero img{animation:lnKen 26s ease-in-out infinite alternate}
+ @keyframes lnKen{from{transform:scale(1.02)}to{transform:scale(1.09) translateY(-1.2%)}}
+ header.top .hero-year,header.top h1,header.top .lede{animation:lnUp .9s ease both}
+ header.top h1{animation-delay:.12s}header.top .lede{animation-delay:.24s}
+ @keyframes lnUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+@media print{.ln-hero{display:none!important}.hero-year{margin-top:0;color:#1e3a2f;text-shadow:none}}
+</style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
-  <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
+  <div class="ln-hero"><img src="/img/liunian-hero.webp" alt="深青綠夜書房：線裝命書、宮燈燭光與山水掛軸" fetchpriority="high"><a class="back" href="/">← 回易問 YIWEN64 首頁</a></div>
   <div class="hero-year">2027</div>
   <h1>流年易經命書</h1>
   <p class="lede">用你的生日，先算出「命卦」——代表你性格底色的那一卦——再算你 2027 年的「流年卦」，把一整年寫成一本只屬於你的命書：事業、財運、感情、健康怎麼走，12 個月逐月講，最關鍵的月份該怎麼做。看的是節奏，不是命定。先免費預覽，喜歡再往下看。</p>
