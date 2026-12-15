@@ -5,7 +5,12 @@ const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 function credToken() { try { return localStorage.getItem("yiwen_cred_token") || ""; } catch (e) { return ""; } }
 function authHeaders() { const h = { "Content-Type": "application/json" }; const t = credToken(); if (t) h["Authorization"] = "Bearer " + t; return h; }
 let GUA = [], BH = {}, SYM = {}, DAILY_GUA = [];
-let PRE = null, CRED = null, REPORT = null;
+let PRE = null, CRED = null, REPORT = null, REF_STATE = null;
+function lnClientId() {
+  let id = null; try { id = localStorage.getItem("yiwen_client_id"); } catch (e) {}
+  if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now() + Math.random().toString(36).slice(2, 10)); try { localStorage.setItem("yiwen_client_id", id); } catch (e) {} }
+  return id;
+}
 function mulberry32(a) {
   return function () {
     a |= 0; a = a + 0x6D2B79F5 | 0;
@@ -95,16 +100,58 @@ async function loadCred() {
   renderCredState();
 }
 let TRIAL = false;
+async function loadRef() {
+  try {
+    const r = await fetch(API_BASE + "/api/ref/init", {
+      method: "POST", headers: authHeaders(),
+      body: JSON.stringify({ client_id: lnClientId() })
+    });
+    const d = await r.json();
+    const s = d && (d.status || d);
+    if (d && d.ok && s && s.ref_code) {
+      REF_STATE = s;
+      try { localStorage.setItem("yiwen_ref_code", s.ref_code); } catch (e) {}
+    }
+  } catch (e) {}
+  renderCredState();
+  renderRefUnlock();
+}
+function renderRefUnlock() {
+  const box = $("refUnlockBox");
+  if (!box || !REF_STATE) return;
+  const s = REF_STATE;
+  const url = `https://yiwen.taicalc.com/?ref=${s.ref_code}`;
+  const lineUrl = "https://line.me/R/msg/text/?" + encodeURIComponent(`我剛在易問看了 2027 流年命書預覽，贈你一卦同參。完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${url}`);
+  const pct = Math.min(100, Math.round((s.valid_count / 5) * 100));
+  const quotaNote = s.ln_left > 0
+    ? `你目前已有 <b style="color:#f3ecdc;">${s.ln_left} 份</b> 贈友免費命書額度，填好生日預覽後可直接按上方「生成我的命書」。`
+    : `分享專屬連結給 1 位朋友並完成首次解卦，你與朋友雙雙立即獲得 <b style="color:#f3ecdc;">2027 完整命書 1 份（原價 NT$399）＋7 天進階版</b>。`;
+  box.innerHTML = `<div class="ln-ref-eyebrow">贈友一卦・0 元解鎖完整命書</div>
+    <h3 class="ln-ref-title">不想等開賣？邀 1 位朋友問一卦，免費解鎖原價 NT$399 命書</h3>
+    <p class="ln-ref-desc">${quotaNote}</p>
+    <div class="ln-ref-bar"><i style="width:${pct}%"></i></div>
+    <div class="ln-ref-acts">
+      <button type="button" class="ln-ref-gold" id="lnRefCopyBtn">複製贈友連結（已邀 ${s.valid_count}/5）</button>
+      <a class="ln-ref-ghost" href="${lineUrl}" target="_blank" rel="noopener">用 LINE 贈友一卦</a>
+    </div>
+    <div class="ln-ref-meta">你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.14em;">${esc(s.ref_code)}</b>・1 人送 1 份命書＋7 天進階・3 人升級 3 份＋30 天・5 人永久創始席。<a href="/account.html#refSec" style="color:#d9c9a3;margin-left:6px;">查看進度 →</a></div>`;
+  box.style.display = "";
+  const cb = $("lnRefCopyBtn");
+  if (cb) cb.onclick = () => copyText(url, "已複製贈友連結，好友完成首卦雙方即解鎖命書");
+}
 function renderCredState() {
   const el = $("credState"); if (!el) return;
   if (CRED && CRED.type === "liunian2027") {
     el.textContent = CRED.uses_left > 0 ? "命書已開通：填好生日後，按下方「生成我的命書」即可。" : "命書已開通：按下方按鈕查看你的命書。";
     $("genBtn").disabled = !PRE;
+  } else if (REF_STATE && REF_STATE.ln_left > 0) {
+    el.textContent = `已透過「贈友一卦」解鎖 ${REF_STATE.ln_left} 份免費命書額度：填好生日完成預覽後，按下方按鈕即可生成。`;
+    $("genBtn").disabled = !PRE;
   } else if (TRIAL) {
     el.textContent = "免費試用中：填好生日看完預覽，按下方按鈕直接生成完整命書。";
     $("genBtn").disabled = !PRE;
   } else {
-    el.textContent = "尚未開通命書。付款後商家會傳開通連結給你，或在下方輸入開通碼。";
+    el.textContent = "尚未開通命書。可透過下方「贈友一卦」0 元解鎖，或付款取得開通碼。";
     $("genBtn").disabled = true;
   }
 }
@@ -296,6 +343,7 @@ async function doGenerate() {
   const focus = (document.querySelector('input[name="focus"]:checked') || {}).value || "all";
   const payload = {
     y: PRE.y, m: PRE.m, d: PRE.d, focus, name: $("titleName").value.trim(),
+    client_id: lnClientId(),
     texts: {
       ming: { n: C.ming.n, name: C.ming.name, baihua: bhOf(C.ming.name) },
       year: { n: C.yearGua.n, name: C.yearGua.name, baihua: bhOf(C.yearGua.name) },
@@ -315,6 +363,7 @@ async function doGenerate() {
       renderReport(d.content, d.report_id);
       msg.textContent = "";
       await loadCred();
+      await loadRef();
       return;
     }
     msg.textContent = (d.error === "trial_limit" || d.error === "trial_global_limit") ? (d.message || "今天的免費試用名額已用完，明天再來。") : d.error === "need_liunian_cred" ? "尚未開通命書，請先購買或輸入開通碼" : d.error === "busy" ? "現在人多，請稍後再試" : "生成失敗，請再試一次";
@@ -433,6 +482,7 @@ function initSecNav() {
 async function init() {
   await loadData();
   await loadCred();
+  loadRef();
   initOrder();
   initSecNav();
   $("previewBtn").addEventListener("click", () => doPreview(false));

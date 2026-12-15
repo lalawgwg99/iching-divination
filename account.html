@@ -213,6 +213,20 @@ header.top h1{font-size:34px;letter-spacing:.14em}
 @media(min-width:1024px){.art-hero img{height:min(50vh,460px)}header.top h1{font-size:42px}}
 @media(prefers-reduced-motion:no-preference){.art-hero img{animation:artKen 26s ease-in-out infinite alternate}@keyframes artKen{from{transform:scale(1.02)}to{transform:scale(1.08)}}header.top{animation:artUp .9s ease both}@keyframes artUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
 @media print{.art-hero{display:none!important}}
+/* 贈友一卦・引薦進度與創始席位（深青綠鎏金，嚴禁亮紅廉價按鈕） */
+.ref-pill{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid rgba(217,201,163,.45);color:#d9c9a3;font-size:.84rem;letter-spacing:.12em;margin-bottom:8px}
+.ref-prog{height:6px;background:rgba(217,201,163,.16);border-radius:99px;overflow:hidden;margin:12px 0 14px}
+.ref-prog>i{display:block;height:100%;background:linear-gradient(90deg,#d9c9a3,#f3ecdc);border-radius:99px;transition:width .35s ease}
+.ref-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+.ref-step{padding:12px 10px;border-radius:10px;background:rgba(243,236,220,.04);border:1px solid rgba(217,201,163,.2);font-size:.86rem;line-height:1.55;color:#b9bfae}
+.ref-step.on{border-color:#d9c9a3;background:rgba(217,201,163,.12);color:#f3ecdc}
+.ref-step b{display:block;color:#d9c9a3;font-size:.95rem;margin-bottom:4px}
+.ref-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ref-gold-btn{flex:1 1 200px;min-height:48px;padding:12px 20px;border:none;border-radius:999px;background:linear-gradient(180deg,#e4d4ad,#d2be8f)!important;color:#14291f!important;font-family:inherit;font-size:.98rem;font-weight:700;letter-spacing:.12em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ref-ghost-btn{flex:1 1 160px;min-height:48px;padding:12px 18px;border:1px solid rgba(217,201,163,.48);border-radius:999px;background:transparent!important;color:#d9c9a3!important;font-family:inherit;font-size:.94rem;letter-spacing:.1em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ref-bind{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.ref-bind input{font-size:1rem;letter-spacing:.04em;text-align:left}
+@media(max-width:520px){.ref-steps{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -223,6 +237,11 @@ header.top h1{font-size:34px;letter-spacing:.14em}
     <h1>我的權益與裝置移轉</h1>
     <p class="lede">檢視目前這支手機的開通憑證，或在換手機時把剩餘權益安全移轉過去。</p>
   </header>
+
+  <section id="refSec" aria-labelledby="sec-ref">
+    <h2 id="sec-ref"><span class="vol">贈友</span><span>贈友一卦・引薦進度</span></h2>
+    <div id="refBox"><p class="hint">載入引薦進度中…</p></div>
+  </section>
 
   <section aria-labelledby="sec-status">
     <h2 id="sec-status"><span class="vol">卷一</span><span>目前狀態</span></h2>
@@ -268,6 +287,89 @@ function authHeaders() {
   return h;
 }
 function fmtDate(ts) { const d = new Date(ts * 1000); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
+function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function clientId() {
+  let id = null; try { id = localStorage.getItem("yiwen_client_id"); } catch (e) {}
+  if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now() + Math.random().toString(36).slice(2, 10)); try { localStorage.setItem("yiwen_client_id", id); } catch (e) {} }
+  return id;
+}
+
+let REF_STATE = null;
+async function loadRefStatus() {
+  const box = $("refBox");
+  if (!box) return;
+  try {
+    const r = await fetch(API + "/api/ref/init", {
+      method: "POST", headers: authHeaders(),
+      body: JSON.stringify({ client_id: clientId() })
+    });
+    const d = await r.json();
+    const s = d && (d.status || d);
+    if (!d || !d.ok || !s || !s.ref_code) throw new Error("fail");
+    REF_STATE = s;
+    try { localStorage.setItem("yiwen_ref_code", s.ref_code); } catch (e) {}
+    const url = `https://yiwen.taicalc.com/?ref=${s.ref_code}`;
+    const lineUrl = "https://line.me/R/msg/text/?" + encodeURIComponent(`我剛在易問算了一卦，贈你一卦同參。完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${url}`);
+    const pct = Math.min(100, Math.round((s.valid_count / 5) * 100));
+    const badge = s.permanent
+      ? `創始觀變會員・第 #${String(s.founder_seat || 1).padStart(4, "0")} 席（永久有效）`
+      : (s.is_pro ? `觀變進階版（有效至 ${fmtDate(s.pro_until)}）` : "基本版（免費・每日 3 次＋分享 +1）");
+    box.innerHTML = `<span class="ref-pill">${esc(badge)}</span>
+      <div class="status-big">已引薦 <b>${s.valid_count}</b> / 5 位同好・今日解卦剩 <b>${s.daily_left}</b>/${s.daily_limit} 次${s.ln_left > 0 ? `・命書免費額度 <b>${s.ln_left}</b> 份` : ""}</div>
+      <div class="ref-prog"><i style="width:${pct}%"></i></div>
+      <div class="ref-steps">
+        <div class="ref-step${s.valid_count >= 1 ? " on" : ""}"><b>1 位同好</b>雙方 7 天進階版（8次/日＋無限追問＋決策對照）＋2027 完整命書 1 份</div>
+        <div class="ref-step${s.valid_count >= 3 ? " on" : ""}"><b>3 位同好</b>進階版延長 30 天＋進階驗卦檔案＋2027 命書額度升級 3 份</div>
+        <div class="ref-step${s.valid_count >= 5 ? " on" : ""}"><b>5 位同好（封頂）</b>創始觀變會員永久資格＋專屬席位編號，未來收費永久保留</div>
+      </div>
+      <div class="code-display">${esc(s.ref_code)}</div>
+      <p class="hint" style="text-align:center;margin-top:0;">專屬贈友連結：${esc(url)}</p>
+      <div class="ref-acts">
+        <button type="button" class="ref-gold-btn" id="refCopyBtn">複製贈友連結</button>
+        <a class="ref-ghost-btn" href="${lineUrl}" target="_blank" rel="noopener">用 LINE 贈友一卦</a>
+      </div>
+      <div class="ref-bind">
+        <label class="fl" for="refEmail">資格防遺失綁定（選填，僅存 SHA-256 雜湊、不存明文不寄廣告）</label>
+        <input id="refEmail" type="email" placeholder="${s.has_email ? "已綁定防遺失雜湊（可重新輸入覆蓋）" : "you@example.com"}" maxlength="254" autocomplete="email">
+        <button type="button" class="ref-ghost-btn" style="width:100%;margin-top:10px;" id="refBindBtn">${s.has_email ? "更新綁定雜湊" : "綁定防遺失 Email"}</button>
+        <div class="msg" id="refBindMsg" role="status"></div>
+      </div>`;
+    $("refCopyBtn").onclick = () => {
+      const done = () => { $("refCopyBtn").textContent = "已複製贈友連結"; setTimeout(() => { $("refCopyBtn").textContent = "複製贈友連結"; }, 2200); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(() => {});
+    };
+    $("refBindBtn").onclick = bindRefEmail;
+  } catch (e) {
+    box.innerHTML = `<p class="hint">暫時無法載入引薦進度，請重新整理再試。</p>`;
+  }
+}
+
+async function bindRefEmail() {
+  const email = ($("refEmail") ? $("refEmail").value.trim() : "");
+  const msg = $("refBindMsg");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "Email 格式看起來不正確"; msg.className = "msg err"; return; }
+  $("refBindBtn").disabled = true;
+  msg.textContent = "加密綁定中…"; msg.className = "msg";
+  try {
+    const r = await fetch(API + "/api/ref/bind-email", {
+      method: "POST", headers: authHeaders(),
+      body: JSON.stringify({ client_id: clientId(), email })
+    });
+    const d = await r.json();
+    if (d && d.ok) {
+      msg.textContent = "已完成防遺失雜湊綁定（系統不保存你的 Email 明文）。";
+      msg.className = "msg ok";
+      $("refEmail").value = "";
+    } else {
+      msg.textContent = "綁定失敗，請再試一次";
+      msg.className = "msg err";
+    }
+  } catch (e) {
+    msg.textContent = "連線失敗，請檢查網路";
+    msg.className = "msg err";
+  }
+  $("refBindBtn").disabled = false;
+}
 
 async function loadStatus() {
   try {
@@ -342,7 +444,8 @@ async function claimTransfer() {
       $("claimMsg").textContent = "移轉成功，權益已搬到這支手機，舊手機自動失效。";
       $("claimMsg").className = "msg ok";
       $("tcode").value = "";
-      loadStatus();
+      loadRefStatus();
+loadStatus();
     } else {
       $("claimMsg").textContent = d.error === "too_many" ? "嘗試太多次，請 10 分鐘後再試"
         : d.error === "invalid_or_expired" ? "移轉碼不對或已過期，請在舊手機重新產生"
@@ -354,6 +457,7 @@ async function claimTransfer() {
   } catch (e) { $("claimMsg").textContent = "連線失敗，請檢查網路"; $("claimMsg").className = "msg err"; }
   $("claimBtn").disabled = false;
 }
+loadRefStatus();
 loadStatus();
 </script>
 </body>

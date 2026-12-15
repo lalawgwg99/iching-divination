@@ -256,7 +256,18 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
 #previewBox{scroll-margin-top:72px}
 @media(max-width:640px){.pv-fit{grid-template-columns:1fr;gap:14px}}
 @media(prefers-reduced-motion:no-preference){#previewBox{animation:pvUp .5s ease-out both}@keyframes pvUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
-@media print{.pv-sample,.pv-fit,.pv-assure{display:none!important}}
+@media print{.pv-sample,.pv-fit,.pv-assure,.ln-ref-box{display:none!important}}
+/* 贈友一卦・0 元解鎖命書（深青綠鎏金，與 NT$399 雙軌共存） */
+.ln-ref-box{margin:24px 0;padding:22px 18px;background:rgba(14,31,23,.78);border:1px solid rgba(217,201,163,.3);border-radius:12px}
+.ln-ref-eyebrow{font-size:.82rem;letter-spacing:.22em;color:#d9c9a3;margin-bottom:6px}
+.ln-ref-title{font-size:1.18rem;font-weight:700;color:#f3ecdc;margin:0 0 8px;line-height:1.5}
+.ln-ref-desc{font-size:.94rem;color:#b9bfae;line-height:1.85;margin:0 0 12px}
+.ln-ref-bar{height:5px;background:rgba(217,201,163,.16);border-radius:99px;overflow:hidden;margin:10px 0 14px}
+.ln-ref-bar>i{display:block;height:100%;background:linear-gradient(90deg,#d9c9a3,#f3ecdc);border-radius:99px;transition:width .35s ease}
+.ln-ref-acts{display:flex;flex-wrap:wrap;gap:10px}
+.ln-ref-gold{flex:1 1 190px;min-height:48px;padding:10px 18px;border:none;border-radius:999px;background:linear-gradient(180deg,#e4d4ad,#d2be8f)!important;color:#14291f!important;font-family:inherit;font-size:.96rem;font-weight:700;letter-spacing:.1em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ln-ref-ghost{flex:1 1 150px;min-height:48px;padding:10px 16px;border:1px solid rgba(217,201,163,.48);border-radius:999px;background:transparent!important;color:#d9c9a3!important;font-family:inherit;font-size:.92rem;letter-spacing:.08em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.ln-ref-meta{margin-top:12px;font-size:.85rem;color:#93a192;line-height:1.7}
 </style>
 </head>
 <body>
@@ -336,6 +347,7 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
     <button class="btn full" id="genBtn" disabled>生成我的命書</button>
     <div class="msg" id="genMsg"></div>
   </div>
+  <div id="refUnlockBox" class="ln-ref-box" style="display:none;"></div>
   <label class="fl" for="redeemInput">已有開通碼？在這裡輸入</label>
   <input type="text" id="redeemInput" placeholder="XXXX-XXXX-XXXX" autocomplete="off" style="letter-spacing:.15em;">
   <button class="btn ghost full" id="redeemBtn">開通命書</button>

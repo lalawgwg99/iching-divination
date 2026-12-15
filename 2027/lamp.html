@@ -423,7 +423,8 @@ $("shareBtn").onclick=()=>{
   x.fillStyle="#b9bfae";x.font="36px serif";
   if(state.promise)wrapText(x,"願"+state.promise,880).slice(0,2).forEach((ln,i)=>x.fillText(ln,540,1560+i*58));
   x.fillStyle="#8a9a8c";x.font="30px serif";
-  x.fillText("易問 YIWEN64・yiwen.taicalc.com/2027/lamp",540,1810);
+  const rc=(()=>{try{return localStorage.getItem("yiwen_ref_code")||"";}catch(e){return "";}})();
+  x.fillText("易問 YIWEN64・yiwen.taicalc.com/2027/lamp"+(rc?"?ref="+rc:""),540,1810);
   const a=document.createElement("a");a.download="易問_2027心燈.png";a.href=c.toDataURL("image/png");
   a.target="_blank";document.body.appendChild(a);a.click();a.remove();
   ga("lamp_share");
