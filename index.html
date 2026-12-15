@@ -1023,6 +1023,41 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 .scroll-paper a{color:#7a5a14}
 .rv-badge.miss{background:#e7dfc9;color:#5c5138}
 </style>
+<style>
+/* 手機版優化五項（2026-12-16 榮德照清單）：只動 ≤640px，桌機不動 */
+@media(max-width:640px){
+ /* 1 Hero 副標壓兩行、字小一級，首屏讓出問題框+起卦鈕 */
+ header.top{height:auto;min-height:0!important;padding:16px 16px 14px}
+ header.top h1{font-size:30px}
+ header.top .seal-img{width:32px;height:32px}
+ header.top .brand64{font-size:.9rem;margin-top:2px}
+ header.top .core64{font-size:14px;line-height:1.55;letter-spacing:.04em;margin:6px auto 0;max-width:336px}
+ /* 2 secnav 保留橫滑，右緣漸隱提示可滑（左緣不 fade，避免疊字） */
+ .secnav{mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)!important;
+   -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)!important}
+ /* 5 「不知道怎麼問？」獨立一行；主題籤七顆一排排滿整排，不橫滑不切字 */
+ #askCard .topics{flex-wrap:wrap;overflow:visible;margin-top:10px;gap:6px}
+ #askCard .topics-label{flex:1 1 100%;font-size:14px;margin-bottom:0}
+ #askCard .topics button{flex:1 1 0;min-width:0;min-height:44px;padding:8px 2px;
+   font-size:14px;letter-spacing:.06em;text-align:center;white-space:nowrap}
+ #askCard .topics button::before{display:none}
+ html[lang="en"] #askCard .topics button{flex:1 1 21%;font-size:13px}
+ html[lang="en"] header.top .core64{font-size:13.5px;max-width:352px}
+ html[lang="en"] #askCard .modes .lb{font-size:11.5px;white-space:normal;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+ /* 2+3 起卦法六格一排排滿；選中方章拿掉宣紙白底，改銅牌金邊深底金字 */
+ #askCard .modes{display:grid;grid-template-columns:repeat(6,1fr);overflow:visible;gap:6px;margin-top:12px}
+ #askCard .modes button{flex-direction:column;align-items:center;gap:4px;min-height:64px;padding:2px 0}
+ #askCard .modes .sq{width:42px;height:42px;font-size:1.15rem;border-radius:6px}
+ #askCard .modes .lb{font-size:14px;letter-spacing:.02em;white-space:nowrap}
+ #askCard .modes button.on .sq{background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;
+   border:1px solid #d9c9a3;box-shadow:inset 0 0 0 2px #14291f,inset 0 0 0 3px rgba(217,201,163,.45)}
+ #askCard .modes button.on .sq::after{border-color:rgba(217,201,163,.4)}
+ #askCard .modes button.on .lb{color:#e8d5a8;font-weight:700}
+ /* 4 起卦鈕紅印縮小、字距微收 */
+ #askCard #goDivine{letter-spacing:.28em;text-indent:.28em;min-height:52px;margin-top:14px}
+ #askCard #goDivine::after{width:24px;height:24px;line-height:24px;font-size:.8rem;right:12px}
+}
+</style>
 </head>
 <body>
 <div id="gearPanel" style="display:none;">
