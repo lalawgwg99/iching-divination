@@ -314,54 +314,95 @@ def gift_page():
 # 值年太歲繆丙大將軍（2027 丁未年，已核實）；立春 2027-02-04、正月初一 02-06、元宵 02-20、謝太歲 2028-01-20。
 LAMP_CSS = """
 <style>
-.lamp-hero{text-align:center;padding:28px 0 6px}
-.lamp-hero h1{font-size:30px;line-height:1.45}
-.lantern-wrap{position:relative;width:210px;height:250px;margin:6px auto 2px}
-.lamp-glow{position:absolute;inset:18px 8px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,196,96,.34),rgba(255,170,60,.10) 55%,transparent 72%);opacity:.45;transition:opacity .6s}
-.lantern-wrap.lit .lamp-glow{opacity:1;animation:flicker 3.2s ease-in-out infinite}
-@keyframes flicker{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-.lantern-svg{position:relative;width:100%;height:100%}
-.lamp-days{color:#d9c9a3;letter-spacing:.2em;font-size:.95rem;min-height:1.6em}
+/* 點心燈視覺重做 2026-12-15：真宮燈圖主角＋高質感動畫（榮德追加） */
+.lamp-hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);min-height:92svh;overflow:hidden;background:#0b1a13}
+.lantern-stage{position:absolute;inset:0;transform-origin:50% 0;animation:sway 9s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(.45deg)}50%{transform:rotate(-.45deg)}}
+.lamp-img{width:100%;height:100%;object-fit:cover;object-position:50% 32%;display:block;filter:brightness(.72) saturate(.92);transition:filter 1.6s ease;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
+.lamp-hero.lit .lamp-img{filter:brightness(1.06) saturate(1.05)}
+.lamp-glow{position:absolute;left:50%;top:30%;width:78vmin;height:78vmin;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,196,96,.38),rgba(255,170,60,.12) 52%,transparent 72%);opacity:.35;pointer-events:none;animation:breathe 5.2s ease-in-out infinite;will-change:opacity,transform}
+@keyframes breathe{0%,100%{opacity:.30;transform:translate(-50%,-50%) scale(1)}50%{opacity:.48;transform:translate(-50%,-50%) scale(1.05)}}
+.lamp-hero.lit .lamp-glow{animation:breatheLit 4.6s ease-in-out infinite}
+@keyframes breatheLit{0%,100%{opacity:.72;transform:translate(-50%,-50%) scale(1)}50%{opacity:.95;transform:translate(-50%,-50%) scale(1.06)}}
+.lamp-shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,26,19,.55),transparent 26%,transparent 52%,rgba(11,26,19,.88) 88%,#14291f)}
+.lamp-inscription{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);writing-mode:vertical-rl;font-size:clamp(17px,4.2vw,26px);letter-spacing:.34em;color:rgba(42,32,18,.82);opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 12px rgba(255,214,140,.65);pointer-events:none}
+.lamp-hero.lit .lamp-inscription,.result-lamp .lamp-inscription{opacity:1}
+.lamp-hero-txt{position:absolute;left:0;right:0;bottom:0;padding:0 22px 34px;text-align:center}
+.lamp-eyebrow{color:#e8d9b0;text-shadow:0 1px 14px rgba(0,0,0,.85);letter-spacing:.5em;font-size:.82rem;margin:0 0 10px}
+.lamp-hero h1{font-size:clamp(30px,7.4vw,46px);line-height:1.5;letter-spacing:.14em;margin:0;text-shadow:0 2px 24px rgba(0,0,0,.7)}
+.lamp-sub{color:#f0e7d2;text-shadow:0 1px 14px rgba(0,0,0,.8);font-size:1rem;line-height:1.9;margin:14px auto 4px;max-width:560px}
+.lamp-note{color:rgba(243,236,220,.66);font-size:.82rem;margin:6px auto 18px}
+.lamp-start{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:14px 40px;background:#c0392b;color:#fff;text-decoration:none;font-size:1.05rem;letter-spacing:.3em;border-radius:999px;box-shadow:0 10px 34px rgba(192,57,43,.45)}
+.lamp-days{color:#e8c87a;letter-spacing:.3em;font-size:.95rem;min-height:1.6em;margin:12px 0 0}
+.fade-line{opacity:0;transform:translateY(14px);animation:riseIn 1.1s ease forwards}
+.fade-line.d1{animation-delay:.25s}.fade-line.d2{animation-delay:.55s}.fade-line.d3{animation-delay:.85s}.fade-line.d4{animation-delay:1.15s}
+@keyframes riseIn{to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s ease}
+.rv.in{opacity:1;transform:none}
 .lamp-grid{display:block}
-.field{margin:20px 0}
-.field label{display:block;font-size:.95rem;color:#d9c9a3;letter-spacing:.12em;margin-bottom:8px}
-.field input[type=text],.field input[type=number],.field input[type=date]{width:100%;min-height:52px;padding:10px 14px;border:1px solid rgba(217,201,163,.35);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box}
+.field{margin:26px 0}
+.field label{display:block;font-size:.95rem;color:#d9c9a3;letter-spacing:.14em;margin-bottom:10px}
+.field input[type=text],.field input[type=number],.field input[type=date]{width:100%;min-height:54px;padding:12px 4px;border:none;border-bottom:1px solid rgba(217,201,163,.4);border-radius:0;font-size:1.05rem;font-family:inherit;background:transparent;color:#f3ecdc;color-scheme:dark;box-sizing:border-box;outline:none}
+.field input:focus{border-bottom-color:#e8c87a}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
-.chips button{flex:1 1 30%;min-height:48px;padding:10px 8px;border:1px solid rgba(217,201,163,.4);border-radius:999px;background:transparent;color:#f3ecdc;font-family:inherit;font-size:.98rem;cursor:pointer}
+.chips button{flex:1 1 30%;min-height:50px;padding:10px 8px;border:1px solid rgba(217,201,163,.35);border-radius:999px;background:transparent;color:#f3ecdc;font-family:inherit;font-size:.98rem;cursor:pointer;transition:background .3s,color .3s}
 .chips button[aria-pressed=true]{background:#c0392b;border-color:#c0392b;color:#fff}
-.zodiac-line{font-size:1.02rem;color:#f3ecdc;min-height:1.7em}
+.zodiac-line{font-size:1.02rem;color:#f3ecdc;min-height:1.7em;line-height:1.9}
 .zodiac-line b{color:#e8c87a}
-.tie{margin:26px auto;max-width:520px;background:#f3ecdc;color:#2a2418;padding:30px 26px 24px;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-.tie::before{content:"";position:absolute;inset:10px;border:1px solid rgba(176,58,46,.45);pointer-events:none}
-.tie .tie-title{text-align:center;letter-spacing:.5em;color:#8e2f26;font-size:1rem;margin-bottom:14px}
-.tie .tie-body{font-size:1.06rem;line-height:2.05;min-height:8.2em}
-.tie .tie-date{text-align:right;color:#6b5d43;font-size:.9rem;margin-top:10px}
-.tie-seal{position:absolute;right:22px;bottom:44px;width:54px;height:54px;background:#b03a2e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05rem;letter-spacing:.1em;writing-mode:vertical-rl;opacity:0;transform:scale(1.6) rotate(-6deg)}
-.tie-seal.stamped{opacity:.92;transform:scale(1) rotate(-3deg);transition:all .28s ease-in}
-.press-zone{text-align:center;margin:30px 0 8px}
-.press-btn{position:relative;width:168px;height:168px;border-radius:50%;border:1px solid rgba(217,201,163,.5);background:radial-gradient(circle at center,rgba(255,196,96,.16),rgba(20,41,31,.2) 70%);color:#f3ecdc;font-family:inherit;font-size:1.12rem;letter-spacing:.3em;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.press-btn svg{position:absolute;inset:-2px;width:172px;height:172px;transform:rotate(-90deg)}
-.press-btn .ring-bg{fill:none;stroke:rgba(217,201,163,.22);stroke-width:3}
-.press-btn .ring-fg{fill:none;stroke:#c0392b;stroke-width:3;stroke-linecap:round;stroke-dasharray:502.65;stroke-dashoffset:502.65}
-.press-phase{min-height:1.8em;color:#d9c9a3;letter-spacing:.35em;margin-top:12px}
-.lamp-cta{display:block;max-width:480px;margin:14px auto;text-align:center;background:#c0392b;color:#fff;text-decoration:none;padding:14px 22px;border-radius:8px;min-height:52px;font-size:1.02rem;border:none;cursor:pointer;font-family:inherit;width:100%}
-.lamp-ghost{display:block;max-width:480px;margin:10px auto;text-align:center;background:transparent;color:#d9c9a3;border:1px solid rgba(217,201,163,.45);padding:13px 22px;border-radius:8px;min-height:52px;font-size:1rem;cursor:pointer;font-family:inherit;width:100%}
-.gua-read{text-align:left;margin:8px 0}
-#resultZone{scroll-margin-top:76px}
-.gua-read .dx{font-size:1.22rem;line-height:1.9;color:#f3ecdc}
+.tie{margin:30px auto;max-width:520px;background:linear-gradient(160deg,#f6efdd,#efe3c8 60%,#e9dbba);color:#2a2418;padding:38px 30px 28px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.tie::before{content:"";position:absolute;inset:12px;border:1px solid rgba(176,58,46,.5);pointer-events:none}
+.tie::after{content:"";position:absolute;inset:16px;border:1px solid rgba(176,58,46,.22);pointer-events:none}
+.tie .tie-title{text-align:center;letter-spacing:.6em;color:#8e2f26;font-size:1.02rem;margin-bottom:18px}
+.tie .tie-body{font-size:1.08rem;line-height:2.15;min-height:8.6em}
+.tie .seg.ink{animation:inkIn .9s ease}
+@keyframes inkIn{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+.tie .tie-date{text-align:right;color:#6b5d43;font-size:.9rem;margin-top:12px}
+.tie-seal{position:absolute;right:26px;bottom:50px;width:56px;height:56px;background:#b03a2e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05rem;letter-spacing:.12em;writing-mode:vertical-rl;opacity:0;transform:scale(1.7) rotate(-8deg)}
+.tie-seal.stamped{opacity:.94;transform:scale(1) rotate(-3deg);transition:all .38s cubic-bezier(.2,1.6,.4,1)}
+.press-zone{text-align:center;margin:56px 0 8px}
+.press-stage{position:relative;max-width:520px;margin:0 auto;overflow:hidden;border-radius:6px}
+.press-stage img{width:100%;height:520px;object-fit:cover;object-position:50% 20%;display:block;filter:brightness(calc(.5 + var(--p,0)*.62)) saturate(calc(.85 + var(--p,0)*.25))}
+.press-stage .lamp-glow{top:36%;opacity:calc(.15 + var(--p,0)*.8);animation:none}
+.press-stage .lamp-shade{background:linear-gradient(to bottom,transparent 55%,rgba(11,26,19,.92))}
+.press-btn{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:132px;height:132px;border-radius:50%;border:1px solid rgba(243,236,220,.65);background:rgba(11,26,19,.45);backdrop-filter:blur(3px);color:#f3ecdc;font-family:inherit;font-size:1.15rem;letter-spacing:.34em;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.press-btn svg{position:absolute;inset:-2px;width:136px;height:136px;transform:rotate(-90deg)}
+.press-btn .ring-bg{fill:none;stroke:rgba(243,236,220,.25);stroke-width:3}
+.press-btn .ring-fg{fill:none;stroke:#e8c87a;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:502.65;stroke-dashoffset:502.65}
+.press-phase{min-height:1.9em;color:#d9c9a3;letter-spacing:.5em;margin-top:16px;font-size:1.02rem}
+.result-lamp{position:relative;width:100vw;margin-left:calc(50% - 50vw);overflow:hidden;background:#0b1a13}
+.result-lamp img{width:100%;height:min(72svh,640px);object-fit:cover;object-position:50% 30%;display:block;filter:brightness(1.06);animation:kenburns 26s ease-in-out infinite alternate}
+.result-lamp .lamp-shade{background:linear-gradient(to bottom,transparent 58%,#14291f 98%)}
+.dust{position:absolute;bottom:18%;width:5px;height:5px;border-radius:50%;background:radial-gradient(circle,#ffe9b0,rgba(255,200,100,0));opacity:0;pointer-events:none;animation:dustRise 5.5s ease-out forwards}
+@keyframes dustRise{0%{opacity:0;transform:translateY(0)}18%{opacity:.9}100%{opacity:0;transform:translateY(-240px) translateX(18px)}}
+.gua-read{text-align:center;max-width:680px;margin:0 auto;padding:6px 4px 0}
+.gua-read .dx{font-size:clamp(24px,5.6vw,32px);line-height:1.85;color:#f3ecdc;letter-spacing:.06em;margin:18px 0}
 .gua-read .gc{color:#b9bfae}
+.gua-read p{line-height:2;text-align:left}.gua-read .dx{text-align:center}
+.lamp-cta{display:flex;align-items:center;justify-content:center;max-width:480px;margin:34px auto 8px;text-align:center;background:#c0392b;color:#fff;text-decoration:none;padding:16px 22px;border-radius:999px;min-height:56px;font-size:1.05rem;letter-spacing:.12em;box-shadow:0 10px 34px rgba(192,57,43,.4)}
+.lamp-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 30px;margin:18px auto 4px;max-width:640px}
+.lamp-links button{background:none;border:none;color:#d9c9a3;font-family:inherit;font-size:1rem;min-height:48px;padding:8px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(217,201,163,.45)}
+.lamp-links button.quiet{color:#8a9a8c;font-size:.92rem}
 .xinnian{border-top:1px solid rgba(217,201,163,.28);padding-top:6px}
 .xinnian p{color:#b9bfae}
+#resultZone{scroll-margin-top:60px}
 @media (min-width:1024px){
  .wrap{max-width:1100px}
- .lamp-hero h1{font-size:40px}
- .lamp-grid{display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:start}
+ .lamp-hero{min-height:96svh}
+ .lamp-grid{display:grid;grid-template-columns:1fr 430px;gap:64px;align-items:start}
  .tie-col{position:sticky;top:76px}
- .tie{max-width:400px}
- .tie .tie-body{writing-mode:vertical-rl;text-orientation:upright;height:340px;margin:0 auto;line-height:2.3}
+ .tie{max-width:410px}
+ .tie .tie-body{writing-mode:vertical-rl;text-orientation:upright;height:360px;margin:0 auto;line-height:2.35}
  .tie .tie-date{text-align:left}
+ .press-stage{max-width:620px}
+ .press-stage img{height:540px}
 }
-@media (prefers-reduced-motion:reduce){.lantern-wrap.lit .lamp-glow{animation:none}.tie-seal.stamped{transition:none}}
+@media (prefers-reduced-motion:reduce){
+ .lantern-stage,.lamp-img,.lamp-glow,.result-lamp img{animation:none}
+ .fade-line,.rv{opacity:1;transform:none;animation:none;transition:none}
+ .tie-seal.stamped{transition:none}
+ .dust{display:none}
+}
 </style>
 """
 
@@ -376,7 +417,8 @@ const FAN={"羊":{t:"值太歲（本命年）",g:"坤",note:"本命年最忌急�
 "狗":{t:"刑太歲，兼破",g:"謙",note:"刑與破帶著自己跟自己過不去的味道。今年少爭一口氣、多留一分餘地，放低姿態把事情做完。"}};
 const state={name:"",year:null,zod:"",fan:null,gua:"臨",care:"家人健康",promise:"",birth:"",litAt:null,keyMonth:null};
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function lunarToday(){try{return new Intl.DateTimeFormat("zh-Hant-u-ca-chinese",{year:"numeric",month:"long",day:"numeric"}).format(new Date());}catch(e){return new Date().toLocaleDateString("zh-TW");}}
+function lunarToday(){try{let t=new Intl.DateTimeFormat("zh-Hant-u-ca-chinese",{year:"numeric",month:"long",day:"numeric"}).format(new Date());
+  const CN="零一二三四五六七八九十";t=t.replace(/^\d+\((.)(.)\)/,"$1$2年").replace(/(\d+)日/,(m,n)=>{n=+n;return (n>19?CN[Math.floor(n/10)]+"十"+(n%10?CN[n%10]:""):n>9?"十"+(n%10?CN[n%10]:""):CN[n])+"日";});return t;}catch(e){return new Date().toLocaleDateString("zh-TW");}}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function disp(s){return s.replace(/无/g,"無").replace(/恒/g,"恆");}
 function keyMonthOf(birth){
@@ -391,7 +433,11 @@ function keyMonthOf(birth){
 function renderTie(){
   const who=state.name||"○○", yr=state.year?STEMS[(state.year-4)%10]+BRANCH[(state.year-4)%12]+"年生、屬"+state.zod:"生年未題";
   const pr=state.promise||"（寫一句今年的承諾）";
-  $("tieBody").textContent="丁未年歲首，弟子"+who+"，"+yr+"。心念"+state.care+"，願"+pr+"。燈下立心，歲末回望，不負此念。";
+  const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const html="丁未年歲首，弟子<span class='seg' data-k='who'>"+esc(who)+"</span>，<span class='seg' data-k='yr'>"+esc(yr)+"</span>。心念<span class='seg' data-k='care'>"+esc(state.care)+"</span>，願<span class='seg' data-k='pr'>"+esc(pr)+"</span>。燈下立心，歲末回望，不負此念。";
+  if($("tieBody").dataset.html!==html){const prev={};document.querySelectorAll("#tieBody .seg").forEach(el=>prev[el.dataset.k]=el.textContent);
+    $("tieBody").innerHTML=html;$("tieBody").dataset.html=html;
+    document.querySelectorAll("#tieBody .seg").forEach(el=>{if(prev[el.dataset.k]!==undefined&&prev[el.dataset.k]!==el.textContent)el.classList.add("ink");});}
   $("tieDate").textContent=lunarToday()+"・題";
 }
 function onYear(){
@@ -422,13 +468,13 @@ const CIRC=502.65;
 function setRing(p){$("ringFg").style.strokeDashoffset=String(CIRC*(1-p));}
 function phase(p){$("pressPhase").textContent=p<0.4?"靜 心":p<0.8?"收 念":"落 印";}
 function pressTick(){if(!pressing)return;const p=Math.min(1,(performance.now()-pressStart)/1800);
-  setRing(p);phase(p);$("lanternWrap").querySelector(".lamp-glow").style.opacity=String(0.45+0.55*p);
+  setRing(p);phase(p);$("pressStage").style.setProperty("--p",p.toFixed(3));
   if(p>=1){pressing=false;lightLamp();return;} raf=requestAnimationFrame(pressTick);}
 function pressDown(ev){if(state.litAt)return;ev.preventDefault();
   if(reduced){setRing(1);phase(1);lightLamp();return;}
   pressing=true;pressStart=performance.now();raf=requestAnimationFrame(pressTick);}
 function pressUp(){if(!pressing)return;pressing=false;cancelAnimationFrame(raf);setRing(0);
-  $("pressPhase").textContent="再按住一次，慢慢來";$("lanternWrap").querySelector(".lamp-glow").style.opacity="";}
+  $("pressPhase").textContent="再按住一次，慢慢來";$("pressStage").style.setProperty("--p",0);}
 const pb=$("pressBtn");
 pb.addEventListener("pointerdown",pressDown);
 pb.addEventListener("pointerup",pressUp);pb.addEventListener("pointerleave",pressUp);pb.addEventListener("pointercancel",pressUp);
@@ -441,8 +487,15 @@ function lightLamp(){
       if(state.birth)localStorage.setItem("yiwen_birth",state.birth);}catch(e){}
   ga("lamp_lit"); showLit(true);
 }
+function spawnDust(host){if(reduced)return;for(let i=0;i<16;i++){const d=document.createElement("span");d.className="dust";
+  d.style.left=(38+Math.random()*24)+"%";d.style.animationDelay=(Math.random()*2.2)+"s";
+  d.style.width=d.style.height=(3+Math.random()*4)+"px";host.appendChild(d);
+  setTimeout(()=>d.remove(),8500);}}
 function showLit(justLit){
-  $("lanternWrap").classList.add("lit");
+  $("lampHero").classList.add("lit");
+  const insc=(state.name||"心燈")+"・"+state.gua+"卦";
+  $("heroInsc").textContent=insc;$("resultInsc").textContent=insc;
+  if(justLit)spawnDust($("resultLamp"));
   $("tieSeal").classList.add("stamped");
   const days=Math.max(1,Math.floor((Date.now()-new Date(state.litAt).getTime())/86400000)+1);
   $("lampDays").textContent="心燈已亮・第 "+days+" 天";
@@ -477,19 +530,25 @@ function wrapText(x,text,maxW){const lines=[];let line="";for(const ch of text){
   if(x.measureText(line+ch).width>maxW){lines.push(line);line=ch;}else line+=ch;}if(line)lines.push(line);return lines;}
 $("shareBtn").onclick=()=>{
   const g=LAMP_GUA[state.gua];
+  const img=new Image();img.onload=()=>drawCard(img);img.onerror=()=>drawCard(null);img.src="/img/lamp.webp";
+  function drawCard(img){
   const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
-  x.fillStyle="#14291f";x.fillRect(0,0,1080,1920);
+  x.fillStyle="#0b1a13";x.fillRect(0,0,1080,1920);
+  if(img){const sc=Math.max(1080/img.width,1180/img.height);const w=img.width*sc,h=img.height*sc;
+    x.drawImage(img,(1080-w)/2,-140,w,h);
+    const sh=x.createLinearGradient(0,760,0,1250);sh.addColorStop(0,"rgba(11,26,19,0)");sh.addColorStop(1,"#0b1a13");
+    x.fillStyle=sh;x.fillRect(0,760,1080,490);}
   const grd=x.createRadialGradient(540,560,40,540,560,460);
   grd.addColorStop(0,"rgba(255,196,96,.85)");grd.addColorStop(.45,"rgba(255,170,60,.28)");grd.addColorStop(1,"rgba(255,170,60,0)");
   x.fillStyle=grd;x.fillRect(0,60,1080,1000);
-  x.strokeStyle="#d9c9a3";x.lineWidth=5;
+  if(!img){x.strokeStyle="#d9c9a3";x.lineWidth=5;
   x.beginPath();x.moveTo(540,180);x.lineTo(540,300);x.stroke();
   x.beginPath();x.moveTo(330,430);x.lineTo(540,300);x.lineTo(750,430);x.stroke();
   x.strokeRect(370,430,340,380);
   x.beginPath();x.moveTo(370,430);x.lineTo(470,810);x.moveTo(710,430);x.lineTo(610,810);x.stroke();
   x.fillStyle="#ffd98a";x.beginPath();x.arc(540,620,54,0,Math.PI*2);x.fill();
   x.beginPath();x.moveTo(470,810);x.lineTo(610,810);x.lineTo(540,960);x.closePath();
-  x.strokeStyle="#c0392b";x.stroke();
+  x.strokeStyle="#c0392b";x.stroke();}
   x.textAlign="center";x.fillStyle="#f3ecdc";x.font="64px serif";
   x.fillText("丁未年・心燈",540,1120);
   x.fillStyle="#d9c9a3";x.font="38px serif";
@@ -503,9 +562,14 @@ $("shareBtn").onclick=()=>{
   const a=document.createElement("a");a.download="易問_2027心燈.png";a.href=c.toDataURL("image/png");
   a.target="_blank";document.body.appendChild(a);a.click();a.remove();
   ga("lamp_share");
+  }
 };
 $("liunianBtn").addEventListener("click",()=>ga("lamp_to_liunian"));
 $("clearBtn").onclick=()=>{try{localStorage.removeItem("yiwen64_lamp_2027_v1");}catch(e){}location.reload();};
+(function reveal(){const els=document.querySelectorAll(".rv");
+  if(reduced||!("IntersectionObserver" in window)){els.forEach(el=>el.classList.add("in"));return;}
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}}),{threshold:.12});
+  els.forEach(el=>io.observe(el));})();
 (function restore(){
   let saved=null;try{saved=JSON.parse(localStorage.getItem("yiwen64_lamp_2027_v1")||"null");}catch(e){}
   renderTie();
@@ -553,12 +617,19 @@ def lamp_page():
     ]
     body = f"""
 {LAMP_CSS}
-<header class="top lamp-hero">
-<a class="back" href="/">← 回易問 YIWEN64 首頁</a>
-<div class="lantern-wrap" id="lanternWrap"><div class="lamp-glow"></div>{lantern_svg}</div>
-<h1>丁未年，替自己留一盞安靜的燈</h1>
+<header class="lamp-hero" id="lampHero">
+<div class="lantern-stage"><img class="lamp-img" src="/img/lamp.webp" alt="深青綠夜色裡的一盞中式宮燈，宣紙燈面透著暖金燭光，朱紅流蘇垂下" fetchpriority="high"></div>
+<div class="lamp-glow"></div>
+<div class="lamp-shade"></div>
+<div class="lamp-inscription" id="heroInsc"></div>
+<div class="lamp-hero-txt">
+<p class="lamp-eyebrow fade-line">歲次丁未・值年太歲繆丙大將軍</p>
+<h1 class="fade-line d1">丁未年，替自己<br>留一盞安靜的燈</h1>
+<p class="lamp-sub fade-line d2">屬羊、牛、鼠、狗，今年犯太歲。<br>歲首寫一句心念，看一眼今年的節奏。</p>
+<p class="lamp-note fade-line d3">非廟宇儀式、不賣符；正式安太歲請至廟宇登記。</p>
+<a class="lamp-start fade-line d4" href="#sec-write">開始題名</a>
 <p class="lamp-days" id="lampDays"></p>
-<p class="hint" style="max-width:640px;margin:8px auto;">2027 丁未年，值年太歲繆丙大將軍。屬羊、牛、鼠、狗的朋友今年犯太歲——先說清楚：這裡不是廟宇儀式，我們不賣符、也不宣稱能替你做什麼。這盞燈是給你自己的：歲首寫一句心念，看一眼今年的節奏，把提醒放進行事曆。想正式安太歲，我們陪你把該帶的東西準備好，去你信任的廟宇登記。</p>
+</div>
 </header>
 <nav class="secnav" aria-label="本頁分段導覽">
 <a href="#sec-write">題名立心</a>
@@ -567,7 +638,7 @@ def lamp_page():
 <a href="#sec-faq">常見問題</a>
 </nav>
 <main>
-<div class="lamp-grid">
+<div class="lamp-grid rv">
 <div>
 <h2 id="sec-write">題名立心</h2>
 <p>廟裡點燈要先題名——把名字寫上燈牌。我們仿這個規矩：你寫下的字，會即時題到右邊（手機在下方）那張題名帖上。「疏文」就是廟裡寫給神明的文書，我們借它的莊重，寫給自己看。</p>
@@ -607,24 +678,35 @@ def lamp_page():
 </div>
 </div>
 </div>
-<div class="press-zone" id="pressZone">
+<div class="press-zone rv" id="pressZone">
 <h2 id="sec-light" style="text-align:center;">啟燈</h2>
 <p class="hint" id="pressHint">按住圓鈕，慢慢數到三。燈亮之前，先把心放下來。</p>
+<div class="press-stage" id="pressStage">
+<img src="/img/lamp.webp" alt="未點亮的宮燈" loading="lazy">
+<div class="lamp-glow"></div><div class="lamp-shade"></div>
 <button class="press-btn" id="pressBtn" aria-label="按住啟燈">
 <svg viewBox="0 0 172 172"><circle class="ring-bg" cx="86" cy="86" r="80"/><circle class="ring-fg" id="ringFg" cx="86" cy="86" r="80"/></svg>
 啟 燈</button>
+</div>
 <p class="press-phase" id="pressPhase"></p>
 </div>
 <div id="resultZone" style="display:none;">
-<h2 id="sec-read">落燈讀卦</h2>
+<div class="result-lamp" id="resultLamp">
+<img src="/img/lamp.webp" alt="點亮的宮燈，暖金燭光透出宣紙燈面" loading="lazy">
+<div class="lamp-glow" style="opacity:.85"></div><div class="lamp-shade"></div>
+<div class="lamp-inscription" id="resultInsc"></div>
+</div>
+<h2 id="sec-read" style="text-align:center;">落燈讀卦</h2>
 <div class="gua-read" id="guaRead"></div>
-<button class="lamp-ghost" id="icsBtn">把提醒放進行事曆（.ics）</button>
-<button class="lamp-ghost" id="shareBtn">下載心燈圖卡</button>
 <a class="lamp-cta" id="liunianBtn" href="/liunian.html">看我的 2027 流年命書免費預覽 →</a>
 <p class="hint" style="text-align:center;">這一頁只給你一個月份，其餘十一個月的節奏在命書預覽裡，生日不用重填。</p>
-<button class="lamp-ghost" id="clearBtn">清除這台裝置上的心燈紀錄</button>
+<div class="lamp-links">
+<button id="icsBtn">把提醒放進行事曆</button>
+<button id="shareBtn">下載心燈圖卡</button>
+<button class="quiet" id="clearBtn">清除心燈紀錄</button>
 </div>
-<h2>心念錄</h2>
+</div>
+<h2 class="rv">心念錄</h2>
 <div class="xinnian">
 <p class="hint">以下是我們整理的心念範例，不是即時數字，也不是別人的紀錄——給你寫承諾時參考。</p>
 <p>「屬牛，今年換工作。大決定先睡一晚再說。」</p>
