@@ -7,6 +7,9 @@
 <title>易問 YIWEN64｜免費線上易經占卜、每日一卦與 2027 流年命書</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 
 <meta name="description" content="把人生難題放進易經六十四卦。免費線上金錢卦、梅花起卦、決策卦陣、每日卦歷與 2027 流年命書。不鐵口直斷，用白話陪你看清變化中的位置。">
 <meta name="keywords" content="易經,占卜,起卦,解卦,求籤,每日一卦,六十四卦,流年命書,易問,YIWEN64">
@@ -873,10 +876,10 @@ html[lang="en"] header.top .brand64{display:none;}
 select,#rvNote{background:#0e1f17!important; color:#f3ecdc!important;}
 .dc-item[style]{background:rgba(192,57,43,.14)!important;}
 
-/* 手機 secnav 膠囊縮小不遮字（2026-12-14 榮德截圖） */
+/* 手機 secnav 膠囊修正（維持 44px 觸控鐵律＋不遮字） */
 @media (max-width:640px){
   .secnav{padding:6px 12px; gap:6px;}
-  .secnav a,.secnav button{padding:6px 14px!important; font-size:.88rem!important; min-height:36px;}
+  .secnav a,.secnav button{padding:6px 14px!important; font-size:.88rem!important; min-height:44px!important;}
 }
 </style>
 <!-- Google tag (gtag.js) -->
@@ -915,9 +918,35 @@ header.top .motto{color:rgba(243,236,220,.92);text-shadow:0 1px 12px rgba(0,0,0,
 textarea{resize:none}
 html[lang="en"] .card h2 .vol{writing-mode:horizontal-tb;letter-spacing:.18em;color:#d9c9a3;font-size:.72rem}
 html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;padding:3px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
-@media(max-width:640px){header.top{min-height:0!important;padding-bottom:18px}.core64{margin:10px auto 4px}.motto{margin:0 auto 6px}}
+/* Wave 1 衝 9 分：390px 首屏聚焦（夜色主角＋問事輸入＋起卦鈕同屏可見） */
+html,body{overflow-x:clip}
+@media(max-width:640px){
+  header.top{min-height:224px!important;padding:18px 16px 14px!important;justify-content:flex-end}
+  header.top .hero-img{object-position:50% 40%}
+  header.top h1{font-size:2rem;margin:0}
+  header.top .seal-img{width:34px;height:34px}
+  header.top .brand64{margin:4px 0 0;font-size:.9rem}
+  header.top .core64{margin:6px auto 0;font-size:.88rem;line-height:1.55;max-width:340px}
+  header.top .motto{display:none}
+  #askCard{padding:8px 0 4px!important;margin:4px 0 12px!important}
+  #askCard .scroll-body{padding:10px 2px 14px!important}
+  #askCard h2{margin:0 0 8px!important;padding-bottom:6px!important}
+  #askCard #q{min-height:66px!important;padding:8px 4px!important;line-height:26px!important}
+  #askCard .topics{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin:8px 0 2px!important}
+  #askCard .topics::-webkit-scrollbar{display:none}
+  #askCard .topics-label{flex:none;white-space:nowrap}
+  #askCard .topics button{flex:none;white-space:nowrap;min-height:44px!important}
+  #askCard .modes{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:6px!important;margin-top:8px!important;padding-bottom:2px}
+  #askCard .modes::-webkit-scrollbar{display:none}
+  #askCard .modes button{flex:none!important;flex-basis:auto!important;min-height:44px!important;padding:6px 10px!important}
+  #askCard #modeExtra{margin-top:6px!important}
+  #askCard #modeExtra .hint{font-size:.82rem;line-height:1.55;margin-bottom:4px!important}
+  #askCard #goDivine{margin-top:10px!important;min-height:50px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  header.top h1,header.top .core64,header.top .motto{animation:none!important;opacity:1!important;transform:none!important}
+}
 </style>
-</head>
 </head>
 <body>
 <div id="gearPanel" style="display:none;">
@@ -1033,8 +1062,9 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <h2><span class="vol">品牌</span><span class="t">為何是 64</span></h2>
   <p>古人把天下的變化，整理成六十四種處境：有剛開始打拚的「乾」，有卡住走不動的「困」，有只能先等的「需」，也有壞到谷底、開始好轉的「復」。每一卦，都是一種你可能正在經歷的人生。</p>
   <p>易問的「64」，就是這六十四種處境。你帶著問題來，起出一卦，就知道自己現在站在哪一種處境裡。「變爻」是卦裡正在變動的那一爻，它指向事情接下來會往哪裡走。不管是問一件事、看每日一卦，還是看一整年的節奏，看的都是同一件事：變化之中，你站在哪裡。</p>
-  <div class="grid64"><a class="g64" href="/gua/01-qian" aria-label="第1卦 乾・開創"><span class="sym">䷀</span><span class="nm">乾</span><span class="kw">開創</span></a><a class="g64" href="/gua/02-kun" aria-label="第2卦 坤・承載"><span class="sym">䷁</span><span class="nm">坤</span><span class="kw">承載</span></a><a class="g64" href="/gua/03-zhun" aria-label="第3卦 屯・萌芽"><span class="sym">䷂</span><span class="nm">屯</span><span class="kw">萌芽</span></a><a class="g64" href="/gua/04-meng" aria-label="第4卦 蒙・啟蒙"><span class="sym">䷃</span><span class="nm">蒙</span><span class="kw">啟蒙</span></a><a class="g64" href="/gua/05-xu" aria-label="第5卦 需・等待"><span class="sym">䷄</span><span class="nm">需</span><span class="kw">等待</span></a><a class="g64" href="/gua/06-song" aria-label="第6卦 訟・爭端"><span class="sym">䷅</span><span class="nm">訟</span><span class="kw">爭端</span></a><a class="g64" href="/gua/07-shi" aria-label="第7卦 師・統御"><span class="sym">䷆</span><span class="nm">師</span><span class="kw">統御</span></a><a class="g64" href="/gua/08-bi" aria-label="第8卦 比・親輔"><span class="sym">䷇</span><span class="nm">比</span><span class="kw">親輔</span></a><a class="g64" href="/gua/09-xiaoxu" aria-label="第9卦 小畜・積蓄"><span class="sym">䷈</span><span class="nm">小畜</span><span class="kw">積蓄</span></a><a class="g64" href="/gua/10-lu" aria-label="第10卦 履・踐行"><span class="sym">䷉</span><span class="nm">履</span><span class="kw">踐行</span></a><a class="g64" href="/gua/11-tai" aria-label="第11卦 泰・通泰"><span class="sym">䷊</span><span class="nm">泰</span><span class="kw">通泰</span></a><a class="g64" href="/gua/12-pi" aria-label="第12卦 否・閉塞"><span class="sym">䷋</span><span class="nm">否</span><span class="kw">閉塞</span></a><a class="g64" href="/gua/13-tongren" aria-label="第13卦 同人・同心"><span class="sym">䷌</span><span class="nm">同人</span><span class="kw">同心</span></a><a class="g64" href="/gua/14-dayou" aria-label="第14卦 大有・豐盛"><span class="sym">䷍</span><span class="nm">大有</span><span class="kw">豐盛</span></a><a class="g64" href="/gua/15-qian2" aria-label="第15卦 謙・謙退"><span class="sym">䷎</span><span class="nm">謙</span><span class="kw">謙退</span></a><a class="g64" href="/gua/16-yu" aria-label="第16卦 豫・安樂"><span class="sym">䷏</span><span class="nm">豫</span><span class="kw">安樂</span></a><a class="g64" href="/gua/17-sui" aria-label="第17卦 隨・隨順"><span class="sym">䷐</span><span class="nm">隨</span><span class="kw">隨順</span></a><a class="g64" href="/gua/18-gu" aria-label="第18卦 蠱・整治"><span class="sym">䷑</span><span class="nm">蠱</span><span class="kw">整治</span></a><a class="g64" href="/gua/19-lin" aria-label="第19卦 臨・臨近"><span class="sym">䷒</span><span class="nm">臨</span><span class="kw">臨近</span></a><a class="g64" href="/gua/20-guan" aria-label="第20卦 觀・觀照"><span class="sym">䷓</span><span class="nm">觀</span><span class="kw">觀照</span></a><a class="g64" href="/gua/21-shike" aria-label="第21卦 噬嗑・決斷"><span class="sym">䷔</span><span class="nm">噬嗑</span><span class="kw">決斷</span></a><a class="g64" href="/gua/22-bi2" aria-label="第22卦 賁・文飾"><span class="sym">䷕</span><span class="nm">賁</span><span class="kw">文飾</span></a><a class="g64" href="/gua/23-bo" aria-label="第23卦 剝・剝落"><span class="sym">䷖</span><span class="nm">剝</span><span class="kw">剝落</span></a><a class="g64" href="/gua/24-fu" aria-label="第24卦 復・復歸"><span class="sym">䷗</span><span class="nm">復</span><span class="kw">復歸</span></a><a class="g64" href="/gua/25-wuwang" aria-label="第25卦 無妄・真誠"><span class="sym">䷘</span><span class="nm">無妄</span><span class="kw">真誠</span></a><a class="g64" href="/gua/26-daxu" aria-label="第26卦 大畜・蓄養"><span class="sym">䷙</span><span class="nm">大畜</span><span class="kw">蓄養</span></a><a class="g64" href="/gua/27-yi2" aria-label="第27卦 頤・頤養"><span class="sym">䷚</span><span class="nm">頤</span><span class="kw">頤養</span></a><a class="g64" href="/gua/28-daguo" aria-label="第28卦 大過・過渡"><span class="sym">䷛</span><span class="nm">大過</span><span class="kw">過渡</span></a><a class="g64" href="/gua/29-kan" aria-label="第29卦 坎・險陷"><span class="sym">䷜</span><span class="nm">坎</span><span class="kw">險陷</span></a><a class="g64" href="/gua/30-li" aria-label="第30卦 離・光明"><span class="sym">䷝</span><span class="nm">離</span><span class="kw">光明</span></a><a class="g64" href="/gua/31-xian" aria-label="第31卦 咸・感應"><span class="sym">䷞</span><span class="nm">咸</span><span class="kw">感應</span></a><a class="g64" href="/gua/32-heng" aria-label="第32卦 恆・恆久"><span class="sym">䷟</span><span class="nm">恆</span><span class="kw">恆久</span></a><a class="g64" href="/gua/33-dun" aria-label="第33卦 遯・退避"><span class="sym">䷠</span><span class="nm">遯</span><span class="kw">退避</span></a><a class="g64" href="/gua/34-dazhuang" aria-label="第34卦 大壯・壯盛"><span class="sym">䷡</span><span class="nm">大壯</span><span class="kw">壯盛</span></a><a class="g64" href="/gua/35-jin" aria-label="第35卦 晉・晉升"><span class="sym">䷢</span><span class="nm">晉</span><span class="kw">晉升</span></a><a class="g64" href="/gua/36-mingyi" aria-label="第36卦 明夷・韜光"><span class="sym">䷣</span><span class="nm">明夷</span><span class="kw">韜光</span></a><a class="g64" href="/gua/37-jiaren" aria-label="第37卦 家人・齊家"><span class="sym">䷤</span><span class="nm">家人</span><span class="kw">齊家</span></a><a class="g64" href="/gua/38-kui" aria-label="第38卦 睽・背離"><span class="sym">䷥</span><span class="nm">睽</span><span class="kw">背離</span></a><a class="g64" href="/gua/39-jian2" aria-label="第39卦 蹇・險阻"><span class="sym">䷦</span><span class="nm">蹇</span><span class="kw">險阻</span></a><a class="g64" href="/gua/40-jie" aria-label="第40卦 解・解脫"><span class="sym">䷧</span><span class="nm">解</span><span class="kw">解脫</span></a><a class="g64" href="/gua/41-sun" aria-label="第41卦 損・減損"><span class="sym">䷨</span><span class="nm">損</span><span class="kw">減損</span></a><a class="g64" href="/gua/42-yi3" aria-label="第42卦 益・增益"><span class="sym">䷩</span><span class="nm">益</span><span class="kw">增益</span></a><a class="g64" href="/gua/43-guai" aria-label="第43卦 夬・決行"><span class="sym">䷪</span><span class="nm">夬</span><span class="kw">決行</span></a><a class="g64" href="/gua/44-gou" aria-label="第44卦 姤・邂逅"><span class="sym">䷫</span><span class="nm">姤</span><span class="kw">邂逅</span></a><a class="g64" href="/gua/45-cui" aria-label="第45卦 萃・聚集"><span class="sym">䷬</span><span class="nm">萃</span><span class="kw">聚集</span></a><a class="g64" href="/gua/46-sheng" aria-label="第46卦 升・上升"><span class="sym">䷭</span><span class="nm">升</span><span class="kw">上升</span></a><a class="g64" href="/gua/47-kun2" aria-label="第47卦 困・困窮"><span class="sym">䷮</span><span class="nm">困</span><span class="kw">困窮</span></a><a class="g64" href="/gua/48-jing" aria-label="第48卦 井・井養"><span class="sym">䷯</span><span class="nm">井</span><span class="kw">井養</span></a><a class="g64" href="/gua/49-ge" aria-label="第49卦 革・變革"><span class="sym">䷰</span><span class="nm">革</span><span class="kw">變革</span></a><a class="g64" href="/gua/50-ding" aria-label="第50卦 鼎・鼎新"><span class="sym">䷱</span><span class="nm">鼎</span><span class="kw">鼎新</span></a><a class="g64" href="/gua/51-zhen" aria-label="第51卦 震・震動"><span class="sym">䷲</span><span class="nm">震</span><span class="kw">震動</span></a><a class="g64" href="/gua/52-gen" aria-label="第52卦 艮・止靜"><span class="sym">䷳</span><span class="nm">艮</span><span class="kw">止靜</span></a><a class="g64" href="/gua/53-jian3" aria-label="第53卦 漸・漸進"><span class="sym">䷴</span><span class="nm">漸</span><span class="kw">漸進</span></a><a class="g64" href="/gua/54-guimei" aria-label="第54卦 歸妹・歸屬"><span class="sym">䷵</span><span class="nm">歸妹</span><span class="kw">歸屬</span></a><a class="g64" href="/gua/55-feng" aria-label="第55卦 豐・豐盈"><span class="sym">䷶</span><span class="nm">豐</span><span class="kw">豐盈</span></a><a class="g64" href="/gua/56-lu2" aria-label="第56卦 旅・旅途"><span class="sym">䷷</span><span class="nm">旅</span><span class="kw">旅途</span></a><a class="g64" href="/gua/57-xun" aria-label="第57卦 巽・順入"><span class="sym">䷸</span><span class="nm">巽</span><span class="kw">順入</span></a><a class="g64" href="/gua/58-dui" aria-label="第58卦 兌・喜悅"><span class="sym">䷹</span><span class="nm">兌</span><span class="kw">喜悅</span></a><a class="g64" href="/gua/59-huan" aria-label="第59卦 渙・渙散"><span class="sym">䷺</span><span class="nm">渙</span><span class="kw">渙散</span></a><a class="g64" href="/gua/60-jie2" aria-label="第60卦 節・節制"><span class="sym">䷻</span><span class="nm">節</span><span class="kw">節制</span></a><a class="g64" href="/gua/61-zhongfu" aria-label="第61卦 中孚・誠信"><span class="sym">䷼</span><span class="nm">中孚</span><span class="kw">誠信</span></a><a class="g64" href="/gua/62-xiaoguo" aria-label="第62卦 小過・小過"><span class="sym">䷽</span><span class="nm">小過</span><span class="kw">小過</span></a><a class="g64" href="/gua/63-jiji" aria-label="第63卦 既濟・既成"><span class="sym">䷾</span><span class="nm">既濟</span><span class="kw">既成</span></a><a class="g64" href="/gua/64-weiji" aria-label="第64卦 未濟・未成"><span class="sym">䷿</span><span class="nm">未濟</span><span class="kw">未成</span></a></div>
-  <p class="hint">六十四卦全覽：卦名下方是這一卦的處境關鍵詞，點任一卦看卦辭、爻辭與白話。</p>
+  <div class="grid64"><a class="g64" href="/gua/01-qian" aria-label="第1卦 乾・開創"><span class="sym">䷀</span><span class="nm">乾</span><span class="kw">開創</span></a><a class="g64" href="/gua/02-kun" aria-label="第2卦 坤・承載"><span class="sym">䷁</span><span class="nm">坤</span><span class="kw">承載</span></a><a class="g64" href="/gua/03-zhun" aria-label="第3卦 屯・萌芽"><span class="sym">䷂</span><span class="nm">屯</span><span class="kw">萌芽</span></a><a class="g64" href="/gua/05-xu" aria-label="第5卦 需・等待"><span class="sym">䷄</span><span class="nm">需</span><span class="kw">等待</span></a><a class="g64" href="/gua/11-tai" aria-label="第11卦 泰・通泰"><span class="sym">䷊</span><span class="nm">泰</span><span class="kw">通泰</span></a><a class="g64" href="/gua/12-pi" aria-label="第12卦 否・閉塞"><span class="sym">䷋</span><span class="nm">否</span><span class="kw">閉塞</span></a><a class="g64" href="/gua/49-ge" aria-label="第49卦 革・變革"><span class="sym">䷰</span><span class="nm">革</span><span class="kw">變革</span></a><a class="g64" href="/gua/64-weiji" aria-label="第64卦 未濟・未成"><span class="sym">䷿</span><span class="nm">未濟</span><span class="kw">未成</span></a></div>
+  <p style="text-align:center;margin-top:14px;"><a class="btn ghost" href="/gua/" style="display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 26px;text-decoration:none;border-radius:999px;">瀏覽全部六十四卦總覽 →</a></p>
+  <p class="hint">精選八種常見處境：點任一卦看卦辭、爻辭與白話，或進入總覽看完整六十四卦。</p>
 </section>
 
 <div class="card plain" id="theoryCard">
@@ -1185,7 +1215,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
 <script src="i18n.js?v=20261215c"></script>
-<script src="app.js?v=20261212c"></script>
+<script src="app.js?v=20261215d"></script>
 
 </body>
 </html>
