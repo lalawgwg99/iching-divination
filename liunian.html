@@ -214,16 +214,42 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
  @keyframes lnUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 }
 @media print{.ln-hero{display:none!important}.hero-year{margin-top:0;color:#1e3a2f;text-shadow:none}}
+
+/* Gemini 審查修正 2026-12-15：首屏行動入口/付費理由/桌機雙欄/卦象元素 */
+.ln-yao{display:inline-flex;flex-direction:column-reverse;gap:5px;width:52px;margin-left:20px;vertical-align:middle}
+.ln-yao i{display:block;height:6px;background:#d9c9a3;border-radius:2px}
+.ln-yao i.yin{background:linear-gradient(to right,#d9c9a3 0 42%,transparent 42% 58%,#d9c9a3 58% 100%)}
+.ln-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:6px 0 4px}
+.ln-cta .ln-main{margin-top:0;text-decoration:none;min-height:52px;padding:13px 34px;font-size:1.02rem}
+.ln-cta .ln-sub{display:inline-flex;align-items:center;min-height:44px;color:#d9c9a3;text-decoration:none;letter-spacing:.12em;border-bottom:1px solid rgba(217,201,163,.45)}
+.ln-hero img{height:min(44vh,380px)}
+.hero-year{margin-top:-64px;font-size:64px}
+@media(min-width:1024px){
+ .wrap{max-width:1180px}
+ header.top{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:36px 0 8px}
+ .ln-hero{order:2;width:auto;margin:0;border-radius:6px}
+ .ln-hero img{height:min(74vh,660px);object-position:50% 72%}
+ .ln-copy{order:1}
+ .hero-year{margin-top:0;font-size:92px}
+ header.top h1{font-size:46px}
+ .lede{font-size:1.08rem}
+ section,.secnav{max-width:920px;margin-left:auto;margin-right:auto}
+ .secnav{margin-top:28px}
+}
+@media print{.ln-cta{display:none!important}.ln-yao i{background:#1e3a2f}.ln-yao i.yin{background:linear-gradient(to right,#1e3a2f 0 42%,transparent 42% 58%,#1e3a2f 58% 100%)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <div class="ln-hero"><img src="/img/liunian-hero.webp" alt="深青綠夜書房：線裝命書、宮燈燭光與山水掛軸" fetchpriority="high"><a class="back" href="/">← 回易問 YIWEN64 首頁</a></div>
-  <div class="hero-year">2027</div>
+  <div class="ln-copy">
+  <div class="hero-year">2027<span class="ln-yao" aria-hidden="true"><i></i><i class="yin"></i><i></i><i class="yin"></i><i></i><i></i></span></div>
   <h1>流年易經命書</h1>
-  <p class="lede">用你的生日，先算出「命卦」——代表你性格底色的那一卦——再算你 2027 年的「流年卦」，把一整年寫成一本只屬於你的命書：事業、財運、感情、健康怎麼走，12 個月逐月講，最關鍵的月份該怎麼做。看的是節奏，不是命定。先免費預覽，喜歡再往下看。</p>
-  <div class="price-line"><span class="price-n">NT$399</span><span class="price-d">一次付清・完整命書正文約 3,000–4,000 字<br>即時生成，不用等寄送・可列印 PDF<br>每月 1 日推播本月流月，命書跟著你走完 2027</span></div>
+  <p class="lede">用你的生日，先算出「命卦」——代表你性格底色的那一卦——再算你 2027 年的「流年卦」，把一整年寫成一本只屬於你的命書。看的是節奏，不是命定。</p>
+  <div class="ln-cta"><a class="btn ln-main" href="#lnPreview">免費輸入生日看預覽</a><a class="ln-sub" href="#buySec">看完整內容 NT$399 →</a></div>
+  <div class="price-line"><span class="price-n">NT$399</span><span class="price-d">一次付清，含：命卦人物、2027 流年卦總論、事業・財運・感情・健康四面向、12 個月逐月節奏與宜忌、關鍵月份行動建議<br>完整命書正文約 3,000–4,000 字・即時生成・可列印 PDF・每月 1 日推播本月流月</span></div>
+  </div>
 </header>
 
 <nav class="secnav" id="lnNav" aria-label="本頁分段導覽">
