@@ -689,14 +689,14 @@ const turning = Math.abs(curD.score - prev.score) >= 20 || (prev.relKey && curD.
 const band = glBand(curD.score);
 const W = 320, H = 84, min = 0, max = 100;
 const pts = days.map((x, i) => `${(i * (W / 6)).toFixed(1)},${(H - (x.score - min) / (max - min) * H).toFixed(1)}`).join(" ");
-const dots = days.map((x, i) => `<circle cx="${(i * (W / 6)).toFixed(1)}" cy="${(H - (x.score - min) / (max - min) * H).toFixed(1)}" r="${i === 3 ? 4.5 : 2.5}" fill="${i === 3 ? "#b03a2e" : "#1e3a2f"}"/>`).join("");
+const dots = days.map((x, i) => `<circle cx="${(i * (W / 6)).toFixed(1)}" cy="${(H - (x.score - min) / (max - min) * H).toFixed(1)}" r="${i === 3 ? 4.8 : 2.8}" fill="${i === 3 ? "#e05344" : "#d9c9a3"}"/>`).join("");
 const labels = days.map((x, i) => `<span>${i === 3 ? "今日" : (x.d.getMonth() + 1) + "/" + x.d.getDate()}</span>`).join("");
 let h = `<div class="gl-head"><div class="gl-score">${curD.score}</div>
 <div class="gl-meta">流日${guaLabel(curD.g.n, curD.g.name)}（${curD.g.lower_trigram}下${curD.g.upper_trigram}上）<br>${band.yi}——${band.txt}</div>
 ${turning ? `<span class="gl-turn">轉折日</span>` : ""}</div>
 <img class="gl-img" src="img/gua/${String(curD.g.n).padStart(2, "0")}.webp" alt="${esc(curD.g.name)}卦意象圖" loading="lazy">
 <p style="font-size:.92rem;line-height:1.9;margin:8px 0 0;">${esc(curD.g.guaci)}<br><span style="color:var(--ink2);">${esc(qsOf(curD.g.name) || bhOf(curD.g.name) || "")}</span></p>
-<div class="gl-curve"><svg viewBox="0 0 ${W} ${H}" width="100%" height="84" preserveAspectRatio="none" aria-label="七日指數曲線"><polyline points="${pts}" fill="none" stroke="#1e3a2f" stroke-width="2"/>${dots}</svg><div class="gl-days">${labels}</div></div>
+<div class="gl-curve"><svg viewBox="0 0 ${W} ${H}" width="100%" height="84" preserveAspectRatio="none" aria-label="七日指數曲線"><polyline points="${pts}" fill="none" stroke="#d9c9a3" stroke-width="2.2"/>${dots}</svg><div class="gl-days">${labels}</div></div>
 <div class="gl-layers">${curD.layers.map(l => `<div><b>${l.name}層</b>：${esc(l.txt)}</div>`).join("")}</div>
 <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
 <button class="btn" id="gualiShareBtn" style="margin-top:0;">分享今日卦象</button>
@@ -725,7 +725,99 @@ toast("已加入命卦層");
 };
 }
 
-/* ---------- A3：每日卦象分享圖卡（9:16，1080×1920） ---------- */
+/* ---------- 共用深青綠沉浸分享圖卡元件（對齊點心燈美學） ---------- */
+function _cardLoadImg(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+function _drawDeepCardBase(x, W, H, bgImg, bgH, glowY) {
+  x.fillStyle = "#0b1a13";
+  x.fillRect(0, 0, W, H);
+  if (bgImg && bgImg.width && bgImg.height) {
+    const sc = Math.max(W / bgImg.width, bgH / bgImg.height);
+    const dw = bgImg.width * sc, dh = bgImg.height * sc;
+    x.save();
+    x.beginPath(); x.rect(0, 0, W, bgH); x.clip();
+    x.globalAlpha = 0.84;
+    x.drawImage(bgImg, (W - dw) / 2, (bgH - dh) / 2, dw, dh);
+    x.restore();
+    const topShade = x.createLinearGradient(0, 0, 0, 220);
+    topShade.addColorStop(0, "rgba(11,26,19,.72)");
+    topShade.addColorStop(1, "rgba(11,26,19,0)");
+    x.fillStyle = topShade; x.fillRect(0, 0, W, 220);
+    const botShade = x.createLinearGradient(0, bgH * 0.45, 0, bgH);
+    botShade.addColorStop(0, "rgba(11,26,19,0)");
+    botShade.addColorStop(1, "#0b1a13");
+    x.fillStyle = botShade; x.fillRect(0, bgH * 0.45, W, bgH * 0.55 + 4);
+  }
+  const grd = x.createRadialGradient(W / 2, glowY, 24, W / 2, glowY, 440);
+  grd.addColorStop(0, "rgba(255,196,96,.26)");
+  grd.addColorStop(0.5, "rgba(217,201,163,.08)");
+  grd.addColorStop(1, "rgba(11,26,19,0)");
+  x.fillStyle = grd; x.fillRect(0, Math.max(0, glowY - 440), W, 880);
+  // 極細暗金內框（克制留白）
+  x.strokeStyle = "rgba(217,201,163,.22)";
+  x.lineWidth = 2;
+  x.strokeRect(42, 42, W - 84, H - 84);
+}
+function _drawGoldLines(x, bits, cx, topY, lw, lh, movingSet) {
+  const SERIF = '"Noto Serif TC", "Songti TC", serif';
+  const POS = ["初", "二", "三", "四", "五", "上"];
+  const barH = 9, gap = 16;
+  bits.forEach((b, i) => {
+    const y = topY + (5 - i) * lh;
+    const isMv = movingSet && movingSet.has(i);
+    x.fillStyle = isMv ? "#e05344" : "#d9c9a3";
+    if (b) {
+      x.fillRect(cx - lw / 2, y, lw, barH);
+    } else {
+      x.fillRect(cx - lw / 2, y, lw / 2 - gap / 2, barH);
+      x.fillRect(cx + gap / 2, y, lw / 2 - gap / 2, barH);
+    }
+    x.save();
+    x.textAlign = "left";
+    x.font = `20px ${SERIF}`;
+    x.fillStyle = isMv ? "#e08a7d" : "rgba(217,201,163,.55)";
+    x.fillText(POS[i] + (isMv ? "・變" : ""), cx + lw / 2 + 18, y + barH + 2);
+    x.restore();
+  });
+}
+function _drawSeal(x, sealImg, sx, sy, ss) {
+  const SERIF = '"Noto Serif TC", "Songti TC", serif';
+  x.save();
+  x.shadowColor = "rgba(0,0,0,.45)";
+  x.shadowBlur = 16;
+  if (sealImg && sealImg.width) {
+    x.beginPath();
+    if (x.roundRect) x.roundRect(sx, sy, ss, ss, 10);
+    else x.rect(sx, sy, ss, ss);
+    x.clip();
+    x.drawImage(sealImg, sx, sy, ss, ss);
+  } else {
+    x.fillStyle = "#c0392b";
+    if (x.roundRect) { x.beginPath(); x.roundRect(sx, sy, ss, ss, 10); x.fill(); }
+    else x.fillRect(sx, sy, ss, ss);
+    x.fillStyle = "#f3ecdc"; x.font = `bold ${Math.round(ss * 0.44)}px ${SERIF}`; x.textAlign = "center";
+    x.fillText("易", sx + ss / 2, sy + ss * 0.44);
+    x.fillText("問", sx + ss / 2, sy + ss * 0.86);
+  }
+  x.restore();
+}
+function _drawCardFooter(x, W, H, sealImg, urlText) {
+  const SERIF = '"Noto Serif TC", "Songti TC", serif';
+  _drawSeal(x, sealImg, W - 180, H - 208, 102);
+  x.textAlign = "center";
+  x.fillStyle = "#8a9a8c";
+  x.font = `26px ${SERIF}`;
+  x.fillText(urlText || "易問 YIWEN64 ・ yiwen.taicalc.com", W / 2, H - 82);
+}
+
+/* ---------- A3：每日卦象分享圖卡（9:16，1080×1920，深青綠新版） ---------- */
 async function gualiShareCard() {
   const today = new Date();
   const { g } = glGuaForDate(today);
@@ -735,53 +827,31 @@ async function gualiShareCard() {
   const W = 1080, H = 1920;
   const SERIF = '"Noto Serif TC", "Songti TC", serif';
   const ls = v => { try { x.letterSpacing = v; } catch (e) {} };
-  x.fillStyle = "#f6f2e8"; x.fillRect(0, 0, W, H);
-  x.strokeStyle = "#1e3a2f"; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72);
-  x.lineWidth = 2; x.strokeRect(54, 54, W - 108, H - 108);
+  const [bgImg, sealImg] = await Promise.all([
+    _cardLoadImg(`img/gua/${String(g.n).padStart(2, "0")}.webp`),
+    _cardLoadImg("img/seal.webp"),
+  ]);
+  _drawDeepCardBase(x, W, H, bgImg, 960, 880);
   x.textAlign = "center";
-  const wd = ["日", "一", "二", "三", "四", "五", "六"][today.getDay()];
-  ls("10px"); x.fillStyle = "#8a8474"; x.font = `30px ${SERIF}`;
-  x.fillText("今日卦象", W / 2, 150);
-  ls("4px"); x.font = `26px ${SERIF}`;
-  x.fillText(fmtDate(today, true), W / 2, 198);
-  try {
-    const img = new Image();
-    img.src = `img/gua/${String(g.n).padStart(2, "0")}.webp`;
-    await img.decode();
-    const iw = 972, ih = 700, ix = 54, iy = 240;
-    const s = Math.max(iw / img.width, ih / img.height);
-    const sw = iw / s, sh = ih / s;
-    x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, ix, iy, iw, ih);
-  } catch (e) {}
-  const bits = dcBitsOf(g);
-  const topY = 1000, lh = 24, lw = 150, cx = W / 2;
-  x.fillStyle = "#22201b";
-  bits.forEach((b, i) => {
-    const y = topY + (5 - i) * lh;
-    if (b) x.fillRect(cx - lw / 2, y, lw, 11);
-    else { x.fillRect(cx - lw / 2, y, lw / 2 - 11, 11); x.fillRect(cx + 11, y, lw / 2 - 11, 11); }
-  });
-  ls("8px"); x.fillStyle = "#5c564a"; x.font = `34px ${SERIF}`;
-  x.fillText(`${guaLabel(g.n, g.name)}`, W / 2, 1240);
-  ls("6px"); x.fillStyle = "#22201b"; x.font = `46px ${SERIF}`;
-  let yy = 1340;
-  wrapLinesC(x, g.guaci, 860, 2).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 68; });
+  ls("12px"); x.fillStyle = "#e8c77b"; x.font = `30px ${SERIF}`;
+  x.fillText("今日卦象", W / 2, 136);
+  ls("4px"); x.fillStyle = "rgba(243,236,220,.82)"; x.font = `26px ${SERIF}`;
+  x.fillText(fmtDate(today, true), W / 2, 184);
+  _drawGoldLines(x, dcBitsOf(g), W / 2, 920, 176, 26, null);
+  ls("10px"); x.fillStyle = "#f3ecdc"; x.font = `bold 64px ${SERIF}`;
+  x.fillText(`${guaLabel(g.n, g.name)}`, W / 2, 1175);
+  ls("4px"); x.fillStyle = "#d9c9a3"; x.font = `40px ${SERIF}`;
+  let yy = 1265;
+  wrapLinesC(x, g.guaci, 860, 2).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 62; });
   const bh = qsOf(g.name) || bhOf(g.name) || "";
-  ls("2px"); x.fillStyle = "#5c564a"; x.font = `30px ${SERIF}`;
-  wrapLinesC(x, bh, 860, 3).forEach(ln => { x.fillText(ln, W / 2, yy + 20); yy += 46; });
-  ls("4px"); x.fillStyle = "#1e3a2f"; x.font = `30px ${SERIF}`;
-  let byy = 1665;
-  wrapLinesC(x, `${band.yi}——${band.txt}`, 860, 2).forEach(ln => { x.fillText(ln, W / 2, byy); byy += 46; });
-  const ss = 96, sx = W - 140 - ss, sy = 96;
-  x.fillStyle = "#b03a2e";
-  if (x.roundRect) { x.beginPath(); x.roundRect(sx, sy, ss, ss, 12); x.fill(); }
-  else x.fillRect(sx, sy, ss, ss);
-  ls("0px"); x.fillStyle = "#fff"; x.font = `44px ${SERIF}`;
-  x.fillText("易", sx + ss / 2, sy + 46);
-  x.fillText("問", sx + ss / 2, sy + 88);
-  ls("2px"); x.fillStyle = "#8a8474"; x.font = `26px ${SERIF}`;
-  x.fillText("易問 YIWEN64 ・ yiwen.taicalc.com", W / 2, H - 84);
+  ls("2px"); x.fillStyle = "#f3ecdc"; x.font = `32px ${SERIF}`;
+  yy += 18;
+  wrapLinesC(x, bh, 860, 3).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 52; });
+  ls("3px"); x.fillStyle = "#e8c77b"; x.font = `30px ${SERIF}`;
+  let byy = 1615;
+  wrapLinesC(x, `${band.yi}——${band.txt}`, 840, 2).forEach(ln => { x.fillText(ln, W / 2, byy); byy += 48; });
   ls("0px");
+  _drawCardFooter(x, W, H, sealImg, `易問 YIWEN64 ・ yiwen.taicalc.com/?gua=${g.n}`);
   showCardPreview(c.toDataURL("image/png"), `易問_今日卦象_${today.getMonth() + 1}${today.getDate()}.png`);
 }
 function copyGualiLink() {
@@ -1231,65 +1301,40 @@ renderFollowHint();
 $("followBtn").addEventListener("click", sendFollow);
 $("followQ").addEventListener("keydown", e => { if (e.key === "Enter") sendFollow(); });
 
-/* ---------- 分享圖卡 ---------- */
-function shareCard() {
-if (!cur) return;
-const c = $("shareCanvas"), x = c.getContext("2d");
-const W = 1080, H = 1350;
-x.fillStyle = "#f6f2e8"; x.fillRect(0, 0, W, H);
-x.strokeStyle = "#1e3a2f"; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72);
-x.fillStyle = "#b03a2e"; x.fillRect(W / 2 - 46, 110, 92, 92);
-x.fillStyle = "#fff"; x.font = "52px serif"; x.textAlign = "center"; x.fillText("易", W / 2, 178);
-x.strokeStyle = "rgba(255,255,255,.28)"; x.lineWidth = 3; x.strokeRect(W / 2 - 46 + 7, 110 + 7, 92 - 14, 92 - 14);
-x.fillStyle = "#22201b"; x.font = "64px serif";
-x.fillText("易 問", W / 2, 300);
-x.fillStyle = "#5c564a"; x.font = "30px serif"; x.fillText("問事・起卦・觀變", W / 2, 348);
-// 手繪卦符爻線（不用系統字體卦符）
-(function(){
-const bits = yaoBitsOf(cur.ben.name);
-const topY = 430, lh = 26, lw = 150, cx = W / 2;
-x.fillStyle = "#22201b";
-bits.forEach((b, i) => {
-const y = topY + (5 - i) * lh;
-if (b) { x.fillRect(cx - lw / 2, y, lw, 12); }
-else { x.fillRect(cx - lw / 2, y, lw / 2 - 12, 12); x.fillRect(cx + 12, y, lw / 2 - 12, 12); }
-});
-})();
-x.font = "54px serif"; x.fillText(`${guaLabel(cur.ben.n, cur.ben.name)}`, W / 2, 640);
-x.fillStyle = "#5c564a"; x.font = "32px serif";
-x.fillText(`${cur.ben.lower_trigram}下${cur.ben.upper_trigram}上`, W / 2, 690);
-// 爻
-cur.yaos.forEach((y, i) => {
-const yy = H - 640 + (5 - i) * 54, cx = W / 2, hw = 200;
-x.fillStyle = y.moving? "#b03a2e": "#22201b";
-if (y.yang) x.fillRect(cx - hw, yy, hw * 2, 14);
-else { x.fillRect(cx - hw, yy, hw - 24, 14); x.fillRect(cx + 24, yy, hw - 24, 14);}
-});
-// 雙線框：古風卷軸感
-x.strokeStyle = "#1e3a2f"; x.lineWidth = 2; x.strokeRect(52, 52, W - 104, H - 104);
-// 文字自動換行（中文逐字量測），絕不溢出
-function wrapLines(text, maxW, maxLines) {
-  const lines = []; let line = "";
-  for (const ch of text) {
-    if (x.measureText(line + ch).width > maxW) { lines.push(line); line = ch; }
-    else line += ch;
-    if (lines.length === maxLines) { line = ""; break; }
+/* ---------- 分享圖卡（4:5，1080×1350，深青綠新版） ---------- */
+async function shareCard() {
+  if (!cur) return;
+  const c = $("shareCanvas"), x = c.getContext("2d");
+  const W = 1080, H = 1350;
+  const SERIF = '"Noto Serif TC", "Songti TC", serif';
+  const ls = v => { try { x.letterSpacing = v; } catch (e) {} };
+  const [bgImg, sealImg] = await Promise.all([
+    _cardLoadImg(`img/gua/${String(cur.ben.n).padStart(2, "0")}.webp`),
+    _cardLoadImg("img/seal.webp"),
+  ]);
+  _drawDeepCardBase(x, W, H, bgImg, 540, 520);
+  x.textAlign = "center";
+  ls("12px"); x.fillStyle = "#e8c77b"; x.font = `28px ${SERIF}`;
+  x.fillText("易問 YIWEN64 ・ 問事觀變", W / 2, 118);
+  const mvSet = new Set(cur.yaos.map((y, i) => y.moving ? i : -1).filter(i => i >= 0));
+  _drawGoldLines(x, yaoBitsOf(cur.ben.name), W / 2, 470, 196, 26, mvSet);
+  ls("10px"); x.fillStyle = "#f3ecdc"; x.font = `bold 64px ${SERIF}`;
+  x.fillText(`${guaLabel(cur.ben.n, cur.ben.name)}`, W / 2, 718);
+  ls("4px"); x.fillStyle = "#d9c9a3"; x.font = `30px ${SERIF}`;
+  const zhiTag = cur.zhi && cur.zhi.name !== cur.ben.name ? `　→　之卦・${cur.zhi.name}` : "";
+  x.fillText(`${cur.ben.lower_trigram}下${cur.ben.upper_trigram}上${zhiTag}`, W / 2, 772);
+  ls("2px"); x.fillStyle = "#b9bfae"; x.font = `30px ${SERIF}`;
+  let yy = 860;
+  wrapLinesC(x, "問：" + cur.question, 860, 2).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 46; });
+  const keyLine = (cur.ai && (cur.ai.tixing || cur.ai.jianyi)) || qsOf(cur.ben.name) || bhOf(cur.ben.name) || "";
+  if (keyLine) {
+    ls("3px"); x.fillStyle = "#f3ecdc"; x.font = `34px ${SERIF}`;
+    yy += 24;
+    wrapLinesC(x, keyLine, 860, 3).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 54; });
   }
-  if (line) lines.push(line);
-  const consumed = lines.join("").length;
-  if (consumed < text.length && lines.length) lines[lines.length - 1] += "…";
-  return lines.slice(0, maxLines);
-}
-x.textAlign = "center";
-x.fillStyle = "#5c564a"; x.font = "30px serif";
-wrapLines("問：" + cur.question, 880, 2).forEach((ln, i) => x.fillText(ln, W / 2, H - 310 + i * 44));
-if (cur.ai && cur.ai.jianyi) {
-  x.fillStyle = "#1e3a2f"; x.font = "28px serif";
-  wrapLines(cur.ai.jianyi, 880, 3).forEach((ln, i) => x.fillText(ln, W / 2, H - 210 + i * 42));
-}
-x.fillStyle = "#8a8474"; x.font = "24px serif";
-x.fillText("易問・觀變玩占", W / 2, H - 72);
-showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`);
+  ls("0px");
+  _drawCardFooter(x, W, H, sealImg, "易問 YIWEN64 ・ yiwen.taicalc.com");
+  showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`);
 }
 
 /* ---------- v3：每日一卦 ---------- */
@@ -1342,61 +1387,36 @@ function wrapLinesC(x, text, maxW, maxLines) {
   if (consumed < text.length && lines.length) lines[lines.length - 1] += "…";
   return lines.slice(0, maxLines);
 }
-function dailyCard() {
+async function dailyCard() {
   if (!DAILY) return;
-  const { g, yi, date } = DAILY;
+  const { g, date } = DAILY;
   const c = $("shareCanvas"), x = c.getContext("2d");
   const W = 1080, H = 1350;
   const SERIF = '"Noto Serif TC", "Songti TC", serif';
   const ls = v => { try { x.letterSpacing = v; } catch (e) {} };
-  // 紙色＋雙線框
-  x.fillStyle = "#f6f2e8"; x.fillRect(0, 0, W, H);
-  x.strokeStyle = "#1e3a2f"; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72);
-  x.lineWidth = 2; x.strokeRect(54, 54, W - 108, H - 108);
+  const [bgImg, sealImg] = await Promise.all([
+    _cardLoadImg(`img/gua/${String(g.n).padStart(2, "0")}.webp`),
+    _cardLoadImg("img/seal.webp"),
+  ]);
+  _drawDeepCardBase(x, W, H, bgImg, 540, 520);
   x.textAlign = "center";
-  // 頂：每日一卦＋日期
-  const wd = ["日", "一", "二", "三", "四", "五", "六"][date.getDay()];
-  ls("10px");
-  x.fillStyle = "#8a8474"; x.font = `30px ${SERIF}`;
-  x.fillText("每日一卦", W / 2, 150);
-  ls("4px");
-  x.font = `26px ${SERIF}`;
-  x.fillText(fmtDate(date, true), W / 2, 198);
-  // 卦爻小圖
-  const bits = yaoBitsOf(g.name);
-  const topY = 258, lh = 26, lw = 150, cx = W / 2;
-  x.fillStyle = "#22201b";
-  bits.forEach((b, i) => {
-    const y = topY + (5 - i) * lh;
-    if (b) x.fillRect(cx - lw / 2, y, lw, 11);
-    else { x.fillRect(cx - lw / 2, y, lw / 2 - 11, 11); x.fillRect(cx + 11, y, lw / 2 - 11, 11); }
-  });
-  // 卦名小字
-  ls("8px");
-  x.fillStyle = "#5c564a"; x.font = `34px ${SERIF}`;
-  x.fillText(`${guaLabel(g.n, g.name)}`, W / 2, 500);
-  // 主角：籤語大字
-  ls("10px");
-  x.fillStyle = "#22201b"; x.font = `64px ${SERIF}`;
-  let yy = 650;
-  wrapLinesC(x, qsOf(g.name), 860, 4).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 98; });
-  // 反思一問（小字點綴）
+  ls("12px"); x.fillStyle = "#e8c77b"; x.font = `30px ${SERIF}`;
+  x.fillText("每日一卦", W / 2, 120);
+  ls("4px"); x.fillStyle = "rgba(243,236,220,.82)"; x.font = `26px ${SERIF}`;
+  x.fillText(fmtDate(date, true), W / 2, 168);
+  _drawGoldLines(x, yaoBitsOf(g.name), W / 2, 470, 176, 26, null);
+  ls("10px"); x.fillStyle = "#d9c9a3"; x.font = `36px ${SERIF}`;
+  x.fillText(`${guaLabel(g.n, g.name)}`, W / 2, 706);
+  ls("8px"); x.fillStyle = "#f3ecdc"; x.font = `bold 54px ${SERIF}`;
+  let yy = 812;
+  wrapLinesC(x, qsOf(g.name), 840, 3).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 82; });
   const rq = (typeof REFLECT_Q !== "undefined" && REFLECT_Q[g.name]) || "";
   if (rq) {
-    ls("4px");
-    x.fillStyle = "#8a8474"; x.font = `28px ${SERIF}`;
-    wrapLinesC(x, "一問：" + rq, 860, 2).forEach(ln => { x.fillText(ln, W / 2, yy + 44); yy += 50; });
+    ls("3px"); x.fillStyle = "#b9bfae"; x.font = `28px ${SERIF}`;
+    wrapLinesC(x, "一問：" + rq, 840, 2).forEach(ln => { x.fillText(ln, W / 2, yy + 22); yy += 46; });
   }
-  // 右下角朱紅印章落款
-  const ss = 120, sx = W - 162 - ss, sy = H - 200 - ss;
-  x.fillStyle = "#b03a2e";
-  if (x.roundRect) { x.beginPath(); x.roundRect(sx, sy, ss, ss, 12); x.fill(); }
-  else x.fillRect(sx, sy, ss, ss);
   ls("0px");
-  x.fillStyle = "#fff"; x.font = `54px ${SERIF}`;
-  x.fillText("易", sx + ss / 2, sy + 56);
-  x.fillText("問", sx + ss / 2, sy + 108);
-  ls("0px");
+  _drawCardFooter(x, W, H, sealImg, "易問 YIWEN64 ・ yiwen.taicalc.com");
   showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`);
 }
 $("dailyShare").addEventListener("click", dailyCard);
@@ -1799,10 +1819,10 @@ function drawCurve(x, W, H) {
   // 選中年
   if (LIFE.sel != null) {
     const d = LIFE.years[LIFE.sel];
-    x.fillStyle = "#1e3a2f";
-    x.beginPath(); x.arc(px(LIFE.sel), py(d.sc), 5.5, 0, 7); x.fill();
-    x.fillStyle = "#fff";
-    x.beginPath(); x.arc(px(LIFE.sel), py(d.sc), 2.2, 0, 7); x.fill();
+    x.fillStyle = "#d9c9a3";
+    x.beginPath(); x.arc(px(LIFE.sel), py(d.sc), 6, 0, 7); x.fill();
+    x.fillStyle = "#0b1a13";
+    x.beginPath(); x.arc(px(LIFE.sel), py(d.sc), 2.5, 0, 7); x.fill();
   }
   // X 軸
   x.fillStyle = "#8a8474"; x.font = "11px serif";
@@ -2031,48 +2051,42 @@ function wrapText(x, text, maxW) {
   if (line) lines.push(line);
   return lines;
 }
-$("lifeShare").addEventListener("click", () => {
+$("lifeShare").addEventListener("click", async () => {
   if (!LIFE) return;
   LIFE.animP = 1;
   const W = 1080, H = 1350;
+  const SERIF = '"Noto Serif TC", "Songti TC", serif';
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d");
-  x.fillStyle = "#f6f2e8"; x.fillRect(0, 0, W, H);
-  x.strokeStyle = "#1e3a2f"; x.lineWidth = 3; x.strokeRect(28, 28, W - 56, H - 56);
-  x.lineWidth = 1; x.strokeRect(44, 44, W - 88, H - 88);
-  x.textAlign = "center"; x.fillStyle = "#1e3a2f";
-  x.font = "44px serif"; x.fillText("易問・人生命運山水", W / 2, 150);
+  const [bgImg, sealImg] = await Promise.all([
+    _cardLoadImg("img/home-hero.webp"),
+    _cardLoadImg("img/seal.webp"),
+  ]);
+  _drawDeepCardBase(x, W, H, bgImg, 440, 320);
+  x.textAlign = "center"; x.fillStyle = "#e8c77b";
+  x.font = `32px ${SERIF}`; x.fillText("易問 YIWEN64 ・ 人生命運山水", W / 2, 130);
   const mg = LIFE.ming;
-  x.fillStyle = "#b03a2e"; x.font = "bold 64px serif";
-  x.fillText(`${guaLabel(mg.n, mg.name)}`, W / 2, 250);
-  x.fillStyle = "#3a352c"; x.font = "36px serif";
-  wrapText(x, MING_TXT[mg.name] || "", 880).forEach((ln, i) => x.fillText(ln, W / 2, 320 + i * 52));
+  x.fillStyle = "#f3ecdc"; x.font = `bold 64px ${SERIF}`;
+  x.fillText(`${guaLabel(mg.n, mg.name)}`, W / 2, 236);
+  x.fillStyle = "#d9c9a3"; x.font = `32px ${SERIF}`;
+  wrapText(x, MING_TXT[mg.name] || "", 860).slice(0, 2).forEach((ln, i) => x.fillText(ln, W / 2, 306 + i * 50));
   const sc = document.createElement("canvas"); sc.width = 960; sc.height = 400;
   const sx = sc.getContext("2d");
-  sx.fillStyle = "#f6f2e8"; sx.fillRect(0, 0, 960, 400);
+  sx.fillStyle = "#0b1a13"; sx.fillRect(0, 0, 960, 400);
   const keepGeom = LIFE._geom;
   drawCurve(sx, 960, 400);
   LIFE._geom = keepGeom;
-  x.drawImage(sc, 60, 420, 960, 400);
-  x.fillStyle = "#3a352c"; x.font = "34px serif";
-  x.fillText("人生高峰", W / 2, 900);
-  x.fillStyle = "#b03a2e"; x.font = "32px serif";
+  x.drawImage(sc, 60, 430, 960, 400);
+  x.fillStyle = "#e8c77b"; x.font = `30px ${SERIF}`;
+  x.fillText("人生高峰", W / 2, 910);
+  x.fillStyle = "#f3ecdc"; x.font = `34px ${SERIF}`;
   LIFE.peaks.forEach((p, i) => {
     const d = LIFE.years[p];
-    x.fillText(`${p}歲・${d.g.name}`, W / 2, 955 + i * 50);
+    x.fillText(`${p}歲・${d.g.name}卦`, W / 2, 970 + i * 52);
   });
-  x.save(); x.translate(W - 170, H - 170); x.rotate(-0.08);
-  x.fillStyle = "#b03a2e"; x.fillRect(-62, -62, 124, 124);
-  x.fillStyle = "#f6f2e8"; x.font = "bold 52px serif";
-  x.fillText("易問", 0, 18); x.restore();
-  x.fillStyle = "#8a8474"; x.font = "28px serif";
   const dt = new Date();
-  x.fillText(fmtDate(dt, false), W / 2, H - 90);
-  const link = document.createElement("a");
-  link.download = "易問-命運山水.png";
-  link.href = cv.toDataURL("image/png");
-  link.click();
-  toast("命運圖已存成圖片，可以分享了");
+  _drawCardFooter(x, W, H, sealImg, `${fmtDate(dt, false)} ・ yiwen.taicalc.com`);
+  showCardPreview(cv.toDataURL("image/png"), "易問-命運山水.png");
 });
 $("lifeCanvas").addEventListener("click", e => {
   if (!LIFE || !LIFE._geom) return;
