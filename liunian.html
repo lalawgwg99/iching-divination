@@ -6,6 +6,9 @@
 <title>2027 流年運勢命書｜易經流年卦・逐月運勢 - 易問 YIWEN64</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 
 <meta name="description" content="以你的生日起命卦與 2027 流年卦，AI 撰寫專屬流年命書：四面向運勢、12 個月逐月解讀與宜忌、關鍵月份行動計劃。免費預覽，NT$399 解鎖全文。">
 <meta name="keywords" content="2027流年運勢,流年命書,易經,流年卦,命卦,逐月運勢,2027運勢">
@@ -236,7 +239,24 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
  section,.secnav{max-width:920px;margin-left:auto;margin-right:auto}
  .secnav{margin-top:28px}
 }
-@media print{.ln-cta{display:none!important}.ln-yao i{background:#1e3a2f}.ln-yao i.yin{background:linear-gradient(to right,#1e3a2f 0 42%,transparent 42% 58%,#1e3a2f 58% 100%)}}
+@media print{.ln-cta{display:none!important}.ln-yao i{background:#1e3a2f}.ln-yao i.yin{background:linear-gradient(to right,#1e3a2f 0 42%,transparent 42% 58%,#1e3a2f 58% 100%)}.pv-curve-line{stroke:#1e3a2f!important}.pv-curve-lbl{fill:#5c564a!important}}
+/* Wave 1 衝 9 分：預覽付費理由階梯（實體感微縮樣張＋適合/不適合＋安心句） */
+html,body{overflow-x:clip}
+.gua-img{border:none!important;filter:saturate(.88) brightness(.88);-webkit-mask-image:radial-gradient(ellipse 92% 90% at 50% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 92% 90% at 50% 50%,#000 72%,transparent 100%)}
+.pv-ladder{margin:28px 0 8px;padding-top:22px;border-top:1px solid var(--line)}
+.pv-phys{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 18px;font-size:.88rem;color:#e8c77b;letter-spacing:.08em}
+.pv-mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 22px}
+.pv-mini-ch{border-left:2px solid rgba(217,201,163,.55);padding:4px 0 4px 12px}
+.pv-mini-ch .ch-n{font-size:.76rem;letter-spacing:.2em;color:#e8c77b;margin-bottom:4px}
+.pv-mini-ch b{display:block;font-size:.96rem;color:var(--ink);margin-bottom:4px}
+.pv-mini-ch p{font-size:.84rem;color:var(--ink2);line-height:1.7;margin:0}
+.pv-fit{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0 18px}
+.pv-fit b{display:block;font-size:.92rem;letter-spacing:.12em;margin-bottom:6px;color:var(--brand)}
+.pv-fit .fit-no b{color:#e08a7d}
+.pv-fit p{font-size:.88rem;color:var(--ink2);line-height:1.8;margin:0}
+.pv-safe{font-size:.9rem;color:#f3ecdc;text-align:center;line-height:1.8;margin:14px 0 6px}
+@media(max-width:640px){.pv-mini-grid,.pv-fit{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){#previewBox{animation:lnUp .5s ease both}}
 </style>
 </head>
 <body>
@@ -293,13 +313,6 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
   <button class="btn full" id="previewBtn">看我的免費預覽</button>
   <div class="msg" id="previewMsg"></div>
   <div id="previewBox" style="display:none;"></div>
-  <div id="waitlistBox">
-    <p class="hint" style="font-size:1rem;line-height:1.9;">2027 命書目前免費試用。想在正式開賣時收到通知，留 email 就好，不寄廣告。你的 email 只用於開賣通知，不會外流，也可來信要求刪除。</p>
-    <label class="fl" for="waitlistEmail">email</label>
-    <input type="email" id="waitlistEmail" placeholder="you@example.com" maxlength="254" autocomplete="email">
-    <button class="btn" id="waitlistBtn">開賣時通知我</button>
-    <div class="msg" id="waitlistMsg"></div>
-  </div>
 </section>
 
 <section id="buySec">
@@ -339,6 +352,13 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
     <button class="btn full" id="orderBtn">送出訂單</button>
     <div class="msg" id="orderMsg"></div>
   </div>
+  <div id="waitlistBox">
+    <p class="hint" style="font-size:.95rem;line-height:1.85;">暫時還不想現在生成？留 email，正式開賣前只通知一次，不寄廣告，隨時可來信刪除。</p>
+    <label class="fl" for="waitlistEmail">email（開賣通知）</label>
+    <input type="email" id="waitlistEmail" placeholder="you@example.com" maxlength="254" autocomplete="email">
+    <button class="btn ghost" id="waitlistBtn">開賣時通知我</button>
+    <div class="msg" id="waitlistMsg"></div>
+  </div>
 </section>
 
 <section id="reportSec">
@@ -362,6 +382,6 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
   <div>觀變玩占・<a href="/">回首頁問事</a>・<a href="/2027.html">2027 流年運勢總覽</a></div>
 </footer>
 </div>
-<script src="liunian.js?v=20261215a"></script>
+<script src="liunian.js?v=20261215b"></script>
 </body>
 </html>

@@ -144,13 +144,22 @@ function doPreview(silent) {
   if (!silent) $("previewBox").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function curveSVG(months) {
-  const W = 640, H = 150, pl = 8, pr = 8, pt = 16, pb = 24;
+  const W = 640, H = 160, pl = 14, pr = 14, pt = 20, pb = 26;
   const px = i => pl + i / 11 * (W - pl - pr);
   const py = s => pt + (100 - s) / 100 * (H - pt - pb);
+  const sorted = [...months].sort((a, b) => b.score - a.score);
+  const hiMo = sorted[0].month, loMo = sorted[sorted.length - 1].month;
   const pts = months.map((mo, i) => `${px(i).toFixed(1)},${py(mo.score).toFixed(1)}`).join(" ");
+  const grid = [25, 50, 75].map(v => `<line x1="${pl}" y1="${py(v).toFixed(1)}" x2="${W - pr}" y2="${py(v).toFixed(1)}" stroke="rgba(217,201,163,.16)" stroke-dasharray="3 4"/>`).join("");
   let dots = "";
-  months.forEach((mo, i) => { dots += `<circle cx="${px(i).toFixed(1)}" cy="${py(mo.score).toFixed(1)}" r="3.2" fill="#b03a2e"/><text x="${px(i).toFixed(1)}" y="${H - 6}" font-size="11" fill="#5c564a" text-anchor="middle">${mo.month}月</text>`; });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2027 十二個月運勢曲線" style="width:100%;height:auto;display:block;"><polyline points="${pts}" fill="none" stroke="#1e3a2f" stroke-width="2.2"/>${dots}</svg>`;
+  months.forEach((mo, i) => {
+    const cx = px(i).toFixed(1), cy = py(mo.score).toFixed(1);
+    const isHi = mo.month === hiMo, isLo = mo.month === loMo;
+    const fill = isLo ? "#c0392b" : isHi ? "#e8c87a" : "#d9c9a3";
+    const r = (isHi || isLo) ? "4.6" : "3.2";
+    dots += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/><text class="pv-curve-lbl" x="${cx}" y="${H - 6}" font-size="11" fill="rgba(243,236,220,.78)" text-anchor="middle">${mo.month}月</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2027 十二個月運勢曲線" style="width:100%;height:auto;display:block;margin:10px 0 4px;">${grid}<polyline class="pv-curve-line" points="${pts}" fill="none" stroke="#d9c9a3" stroke-width="2.4" stroke-linejoin="round"/>${dots}</svg>`;
 }
 function renderPreview() {
   const C = PRE.C;
@@ -172,7 +181,7 @@ function renderPreview() {
     <h3 class="pv-h">你的免費預覽</h3>
     <div class="pv-grid">
       <div><div class="pv-label">命卦</div>${guaLinesHTML(C.ming.name)}<div class="pv-name">第${C.ming.n}卦・${C.ming.name}</div>${guaImgHTML(C.ming.n, C.ming.name, true)}<p>${esc(C.ming.guaci)}<br>${esc(bhOf(C.ming.name))}</p></div>
-      <div><div class="pv-label">2027 流年卦</div>${guaLinesHTML(C.yearGua.name)}<div class="pv-name">第${C.yearGua.n}卦・${C.yearGua.name}</div><p>${esc(C.yearGua.guaci)}<br>${esc(bhOf(C.yearGua.name))}</p></div>
+      <div><div class="pv-label">2027 流年卦</div>${guaLinesHTML(C.yearGua.name)}<div class="pv-name">第${C.yearGua.n}卦・${C.yearGua.name}</div>${guaImgHTML(C.yearGua.n, C.yearGua.name, true)}<p>${esc(C.yearGua.guaci)}<br>${esc(bhOf(C.yearGua.name))}</p></div>
     </div>
     <div class="pv-score"><span class="pv-score-n">${C.yearScore}</span><span>2027 全年運勢指標（本站指標，滿分 100）<br>${scoreHint(C.yearScore)}</span></div>
     <div class="pv-hooks">
@@ -182,7 +191,20 @@ function renderPreview() {
     <div class="pv-doms"><div class="pv-label">2027 四面向指標預覽（專屬解讀於完整命書解鎖）</div>${domBars}</div>
     ${curveSVG(C.months)}
     <div class="mrows">${rows}</div>
-    <p class="hint">預覽只露卦象與指標。完整命書（約 3,000–4,000 字）含：命卦人物、2027 總論、四面向專屬解法、12 個月逐月解讀與宜忌、關鍵月份行動計劃。</p>
+    <div class="pv-ladder">
+      <div class="pv-label">解鎖後你會拿到什麼</div>
+      <div class="pv-phys"><span>約 3,000–4,000 字完整正文</span><span>相當於 8–10 頁 A4 排版</span><span>永久保存連結＋一鍵列印 PDF</span></div>
+      <div class="pv-mini-grid">
+        <div class="pv-mini-ch"><div class="ch-n">卷一・總論</div><b>${esc(C.ming.name)}卦 × ${esc(C.yearGua.name)}卦</b><p>拆解你的命卦底色與 2027 流年變爻走向，指出今年最該押注的主戰場。</p></div>
+        <div class="pv-mini-ch"><div class="ch-n">卷二・四面向</div><b>${DOM_LBL[minDom.key]}（${minDom.score} 分）優先解</b><p>事業、財運、感情、健康逐項給出具體處境與節奏提醒，不講空話。</p></div>
+        <div class="pv-mini-ch"><div class="ch-n">卷三・關鍵月</div><b>${hiM.month} 月推進・${loM.month} 月避雷</b><p>12 個月逐月解讀與宜忌，另附高點與低谷月的具體行動清單。</p></div>
+      </div>
+      <div class="pv-fit">
+        <div><b>適合這本命書的人</b><p>2027 面臨轉職、創業、買房或關係抉擇，想先看清哪幾個月該主動出手、哪幾個月該收斂守成的人。</p></div>
+        <div class="fit-no"><b>不適合這本命書的人</b><p>想聽鐵口直斷「必發財／必分手」，或想找股票買賣點與醫療建議的人——易經是參謀，不是神諭。</p></div>
+      </div>
+      <p class="pv-safe">先免費看預覽與<a href="/sample" style="color:#e8c77b;">公開樣張</a>，寫法合你再決定；一次買斷不續訂，未生成前全額退費。</p>
+    </div>
     <button class="btn full" type="button" id="pvGotoBuy">${ctaLabel}</button>`;
   $("previewBox").style.display = "block";
   const pb = $("pvGotoBuy");
