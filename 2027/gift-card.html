@@ -50,6 +50,11 @@ p{margin:8px 0;font-size:.98rem}
 .row b{white-space:nowrap}
 .row b a,.yao a,.hint a{display:inline-flex;align-items:center;min-height:44px}
 .yao{padding:14px 0;border-bottom:1px solid var(--line)}
+.gua-ref{display:flex;gap:18px;align-items:flex-start}
+.gua-ref img{width:150px;height:112px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.gua-ref .gr-txt{flex:1;min-width:0}
+.hero-img{width:100%;height:auto;display:block;margin:16px 0 4px;border:1px solid var(--line)}
+@media (max-width:560px){.gua-ref{gap:12px}.gua-ref img{width:104px;height:96px}}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
@@ -70,7 +75,8 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
 <h1>2027 命書紅包送禮卡：把一年的節奏，送給重要的人</h1>
-<p class="hint">農曆年送禮不用再想破頭。填上對方的稱呼與一句祝福，易問幫你做一張紅包卡，附 2027 流年命書入口——送的不是紅包，是一整年的節奏提醒。</p>
+<p class="hint">過年送禮不用想破頭。填對方的稱呼和一句祝福，我們幫你做一張紅包卡圖片，附上 2027 流年命書的入口。送的不是紅包，是一整年的節奏提醒。</p>
+<img class="hero-img" src="/img/hero.webp" alt="易問水墨主視覺" loading="lazy">
 </header>
 <main>
 <p><label for="toName">送給誰（稱呼）</label><br>

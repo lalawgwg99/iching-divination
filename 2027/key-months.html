@@ -50,6 +50,11 @@ p{margin:8px 0;font-size:.98rem}
 .row b{white-space:nowrap}
 .row b a,.yao a,.hint a{display:inline-flex;align-items:center;min-height:44px}
 .yao{padding:14px 0;border-bottom:1px solid var(--line)}
+.gua-ref{display:flex;gap:18px;align-items:flex-start}
+.gua-ref img{width:150px;height:112px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.gua-ref .gr-txt{flex:1;min-width:0}
+.hero-img{width:100%;height:auto;display:block;margin:16px 0 4px;border:1px solid var(--line)}
+@media (max-width:560px){.gua-ref{gap:12px}.gua-ref img{width:104px;height:96px}}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
@@ -70,7 +75,8 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
 <h1>2027 關鍵 3 個月：輸入生日，免費看你哪幾個月最該動</h1>
-<p class="hint">不用註冊、不用付費。選你的生日，易問依命卦與流年卦算出你 2027 年十二個月的節奏，先給你最關鍵的三個月：兩個適合推進、一個適合守成。</p>
+<p class="hint">不用註冊、不用付費。選你的生日，我們先算你的「命卦」（依生日起出、代表你性格底色的那一卦）和 2027 年的「流年卦」（你今年這一年的卦），再逐月算節奏，先給你最關鍵的三個月：兩個適合往前衝、一個適合守。</p>
+<img class="hero-img" src="/img/gua/19.webp" alt="2027 值年卦臨卦水墨圖" loading="lazy">
 </header>
 <main>
 <p><label for="birthDate">你的生日</label><br>
