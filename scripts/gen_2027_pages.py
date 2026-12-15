@@ -72,7 +72,7 @@ def taisui_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 {DISCLAIMER}
-<div class="navrow"><a href="/2027/year-hexagram">2027 值年卦地澤臨 →</a><a href="/">回首頁問事 →</a></div>
+<div class="navrow"><a href="/2027/lamp">2027 線上點心燈 →</a><a href="/2027/year-hexagram">2027 值年卦地澤臨 →</a></div>
 </main>
 """
     return page_shell(
@@ -117,7 +117,7 @@ def year_hexagram_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 {DISCLAIMER}
-<div class="navrow"><a href="/2027/taisui">← 2027 犯太歲四生肖</a><a href="/">回首頁問事 →</a></div>
+<div class="navrow"><a href="/2027/taisui">← 2027 犯太歲四生肖</a><a href="/2027/lamp">2027 線上點心燈 →</a></div>
 </main>
 """
     return page_shell(
@@ -309,18 +309,354 @@ def gift_page():
         "農曆年送禮新選擇：免費做一張 2027 流年命書紅包卡，填稱呼與祝福下載傳給對方，附命書免費預覽入口。易問 YIWEN64。",
         "/2027/gift-card", body, faq_ld(faqs))
 
+# ── 2027 丁未年線上點心燈（2026-12-15 榮德下令，Gemini Pro 規格協作）──
+# 定位：歲首立心與易理備忘，非廟宇科儀；不宣稱效力、不賣符、正式安太歲導回廟宇。
+# 值年太歲繆丙大將軍（2027 丁未年，已核實）；立春 2027-02-04、正月初一 02-06、元宵 02-20、謝太歲 2028-01-20。
+LAMP_CSS = """
+<style>
+.lamp-hero{text-align:center;padding:28px 0 6px}
+.lamp-hero h1{font-size:30px;line-height:1.45}
+.lantern-wrap{position:relative;width:210px;height:250px;margin:6px auto 2px}
+.lamp-glow{position:absolute;inset:18px 8px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,196,96,.34),rgba(255,170,60,.10) 55%,transparent 72%);opacity:.45;transition:opacity .6s}
+.lantern-wrap.lit .lamp-glow{opacity:1;animation:flicker 3.2s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.lantern-svg{position:relative;width:100%;height:100%}
+.lamp-days{color:#d9c9a3;letter-spacing:.2em;font-size:.95rem;min-height:1.6em}
+.lamp-grid{display:block}
+.field{margin:20px 0}
+.field label{display:block;font-size:.95rem;color:#d9c9a3;letter-spacing:.12em;margin-bottom:8px}
+.field input[type=text],.field input[type=number],.field input[type=date]{width:100%;min-height:52px;padding:10px 14px;border:1px solid rgba(217,201,163,.35);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button{flex:1 1 30%;min-height:48px;padding:10px 8px;border:1px solid rgba(217,201,163,.4);border-radius:999px;background:transparent;color:#f3ecdc;font-family:inherit;font-size:.98rem;cursor:pointer}
+.chips button[aria-pressed=true]{background:#c0392b;border-color:#c0392b;color:#fff}
+.zodiac-line{font-size:1.02rem;color:#f3ecdc;min-height:1.7em}
+.zodiac-line b{color:#e8c87a}
+.tie{margin:26px auto;max-width:520px;background:#f3ecdc;color:#2a2418;padding:30px 26px 24px;position:relative;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.tie::before{content:"";position:absolute;inset:10px;border:1px solid rgba(176,58,46,.45);pointer-events:none}
+.tie .tie-title{text-align:center;letter-spacing:.5em;color:#8e2f26;font-size:1rem;margin-bottom:14px}
+.tie .tie-body{font-size:1.06rem;line-height:2.05;min-height:8.2em}
+.tie .tie-date{text-align:right;color:#6b5d43;font-size:.9rem;margin-top:10px}
+.tie-seal{position:absolute;right:22px;bottom:44px;width:54px;height:54px;background:#b03a2e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.05rem;letter-spacing:.1em;writing-mode:vertical-rl;opacity:0;transform:scale(1.6) rotate(-6deg)}
+.tie-seal.stamped{opacity:.92;transform:scale(1) rotate(-3deg);transition:all .28s ease-in}
+.press-zone{text-align:center;margin:30px 0 8px}
+.press-btn{position:relative;width:168px;height:168px;border-radius:50%;border:1px solid rgba(217,201,163,.5);background:radial-gradient(circle at center,rgba(255,196,96,.16),rgba(20,41,31,.2) 70%);color:#f3ecdc;font-family:inherit;font-size:1.12rem;letter-spacing:.3em;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.press-btn svg{position:absolute;inset:-2px;width:172px;height:172px;transform:rotate(-90deg)}
+.press-btn .ring-bg{fill:none;stroke:rgba(217,201,163,.22);stroke-width:3}
+.press-btn .ring-fg{fill:none;stroke:#c0392b;stroke-width:3;stroke-linecap:round;stroke-dasharray:502.65;stroke-dashoffset:502.65}
+.press-phase{min-height:1.8em;color:#d9c9a3;letter-spacing:.35em;margin-top:12px}
+.lamp-cta{display:block;max-width:480px;margin:14px auto;text-align:center;background:#c0392b;color:#fff;text-decoration:none;padding:14px 22px;border-radius:8px;min-height:52px;font-size:1.02rem;border:none;cursor:pointer;font-family:inherit;width:100%}
+.lamp-ghost{display:block;max-width:480px;margin:10px auto;text-align:center;background:transparent;color:#d9c9a3;border:1px solid rgba(217,201,163,.45);padding:13px 22px;border-radius:8px;min-height:52px;font-size:1rem;cursor:pointer;font-family:inherit;width:100%}
+.gua-read{text-align:left;margin:8px 0}
+#resultZone{scroll-margin-top:76px}
+.gua-read .dx{font-size:1.22rem;line-height:1.9;color:#f3ecdc}
+.gua-read .gc{color:#b9bfae}
+.xinnian{border-top:1px solid rgba(217,201,163,.28);padding-top:6px}
+.xinnian p{color:#b9bfae}
+@media (min-width:1024px){
+ .wrap{max-width:1100px}
+ .lamp-hero h1{font-size:40px}
+ .lamp-grid{display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:start}
+ .tie-col{position:sticky;top:76px}
+ .tie{max-width:400px}
+ .tie .tie-body{writing-mode:vertical-rl;text-orientation:upright;height:340px;margin:0 auto;line-height:2.3}
+ .tie .tie-date{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){.lantern-wrap.lit .lamp-glow{animation:none}.tie-seal.stamped{transition:none}}
+</style>
+"""
+
+LAMP_JS = r"""
+<script>
+const LAMP_GUA=__LAMP_GUA__, GUA_NAMES=__GUA_NAMES__, GUA_YANG=__GUA_YANG__;
+const $=id=>document.getElementById(id);
+const STEMS="甲乙丙丁戊己庚辛壬癸", BRANCH="子丑寅卯辰巳午未申酉戌亥", ZOD="鼠牛虎兔龍蛇馬羊猴雞狗豬";
+const FAN={"羊":{t:"值太歲（本命年）",g:"坤",note:"本命年最忌急著證明自己。今年把基本盤顧好，大動作留給節奏對的月份，守得住就是贏。"},
+"牛":{t:"沖太歲，兼刑",g:"需",note:"沖是正面對撞，變動難免。等待不是停滯——先把準備做齊、看清局勢再出手，比硬碰硬划算。"},
+"鼠":{t:"害太歲",g:"比",note:"害講暗地裡的耗損，多半來自人際。今年親近值得信任的人，合約與金錢往來白紙黑字，耗損自然少。"},
+"狗":{t:"刑太歲，兼破",g:"謙",note:"刑與破帶著自己跟自己過不去的味道。今年少爭一口氣、多留一分餘地，放低姿態把事情做完。"}};
+const state={name:"",year:null,zod:"",fan:null,gua:"臨",care:"家人健康",promise:"",birth:"",litAt:null,keyMonth:null};
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function lunarToday(){try{return new Intl.DateTimeFormat("zh-Hant-u-ca-chinese",{year:"numeric",month:"long",day:"numeric"}).format(new Date());}catch(e){return new Date().toLocaleDateString("zh-TW");}}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function disp(s){return s.replace(/无/g,"無").replace(/恒/g,"恆");}
+function keyMonthOf(birth){
+  const [y,m,d]=birth.split("-").map(Number), seed=y*10000+m*100+d, ag=2027-y;
+  const r=mulberry32(seed*131+ag); const yg=Math.floor(r()*64);
+  const ys=Math.round(GUA_YANG[yg]/6*100); let low=null;
+  for(let mo=1;mo<=12;mo++){const rr=mulberry32(seed*1009+2027*12+mo);const gi=Math.floor(rr()*64);
+    const sc=Math.round(Math.round(GUA_YANG[gi]/6*100)*0.7+ys*0.3);
+    if(!low||sc<low.score)low={month:mo,score:sc,gua:disp(GUA_NAMES[gi])};}
+  return low;
+}
+function renderTie(){
+  const who=state.name||"○○", yr=state.year?STEMS[(state.year-4)%10]+BRANCH[(state.year-4)%12]+"年生、屬"+state.zod:"生年未題";
+  const pr=state.promise||"（寫一句今年的承諾）";
+  $("tieBody").textContent="丁未年歲首，弟子"+who+"，"+yr+"。心念"+state.care+"，願"+pr+"。燈下立心，歲末回望，不負此念。";
+  $("tieDate").textContent=lunarToday()+"・題";
+}
+function onYear(){
+  const y=parseInt($("birthYear").value,10);
+  if(y>=1920&&y<=2027){state.year=y;state.zod=ZOD[(y-4)%12];state.fan=FAN[state.zod]||null;state.gua=state.fan?state.fan.g:"臨";
+    $("zodiacLine").innerHTML="你屬<b>"+state.zod+"</b>（"+STEMS[(y-4)%10]+BRANCH[(y-4)%12]+"年）。"+
+      (state.fan?"2027 丁未年，你<b>"+state.fan.t+"</b>，今年陪你看節奏的是<b>"+state.gua+"卦</b>。":"2027 丁未年你不在犯太歲四生肖之列，陪你看這一年的是值年卦<b>臨卦</b>。")+
+      "<br><span class='hint'>小提醒：出生在立春（2/4）或農曆新年（2/6）前後的人，生肖算法可能差一年，拿不準就以家裡習慣的為準。</span>";
+  }else{state.year=null;state.zod="";state.fan=null;state.gua="臨";$("zodiacLine").textContent="填出生年，我們即時幫你算生肖與犯太歲。";}
+  renderTie();
+}
+function chipGroup(id,key,customId){
+  $(id).addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+    [...$(id).children].forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+    if(customId&&b.dataset.v==="__custom"){$("promiseCustom").style.display="";state[key]=$("promiseCustom").value.trim();}
+    else{if(customId)$("promiseCustom").style.display="none";state[key]=b.dataset.v;}
+    renderTie();});
+}
+chipGroup("careChips","care"); chipGroup("promiseChips","promise",true);
+$("promiseCustom").addEventListener("input",e=>{state.promise=e.target.value.trim();renderTie();});
+$("nameInput").addEventListener("input",e=>{state.name=e.target.value.trim();renderTie();});
+$("birthYear").addEventListener("input",onYear);
+$("birthDate").addEventListener("change",e=>{state.birth=e.target.value;
+  if(state.birth&&!$("birthYear").value){$("birthYear").value=state.birth.slice(0,4);onYear();}});
+function ga(ev){try{if(window.gtag)gtag("event",ev);}catch(e){}}
+let pressing=false,pressStart=0,raf=0;
+const CIRC=502.65;
+function setRing(p){$("ringFg").style.strokeDashoffset=String(CIRC*(1-p));}
+function phase(p){$("pressPhase").textContent=p<0.4?"靜 心":p<0.8?"收 念":"落 印";}
+function pressTick(){if(!pressing)return;const p=Math.min(1,(performance.now()-pressStart)/1800);
+  setRing(p);phase(p);$("lanternWrap").querySelector(".lamp-glow").style.opacity=String(0.45+0.55*p);
+  if(p>=1){pressing=false;lightLamp();return;} raf=requestAnimationFrame(pressTick);}
+function pressDown(ev){if(state.litAt)return;ev.preventDefault();
+  if(reduced){setRing(1);phase(1);lightLamp();return;}
+  pressing=true;pressStart=performance.now();raf=requestAnimationFrame(pressTick);}
+function pressUp(){if(!pressing)return;pressing=false;cancelAnimationFrame(raf);setRing(0);
+  $("pressPhase").textContent="再按住一次，慢慢來";$("lanternWrap").querySelector(".lamp-glow").style.opacity="";}
+const pb=$("pressBtn");
+pb.addEventListener("pointerdown",pressDown);
+pb.addEventListener("pointerup",pressUp);pb.addEventListener("pointerleave",pressUp);pb.addEventListener("pointercancel",pressUp);
+pb.addEventListener("contextmenu",e=>e.preventDefault());
+if(reduced)$("pressHint").textContent="點一下圓鈕，燈就亮了。";
+function lightLamp(){
+  state.litAt=new Date().toISOString();
+  state.keyMonth=state.birth?keyMonthOf(state.birth):null;
+  try{localStorage.setItem("yiwen64_lamp_2027_v1",JSON.stringify(state));
+      if(state.birth)localStorage.setItem("yiwen_birth",state.birth);}catch(e){}
+  ga("lamp_lit"); showLit(true);
+}
+function showLit(justLit){
+  $("lanternWrap").classList.add("lit");
+  $("tieSeal").classList.add("stamped");
+  const days=Math.max(1,Math.floor((Date.now()-new Date(state.litAt).getTime())/86400000)+1);
+  $("lampDays").textContent="心燈已亮・第 "+days+" 天";
+  $("pressZone").style.display="none";
+  const g=LAMP_GUA[state.gua];
+  $("guaRead").innerHTML="<p class='hint'>"+(state.zod?"屬"+state.zod+(state.fan?"・"+state.fan.t:"")+"，":"")+"今年陪你的是第"+g.n+"卦・"+state.gua+"卦。卦辭與大象傳是《周易》原文：</p>"+
+    "<p class='dx'>「"+g.daxiang+"」</p><p class='gc'>卦辭："+g.guaci+"</p>"+
+    "<p>"+(state.fan?state.fan.note:"臨卦講親臨現場、逐項核對：事情到場看、好好談，上半年推進、下半年守成。")+"</p>"+
+    (state.keyMonth?"<p>依你的生日算，你 2027 年最需要放慢的是 <b>"+state.keyMonth.month+" 月</b>（"+state.keyMonth.gua+"卦，節奏分數 "+state.keyMonth.score+"）。那個月大決定先緩、留餘裕。其他十一個月的節奏，在命書免費預覽裡。</p>"
+      :"<p>2027 值年卦臨卦的卦辭留了一句煞車：「至于八月有凶」。農曆八月前後記得放慢腳步、預留退路。想知道你個人最需要放慢的是哪個月，填生日就能算。</p>")+
+    "<p>想正式安太歲，請到你信任的廟宇登記——記得帶：姓名、農曆生辰、住址。2027 年立春 2 月 4 日、正月初一 2 月 6 日、元宵 2 月 20 日前後是登記旺季；年底 2028 年 1 月 20 日（農曆十二月廿四）是謝太歲的日子，記得回去道謝。</p>";
+  $("resultZone").style.display="";
+  if(justLit)$("resultZone").scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"});
+}
+$("icsBtn").onclick=()=>{
+  const km=state.keyMonth;const pad=n=>String(n).padStart(2,"0");
+  const ev=(uid,dt,sum,desc)=>["BEGIN:VEVENT","UID:"+uid+"@yiwen.taicalc.com","DTSTAMP:20261215T000000Z",
+    "DTSTART:"+dt,"DTEND:"+dt.slice(0,8)+"T100000","SUMMARY:"+sum,"DESCRIPTION:"+desc,"END:VEVENT"].join("\r\n");
+  const parts=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//YIWEN64//lamp//ZH"];
+  if(km)parts.push(ev("lamp-keymonth","2027"+pad(km.month)+"01T090000","易問提醒：這個月放慢腳步",
+    "你點心燈時算出的守成月（"+km.gua+"卦）。大決定先緩、留餘裕。回望你的心念：https://yiwen.taicalc.com/2027/lamp"));
+  else parts.push(ev("lamp-august","20270901T090000","易問提醒：農曆八月前後放慢腳步",
+    "臨卦「至于八月有凶」：順境裡預留退路。回望你的心念：https://yiwen.taicalc.com/2027/lamp"));
+  parts.push(ev("lamp-thanks","20280120T090000","謝太歲：回望今年的心念",
+    "農曆十二月廿四謝太歲。若有到廟宇登記，記得回去道謝；也回易問看看你的心燈亮了幾天：https://yiwen.taicalc.com/2027/lamp"));
+  parts.push("END:VCALENDAR");
+  const blob=new Blob([parts.join("\r\n")],{type:"text/calendar"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="易問_2027心燈提醒.ics";
+  document.body.appendChild(a);a.click();a.remove();
+};
+function wrapText(x,text,maxW){const lines=[];let line="";for(const ch of text){
+  if(x.measureText(line+ch).width>maxW){lines.push(line);line=ch;}else line+=ch;}if(line)lines.push(line);return lines;}
+$("shareBtn").onclick=()=>{
+  const g=LAMP_GUA[state.gua];
+  const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
+  x.fillStyle="#14291f";x.fillRect(0,0,1080,1920);
+  const grd=x.createRadialGradient(540,560,40,540,560,460);
+  grd.addColorStop(0,"rgba(255,196,96,.85)");grd.addColorStop(.45,"rgba(255,170,60,.28)");grd.addColorStop(1,"rgba(255,170,60,0)");
+  x.fillStyle=grd;x.fillRect(0,60,1080,1000);
+  x.strokeStyle="#d9c9a3";x.lineWidth=5;
+  x.beginPath();x.moveTo(540,180);x.lineTo(540,300);x.stroke();
+  x.beginPath();x.moveTo(330,430);x.lineTo(540,300);x.lineTo(750,430);x.stroke();
+  x.strokeRect(370,430,340,380);
+  x.beginPath();x.moveTo(370,430);x.lineTo(470,810);x.moveTo(710,430);x.lineTo(610,810);x.stroke();
+  x.fillStyle="#ffd98a";x.beginPath();x.arc(540,620,54,0,Math.PI*2);x.fill();
+  x.beginPath();x.moveTo(470,810);x.lineTo(610,810);x.lineTo(540,960);x.closePath();
+  x.strokeStyle="#c0392b";x.stroke();
+  x.textAlign="center";x.fillStyle="#f3ecdc";x.font="64px serif";
+  x.fillText("丁未年・心燈",540,1120);
+  x.fillStyle="#d9c9a3";x.font="38px serif";
+  x.fillText((state.name?state.name+"・":"")+(state.zod?"屬"+state.zod+"・":"")+state.gua+"卦",540,1200);
+  x.fillStyle="#f3ecdc";x.font="44px serif";
+  wrapText(x,"「"+g.daxiang+"」",880).forEach((ln,i)=>x.fillText(ln,540,1310+i*68));
+  x.fillStyle="#b9bfae";x.font="36px serif";
+  if(state.promise)wrapText(x,"願"+state.promise,880).slice(0,2).forEach((ln,i)=>x.fillText(ln,540,1560+i*58));
+  x.fillStyle="#8a9a8c";x.font="30px serif";
+  x.fillText("易問 YIWEN64・yiwen.taicalc.com/2027/lamp",540,1810);
+  const a=document.createElement("a");a.download="易問_2027心燈.png";a.href=c.toDataURL("image/png");
+  a.target="_blank";document.body.appendChild(a);a.click();a.remove();
+  ga("lamp_share");
+};
+$("liunianBtn").addEventListener("click",()=>ga("lamp_to_liunian"));
+$("clearBtn").onclick=()=>{try{localStorage.removeItem("yiwen64_lamp_2027_v1");}catch(e){}location.reload();};
+(function restore(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem("yiwen64_lamp_2027_v1")||"null");}catch(e){}
+  renderTie();
+  if(saved&&saved.litAt){Object.assign(state,saved);
+    $("nameInput").value=state.name||"";if(state.year)$("birthYear").value=state.year;
+    if(state.birth)$("birthDate").value=state.birth;
+    onYear();renderTie();showLit(false);}
+})();
+</script>
+"""
+
+def lamp_page():
+    import json as _json
+    gua = _json.load(open("data/gua.json"))
+    tx = _json.load(open("data/tuanxiang.json"))
+    by = {g["name"]: g for g in gua}
+    lamp_gua = {name: {"n": by[name]["n"], "guaci": by[name]["guaci"], "daxiang": tx[name]["daxiang"]}
+                for name in ["坤", "需", "比", "謙", "臨"]}
+    bits = {"乾": [1,1,1], "兌": [1,1,0], "離": [1,0,1], "震": [1,0,0],
+            "巽": [0,1,1], "坎": [0,1,0], "艮": [0,0,1], "坤": [0,0,0]}
+    names = [g["name"] for g in gua]
+    yang = [sum(bits[g["lower_trigram"]] + bits[g["upper_trigram"]]) for g in gua]
+    js = (LAMP_JS.replace("__LAMP_GUA__", _json.dumps(lamp_gua, ensure_ascii=False))
+                 .replace("__GUA_NAMES__", _json.dumps(names, ensure_ascii=False))
+                 .replace("__GUA_YANG__", _json.dumps(yang)))
+    lantern_svg = """<svg class="lantern-svg" viewBox="0 0 210 250" role="img" aria-label="宮燈">
+<line x1="105" y1="4" x2="105" y2="42" stroke="#d9c9a3" stroke-width="2"/>
+<path d="M38 78 L105 42 L172 78" fill="none" stroke="#d9c9a3" stroke-width="3"/>
+<path d="M52 78 L158 78 L142 168 L68 168 Z" fill="rgba(255,196,96,.14)" stroke="#d9c9a3" stroke-width="2.5"/>
+<line x1="86" y1="78" x2="92" y2="168" stroke="rgba(217,201,163,.55)" stroke-width="1.5"/>
+<line x1="124" y1="78" x2="118" y2="168" stroke="rgba(217,201,163,.55)" stroke-width="1.5"/>
+<circle cx="105" cy="122" r="17" fill="#ffd98a"/>
+<path d="M68 168 L142 168 L105 208 Z" fill="none" stroke="#c0392b" stroke-width="2.5"/>
+<line x1="105" y1="208" x2="105" y2="238" stroke="#c0392b" stroke-width="2.5"/>
+</svg>"""
+    faqs = [
+        ("線上點心燈是安太歲嗎？有效嗎？",
+         "不是廟宇儀式，我們也不宣稱任何效力。點心燈是歲首給自己的一個定心時刻：寫下心念、看一眼今年的節奏、把提醒放進行事曆。想正式安太歲，請到你信任的廟宇登記，帶姓名、農曆生辰與住址。"),
+        ("2027 年值年太歲是哪一位？",
+         "2027 是丁未年，值年太歲為繆丙大將軍。屬羊值太歲、屬牛沖太歲兼刑、屬鼠害太歲、屬狗刑太歲兼破。"),
+        ("我的名字和生日會被上傳嗎？",
+         "不會。題名帖的內容只存在你自己的瀏覽器裡，不上傳、不進網址、也不進統計。完成頁有清除按鈕，隨時可以刪掉。"),
+        ("關鍵月份是怎麼算的？",
+         "依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最低的一個月提醒你放慢。算法與易問流年命書、關鍵 3 個月測驗同一套，可以互相對照。"),
+    ]
+    body = f"""
+{LAMP_CSS}
+<header class="top lamp-hero">
+<a class="back" href="/">← 回易問 YIWEN64 首頁</a>
+<div class="lantern-wrap" id="lanternWrap"><div class="lamp-glow"></div>{lantern_svg}</div>
+<h1>丁未年，替自己留一盞安靜的燈</h1>
+<p class="lamp-days" id="lampDays"></p>
+<p class="hint" style="max-width:640px;margin:8px auto;">2027 丁未年，值年太歲繆丙大將軍。屬羊、牛、鼠、狗的朋友今年犯太歲——先說清楚：這裡不是廟宇儀式，我們不賣符、也不宣稱能替你做什麼。這盞燈是給你自己的：歲首寫一句心念，看一眼今年的節奏，把提醒放進行事曆。想正式安太歲，我們陪你把該帶的東西準備好，去你信任的廟宇登記。</p>
+</header>
+<nav class="secnav" aria-label="本頁分段導覽">
+<a href="#sec-write">題名立心</a>
+<a href="#sec-light">啟燈</a>
+<a href="#sec-read">落燈讀卦</a>
+<a href="#sec-faq">常見問題</a>
+</nav>
+<main>
+<div class="lamp-grid">
+<div>
+<h2 id="sec-write">題名立心</h2>
+<p>廟裡點燈要先題名——把名字寫上燈牌。我們仿這個規矩：你寫下的字，會即時題到右邊（手機在下方）那張題名帖上。「疏文」就是廟裡寫給神明的文書，我們借它的莊重，寫給自己看。</p>
+<div class="field"><label for="nameInput">你的稱呼（選填）</label>
+<input type="text" id="nameInput" maxlength="12" placeholder="例如：阿哲、媽媽、自己的名字"></div>
+<div class="field"><label for="birthYear">出生年（算生肖與犯太歲）</label>
+<input type="number" id="birthYear" min="1920" max="2027" inputmode="numeric" placeholder="例如：1991"></div>
+<p class="zodiac-line" id="zodiacLine">填出生年，我們即時幫你算生肖與犯太歲。</p>
+<div class="field"><label for="birthDate">生日（選填，算你 2027 最需要放慢的月份）</label>
+<input type="date" id="birthDate" min="1920-01-01" max="2026-12-31"></div>
+<div class="field"><label>今年，你最在意什麼？</label>
+<div class="chips" id="careChips">
+<button type="button" data-v="家人健康" aria-pressed="true">家人健康</button>
+<button type="button" data-v="工作順利" aria-pressed="false">工作順利</button>
+<button type="button" data-v="錢財安穩" aria-pressed="false">錢財安穩</button>
+<button type="button" data-v="感情和睦" aria-pressed="false">感情和睦</button>
+<button type="button" data-v="自己平安" aria-pressed="false">自己平安</button>
+</div></div>
+<div class="field"><label>給自己一句承諾</label>
+<div class="chips" id="promiseChips">
+<button type="button" data-v="大決定先睡一晚再說" aria-pressed="false">大決定先睡一晚</button>
+<button type="button" data-v="錢留餘裕，不押滿" aria-pressed="false">錢留餘裕</button>
+<button type="button" data-v="話說慢一點，留三分" aria-pressed="false">話說慢一點</button>
+<button type="button" data-v="每月留一天給家人" aria-pressed="false">每月陪家人</button>
+<button type="button" data-v="__custom" aria-pressed="false">自己寫</button>
+</div>
+<input type="text" id="promiseCustom" maxlength="30" placeholder="寫一句你今年想守住的話" style="display:none;margin-top:10px;">
+</div>
+<p class="hint">以上只存在你的瀏覽器裡，不上傳。寫完，往下啟燈。</p>
+</div>
+<div class="tie-col">
+<div class="tie" aria-label="題名帖預覽">
+<div class="tie-title">題 名 帖</div>
+<div class="tie-body" id="tieBody"></div>
+<div class="tie-seal" id="tieSeal">立心</div>
+<div class="tie-date" id="tieDate"></div>
+</div>
+</div>
+</div>
+<div class="press-zone" id="pressZone">
+<h2 id="sec-light" style="text-align:center;">啟燈</h2>
+<p class="hint" id="pressHint">按住圓鈕，慢慢數到三。燈亮之前，先把心放下來。</p>
+<button class="press-btn" id="pressBtn" aria-label="按住啟燈">
+<svg viewBox="0 0 172 172"><circle class="ring-bg" cx="86" cy="86" r="80"/><circle class="ring-fg" id="ringFg" cx="86" cy="86" r="80"/></svg>
+啟 燈</button>
+<p class="press-phase" id="pressPhase"></p>
+</div>
+<div id="resultZone" style="display:none;">
+<h2 id="sec-read">落燈讀卦</h2>
+<div class="gua-read" id="guaRead"></div>
+<button class="lamp-ghost" id="icsBtn">把提醒放進行事曆（.ics）</button>
+<button class="lamp-ghost" id="shareBtn">下載心燈圖卡</button>
+<a class="lamp-cta" id="liunianBtn" href="/liunian.html">看我的 2027 流年命書免費預覽 →</a>
+<p class="hint" style="text-align:center;">這一頁只給你一個月份，其餘十一個月的節奏在命書預覽裡，生日不用重填。</p>
+<button class="lamp-ghost" id="clearBtn">清除這台裝置上的心燈紀錄</button>
+</div>
+<h2>心念錄</h2>
+<div class="xinnian">
+<p class="hint">以下是我們整理的心念範例，不是即時數字，也不是別人的紀錄——給你寫承諾時參考。</p>
+<p>「屬牛，今年換工作。大決定先睡一晚再說。」</p>
+<p>「屬羊，本命年。錢留餘裕，不押滿。」</p>
+<p>「屬狗，少爭一口氣。每月留一天給家人。」</p>
+</div>
+<h2 id="sec-faq">常見問題</h2>
+{"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
+<p class="hint">再說一次，免得誤會：點心燈是歲首立心的個人儀式感練習，不是廟宇科儀，本站不宣稱任何效力、不賣符、不保證任何結果。正式安太歲請至你信任的廟宇登記（帶姓名、農曆生辰、住址）。太歲與卦象是傳統民俗與術數的說法，解讀僅供思考角度之用，非專業建議；金錢、法律、醫療決定請諮詢專業人士。</p>
+<div class="navrow"><a href="/2027/taisui">← 2027 犯太歲四生肖</a><a href="/2027/key-months">關鍵 3 個月測驗 →</a></div>
+</main>
+{js}
+"""
+    return page_shell(
+        "2027 線上點心燈：丁未年犯太歲，替自己留一盞燈｜易問 YIWEN64",
+        "2027 丁未年線上點心燈：屬羊值太歲、牛沖、鼠害、狗刑，先題名立心、長按啟燈，再讀你的對照卦象與最需要放慢的月份。非廟宇儀式、不賣符，正式安太歲導回廟宇，附流年命書免費預覽。",
+        "/2027/lamp", body, faq_ld(faqs))
+
 def main():
     os.makedirs("2027", exist_ok=True)
     open("2027/taisui.html", "w").write(taisui_page())
     open("2027/year-hexagram.html", "w").write(year_hexagram_page())
     open("2027/key-months.html", "w").write(quiz_page())
     open("2027/gift-card.html", "w").write(gift_page())
+    open("2027/lamp.html", "w").write(lamp_page())
     sm = open("sitemap.xml").read()
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
     for u in ["https://yiwen.taicalc.com/2027/taisui",
               "https://yiwen.taicalc.com/2027/year-hexagram",
               "https://yiwen.taicalc.com/2027/key-months",
-              "https://yiwen.taicalc.com/2027/gift-card"]:
+              "https://yiwen.taicalc.com/2027/gift-card",
+              "https://yiwen.taicalc.com/2027/lamp"]:
         if u not in locs:
             sm = sm.replace("</urlset>", f"<url><loc>{u}</loc></url>\n</urlset>")
     open("sitemap.xml", "w").write(sm)
