@@ -892,12 +892,14 @@ function refCaptureParam() {
     const q = new URLSearchParams(location.search);
     const raw = (q.get("ref") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (raw.length === 6 && raw !== refMyCode()) {
-      if (!localStorage.getItem("yiwen_ref_from")) {
-        localStorage.setItem("yiwen_ref_from", raw);
-      }
+      // 先向後端驗證邀請碼有效才存歸因，假碼/打錯的碼不占 first-touch，之後點真連結還能歸因
       fetch(API_BASE + "/api/ref/visit", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ref_code: raw, client_id: clientId() })
+      }).then(r => r.json()).then(d => {
+        if (d && d.ok && !localStorage.getItem("yiwen_ref_from")) {
+          localStorage.setItem("yiwen_ref_from", raw);
+        }
       }).catch(() => {});
       q.delete("ref");
       const qs = q.toString();
@@ -962,7 +964,7 @@ function refUnlockCardHTML(reason) {
   }
   const shareBtn = canSharePlus1
     ? `<button type="button" class="ref-btn-gold" onclick="refTriggerQuickShare()">分享卦卡・今日立刻 +1 次</button>`
-    : `<button type="button" class="ref-btn-gold" onclick="refCopyInvite(this)">複製贈友連結（已邀 ${s.valid_count}/5）</button>`;
+    : `<button type="button" class="ref-btn-gold" onclick="refCopyInvite(this)">複製贈友連結（已邀 ${Math.min(s.valid_count,5)}/5）</button>`;
   const secondBtn = canSharePlus1
     ? `<button type="button" class="ref-btn-ghost" onclick="refCopyInvite(this)">複製贈友連結（邀 1 人解鎖 7 天）</button>`
     : `<a class="ref-btn-ghost" href="${refLineShareUrl()}" target="_blank" rel="noopener">用 LINE 贈友一卦</a>`;
@@ -987,7 +989,7 @@ function renderGearRef() {
     ? `創始觀變會員・第 #${String(s.founder_seat || 1).padStart(4, "0")} 席`
     : (s.is_pro ? `觀變進階版（剩 ${Math.max(1, Math.ceil((s.pro_until - Date.now() / 1000) / 86400))} 天）` : `基本版（今日剩 ${s.daily_left}/${s.daily_limit} 次）`);
   box.innerHTML = `<div class="gp-ref-head"><span>贈友一卦</span><span class="gp-ref-code">${esc(s.ref_code)}</span></div>
-    <div style="font-size:.82rem;color:#b9bfae;">${tierLabel}・已引薦 <b style="color:#f3ecdc;">${s.valid_count}</b> / 5 位${s.ln_left > 0 ? `・命書額度 ${s.ln_left} 份` : ""}</div>
+    <div style="font-size:.82rem;color:#b9bfae;">${tierLabel}・已引薦 <b style="color:#f3ecdc;">${Math.min(s.valid_count,5)}</b> / 5 位${s.ln_left > 0 ? `・命書額度 ${s.ln_left} 份` : ""}</div>
     <div class="gp-ref-bar"><i style="width:${pct}%"></i></div>
     <button type="button" class="gp-ref-btn" onclick="refCopyInvite(this)">複製贈友連結</button>
     <a class="gp-ref-link" href="/account.html#refSec">查看完整進度與免費解鎖命書 →</a>`;
@@ -1003,7 +1005,7 @@ function renderQuota() {
   }
   if (s.is_pro) {
     const days = Math.max(1, Math.ceil((s.pro_until - Date.now() / 1000) / 86400));
-    box.innerHTML = `<div class="ref-bar"><span>觀變進階版（剩 ${days} 天）・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次・已引薦 <b>${s.valid_count}/5</b></span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">贈友一卦</button></div>`;
+    box.innerHTML = `<div class="ref-bar"><span>觀變進階版（剩 ${days} 天）・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次・已引薦 <b>${Math.min(s.valid_count,5)}/5</b></span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">贈友一卦</button></div>`;
     return;
   }
   const bonusHint = s.share_bonus_claimed ? "今日分享加碼已領" : "分享圖卡立刻 +1 次";

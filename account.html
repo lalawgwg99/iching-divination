@@ -340,7 +340,7 @@ async function loadRefStatus() {
       ? `創始觀變會員・第 #${String(s.founder_seat || 1).padStart(4, "0")} 席（永久有效）`
       : (s.is_pro ? `觀變進階版（有效至 ${fmtDate(s.pro_until)}）` : "基本版（免費・每日 3 次＋分享 +1）");
     box.innerHTML = `<span class="ref-pill">${esc(badge)}</span>
-      <div class="status-big">已引薦 <b>${s.valid_count}</b> / 5 位同好・今日解卦剩 <b>${s.daily_left}</b>/${s.daily_limit} 次${s.ln_left > 0 ? `・命書免費額度 <b>${s.ln_left}</b> 份` : ""}</div>
+      <div class="status-big">已引薦 <b>${Math.min(s.valid_count,5)}</b> / 5 位同好・今日解卦剩 <b>${s.daily_left}</b>/${s.daily_limit} 次${s.ln_left > 0 ? `・命書免費額度 <b>${s.ln_left}</b> 份` : ""}</div>
       <div class="ref-prog"><i style="width:${pct}%"></i></div>
       <div class="ref-steps">
         <div class="ref-step${s.valid_count >= 1 ? " on" : ""}"><b>1 位同好</b>雙方 7 天進階版（8次/日＋無限追問＋決策對照）＋2027 完整命書 1 份</div>

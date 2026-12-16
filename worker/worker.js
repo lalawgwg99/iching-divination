@@ -1154,7 +1154,7 @@ const exist = await env.DB.prepare(
 .bind(cred.code_id).first();
 if (exist) return json(req, { ok: true, report_id: exist.id, content: JSON.parse(exist.content_json), reused: true});
 if (!cred.uses_left || cred.uses_left <= 0) return json(req, { error: "quota_exhausted"}, 402);
-} else if (b.client_id && await (async () => {
+} else if (!(await lnTrialOn(env)) && b.client_id && await (async () => {
 const rr = await refGetOrCreate(env, req, b.client_id);
 const st = refStatusPayload(rr);
 return !!(st && st.ln_left > 0);
@@ -1181,9 +1181,13 @@ const ipRes = await env.DB.prepare(
 .bind(trialDay, trialKey).run();
 if (!ipRes.meta.changes) {
 await env.DB.prepare("UPDATE liunian_stats SET trial_generates = MAX(0, COALESCE(trial_generates, 0) - 1) WHERE day = ?").bind(trialDay).run();
-return json(req, { error: "trial_limit", message: "今天的免費試用次數已用完（同網路每日限 3 份），明天再來，或等正式開賣後購買。"}, 429);
+// 試用同網路額度滿：有贈友命書額度就改用贈友額度，不擋人
+const rr2 = b.client_id ? await refGetOrCreate(env, req, b.client_id) : null;
+const st2 = rr2 ? refStatusPayload(rr2) : null;
+if (st2 && st2.ln_left > 0) { trialMode = false; b._useRefLn = true; }
+else return json(req, { error: "trial_limit", message: "今天的免費試用次數已用完（同網路每日限 3 份），明天再來，或等正式開賣後購買。"}, 429);
 }
-trialReserved = true;
+if (!b._useRefLn) trialReserved = true;
 }
 const bh = s => String(s || "").slice(0, 200);
 const moving = (Array.isArray(T.moving)? T.moving: []).slice(0, 3)
@@ -1311,10 +1315,14 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         const acc = await checkAccess(env, req);
         if (!acc.ok) return json(req, { error: acc.reason }, 402);
         if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
+        let refReserved = false;
         if (b.client_id) {
           const rq = await refCheckDailyQuota(env, req, b.client_id, "divine");
           if (!rq.ok) return json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402);
+          refReserved = await refReserveDaily(env, b.client_id, rq.status.daily_limit);
+          if (!refReserved) return json(req, { error: "daily_quota_exhausted", message: "今天的額度已用完，明天再來。", ref_status: rq.status }, 402);
         }
+        try {
         const messages = [
           { role: "system", content: langSys("你是「易問」的解籤人，精通《周易》爻辭。你用台灣繁體中文、白話但典雅的語氣，針對抽到的爻給 2-4 句籤語短解：先點出這一爻在說什麼處境，再給一句今天可用的提醒；另外給一個 7 天內可以完成的小行動（微行動），具體、不用花大錢、一句話。引用爻辭時必須與 user 提供的原文一字不差，絕對不准杜撰或改寫爻辭。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出 JSON：{\"answer\":\"籤語短解\",\"action\":\"7 天微行動一句話（20 字內）\"}，不要其他文字。全文一律繁體中文（台灣用法），嚴禁簡體字。", b.lang) },
           { role: "user", content: `第${b.guaN}卦${b.guaName}・${b.yaoLabel}：「${b.yaoText}」\n請給籤語短解與 7 天微行動。` },
@@ -1329,8 +1337,8 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (mm) { try { const j = JSON.parse(mm[0]); if (j.answer) { answer = String(j.answer); action = String(j.action || "").slice(0, 60); } } catch {} }
         await afterAI(env, acc);
         await aiGuardHit(env, acc.iph);
-        if (b.client_id) await refConsumeDaily(env, b.client_id);
         return json(req, { answer: answer.slice(0, 600), action });
+        } catch (e) { if (refReserved) await refReleaseDaily(env, b.client_id); throw e; }
       } catch (e) { return json(req, { error: "divine_failed" }, 500); }
     }
 
@@ -1342,15 +1350,19 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         const acc = await checkAccess(env, req);
         if (!acc.ok) return json(req, { error: acc.reason }, 402);
         if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
+        let refReserved = false;
         if (b.client_id) {
           const rq = await refCheckDailyQuota(env, req, b.client_id, "follow");
           if (!rq.ok) return json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402);
           if (rq.status && !rq.status.is_pro && Array.isArray(b.history) && b.history.length >= 2) {
             return json(req, { error: "need_pro_follow", message: "基本版每卦可追問 1 輪。贈友一卦邀 1 位朋友完成首卦，雙方立刻解鎖無限追問 7 天！", ref_status: rq.status }, 402);
           }
+          refReserved = await refReserveDaily(env, b.client_id, rq.status.daily_limit);
+          if (!refReserved) return json(req, { error: "daily_quota_exhausted", message: "今天的額度已用完，明天再來。", ref_status: rq.status }, 402);
         }
+        try {
         // 卦名-卦序校驗：對不上就拒絕，不解錯卦
-        if (guaInvalid(b.benGua) || guaInvalid(b.zhiGua)) return json(req, { error: "gua_mismatch" }, 400);
+        if (guaInvalid(b.benGua) || guaInvalid(b.zhiGua)) { if (refReserved) await refReleaseDaily(env, b.client_id); return json(req, { error: "gua_mismatch" }, 400); }
         const hist = (b.history || []).slice(-6).map(h => (h.role === "user" ? "問" : "答") + "：" + h.text).join("\n");
         const topic = b.topic ? `\n問事領域：${b.topic}` : "";
         // 追問接地：把本次經文原文注入 prompt，模型只能引用這些原文
@@ -1369,8 +1381,8 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         }
         await afterAI(env, acc);
         await aiGuardHit(env, acc.iph);
-        if (b.client_id) await refConsumeDaily(env, b.client_id);
         return json(req, { answer: txt.slice(0, 1500) });
+        } catch (e) { if (refReserved) await refReleaseDaily(env, b.client_id); throw e; }
       } catch (e) {
         return json(req, { error: "divine_failed" }, 500);
       }
@@ -1402,12 +1414,16 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         const acc = await checkAccess(env, req);
         if (!acc.ok) return json(req, { error: acc.reason }, 402);
         if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
+        let refReserved = false;
         if (b.client_id) {
           const rq = await refCheckDailyQuota(env, req, b.client_id, "divine");
           if (!rq.ok) return json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402);
+          refReserved = await refReserveDaily(env, b.client_id, rq.status.daily_limit);
+          if (!refReserved) return json(req, { error: "daily_quota_exhausted", message: "今天的額度已用完，明天再來。", ref_status: rq.status }, 402);
         }
+        try {
         // 卦名-卦序校驗：對不上就拒絕，不解錯卦
-        if (guaInvalid(b.benGua) || guaInvalid(b.zhiGua)) return json(req, { error: "gua_mismatch" }, 400);
+        if (guaInvalid(b.benGua) || guaInvalid(b.zhiGua)) { if (refReserved) await refReleaseDaily(env, b.client_id); return json(req, { error: "gua_mismatch" }, 400); }
         const moving = (b.moving || []).map(m =>
           `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
         const topic = b.topic ? `\n問事領域：${b.topic}（請多從該領域角度切入）` : "";
@@ -1450,11 +1466,11 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         await aiGuardHit(env, acc.iph);
         let refReward = null;
         if (b.client_id) {
-          await refConsumeDaily(env, b.client_id);
           try { refReward = await refCompleteIfPending(env, req, b.client_id, b.ref_code); } catch {}
         }
         if (refReward && refReward.ok) out._ref_reward = refReward;
         return json(req, out);
+        } catch (e) { if (refReserved) await refReleaseDaily(env, b.client_id); throw e; }
       } catch (e) {
         return json(req, { error: "divine_failed", detail: String(e && e.message || e).slice(0, 200) }, 500);
       }
@@ -1619,12 +1635,16 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         const acc = await checkAccess(env, req);
         if (!acc.ok) return json(req, { error: acc.reason }, 402);
         if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
+        let refReserved = false;
         if (b.client_id) {
           const rq = await refCheckDailyQuota(env, req, b.client_id, "decision");
           if (!rq.ok) return json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402);
+          refReserved = await refReserveDaily(env, b.client_id, rq.status.daily_limit);
+          if (!refReserved) return json(req, { error: "daily_quota_exhausted", message: "今天的額度已用完，明天再來。", ref_status: rq.status }, 402);
         }
+        try {
         const opt = o => o && !guaInvalid(o.benGua) && !guaInvalid(o.zhiGua);
-        if (!opt(b.a) || !opt(b.b)) return json(req, { error: "gua_mismatch" }, 400);
+        if (!opt(b.a) || !opt(b.b)) { if (refReserved) await refReleaseDaily(env, b.client_id); return json(req, { error: "gua_mismatch" }, 400); }
         const fmtOpt = (o, tag) => {
           const mv = (o.moving || []).map(m => `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
           return `【選項${tag}：${String(o.label || "").slice(0, 40)}】\n本卦：第${o.benGua.n}卦 ${o.benGua.name}，卦辭「${o.benGua.guaci}」，白話「${o.benGua.baihua}」\n${mv}\n之卦：第${o.zhiGua.n}卦 ${o.zhiGua.name}，卦辭「${o.zhiGua.guaci}」，白話「${o.zhiGua.baihua}」\n體用：${String(o.tiyong || "").slice(0, 60)}；卦象指標 ${parseInt(o.score) || 0} 分（本站算法：陽爻比例＋體用生剋加權）`;
@@ -1660,11 +1680,11 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         await aiGuardHit(env, acc.iph);
         let refReward = null;
         if (b.client_id) {
-          await refConsumeDaily(env, b.client_id);
           try { refReward = await refCompleteIfPending(env, req, b.client_id, b.ref_code); } catch {}
         }
         if (refReward && refReward.ok) out._ref_reward = refReward;
         return json(req, out);
+        } catch (e) { if (refReserved) await refReleaseDaily(env, b.client_id); throw e; }
       } catch (e) {
         return json(req, { error: "decision_failed", detail: String(e && e.message || e).slice(0, 200) }, 500);
       }
@@ -1792,6 +1812,23 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         "UPDATE referrals SET daily_used = CASE WHEN daily_day = ? THEN daily_used + 1 ELSE 1 END, daily_day = ? WHERE owner_cid = ?")
         .bind(day, day, String(cid).slice(0, 64)).run();
     }
+    // 原子預扣：AI 呼叫前先佔額度，併發不超賣；AI 失敗由 refReleaseDaily 回補
+    async function refReserveDaily(env, cid, limit) {
+      if (!cid) return true;
+      const day = twDay();
+      const r = await env.DB.prepare(
+        "UPDATE referrals SET daily_used = CASE WHEN daily_day = ? THEN daily_used + 1 ELSE 1 END, daily_day = ? WHERE owner_cid = ? AND (daily_day <> ? OR daily_used < ?)")
+        .bind(day, day, String(cid).slice(0, 64), day, limit).run();
+      return !!(r.meta && r.meta.changes);
+    }
+    async function refReleaseDaily(env, cid) {
+      if (!cid) return;
+      try {
+        await env.DB.prepare(
+          "UPDATE referrals SET daily_used = MAX(0, daily_used - 1) WHERE owner_cid = ? AND daily_day = ?")
+          .bind(String(cid).slice(0, 64), twDay()).run();
+      } catch {}
+    }
     async function refCompleteIfPending(env, req, inviteeCid, explicitCode) {
       if (!inviteeCid) return null;
       await refEnsureTables(env);
@@ -1800,7 +1837,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       const now = Math.floor(Date.now() / 1000);
       let hit = await env.DB.prepare("SELECT * FROM referral_hits WHERE invitee_cid = ?").bind(cid).first();
       if (hit && hit.status === "completed") return null;
-      const refCode = normalizeCode(explicitCode || (hit && hit.ref_code) || "").slice(0, 6);
+      const refCode = normalizeCode((hit && hit.status === "pending" && hit.ref_code) || explicitCode || (hit && hit.ref_code) || "").slice(0, 6);
       if (!refCode || refCode.length !== 6) return null;
       const inviter = await env.DB.prepare("SELECT * FROM referrals WHERE ref_code = ?").bind(refCode).first();
       if (!inviter || inviter.owner_cid === cid) return null;
@@ -1817,7 +1854,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       const inviteeRow = await refGetOrCreate(env, req, cid);
       if (!inviteeRow) return null;
       const markHit = await env.DB.prepare(
-        "INSERT INTO referral_hits(ref_code, invitee_cid, invitee_ip64, status, created_at, completed_at) VALUES(?,?,?,'completed',?,?) ON CONFLICT(invitee_cid) DO UPDATE SET status='completed', completed_at=excluded.completed_at WHERE referral_hits.status != 'completed'")
+        "INSERT INTO referral_hits(ref_code, invitee_cid, invitee_ip64, status, created_at, completed_at) VALUES(?,?,?,'completed',?,?) ON CONFLICT(invitee_cid) DO UPDATE SET ref_code=excluded.ref_code, status='completed', completed_at=excluded.completed_at WHERE referral_hits.status != 'completed'")
         .bind(refCode, cid, ip64, now, now).run();
       if (!markHit.meta.changes) return null;
       // 1. 受邀人獎勵：7 天進階版＋1 份 2027 命書
@@ -1825,7 +1862,10 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       await env.DB.prepare("UPDATE referrals SET pro_until = ?, ln_quota = MAX(ln_quota, 1) WHERE owner_cid = ?")
         .bind(invProUntil, cid).run();
       // 2. 邀請人階梯獎勵（1 人 7 天＋1 份、3 人 30 天＋3 份、5 人永久＋創始席次）
-      const newCount = (inviter.valid_count || 0) + 1;
+      await env.DB.prepare("UPDATE referrals SET valid_count = valid_count + 1 WHERE ref_code = ?").bind(refCode).run();
+      const inviterFresh = await env.DB.prepare("SELECT * FROM referrals WHERE ref_code = ?").bind(refCode).first();
+      const newCount = (inviterFresh && inviterFresh.valid_count) || ((inviter.valid_count || 0) + 1);
+      if (inviterFresh) Object.assign(inviter, inviterFresh);
       let newProUntil = inviter.pro_until || 0;
       let newPerm = inviter.permanent || 0;
       let newLnQ = inviter.ln_quota || 0;
@@ -1845,8 +1885,8 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         }
       }
       await env.DB.prepare(
-        "UPDATE referrals SET valid_count = ?, pro_until = ?, permanent = ?, founder_seat = ?, ln_quota = ? WHERE ref_code = ?")
-        .bind(newCount, newProUntil, newPerm, newSeat, newLnQ, refCode).run();
+        "UPDATE referrals SET pro_until = MAX(pro_until, ?), permanent = MAX(permanent, ?), founder_seat = CASE WHEN founder_seat > 0 THEN founder_seat ELSE ? END, ln_quota = MAX(ln_quota, ?) WHERE ref_code = ?")
+        .bind(newProUntil, newPerm, newSeat, newLnQ, refCode).run();
       return { ok: true, ref_code: refCode, invitee_pro_days: 7, inviter_count: newCount };
     }
     if (path === "/api/ref/init" && req.method === "POST") {
@@ -1865,11 +1905,11 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (!cid) return json(req, { error: "bad_client_id" }, 400);
         const row = await refGetOrCreate(env, req, cid);
         const day = twDay();
-        const granted = row.share_bonus_day !== day;
-        if (granted) {
-          await env.DB.prepare("UPDATE referrals SET share_bonus_day = ? WHERE owner_cid = ?").bind(day, cid).run();
-          row.share_bonus_day = day;
-        }
+        const upd = await env.DB.prepare(
+          "UPDATE referrals SET share_bonus_day = ? WHERE owner_cid = ? AND share_bonus_day <> ?")
+          .bind(day, cid, day).run();
+        const granted = !!(upd.meta && upd.meta.changes);
+        if (granted) row.share_bonus_day = day;
         return json(req, { ok: true, granted, status: refStatusPayload(row) });
       } catch (e) { return json(req, { error: "share_bonus_failed" }, 500); }
     }

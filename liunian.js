@@ -131,7 +131,7 @@ function renderRefUnlock() {
     <p class="ln-ref-desc">${quotaNote}</p>
     <div class="ln-ref-bar"><i style="width:${pct}%"></i></div>
     <div class="ln-ref-acts">
-      <button type="button" class="ln-ref-gold" id="lnRefCopyBtn">複製贈友連結（已邀 ${s.valid_count}/5）</button>
+      <button type="button" class="ln-ref-gold" id="lnRefCopyBtn">複製贈友連結（已邀 ${Math.min(s.valid_count,5)}/5）</button>
       <a class="ln-ref-ghost" href="${lineUrl}" target="_blank" rel="noopener">用 LINE 贈友一卦</a>
     </div>
     <div class="ln-ref-meta">你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.14em;">${esc(s.ref_code)}</b>・1 人送 1 份命書＋7 天進階・3 人升級 3 份＋30 天・5 人永久創始席。<a href="/account.html#refSec" style="color:#d9c9a3;margin-left:6px;">查看進度 →</a></div>`;
