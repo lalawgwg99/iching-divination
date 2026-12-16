@@ -249,6 +249,7 @@ return { v: faces[0] + faces[1] + faces[2], faces }; // 6,7,8,9
 /* 銅錢音效（WebAudio 合成，無需音檔） */
 let _AC = null;
 function clink(delay) {
+if (window.__ywMuted) return;
 try {
 _AC = _AC || new (window.AudioContext || window.webkitAudioContext)();
 if (_AC.state === "suspended") _AC.resume();
@@ -1057,7 +1058,7 @@ function showClarify(qs, btn, btnTxt) {
   $("cqGo").onclick = () => runDivine(collect(), btn, btnTxt);
 }
 async function runDivine(clarify, btn, btnTxt) {
-const AI_STAGES = ["正在觀本卦…", "正在參詳變爻…", "正在寫白話解卦…"];
+const AI_STAGES = ["正在觀本卦…", "卦象已成，正在參詳變爻…", "不急，好答案值得等一下…", "正在把經文翻成白話…", "快好了，正在整理建議…"];
 let aiStageI = 0;
 $("aiOut").innerHTML = `<div class="loading"><div style="font-size:.8rem;letter-spacing:.3em;color:var(--ink2);margin-bottom:12px;">觀卦中</div><div class="hexload"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="aiStageTxt">正在觀本卦…</div></div>`;
 const aiTimer = setInterval(() => { aiStageI = (aiStageI + 1) % AI_STAGES.length; const el = $("aiStageTxt"); if (el) el.textContent = AI_STAGES[aiStageI]; }, 3000);
@@ -1107,6 +1108,7 @@ function sanzhiHTML(sz) {
 const zyHTML = d.sanzhi ? sanzhiHTML(d.sanzhi) : (d.zhiyin ? `<div class="zhiyin-box"><b>問事指引</b><p>${esc(d.zhiyin)}</p></div>` : "");
 $("aiOut").innerHTML = `<div class="ai-sec">` + blocks.map((b, i) =>
 `<div class="ai-block k-${b[2]}" style="animation-delay:${(i * 0.12).toFixed(2)}s"><h3>${b[0]}</h3><p>${esc(b[1])}</p>${b[2] === "jianyi" ? zyHTML : ""}</div>`).join("") + `<div class="closing">卦已觀畢，心中有數<br><span>決定，永遠在你手上。</span></div></div>`;
+if (window.ywTypeBlocks) ywTypeBlocks($("aiOut")); if (window.ywSound) ywSound.bowl();
 cur.ai = d; saveHist();
 if (radar) {
   $("aiOut").insertAdjacentHTML("beforeend",
@@ -1430,6 +1432,7 @@ const d = await r.json();
 followHist.push({ role: "user", text: q }, { role: "ai", text: d.answer });
 if (logged) loadMe();
 renderFollow();
+const _fa=$("followList").lastElementChild; if(_fa&&window.ywType) ywType(_fa,d.answer); if(window.ywSound) ywSound.chime();
 } catch (e) {
 $("followList").innerHTML += `<div class="f-a">服務暫時忙線中，請稍後再試。</div>`;
 }
@@ -1701,14 +1704,15 @@ $("qianBtn").addEventListener("click", async () => {
   $("qianResult").style.display = "none";
   const st = $("qianStage"); st.style.display = "";
   st.classList.remove("rising"); st.classList.add("shaking");
-  clink(0); clink(0.2);
+  if (window.ywSound) { ywSound.shake(); } clink(0.15); clink(0.55); clink(0.95);
   const g = GUA[Math.floor(Math.random() * 64)];
   const yi = Math.floor(Math.random() * 6);
   const yao = g.yao[yi];
   const num = (g.n - 1) * 6 + yi + 1;
-  await new Promise(r => setTimeout(r, 1000));
-  st.classList.remove("shaking"); st.classList.add("rising");
-  await new Promise(r => setTimeout(r, 950));
+  await new Promise(r => setTimeout(r, 1500));
+  $("qianRising").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
+  st.classList.remove("shaking"); st.classList.add("rising"); if (window.ywSound) setTimeout(()=>ywSound.wood(),620);
+  await new Promise(r => setTimeout(r, 1250));
   st.style.display = "none"; st.classList.remove("rising");
   const rs = $("qianResult"); rs.style.display = ""; showEl(rs);
   $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
@@ -1723,7 +1727,7 @@ $("qianBtn").addEventListener("click", async () => {
     if (r.status === 402) { $("qianAi").innerHTML = refUnlockCardHTML("daily_quota_exhausted"); refInit(); btn.disabled = false; btn.textContent = "再求一籤"; return; }
     const d = await r.json();
     refInit();
-    $("qianAi").textContent = d.answer || "籤語整理中，請稍後再試";
+    if (window.ywType) ywType($("qianAi"), d.answer || "籤語整理中，請稍後再試"); else $("qianAi").textContent = d.answer || ""; if (window.ywSound) ywSound.chime();
     if (d.action) {
       $("qianAi").insertAdjacentHTML("afterend",
         `<div class="qian-action" id="qianActionBox"><label class="rv-check"><input type="checkbox" id="qianActionChk">這週就做這件小事：${esc(d.action)}</label><div class="hint">勾選後，7 天後易問會回訪你做了沒、事情如何。</div></div>`);
@@ -2518,10 +2522,11 @@ async function dcGo() {
     refInit();
     const tc = DC_TAICALC.find(t => t.kw.some(k => (q + la + lb).includes(k)));
     out.innerHTML = `<div class="dc-cols">${dcColHTML("A", A, d.a)}${dcColHTML("B", B, d.b)}</div>
-      <div class="dc-verdict"><b>對照結論</b><br>${esc(d.verdict)}</div>
+      <div class="dc-verdict"><b>對照結論</b><br><span id="dcVerdictTxt"></span></div>
       <p style="font-size:.93rem;line-height:1.9;"><b>決定前先確認：</b>${esc(d.check || "")}</p>
       ${tc ? `<a class="dc-xlink" href="${tc.url}" target="_blank" rel="noopener">數字面先算清楚：TaiCalc ${tc.name} →</a>` : ""}
       <p class="hint">卦象指標是本站算法的節奏參考（陽爻比例＋體用生剋加權），不是勝率。決定，永遠在你手上。</p>`;
+    if (window.ywType) ywType($("dcVerdictTxt"), d.verdict); if (window.ywSound) ywSound.chime();
     const dlv = $("dcDeadline").value;
     const deadline = dlv ? Math.floor(new Date(dlv + "T23:59:59+08:00").getTime() / 1000) : 0;
     const entry = { id: (crypto.randomUUID ? crypto.randomUUID() : "d" + Date.now()), type: "decision", q, topic: "抉擇",
@@ -2626,4 +2631,77 @@ $("dcGo").addEventListener("click", dcGo);
     if (c) setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
     history.replaceState(null, "", location.pathname);
   }
+})();
+
+/* ===== 音效＋打字機（2026-12-16 榮德令，Arcana 同款體驗） ===== */
+(function(){
+  try{ window.__ywMuted = localStorage.getItem("yw-sound")==="off"; }catch(e){ window.__ywMuted=false; }
+  let AC=null;
+  function ac(){ if(window.__ywMuted) return null;
+    try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended")AC.resume(); return AC; }catch(e){ return null; } }
+  function noiseBuf(c,dur){ const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length); return b; }
+  window.ywSound={
+    shake(){ const c=ac(); if(!c)return; const t=c.currentTime;
+      for(let k=0;k<7;k++){ const s=c.createBufferSource(); s.buffer=noiseBuf(c,.16);
+        const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=2400+Math.random()*1600; f.Q.value=1.1;
+        const g=c.createGain(); const tt=t+k*.19+Math.random()*.05;
+        g.gain.setValueAtTime(.0001,tt); g.gain.exponentialRampToValueAtTime(.10,tt+.03); g.gain.exponentialRampToValueAtTime(.0001,tt+.16);
+        s.connect(f);f.connect(g);g.connect(c.destination); s.start(tt); } },
+    wood(){ const c=ac(); if(!c)return; const t=c.currentTime;
+      const o=c.createOscillator(),g=c.createGain(); o.type="sine";
+      o.frequency.setValueAtTime(210,t); o.frequency.exponentialRampToValueAtTime(88,t+.14);
+      g.gain.setValueAtTime(.28,t); g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+      o.connect(g);g.connect(c.destination); o.start(t);o.stop(t+.22);
+      const s=c.createBufferSource(); s.buffer=noiseBuf(c,.05);
+      const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=900;
+      const g2=c.createGain(); g2.gain.setValueAtTime(.12,t); g2.gain.exponentialRampToValueAtTime(.0001,t+.05);
+      s.connect(f);f.connect(g2);g2.connect(c.destination); s.start(t); },
+    bowl(){ const c=ac(); if(!c)return; const t=c.currentTime;
+      [196,294,392].forEach((fr,i)=>{ const o=c.createOscillator(),g=c.createGain(); o.type="sine"; o.frequency.value=fr;
+        g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.11/(i+1),t+.06);
+        g.gain.exponentialRampToValueAtTime(.0001,t+2.6); o.connect(g);g.connect(c.destination); o.start(t);o.stop(t+2.7); }); },
+    chime(){ const c=ac(); if(!c)return; const t=c.currentTime;
+      [1318,1760].forEach((fr,i)=>{ const o=c.createOscillator(),g=c.createGain(); o.type="sine"; o.frequency.value=fr;
+        const tt=t+i*.12; g.gain.setValueAtTime(.0001,tt); g.gain.exponentialRampToValueAtTime(.05,tt+.02);
+        g.gain.exponentialRampToValueAtTime(.0001,tt+.9); o.connect(g);g.connect(c.destination); o.start(tt);o.stop(tt+1); }); }
+  };
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.ywType=function(el,text){
+    if(!el) return; text=String(text||"");
+    if(RM||text.length<2){ el.textContent=text; return; }
+    el.textContent=""; el.classList.add("typing");
+    let i=0, done=false;
+    const finish=()=>{ if(done)return; done=true; el.textContent=text; el.classList.remove("typing"); };
+    el.onclick=finish;
+    const step=()=>{ if(done)return;
+      i+= (text.length>600?3:2);
+      el.textContent=text.slice(0,i);
+      if(i>=text.length){ finish(); return; }
+      const ch=text[i-1];
+      setTimeout(step, "，。；：！？、".includes(ch)?150:26);
+    };
+    step();
+  };
+  window.ywTypeBlocks=function(root){
+    if(!root) return;
+    const ps=[...root.querySelectorAll(".ai-block > p")];
+    if(RM||!ps.length) return;
+    const texts=ps.map(p=>p.textContent); ps.forEach(p=>p.textContent="");
+    let idx=0;
+    const next=()=>{ if(idx>=ps.length)return; const p=ps[idx],t=texts[idx]; idx++;
+      let i=0,done=false; p.classList.add("typing");
+      const finish=()=>{ if(done)return; done=true; p.textContent=t; p.classList.remove("typing"); next(); };
+      p.onclick=finish;
+      const step=()=>{ if(done)return; i+=3; p.textContent=t.slice(0,i);
+        if(i>=t.length){ finish(); return; }
+        setTimeout(step,"，。；：！？、".includes(t[i-1])?130:22); };
+      step(); };
+    next();
+  };
+  const tg=document.getElementById("soundToggle");
+  if(tg){ const paint=()=>tg.classList.toggle("on",!window.__ywMuted); paint();
+    tg.addEventListener("click",()=>{ window.__ywMuted=!window.__ywMuted;
+      try{localStorage.setItem("yw-sound",window.__ywMuted?"off":"on")}catch(e){}
+      paint(); if(!window.__ywMuted&&window.ywSound) ywSound.chime(); }); }
 })();
