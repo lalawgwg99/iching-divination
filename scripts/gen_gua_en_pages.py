@@ -36,6 +36,8 @@ def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/og-image.
 <meta property="og:type" content="article">
 <meta property="og:url" content="{BASE}{canonical}">
 <meta property="og:image" content="{og_image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 {ld}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
 <script>
@@ -110,7 +112,7 @@ def gua_en_page(g):
               "headline": title, "description": desc,
               "inLanguage": "en", "author": {"@type": "Organization", "name": "YIWEN64"}}
     return shell(title, desc, f"/en/gua/{slug(g)}", body, jsonld,
-                 og_image=f"{BASE}/img/gua/{g['n']:02d}.webp", zh_alt=f"/gua/{slug(g)}")
+                 og_image=f"{BASE}/img/gua-og/{g['n']:02d}.jpg", zh_alt=f"/gua/{slug(g)}")
 
 def hub_en_page():
     rows = []

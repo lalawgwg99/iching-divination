@@ -710,7 +710,7 @@ h += `<div class="hint" style="margin-top:8px;">指數算法（本站融合算�
 }
 box.innerHTML = h;
 const gs = $("gualiShareBtn");
-if (gs) gs.onclick = () => { gaEvent("share_card_click"); gualiShareCard(); };
+if (gs) gs.onclick = () => { gaEvent("share_card_click", { source: "guali" }); gualiShareCard(); };
 const gc = $("gualiCopyBtn");
 if (gc) gc.onclick = () => { gaEvent("copy_link_click"); copyGualiLink(); };
 const bb = $("glBirthBtn");
@@ -828,7 +828,7 @@ async function gualiShareCard() {
   ls("0px");
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
-  showCardPreview(c.toDataURL("image/png"), `易問_今日卦象_${today.getMonth() + 1}${today.getDate()}.png`);
+  showCardPreview(c.toDataURL("image/png"), `易問_今日卦象_${today.getMonth() + 1}${today.getDate()}.png`, `我今天在易問抽到第${g.n}卦・${g.name}卦，分享給你看看。今天的你，也來抽一卦吧：https://yiwen.taicalc.com/?gua=${g.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "guali");
   refClaimShareBonus("guali_card");
 }
 function copyGualiLink() {
@@ -1471,7 +1471,7 @@ if (cur.ai && cur.ai.jianyi) {
 }
 await cardSeal(x, W, H);
 cardFooter(x, W, H);
-showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`);
+showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`, `我剛在易問問了一卦，抽到第${cur.ben.n}卦・${cur.ben.name}卦。心裡有件事放不下時，你也可以來問一卦：https://yiwen.taicalc.com/?gua=${cur.ben.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "ask");
 refClaimShareBonus("divine_card");
 }
 
@@ -1551,10 +1551,10 @@ async function dailyCard() {
   ls("0px");
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
-  showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`);
+  showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`, `易問每日一卦：今天是第${g.n}卦・${g.name}卦，分享給你。每天抽一卦，看看今天的節奏：https://yiwen.taicalc.com/?gua=${g.n}`, "daily");
   refClaimShareBonus("daily_card");
 }
-$("dailyShare").addEventListener("click", dailyCard);
+$("dailyShare").addEventListener("click", () => { gaEvent("share_card_click", { source: "daily" }); dailyCard(); });
 
 /* ---------- 每日推播 ---------- */
 const VAPID_PUB = "BBAhtLkok76TNAkf4jHKlC3oGjwqRneEIc4iybyMWfJdIf34Mlckhi3E6AdWlm6AeFUvq4Z7OHdtOQFTliX3MIQ";
@@ -2271,6 +2271,7 @@ function wrapText(x, text, maxW) {
 }
 $("lifeShare").addEventListener("click", async () => {
   if (!LIFE) return;
+  gaEvent("share_card_click", { source: "life" });
   LIFE.animP = 1;
   const W = 1080, H = 1350;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -2301,11 +2302,7 @@ $("lifeShare").addEventListener("click", async () => {
   x.fillText(LIFE.peaks.map(p => `${p}歲・${LIFE.years[p].g.name}`).join("　"), W / 2, yy + 54);
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
-  const link = document.createElement("a");
-  link.download = "易問-命運山水.png";
-  link.href = cv.toDataURL("image/png");
-  link.click();
-  toast("命運圖已存成圖片，可以分享了");
+  showCardPreview(cv.toDataURL("image/png"), "易問-命運山水.png", `這是我在易問排出的人生命運山水，命卦是第${mg.n}卦・${mg.name}卦。你也可以免費排一張，看看自己的人生高峰在哪幾歲：https://yiwen.taicalc.com/${refMyCode() ? "?ref=" + refMyCode() : ""}`, "life");
 });
 $("lifeCanvas").addEventListener("click", e => {
   if (!LIFE || !LIFE._geom) return;
@@ -2358,8 +2355,35 @@ $("goAI").addEventListener("click", goAI);
   if (q.get("login") === "fail") { toast("登入失敗，請再試一次"); history.replaceState(null, "", location.pathname); }
   if (q.get("paid") === "1") { toast("付款成功，額度已入帳"); history.replaceState(null, "", location.pathname); setTimeout(() => loadMe(), 1500); }
 })();
+/* ---------- 圖卡分享（2026-12-16：分享出去要有圖卡，不要只有連結） ---------- */
+// 連結寫進 text、不放 url 欄位：files+url 同送時 LINE 會丟掉圖，只剩連結。
+async function shareCardFile(dataURL, filename, text) {
+  const fallback = () => {
+    const a = document.createElement("a");
+    a.download = filename; a.href = dataURL;
+    document.body.appendChild(a); a.click(); a.remove();
+    const done = () => toast("圖卡已下載、文案已複製，貼到 LINE 即可");
+    if (text && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => copyFallback(text, done));
+    } else if (text) copyFallback(text, done);
+    else toast("圖卡已下載，貼到 LINE 即可");
+  };
+  try {
+    const bin = atob(dataURL.split(",")[1] || "");
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const file = new File([new Blob([bytes], { type: "image/png" })], filename, { type: "image/png" });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text: text || "" });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") return; // 使用者自己取消，不報錯也不下載
+  }
+  fallback();
+}
 /* ---------- 圖卡預覽 ---------- */
-function showCardPreview(dataURL, filename) {
+function showCardPreview(dataURL, filename, shareText, source) {
   let m = $("cardModal");
   if (!m) {
     m = document.createElement("div");
@@ -2367,10 +2391,11 @@ function showCardPreview(dataURL, filename) {
     m.innerHTML = `<div class="cardmodal-bg"></div><div class="cardmodal-box">
       <img id="cardModalImg" alt="圖卡預覽">
       <div class="cardmodal-actions">
-        <a id="cardModalDl" class="btn" target="_blank" rel="noopener">下載圖片</a>
+        <button id="cardModalShare" class="btn">分享圖卡</button>
+        <a id="cardModalDl" class="btn ghost" target="_blank" rel="noopener">下載圖片</a>
         <button id="cardModalClose" class="btn ghost">關閉</button>
       </div>
-      <div class="hint">長按圖片也可直接儲存到相簿</div>
+      <div class="hint">按「分享圖卡」可直接傳到 LINE；長按圖片也可儲存到相簿</div>
     </div>`;
     document.body.appendChild(m);
     m.querySelector(".cardmodal-bg").onclick = closeCardModal;
@@ -2379,10 +2404,14 @@ function showCardPreview(dataURL, filename) {
   $("cardModalImg").src = dataURL;
   const dl = $("cardModalDl");
   dl.href = dataURL; dl.download = filename;
+  $("cardModalShare").onclick = () => {
+    gaEvent("share_card_click", { source: (source || "card") + "_share" });
+    shareCardFile(dataURL, filename, shareText || "https://yiwen.taicalc.com/");
+  };
   m.classList.add("open");
 }
 function closeCardModal() { const m = $("cardModal"); if (m) m.classList.remove("open"); }
-$("shareBtn").addEventListener("click", shareCard);
+$("shareBtn").addEventListener("click", () => { gaEvent("share_card_click", { source: "ask" }); shareCard(); });
 document.addEventListener("click", e => {
   const p = $("authPanel");
   if (p && p.classList.contains("open") && !e.target.closest(".auth-menu")) p.classList.remove("open");

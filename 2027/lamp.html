@@ -12,6 +12,8 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://yiwen.taicalc.com/2027/lamp">
 <meta property="og:image" content="https://yiwen.taicalc.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "線上點心燈是安太歲嗎？有效嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不是廟宇儀式，我們也不宣稱任何效力。點心燈是歲首給自己的一個定心時刻：寫下心念、看一眼今年的節奏、把提醒放進行事曆。想正式安太歲，請到你信任的廟宇登記，帶姓名、農曆生辰與住址。"}}, {"@type": "Question", "name": "2027 年值年太歲是哪一位？", "acceptedAnswer": {"@type": "Answer", "text": "2027 是丁未年，值年太歲為繆丙大將軍。屬羊值太歲、屬牛沖太歲兼刑、屬鼠害太歲、屬狗刑太歲兼破。"}}, {"@type": "Question", "name": "我的名字和生日會被上傳嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不會。題名帖的內容只存在你自己的瀏覽器裡，不上傳、不進網址、也不進統計。完成頁有清除按鈕，隨時可以刪掉。"}}, {"@type": "Question", "name": "關鍵月份是怎麼算的？", "acceptedAnswer": {"@type": "Answer", "text": "依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最低的一個月提醒你放慢。算法與易問流年命書、關鍵 3 個月測驗同一套，可以互相對照。"}}]}</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
@@ -258,7 +260,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <a class="lamp-ask" href="/">心裡有件事放不下？去問事起一卦 →</a>
 <div class="lamp-links">
 <button id="icsBtn">把提醒放進行事曆</button>
-<button id="shareBtn">下載心燈圖卡</button>
+<button id="shareBtn">分享心燈圖卡</button>
 <button class="quiet" id="clearBtn">清除心燈紀錄</button>
 </div>
 </div>
@@ -276,6 +278,31 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 </main>
 
 <script>
+
+// 分享圖卡（2026-12-16）：連結寫進 text、不放 url 欄位，files+url 同送 LINE 會丟圖。
+function shareToast(msg){const d=document.createElement("div");d.textContent=msg;
+  d.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#14291f;color:#f3ecdc;border:1px solid #d9c9a3;padding:12px 18px;border-radius:6px;font-size:.95rem;z-index:9999;max-width:88vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3600);}
+async function shareCardFile(canvas,filename,text){
+  const dataURL=canvas.toDataURL("image/png");
+  const fallback=()=>{
+    const a=document.createElement("a");a.download=filename;a.href=dataURL;
+    document.body.appendChild(a);a.click();a.remove();
+    const done=()=>shareToast("圖卡已下載、文案已複製，貼到 LINE 即可");
+    if(text&&navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(()=>{shareToast("圖卡已下載，貼到 LINE 即可");});
+    }else shareToast("圖卡已下載，貼到 LINE 即可");
+  };
+  try{
+    const bin=atob(dataURL.split(",")[1]||"");const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const file=new File([new Blob([bytes],{type:"image/png"})],filename,{type:"image/png"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:text||""});return;
+    }
+  }catch(e){if(e&&e.name==="AbortError")return;}
+  fallback();
+}
 const LAMP_GUA={"坤": {"n": 2, "guaci": "坤：元亨。利牝馬之貞。君子有攸往，先迷後得主。利西南得朋，東北喪朋。安貞，吉。", "daxiang": "地勢坤，君子以厚德載物。"}, "需": {"n": 5, "guaci": "需：有孚，光亨。貞吉，利涉大川。", "daxiang": "雲上於天，需；君子以飲食宴樂。"}, "比": {"n": 8, "guaci": "比：吉。原筮元永貞，无咎。不寧方來，後夫凶。", "daxiang": "地上有水，比；先王以建萬國，親諸侯。"}, "謙": {"n": 15, "guaci": "謙：亨，君子有終。", "daxiang": "地中有山，謙；君子以裒多益寡，稱物平施。"}, "臨": {"n": 19, "guaci": "臨：元亨。利貞。至于八月有凶。", "daxiang": "澤上有地，臨；君子以教思无窮，容保民无疆。"}}, GUA_NAMES=["乾", "坤", "屯", "蒙", "需", "訟", "師", "比", "小畜", "履", "泰", "否", "同人", "大有", "謙", "豫", "隨", "蠱", "臨", "觀", "噬嗑", "賁", "剝", "復", "无妄", "大畜", "頤", "大過", "坎", "離", "咸", "恒", "遯", "大壯", "晉", "明夷", "家人", "睽", "蹇", "解", "損", "益", "夬", "姤", "萃", "升", "困", "井", "革", "鼎", "震", "艮", "漸", "歸妹", "豐", "旅", "巽", "兌", "渙", "節", "中孚", "小過", "既濟", "未濟"], GUA_YANG=[6, 0, 2, 2, 4, 4, 1, 1, 5, 5, 3, 3, 5, 5, 1, 1, 3, 3, 2, 2, 3, 3, 1, 1, 4, 4, 2, 4, 2, 4, 3, 3, 4, 4, 2, 2, 4, 4, 2, 2, 3, 3, 5, 5, 2, 2, 3, 3, 4, 4, 2, 2, 3, 3, 3, 3, 4, 4, 3, 3, 4, 2, 3, 3];
 const $=id=>document.getElementById(id);
 const STEMS="甲乙丙丁戊己庚辛壬癸", BRANCH="子丑寅卯辰巳午未申酉戌亥", ZOD="鼠牛虎兔龍蛇馬羊猴雞狗豬";
@@ -330,7 +357,7 @@ $("nameInput").addEventListener("input",e=>{state.name=e.target.value.trim();ren
 $("birthYear").addEventListener("input",onYear);
 $("birthDate").addEventListener("change",e=>{state.birth=e.target.value;
   if(state.birth&&!$("birthYear").value){$("birthYear").value=state.birth.slice(0,4);onYear();}});
-function ga(ev){try{if(window.gtag)gtag("event",ev);}catch(e){}}
+function ga(ev,params){try{if(window.gtag)gtag("event",ev,params||{});}catch(e){}}
 let pressing=false,pressStart=0,raf=0;
 const CIRC=502.65;
 function setRing(p){$("ringFg").style.strokeDashoffset=String(CIRC*(1-p));}
@@ -427,9 +454,8 @@ $("shareBtn").onclick=()=>{
   if(state.promise)wrapText(x,"願"+state.promise,880).slice(0,2).forEach((ln,i)=>x.fillText(ln,540,1560+i*58));
   x.fillStyle="#8a9a8c";x.font="30px serif";
   x.fillText("易問 YIWEN64・yiwen.taicalc.com/2027/lamp",540,1810);
-  const a=document.createElement("a");a.download="易問_2027心燈.png";a.href=c.toDataURL("image/png");
-  a.target="_blank";document.body.appendChild(a);a.click();a.remove();
-  ga("lamp_share");
+  shareCardFile(c,"易問_2027心燈.png","我在易問替自己點了一盞 2027 心燈。歲首寫一句心念，看一眼今年的節奏，你也來留一盞安靜的燈：https://yiwen.taicalc.com/2027/lamp");
+  ga("lamp_share");ga("share_card_click",{source:"lamp"});
   }
 };
 $("liunianBtn").addEventListener("click",()=>ga("lamp_to_liunian"));

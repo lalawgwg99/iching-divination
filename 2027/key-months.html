@@ -12,6 +12,8 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://yiwen.taicalc.com/2027/key-months">
 <meta property="og:image" content="https://yiwen.taicalc.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "關鍵 3 個月是怎麼算出來的？", "acceptedAnswer": {"@type": "Answer", "text": "依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最高的兩個月當推進月、最低的一個月當守成月。算法與流年命書同一套，結果可以對照。"}}, {"@type": "Question", "name": "生日會被上傳嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不會。這個測驗全程在你的瀏覽器裡計算，生日只存在你的裝置上。生成完整命書時生日才會送到伺服器起卦，以雜湊保存、不存原文。"}}, {"@type": "Question", "name": "分數低的月份是不是很倒楣？", "acceptedAnswer": {"@type": "Answer", "text": "不是。分數講的是節奏：高分月適合主動推進，低分月適合守成、整理、蓄勢。沒有好壞，只有適不適合大動作。"}}]}</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
@@ -89,7 +91,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <button class="cta" id="goBtn" disabled style="border:none;cursor:pointer;width:100%;font-family:inherit;">看我的關鍵 3 個月 →</button>
 <p class="hint" id="msg"></p>
 <div id="result" style="display:none;"></div>
-<button class="cta" id="shareBtn" style="display:none;border:none;cursor:pointer;width:100%;font-family:inherit;">下載分享圖卡</button>
+<button class="cta" id="shareBtn" style="display:none;border:none;cursor:pointer;width:100%;font-family:inherit;">分享圖卡</button>
 <a class="cta" href="/liunian.html">看我的 2027 流年命書免費預覽 →</a><p class="hint">預覽免費：先看你的命卦、2027 流年卦與逐月節奏，再決定要不要看完整命書。也可以先看<a href="/sample">公開樣張</a>。</p>
 <h2 id="sec-faq">常見問題</h2>
 <h3>關鍵 3 個月是怎麼算出來的？</h3><p>依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最高的兩個月當推進月、最低的一個月當守成月。算法與流年命書同一套，結果可以對照。</p><h3>生日會被上傳嗎？</h3><p>不會。這個測驗全程在你的瀏覽器裡計算，生日只存在你的裝置上。生成完整命書時生日才會送到伺服器起卦，以雜湊保存、不存原文。</p><h3>分數低的月份是不是很倒楣？</h3><p>不是。分數講的是節奏：高分月適合主動推進，低分月適合守成、整理、蓄勢。沒有好壞，只有適不適合大動作。</p>
@@ -99,6 +101,31 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 
 <script>
 const $=id=>document.getElementById(id);
+// 分享圖卡（2026-12-16）：連結寫進 text、不放 url 欄位，files+url 同送 LINE 會丟圖。
+function shareToast(msg){const d=document.createElement("div");d.textContent=msg;
+  d.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#14291f;color:#f3ecdc;border:1px solid #d9c9a3;padding:12px 18px;border-radius:6px;font-size:.95rem;z-index:9999;max-width:88vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3600);}
+async function shareCardFile(canvas,filename,text){
+  const dataURL=canvas.toDataURL("image/png");
+  const fallback=()=>{
+    const a=document.createElement("a");a.download=filename;a.href=dataURL;
+    document.body.appendChild(a);a.click();a.remove();
+    const done=()=>shareToast("圖卡已下載、文案已複製，貼到 LINE 即可");
+    if(text&&navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(()=>{shareToast("圖卡已下載，貼到 LINE 即可");});
+    }else shareToast("圖卡已下載，貼到 LINE 即可");
+  };
+  try{
+    const bin=atob(dataURL.split(",")[1]||"");const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const file=new File([new Blob([bytes],{type:"image/png"})],filename,{type:"image/png"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:text||""});return;
+    }
+  }catch(e){if(e&&e.name==="AbortError")return;}
+  fallback();
+}
+
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const TRIBITS={"乾":[1,1,1],"兌":[1,1,0],"離":[1,0,1],"震":[1,0,0],"巽":[0,1,1],"坎":[0,1,0],"艮":[0,0,1],"坤":[0,0,0]};
 const GUATRI={"乾":["乾","乾"],"坤":["坤","坤"],"屯":["坎","震"],"蒙":["艮","坎"],"需":["坎","乾"],"訟":["乾","坎"],"師":["坤","坎"],"比":["坎","坤"],"小畜":["巽","乾"],"履":["乾","兌"],"泰":["坤","乾"],"否":["乾","坤"],"同人":["乾","離"],"大有":["離","乾"],"謙":["坤","艮"],"豫":["震","坤"],"隨":["兌","震"],"蠱":["艮","巽"],"臨":["坤","兌"],"觀":["巽","坤"],"噬嗑":["離","震"],"賁":["艮","離"],"剝":["艮","坤"],"復":["坤","震"],"无妄":["乾","震"],"大畜":["艮","乾"],"頤":["艮","震"],"大過":["兌","巽"],"坎":["坎","坎"],"離":["離","離"],"咸":["兌","艮"],"恒":["震","巽"],"遯":["乾","艮"],"大壯":["震","乾"],"晉":["離","坤"],"明夷":["坤","離"],"家人":["巽","離"],"睽":["離","兌"],"蹇":["坎","艮"],"解":["震","坎"],"損":["艮","兌"],"益":["巽","震"],"夬":["兌","乾"],"姤":["乾","巽"],"萃":["兌","坤"],"升":["坤","巽"],"困":["兌","坎"],"井":["坎","巽"],"革":["兌","離"],"鼎":["離","巽"],"震":["震","震"],"艮":["艮","艮"],"漸":["巽","艮"],"歸妹":["震","兌"],"豐":["震","離"],"旅":["離","艮"],"巽":["巽","巽"],"兌":["兌","兌"],"渙":["巽","坎"],"節":["坎","兌"],"中孚":["巽","兌"],"小過":["震","艮"],"既濟":["坎","離"],"未濟":["離","坎"]};
@@ -168,9 +195,8 @@ $("shareBtn").onclick=()=>{
   x.fillText("完整 12 個月節奏，看 2027 流年命書",540,yy+30);
   x.fillStyle="#8a8474";x.font="26px serif";
   x.fillText("易問 YIWEN64・yiwen.taicalc.com",540,1245);
-  const a=document.createElement("a");a.download="易問_2027關鍵3個月.png";a.href=c.toDataURL("image/png");
-  a.target="_blank";document.body.appendChild(a);a.click();a.remove();
-  try{if(window.gtag)gtag("event","share_card_click");}catch(e){}
+  shareCardFile(c,"易問_2027關鍵3個月.png",`我用易問算了 2027 關鍵 3 個月：${top.map(x=>x.month+" 月適合推進").join("、")}，${low.month} 月適合守成。你也免費算算看自己哪幾個月最該動：https://yiwen.taicalc.com/2027/key-months`);
+  try{if(window.gtag)gtag("event","share_card_click",{source:"key_months"});}catch(e){}
 };
 </script>
 

@@ -118,6 +118,8 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://yiwen.taicalc.com{canonical}">
 <meta property="og:image" content="{og_image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 {ld}
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
@@ -264,7 +266,7 @@ def gua_page(g):
         {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen.taicalc.com/"},
         {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"},
         {"@type": "ListItem", "position": 3, "name": f"{name}卦", "item": f"https://yiwen.taicalc.com{url(g)}"}]}
-    return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen.taicalc.com/img/gua/{g['n']:02d}.webp", hreflang_en=f"/en/gua/{slug(g)}")
+    return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen.taicalc.com/img/gua-og/{g['n']:02d}.jpg", hreflang_en=f"/en/gua/{slug(g)}")
 
 def hub_page():
     groups = {}

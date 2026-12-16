@@ -128,6 +128,31 @@ def year_hexagram_page():
 QUIZ_JS = r"""
 <script>
 const $=id=>document.getElementById(id);
+// 分享圖卡（2026-12-16）：連結寫進 text、不放 url 欄位，files+url 同送 LINE 會丟圖。
+function shareToast(msg){const d=document.createElement("div");d.textContent=msg;
+  d.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#14291f;color:#f3ecdc;border:1px solid #d9c9a3;padding:12px 18px;border-radius:6px;font-size:.95rem;z-index:9999;max-width:88vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3600);}
+async function shareCardFile(canvas,filename,text){
+  const dataURL=canvas.toDataURL("image/png");
+  const fallback=()=>{
+    const a=document.createElement("a");a.download=filename;a.href=dataURL;
+    document.body.appendChild(a);a.click();a.remove();
+    const done=()=>shareToast("圖卡已下載、文案已複製，貼到 LINE 即可");
+    if(text&&navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(()=>{shareToast("圖卡已下載，貼到 LINE 即可");});
+    }else shareToast("圖卡已下載，貼到 LINE 即可");
+  };
+  try{
+    const bin=atob(dataURL.split(",")[1]||"");const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const file=new File([new Blob([bytes],{type:"image/png"})],filename,{type:"image/png"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:text||""});return;
+    }
+  }catch(e){if(e&&e.name==="AbortError")return;}
+  fallback();
+}
+
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const TRIBITS={"乾":[1,1,1],"兌":[1,1,0],"離":[1,0,1],"震":[1,0,0],"巽":[0,1,1],"坎":[0,1,0],"艮":[0,0,1],"坤":[0,0,0]};
 const GUATRI={"乾":["乾","乾"],"坤":["坤","坤"],"屯":["坎","震"],"蒙":["艮","坎"],"需":["坎","乾"],"訟":["乾","坎"],"師":["坤","坎"],"比":["坎","坤"],"小畜":["巽","乾"],"履":["乾","兌"],"泰":["坤","乾"],"否":["乾","坤"],"同人":["乾","離"],"大有":["離","乾"],"謙":["坤","艮"],"豫":["震","坤"],"隨":["兌","震"],"蠱":["艮","巽"],"臨":["坤","兌"],"觀":["巽","坤"],"噬嗑":["離","震"],"賁":["艮","離"],"剝":["艮","坤"],"復":["坤","震"],"无妄":["乾","震"],"大畜":["艮","乾"],"頤":["艮","震"],"大過":["兌","巽"],"坎":["坎","坎"],"離":["離","離"],"咸":["兌","艮"],"恒":["震","巽"],"遯":["乾","艮"],"大壯":["震","乾"],"晉":["離","坤"],"明夷":["坤","離"],"家人":["巽","離"],"睽":["離","兌"],"蹇":["坎","艮"],"解":["震","坎"],"損":["艮","兌"],"益":["巽","震"],"夬":["兌","乾"],"姤":["乾","巽"],"萃":["兌","坤"],"升":["坤","巽"],"困":["兌","坎"],"井":["坎","巽"],"革":["兌","離"],"鼎":["離","巽"],"震":["震","震"],"艮":["艮","艮"],"漸":["巽","艮"],"歸妹":["震","兌"],"豐":["震","離"],"旅":["離","艮"],"巽":["巽","巽"],"兌":["兌","兌"],"渙":["巽","坎"],"節":["坎","兌"],"中孚":["巽","兌"],"小過":["震","艮"],"既濟":["坎","離"],"未濟":["離","坎"]};
@@ -197,9 +222,8 @@ $("shareBtn").onclick=()=>{
   x.fillText("完整 12 個月節奏，看 2027 流年命書",540,yy+30);
   x.fillStyle="#8a8474";x.font="26px serif";
   x.fillText("易問 YIWEN64・yiwen.taicalc.com",540,1245);
-  const a=document.createElement("a");a.download="易問_2027關鍵3個月.png";a.href=c.toDataURL("image/png");
-  a.target="_blank";document.body.appendChild(a);a.click();a.remove();
-  try{if(window.gtag)gtag("event","share_card_click");}catch(e){}
+  shareCardFile(c,"易問_2027關鍵3個月.png",`我用易問算了 2027 關鍵 3 個月：${top.map(x=>x.month+" 月適合推進").join("、")}，${low.month} 月適合守成。你也免費算算看自己哪幾個月最該動：https://yiwen.taicalc.com/2027/key-months`);
+  try{if(window.gtag)gtag("event","share_card_click",{source:"key_months"});}catch(e){}
 };
 </script>
 """
@@ -226,7 +250,7 @@ def quiz_page():
 <button class="cta" id="goBtn" disabled style="border:none;cursor:pointer;width:100%;font-family:inherit;">看我的關鍵 3 個月 →</button>
 <p class="hint" id="msg"></p>
 <div id="result" style="display:none;"></div>
-<button class="cta" id="shareBtn" style="display:none;border:none;cursor:pointer;width:100%;font-family:inherit;">下載分享圖卡</button>
+<button class="cta" id="shareBtn" style="display:none;border:none;cursor:pointer;width:100%;font-family:inherit;">分享圖卡</button>
 {CTA}
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
@@ -243,6 +267,31 @@ def quiz_page():
 GIFT_JS = r"""
 <script>
 const $=id=>document.getElementById(id);
+// 分享圖卡（2026-12-16）：連結寫進 text、不放 url 欄位，files+url 同送 LINE 會丟圖。
+function shareToast(msg){const d=document.createElement("div");d.textContent=msg;
+  d.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#14291f;color:#f3ecdc;border:1px solid #d9c9a3;padding:12px 18px;border-radius:6px;font-size:.95rem;z-index:9999;max-width:88vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3600);}
+async function shareCardFile(canvas,filename,text){
+  const dataURL=canvas.toDataURL("image/png");
+  const fallback=()=>{
+    const a=document.createElement("a");a.download=filename;a.href=dataURL;
+    document.body.appendChild(a);a.click();a.remove();
+    const done=()=>shareToast("圖卡已下載、文案已複製，貼到 LINE 即可");
+    if(text&&navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(()=>{shareToast("圖卡已下載，貼到 LINE 即可");});
+    }else shareToast("圖卡已下載，貼到 LINE 即可");
+  };
+  try{
+    const bin=atob(dataURL.split(",")[1]||"");const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const file=new File([new Blob([bytes],{type:"image/png"})],filename,{type:"image/png"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:text||""});return;
+    }
+  }catch(e){if(e&&e.name==="AbortError")return;}
+  fallback();
+}
+
 function wrap(x,text,maxW){const lines=[];let line="";for(const ch of text){if(x.measureText(line+ch).width>maxW){lines.push(line);line=ch;}else line+=ch;}if(line)lines.push(line);return lines;}
 $("makeBtn").onclick=()=>{
   const to=$("toName").value.trim()||"朋友";
@@ -264,9 +313,8 @@ $("makeBtn").onclick=()=>{
   x.fillStyle="#f6ecd4";x.font="30px serif";
   if(code){x.fillText(`兌換碼：${code}`,540,1050);x.fillText("到 yiwen.taicalc.com 輸入兌換碼開通",540,1105);}
   else{x.fillText("掃描或前往 yiwen.taicalc.com/liunian.html",540,1050);x.fillText("免費預覽你的 2027 節奏",540,1105);}
-  const a=document.createElement("a");a.download="易問_2027命書紅包卡.png";a.href=c.toDataURL("image/png");
-  a.target="_blank";document.body.appendChild(a);a.click();a.remove();
-  try{if(window.gtag)gtag("event","gift_card_make");}catch(e){}
+  shareCardFile(c,"易問_2027命書紅包卡.png",`給${to}：${wish} 這是我在易問做的 2027 命書紅包卡，點進去可以免費預覽你 2027 年的節奏：https://yiwen.taicalc.com/liunian.html`);
+  try{if(window.gtag){gtag("event","gift_card_make");gtag("event","share_card_click",{source:"gift_card"});}}catch(e){}
 };
 </script>
 """
@@ -278,7 +326,7 @@ def gift_page():
         ("兌換碼欄位要填什麼？",
          "如果你已經有命書兌換碼，填進去會印在卡片上。還沒有就留空，卡片會引導對方先看免費預覽。"),
         ("卡片怎麼傳給對方？",
-         "下載圖片後，用 LINE 或任何訊息軟體傳過去就可以。手機長按圖片也能直接儲存到相簿再轉傳。"),
+         "做好後會開啟分享選單，直接選 LINE 傳給對方就可以。裝置不支援分享時，會下載圖片並複製文案，貼到 LINE 一樣送得到。"),
     ]
     body = f"""
 <header class="top">
@@ -294,8 +342,8 @@ def gift_page():
 <input type="text" id="wish" maxlength="60" placeholder="願你 2027 年，節奏對、步子穩" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box;"></p>
 <p><label for="code">命書兌換碼（選填，開賣後填）</label><br>
 <input type="text" id="code" maxlength="24" placeholder="留空則連到免費預覽" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box;"></p>
-<button class="cta" id="makeBtn" style="border:none;cursor:pointer;width:100%;font-family:inherit;">做我的紅包卡 →</button>
-<p class="hint">圖片會直接下載，用 LINE 傳給對方即可。</p>
+<button class="cta" id="makeBtn" style="border:none;cursor:pointer;width:100%;font-family:inherit;">做紅包卡並分享 →</button>
+<p class="hint">按下去會開啟分享，可直接傳到 LINE；裝置不支援分享時，會下載圖片並複製文案，貼過去即可。</p>
 {CTA}
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
@@ -410,6 +458,31 @@ LAMP_CSS = """
 
 LAMP_JS = r"""
 <script>
+
+// 分享圖卡（2026-12-16）：連結寫進 text、不放 url 欄位，files+url 同送 LINE 會丟圖。
+function shareToast(msg){const d=document.createElement("div");d.textContent=msg;
+  d.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#14291f;color:#f3ecdc;border:1px solid #d9c9a3;padding:12px 18px;border-radius:6px;font-size:.95rem;z-index:9999;max-width:88vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45)";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3600);}
+async function shareCardFile(canvas,filename,text){
+  const dataURL=canvas.toDataURL("image/png");
+  const fallback=()=>{
+    const a=document.createElement("a");a.download=filename;a.href=dataURL;
+    document.body.appendChild(a);a.click();a.remove();
+    const done=()=>shareToast("圖卡已下載、文案已複製，貼到 LINE 即可");
+    if(text&&navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(()=>{shareToast("圖卡已下載，貼到 LINE 即可");});
+    }else shareToast("圖卡已下載，貼到 LINE 即可");
+  };
+  try{
+    const bin=atob(dataURL.split(",")[1]||"");const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const file=new File([new Blob([bytes],{type:"image/png"})],filename,{type:"image/png"});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:text||""});return;
+    }
+  }catch(e){if(e&&e.name==="AbortError")return;}
+  fallback();
+}
 const LAMP_GUA=__LAMP_GUA__, GUA_NAMES=__GUA_NAMES__, GUA_YANG=__GUA_YANG__;
 const $=id=>document.getElementById(id);
 const STEMS="甲乙丙丁戊己庚辛壬癸", BRANCH="子丑寅卯辰巳午未申酉戌亥", ZOD="鼠牛虎兔龍蛇馬羊猴雞狗豬";
@@ -464,7 +537,7 @@ $("nameInput").addEventListener("input",e=>{state.name=e.target.value.trim();ren
 $("birthYear").addEventListener("input",onYear);
 $("birthDate").addEventListener("change",e=>{state.birth=e.target.value;
   if(state.birth&&!$("birthYear").value){$("birthYear").value=state.birth.slice(0,4);onYear();}});
-function ga(ev){try{if(window.gtag)gtag("event",ev);}catch(e){}}
+function ga(ev,params){try{if(window.gtag)gtag("event",ev,params||{});}catch(e){}}
 let pressing=false,pressStart=0,raf=0;
 const CIRC=502.65;
 function setRing(p){$("ringFg").style.strokeDashoffset=String(CIRC*(1-p));}
@@ -561,9 +634,8 @@ $("shareBtn").onclick=()=>{
   if(state.promise)wrapText(x,"願"+state.promise,880).slice(0,2).forEach((ln,i)=>x.fillText(ln,540,1560+i*58));
   x.fillStyle="#8a9a8c";x.font="30px serif";
   x.fillText("易問 YIWEN64・yiwen.taicalc.com/2027/lamp",540,1810);
-  const a=document.createElement("a");a.download="易問_2027心燈.png";a.href=c.toDataURL("image/png");
-  a.target="_blank";document.body.appendChild(a);a.click();a.remove();
-  ga("lamp_share");
+  shareCardFile(c,"易問_2027心燈.png","我在易問替自己點了一盞 2027 心燈。歲首寫一句心念，看一眼今年的節奏，你也來留一盞安靜的燈：https://yiwen.taicalc.com/2027/lamp");
+  ga("lamp_share");ga("share_card_click",{source:"lamp"});
   }
 };
 $("liunianBtn").addEventListener("click",()=>ga("lamp_to_liunian"));
@@ -705,7 +777,7 @@ def lamp_page():
 <a class="lamp-ask" href="/">心裡有件事放不下？去問事起一卦 →</a>
 <div class="lamp-links">
 <button id="icsBtn">把提醒放進行事曆</button>
-<button id="shareBtn">下載心燈圖卡</button>
+<button id="shareBtn">分享心燈圖卡</button>
 <button class="quiet" id="clearBtn">清除心燈紀錄</button>
 </div>
 </div>
