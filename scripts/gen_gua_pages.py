@@ -48,10 +48,10 @@ def lines_svg(bits, w=120):
     for i, b in enumerate(reversed(bits)):
         y = 6 + i * 16
         if b:
-            rows.append(f'<rect x="6" y="{y}" width="{w-12}" height="9" fill="currentColor"/>')
+            rows.append(f'<rect x="6" y="{y}" width="{w-12}" height="9" rx="4.5" fill="url(#yaoGold)"/>')
         else:
-            rows.append(f'<rect x="6" y="{y}" width="{(w-12)//2-6}" height="9" fill="currentColor"/><rect x="{w//2+6}" y="{y}" width="{(w-12)//2-6}" height="9" fill="currentColor"/>')
-    return f'<svg class="gua-lines" width="{w}" height="102" viewBox="0 0 {w} 102" role="img" aria-label="卦象爻線">{"".join(rows)}</svg>'
+            rows.append(f'<rect x="6" y="{y}" width="{(w-12)//2-6}" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="{w//2+6}" y="{y}" width="{(w-12)//2-6}" height="9" rx="4.5" fill="url(#yaoGold)"/>')
+    return f'<svg class="gua-lines" width="{w}" height="102" viewBox="0 0 {w} 102" role="img" aria-label="卦象爻線"><defs><linearGradient id="yaoGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dfae"/><stop offset=".45" stop-color="#d9c9a3"/><stop offset="1" stop-color="#8f7a48"/></linearGradient></defs>{"".join(rows)}</svg>'
 
 CSS = """
 /* C 深青綠沉浸（2026-12-14 榮德選定，全站統一） */
@@ -134,7 +134,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261216"><script defer src="/theme.js?v=20261216"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261216b"><script defer src="/theme.js?v=20261216"></script></head>
 <body>
 <div class="wrap">
 {body}

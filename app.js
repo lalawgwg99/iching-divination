@@ -15,6 +15,12 @@ function authHeaders() {
   if (t) h["Authorization"] = "Bearer " + t;
   return h;
 }
+/* AI fetch 逾時：請求掛住不回來時中止，進失敗/fallback UI，不無限卡 */
+function fetchTimeout(url, opts, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms || 15000);
+  return fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })).finally(() => clearTimeout(t));
+}
 const TESTING_UNLIMITED = false; // 2026-10-11 兌換碼試點：關閉無限免費
 let GUA = [], SYM = {}, BH = {};
 let cur = null;
@@ -286,7 +292,7 @@ let h = `<div class="gua-lines${mini ? " mini" : ""}">`;
 for (let p = 0; p < 6; p++) {
 const bi = 5 - p;
 const mv = movingIdx && movingIdx.indexOf(bi) >= 0;
-h += `<i class="${bits[bi] ? "yang" : "yin"}"${mv ? ' style="background:var(--cinnabar);"' : ""}></i>`;
+h += `<i class="${bits[bi] ? "yang" : "yin"}${mv ? " mv" : ""}"></i>`;
 }
 return h + "</div>";
 }
@@ -758,9 +764,15 @@ function cardYao(x, cx, topY, bits, moving) {
   const lw = 240, lh = 9, gap = 22;
   bits.forEach((b, i) => {
     const y = topY + (5 - i) * (lh + gap);
-    x.fillStyle = moving && moving[i] ? "#e05344" : "#d9c9a3";
-    if (b) x.fillRect(cx - lw / 2, y, lw, lh);
-    else { x.fillRect(cx - lw / 2, y, lw / 2 - 14, lh); x.fillRect(cx + 14, y, lw / 2 - 14, lh); }
+    const grad = x.createLinearGradient(0, y, 0, y + lh);
+    if (moving && moving[i]) { grad.addColorStop(0, "#f2a08e"); grad.addColorStop(.45, "#de6652"); grad.addColorStop(1, "#8e2d24"); }
+    else { grad.addColorStop(0, "#f0dfae"); grad.addColorStop(.45, "#d9c9a3"); grad.addColorStop(1, "#8f7a48"); }
+    x.fillStyle = grad;
+    x.save(); x.shadowColor = moving && moving[i] ? "rgba(222,102,82,.7)" : "rgba(223,192,130,.45)"; x.shadowBlur = 12;
+    const seg = (x0, x1) => { const t = 14; x.beginPath(); x.moveTo(x0, y + lh / 2); x.lineTo(x0 + t, y); x.lineTo(x1 - t, y); x.lineTo(x1, y + lh / 2); x.lineTo(x1 - t, y + lh); x.lineTo(x0 + t, y + lh); x.closePath(); x.fill(); };
+    if (b) seg(cx - lw / 2, cx + lw / 2);
+    else { seg(cx - lw / 2, cx - 14); seg(cx + 14, cx + lw / 2); }
+    x.restore();
     x.fillStyle = "rgba(217,201,163,.55)"; x.font = `22px ${CARD_SERIF}`; x.textAlign = "left";
     x.fillText(["初", "二", "三", "四", "五", "上"][i], cx + lw / 2 + 22, y + lh);
   });
@@ -1036,10 +1048,10 @@ btn.disabled = true; btn.textContent = "解卦中…";
 $("aiOut").innerHTML = `<div class="loading"><div class="hexload"><i></i><i></i><i></i><i></i><i></i><i></i></div><div>解卦師正在看你的問題…</div></div>`;
 try {
   const { ben, zhi, question } = cur;
-  const cr = await fetch(API_BASE + "/divine/clarify", {
+  const cr = await fetchTimeout(API_BASE + "/divine/clarify", {
     method: "POST", headers: authHeaders(),
     body: JSON.stringify({ lang: LANG, question, topic: curTopic, benGua: { name: ben.name, n: ben.n }, zhiGua: { name: zhi.name, n: zhi.n } })
-  });
+  }, 15000);
   const cj = await cr.json();
   const qs = (cj.questions || []).filter(q => q && q.trim());
   if (qs.length) { showClarify(qs, btn, btnTxt); return; }
@@ -1066,7 +1078,7 @@ try {
 const { ben, zhi, yaos, question} = cur;
 const moving = yaos.map((y, i) => y.moving? { label: y.label, ben: ben.yao[i].text, zhi: zhi.yao[i].text, zhiLabel: zhi.yao[i].label}: null).filter(Boolean);
 const radar = radarPick(ben.name, curTopic);
-const r = await fetch(API_BASE + "/divine", {
+const r = await fetchTimeout(API_BASE + "/divine", {
 method: "POST", headers: authHeaders(),
 body: JSON.stringify({
 lang: LANG, question, topic: curTopic, clarify,
@@ -1075,7 +1087,7 @@ benGua: { name: ben.name, n: ben.n, guaci: ben.guaci, baihua: bhOf(ben.name)},
 moving, zhiGua: { name: zhi.name, n: zhi.n, guaci: zhi.guaci, baihua: bhOf(zhi.name)},
 histSummary: radar || undefined
 })
-});
+}, 30000);
 if (r.status === 402) {
   clearInterval(aiTimer);
   let errCode = "daily_quota_exhausted";
@@ -1411,7 +1423,7 @@ btn.disabled = true;
 $("followList").innerHTML += `<div class="f-q">追問：${esc(q)}</div><div class="f-a">參詳中…</div>`;
 $("followQ").value = "";
 try {
-const r = await fetch(API_BASE + "/divine/follow", {
+const r = await fetchTimeout(API_BASE + "/divine/follow", {
 method: "POST", headers: authHeaders(),
 body: JSON.stringify({
 lang: LANG, question: cur.question, topic: curTopic,
@@ -1421,7 +1433,7 @@ zhiGua: { name: cur.zhi.name, n: cur.zhi.n, guaci: cur.zhi.guaci, baihua: bhOf(c
 moving: cur.yaos.map((y, i) => y.moving ? { label: y.label, ben: cur.ben.yao[i].text, zhi: cur.zhi.yao[i].text, zhiLabel: cur.zhi.yao[i].label } : null).filter(Boolean),
 prev: cur.ai.jianyi || "", history: followHist, follow: q
 })
-});
+}, 15000);
 if (r.status === 402) {
 const last = $("followList").lastElementChild;
 if (last) last.outerHTML = refUnlockCardHTML("need_pro_follow");
@@ -1721,13 +1733,15 @@ $("qianBtn").addEventListener("click", async () => {
   $("qianAi").innerHTML = `<div class="loading">解籤中…</div>`;
   rs.scrollIntoView({ behavior: "smooth", block: "nearest" });
   try {
-    const r = await fetch(API_BASE + "/divine/yao", { method: "POST",
+    const r = await fetchTimeout(API_BASE + "/divine/yao", { method: "POST",
       headers: authHeaders(),
-      body: JSON.stringify({ lang: LANG, client_id: clientId(), guaN: g.n, guaName: g.name, yaoLabel: yao.label, yaoText: yao.text }) });
+      body: JSON.stringify({ lang: LANG, client_id: clientId(), guaN: g.n, guaName: g.name, yaoLabel: yao.label, yaoText: yao.text }) }, 15000);
     if (r.status === 402) { $("qianAi").innerHTML = refUnlockCardHTML("daily_quota_exhausted"); refInit(); btn.disabled = false; btn.textContent = "再求一籤"; return; }
+    if (!r.ok) throw new Error("busy " + r.status);
     const d = await r.json();
+    if (!d.answer) throw new Error("empty");
     refInit();
-    if (window.ywType) ywType($("qianAi"), d.answer || "籤語整理中，請稍後再試"); else $("qianAi").textContent = d.answer || ""; if (window.ywSound) ywSound.chime();
+    if (window.ywType) ywType($("qianAi"), d.answer); else $("qianAi").textContent = d.answer; if (window.ywSound) ywSound.chime();
     if (d.action) {
       $("qianAi").insertAdjacentHTML("afterend",
         `<div class="qian-action" id="qianActionBox"><label class="rv-check"><input type="checkbox" id="qianActionChk">這週就做這件小事：${esc(d.action)}</label><div class="hint">勾選後，7 天後易問會回訪你做了沒、事情如何。</div></div>`);
@@ -1739,8 +1753,12 @@ $("qianBtn").addEventListener("click", async () => {
         e.target.disabled = true;
       });
     }
-  } catch (e) { $("qianAi").textContent = "解籤失敗，請稍後再試"; }
-  btn.disabled = false; btn.textContent = "再求一籤";
+  } catch (e) {
+    /* AI 逾時/失敗 fallback：內建該爻白話先給客人看，不卡死 */
+    let bh = "";
+    try { const yb = await (await fetch("data/yao_baihua.json")).json(); bh = (yb[g.name] || {})[yao.label] || ""; } catch (e2) {}
+    $("qianAi").textContent = (bh ? bh + "\n" : "") + "（AI 解籤暫時忙線，這是本爻白話；可再求一籤，或稍後再來。）";
+  } finally { btn.disabled = false; btn.textContent = "再求一籤"; }
 });
 
 
@@ -2511,8 +2529,8 @@ async function dcGo() {
   out.innerHTML = `<div class="dc-cols">${dcColHTML("A", A, null)}${dcColHTML("B", B, null)}</div><div class="loading">卦陣對照中…</div>`;
   const btn = $("dcGo"); btn.disabled = true;
   try {
-    const r = await fetch(API_BASE + "/divine/decision", { method: "POST", headers: authHeaders(),
-      body: JSON.stringify({ lang: LANG, client_id: clientId(), question: q, a: A, b: B }) });
+    const r = await fetchTimeout(API_BASE + "/divine/decision", { method: "POST", headers: authHeaders(),
+      body: JSON.stringify({ lang: LANG, client_id: clientId(), question: q, a: A, b: B }) }, 15000);
     if (r.status === 402) {
       out.innerHTML = `<div class="dc-cols">${dcColHTML("A", A, null)}${dcColHTML("B", B, null)}</div>` + refUnlockCardHTML("need_pro_decision");
       btn.disabled = false; return;
