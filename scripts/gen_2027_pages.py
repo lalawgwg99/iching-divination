@@ -380,6 +380,7 @@ LAMP_CSS = """
 .gua-read .gc{color:#b9bfae}
 .gua-read p{line-height:2;text-align:left}.gua-read .dx{text-align:center}
 .lamp-cta{display:flex;align-items:center;justify-content:center;max-width:480px;margin:34px auto 8px;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;text-decoration:none;padding:16px 22px;border-radius:6px;min-height:56px;font-size:1.05rem;letter-spacing:.22em;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45)}
+.lamp-ask{display:flex;align-items:center;justify-content:center;max-width:480px;margin:14px auto 4px;text-align:center;background:transparent;color:#f3ecdc;border:1px solid rgba(217,201,163,.55);text-decoration:none;padding:13px 18px;border-radius:6px;min-height:52px;font-size:1rem;letter-spacing:.08em}
 .lamp-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 30px;margin:18px auto 4px;max-width:640px}
 .lamp-links button{background:none;border:none;color:#d9c9a3;font-family:inherit;font-size:1rem;min-height:48px;padding:8px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(217,201,163,.45)}
 .lamp-links button.quiet{color:#8a9a8c;font-size:.92rem}
@@ -701,6 +702,7 @@ def lamp_page():
 <div class="gua-read" id="guaRead"></div>
 <a class="lamp-cta" id="liunianBtn" href="/liunian.html">看我的 2027 流年命書免費預覽 →</a>
 <p class="hint" style="text-align:center;">這一頁只給你一個月份，其餘十一個月的節奏在命書預覽裡，生日不用重填。</p>
+<a class="lamp-ask" href="/">心裡有件事放不下？去問事起一卦 →</a>
 <div class="lamp-links">
 <button id="icsBtn">把提醒放進行事曆</button>
 <button id="shareBtn">下載心燈圖卡</button>
