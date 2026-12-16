@@ -1841,15 +1841,10 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       if (!refCode || refCode.length !== 6) return null;
       const inviter = await env.DB.prepare("SELECT * FROM referrals WHERE ref_code = ?").bind(refCode).first();
       if (!inviter || inviter.owner_cid === cid) return null;
-      // 防自刷：同網路 /64 24 小時內不認列自刷
-      if (inviter.owner_ip64 && inviter.owner_ip64 === ip64) {
-        await env.DB.prepare("INSERT INTO referral_hits(ref_code, invitee_cid, invitee_ip64, status, created_at) VALUES(?,?,?,'self_blocked',?) ON CONFLICT(invitee_cid) DO UPDATE SET status='self_blocked'").bind(refCode, cid, ip64, now).run();
-        return { blocked: "same_network" };
-      }
-      const recentSameIp = await env.DB.prepare(
-        "SELECT id FROM referral_hits WHERE ref_code = ? AND invitee_ip64 = ? AND status = 'completed' AND completed_at > ? LIMIT 1")
-        .bind(refCode, ip64, now - 86400).first();
-      if (recentSameIp) return { blocked: "same_network_24h" };
+      // 防刷（2026-12-16 榮德拍板放寬）：家人同戶同網路可結算，不再以同 /64 擋。
+      // 保留三道：真實首卦才結算（本函式僅由 divine 成功路徑呼叫）、
+      // 單一 client_id 終生一次（referral_hits UNIQUE＋completed 不重計）、
+      // 自邀（owner_cid===cid 上行擋）與假碼（inviter 查無擋）。ip64 僅記錄供稽核。
       // 確保受邀人也有 referrals 記錄
       const inviteeRow = await refGetOrCreate(env, req, cid);
       if (!inviteeRow) return null;

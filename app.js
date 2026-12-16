@@ -2580,6 +2580,17 @@ function gotoReviewCard() {
   const c = $("reviewCard");
   if (c && c.style.display !== "none") setTimeout(() => c.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
 }
+/* 姊妹站 Arcana 帶問題過來：?q= 預填提問框，清理 q 不動 ref/gua 等其他參數 */
+(function handleSisterQ() {
+  const p = new URLSearchParams(location.search);
+  const sq = (p.get("q") || "").trim().slice(0, 200);
+  if (!sq) return;
+  const box = $("q");
+  if (box && !box.value) box.value = sq;
+  p.delete("q");
+  const rest = p.toString();
+  history.replaceState(null, "", location.pathname + (rest ? "?" + rest : ""));
+})();
 refCaptureParam();
 refInit();
 loadMe();
