@@ -1,0 +1,103 @@
+/* 易問深淺雙主題（2026-12-16 榮德拍板，Gemini 效果圖＋審查五點）
+   深色松墨綠精修為預設；淺色宣紙 html[data-theme="light"]。列印維持白底。 */
+
+/* ── 深色精修：三階明度＋噪點＋選中統一＋朱膘小字＋香檳金高光＋朱砂主鈕 ── */
+html:not([data-theme="light"]){background:#0D1915}
+html:not([data-theme="light"]) body{background:#0D1915}
+html:not([data-theme="light"]) body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.92 0 0 0 0 0.85 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+html:not([data-theme="light"]) .card{background:#162822;border:1px solid rgba(216,209,190,.10);border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(243,236,220,.05);padding-left:18px;padding-right:18px}
+html:not([data-theme="light"]) .card.plain{background:transparent;border:none;box-shadow:none}
+html:not([data-theme="light"]) input,html:not([data-theme="light"]) textarea,html:not([data-theme="light"]) select{
+  background:#101E19!important;caret-color:#DFC082}
+html:not([data-theme="light"]) input:focus,html:not([data-theme="light"]) textarea:focus{
+  border-color:#DFC082!important;box-shadow:0 0 0 1px rgba(223,192,130,.45)}
+/* 選中狀態統一：#22362E 底＋亮金單框＋亮白字；未選中極淡單細框 */
+html:not([data-theme="light"]) .secnav a.on,html:not([data-theme="light"]) .chips button[aria-pressed=true],
+html:not([data-theme="light"]) .modes button.on,html:not([data-theme="light"]) .wx-grid button.on,
+html:not([data-theme="light"]) .wx-dir button.on,html:not([data-theme="light"]) .topics button.on,
+html:not([data-theme="light"]) .tri-cell.on,html:not([data-theme="light"]) #tabbar button.on{
+  background:#22362E!important;color:#fff!important;border:1px solid #D2BC8D!important;
+  box-shadow:0 0 12px rgba(223,192,130,.25)!important}
+html:not([data-theme="light"]) .tri-cell.on .ts,html:not([data-theme="light"]) .tri-cell.on .tn{color:#fff!important}
+html:not([data-theme="light"]) .secnav a,html:not([data-theme="light"]) .topics button,
+html:not([data-theme="light"]) .modes button{border-color:rgba(216,209,190,.18)}
+/* 朱砂小字提亮朱膘 */
+html:not([data-theme="light"]) .card h2 .vol,html:not([data-theme="light"]) .brand64 span,
+html:not([data-theme="light"]) .grid64 .g64 .kw{color:#DE6652!important}
+/* 主 CTA 朱砂紅漸層（效果圖定版） */
+.btn:not(.ghost),button.btn:not(.ghost),.cta,#askCard #goDivine,#goDivine,#castBtn,.cast-btn,.lamp-start,.lamp-cta,.btn.cinnabar{
+  background:linear-gradient(180deg,#A5382D,#8E2D24)!important;color:#F2ECE0!important;
+  border:1px solid rgba(223,192,130,.75)!important;border-radius:6px!important;
+  box-shadow:inset 0 0 0 3px rgba(142,45,36,.9),inset 0 0 0 4px rgba(223,192,130,.5),0 4px 18px rgba(165,56,45,.35)!important}
+.btn:not(.ghost):active,.cta:active{filter:brightness(1.08)}
+
+/* ── 淺色宣紙 ── */
+html[data-theme="light"]{--paper:#F4EFE6;--paper2:#EBE4D6;--ink:#232625;--ink2:#6E726E;
+  --brand:#1e3a2f;--cinnabar:#B63E2E;--line:#D8CFBB;--card:#FBF8F0;background:#F4EFE6}
+html[data-theme="light"] body{background:#F4EFE6!important;color:#232625!important}
+html[data-theme="light"] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-theme="light"] a{color:#8a5a14}
+html[data-theme="light"] .card{background:#FBF8F0!important;border:1px solid #E2D9C4!important;border-radius:14px;
+  box-shadow:0 2px 10px rgba(90,74,40,.06)!important;padding-left:18px;padding-right:18px;color:#232625}
+html[data-theme="light"] .card.plain{background:transparent!important;border:none!important;box-shadow:none!important}
+html[data-theme="light"] .card h2 .t{color:#1e3a2f!important}
+html[data-theme="light"] .card h2 .vol{color:#B63E2E!important}
+html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3{color:#232625}
+html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select{
+  background:#EBE4D6!important;color:#232625!important;border-color:#B4A488!important;caret-color:#B63E2E}
+html[data-theme="light"] ::placeholder{color:#9a958a!important}
+html[data-theme="light"] #tabbar,html[data-theme="light"] .secnav{background:#F4EFE6!important;
+  border-color:#D8CFBB!important;color:#232625}
+html[data-theme="light"] #tabbar button,html[data-theme="light"] .secnav a,html[data-theme="light"] .secnav button{color:#4c4f4c!important}
+html[data-theme="light"] #tabbar button.on,html[data-theme="light"] .secnav a.on,
+html[data-theme="light"] .chips button[aria-pressed=true],html[data-theme="light"] .modes button.on,
+html[data-theme="light"] .wx-grid button.on,html[data-theme="light"] .topics button.on,html[data-theme="light"] .tri-cell.on{
+  background:#E7DCC2!important;color:#232625!important;border:1px solid #B4A488!important;box-shadow:none!important}
+html[data-theme="light"] .btn.ghost,html[data-theme="light"] button.btn.ghost{background:transparent!important;
+  color:#1e3a2f!important;border:1px solid #B4A488!important;box-shadow:none!important}
+html[data-theme="light"] #gearBtn,html[data-theme="light"] #gearBtn.secnav-gear{background:#EBE4D6!important;
+  color:#1e3a2f!important;border:1px solid #B4A488!important;box-shadow:none!important}
+html[data-theme="light"] #gearPanel{background:#FBF8F0!important;color:#232625!important;border-color:#D8CFBB!important}
+html[data-theme="light"] .gp-row span{color:#232625}
+html[data-theme="light"] .lang-seg button{color:#6E726E}
+html[data-theme="light"] .lang-seg button.on{background:#1e3a2f;color:#F4EFE6}
+html[data-theme="light"] .tiyong-box,html[data-theme="light"] .life-reading,html[data-theme="light"] .formula-box,
+html[data-theme="light"] .teaser,html[data-theme="light"] .auth-panel,html[data-theme="light"] .cardmodal-box,
+html[data-theme="light"] .tri-cell,html[data-theme="light"] .plan-card,html[data-theme="light"] .clarify-box,
+html[data-theme="light"] .zhiyin-box,html[data-theme="light"] .sz-box,html[data-theme="light"] .qj-gua{
+  background:#FBF8F0!important;border-color:#E2D9C4!important;color:#232625!important;box-shadow:none!important}
+html[data-theme="light"] .xlink{background:#EBE4D6!important;color:#1e3a2f!important;border:1px solid #B4A488!important}
+html[data-theme="light"] .modes button,html[data-theme="light"] .wx-grid button,html[data-theme="light"] .topics button,
+html[data-theme="light"] .mini-btn,html[data-theme="light"] .chip,html[data-theme="light"] .auth-btn{
+  background:#FBF8F0!important;color:#232625!important;border-color:#D8CFBB!important}
+html[data-theme="light"] header.top .hero-img{filter:brightness(1.55) saturate(.55)}
+html[data-theme="light"] header.top::after{background:linear-gradient(180deg,rgba(244,239,230,.55),rgba(244,239,230,.25) 45%,rgba(244,239,230,.92) 92%,#F4EFE6)!important}
+html[data-theme="light"] header.top h1,html[data-theme="light"] .brand64{color:#232625!important}
+html[data-theme="light"] header.top p,html[data-theme="light"] .brand64 i{color:#4c4f4c!important}
+html[data-theme="light"] .ln-hero::after{background:linear-gradient(180deg,rgba(244,239,230,.35),transparent 40%,rgba(244,239,230,.95) 97%,#F4EFE6)!important}
+html[data-theme="light"] .ln-hero img{filter:brightness(1.35) saturate(.6)}
+html[data-theme="light"] .hero-year{color:#232625!important;text-shadow:none!important}
+html[data-theme="light"] .switch{background:#D8CFBB}
+html[data-theme="light"] .switch.on{background:#B63E2E!important}
+html[data-theme="light"] footer,html[data-theme="light"] .foot{color:#6E726E!important}
+html[data-theme="light"] .gl-score{color:#1e3a2f!important}
+html[data-theme="light"] [style*="color:#f3ecdc"],html[data-theme="light"] [style*="color: #f3ecdc"]{color:#232625!important}
+/* 主題切換分段鈕 */
+.theme-seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.theme-seg button{border:none;background:transparent;min-height:44px;padding:6px 16px;cursor:pointer;
+  font-family:inherit;font-size:.9rem;color:inherit}
+.theme-seg button.on{background:#22362E;color:#F2ECE0;font-weight:700}
+html[data-theme="light"] .theme-seg button.on{background:#1e3a2f;color:#F4EFE6}
+#themeFab{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:65;min-height:44px;
+  padding:6px 16px;border-radius:6px;font-family:inherit;font-size:.88rem;cursor:pointer;
+  background:#162822;color:#e8d5a8;border:1px solid rgba(217,201,163,.6)}
+html[data-theme="light"] #themeFab{background:#EBE4D6;color:#1e3a2f;border-color:#B4A488}
+@media print{#themeFab{display:none!important}body{background:#fff!important;color:#000!important}body::before{display:none}}
+/* 淺色漏網修：暗圖 hero 文字保持宣紙白、起卦法圖示加深、金字加深 */
+html[data-theme="light"] .lamp-hero h1,html[data-theme="light"] .lamp-hero p,html[data-theme="light"] .lamp-hero-txt{color:#f3ecdc!important}
+html[data-theme="light"] .modes button{color:#4c4230!important;border-color:#B4A488!important}
+html[data-theme="light"] .modes button.on{color:#232625!important}
+html[data-theme="light"] a{color:#7a4d10}
