@@ -44,6 +44,7 @@ def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/og-image.
   gtag('js', new Date());
   gtag('config', 'G-1T4PRD48L1');
 </script>
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "fc52ec52f63a4268954aff761a9d5814"}}'></script><!-- End Cloudflare Web Analytics -->
 <style>{CSS}h1{{letter-spacing:.02em}}h2{{letter-spacing:.02em}}.back{{letter-spacing:.05em}}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
