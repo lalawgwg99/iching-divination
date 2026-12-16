@@ -10,7 +10,7 @@
     document.querySelectorAll('.theme-seg button').forEach(function(b){
       b.classList.toggle('on',b.dataset.theme===m);});
     var fab=document.getElementById('themeFab');
-    if(fab)fab.textContent='外觀：'+(m==='auto'?'自動':m==='light'?'淺色':'深色');
+    if(fab)fab.textContent='◐ '+(m==='auto'?'自動':m==='light'?'淺色':'深色');
   }
   function apply(m){try{localStorage.setItem('yw-theme',m);}catch(e){}paint(m);}
   window.ywSetTheme=apply;

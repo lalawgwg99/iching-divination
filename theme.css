@@ -155,3 +155,52 @@ html[data-theme="light"] .yao.moving .lbl{color:#b63e2e}
 html[data-theme="light"] svg.gua-lines{filter:drop-shadow(0 1px 2px rgba(90,74,40,.3))}
 @media (prefers-reduced-motion:reduce){.gua-lines i.mv,.yao.moving .bar i{animation:none}}
 @media print{.gua-lines i,.yao .bar i{background:#333!important;box-shadow:none!important;-webkit-mask-image:none;mask-image:none}}
+
+/* ── 淺色對比漏網修（2026-12-16 榮德真機截圖：淡金字不可讀）
+   淡金 #d9c9a3/#e8d5a8/#e8c87a 在宣紙底僅 ~1.4:1，淺色一律加深古銅 #7a4d10（~6.3:1）；
+   次字 #6E726E 4.27:1 加深 #565b56（~6:1）。深色不動。 ── */
+html[data-theme="light"]{--ink2:#565b56}
+html[data-theme="light"] ::placeholder{color:#6e6a5e!important}
+html[data-theme="light"] .hero-eyebrow{color:#8a5a14!important;font-weight:700}
+html[data-theme="light"] .ln-cta .ln-sub{color:#7a4d10!important;border-bottom-color:rgba(122,77,16,.55)!important;font-weight:700}
+html[data-theme="light"] .ln-yao i{background:linear-gradient(180deg,#5a4a2e,#2a2114)!important}
+html[data-theme="light"] .ln-yao i.yin{background:linear-gradient(to right,#3d3220 0 42%,transparent 42% 58%,#3d3220 58% 100%)!important}
+html[data-theme="light"] .ln-hero .back{color:#f3ecdc!important;background:rgba(14,31,23,.62)!important}
+/* 起卦法方章 */
+html[data-theme="light"] #askCard .modes .sq{background:#FBF8F0!important;color:#1e3a2f!important;border-color:#B4A488!important}
+html[data-theme="light"] #askCard .modes .sq::after{border-color:#D8CFBB!important}
+html[data-theme="light"] #askCard .modes .lb{color:#565b56!important}
+html[data-theme="light"] #askCard .modes button.on .sq{background:#1e3a2f!important;color:#F4EFE6!important;border-color:#1e3a2f!important}
+html[data-theme="light"] #askCard .modes button.on .sq::after{border-color:rgba(244,239,230,.45)!important}
+html[data-theme="light"] #askCard .modes button.on .lb{color:#1e3a2f!important}
+/* 連結列／卦格／爻位標籤 */
+html[data-theme="light"] .tc-row a{color:#7a4d10!important;border-color:#B4A488!important;background:#FBF8F0!important}
+html[data-theme="light"] .grid64 .g64{color:#232625!important;background:rgba(251,248,240,.7)!important}
+html[data-theme="light"] .grid64 .g64 .nm{color:#232625!important}
+html[data-theme="light"] .grid64 .g64 .kw{color:#B63E2E!important}
+html[data-theme="light"] .yao .lab{color:#B63E2E!important}
+/* 命書選項籤（整體/事業…）與 chips */
+html[data-theme="light"] .focus-row span,html[data-theme="light"] .pm span{color:#4c4f4c!important}
+html[data-theme="light"] .focus-row input:checked + span,html[data-theme="light"] .pm input:checked + span{
+  background:#E7DCC2!important;color:#232625!important;border-color:#B4A488!important}
+html[data-theme="light"] .chips button{background:#FBF8F0!important;color:#232625!important;border-color:#D8CFBB!important}
+html[data-theme="light"] .chips button[aria-pressed=true]{background:#E7DCC2!important;color:#232625!important;border-color:#B4A488!important}
+html[data-theme="light"] .gl-turn{color:#7a4d10!important;border-color:rgba(122,77,16,.5)!important}
+/* 點心燈表單區 */
+html[data-theme="light"] .field label{color:#4c4230!important}
+html[data-theme="light"] .zodiac-line{color:#232625!important}
+html[data-theme="light"] .zodiac-line b{color:#B63E2E!important}
+html[data-theme="light"] .hint{color:#565b56!important}
+/* inline style 淡金/鼠尾草漏網（JS 動態產生亦涵蓋） */
+html[data-theme="light"] [style*="color:#e8d5a8"],html[data-theme="light"] [style*="color: #e8d5a8"],
+html[data-theme="light"] [style*="color:#d9c9a3"],html[data-theme="light"] [style*="color: #d9c9a3"],
+html[data-theme="light"] [style*="color:#e8c87a"],html[data-theme="light"] [style*="color: #e8c87a"],
+html[data-theme="light"] [style*="color:#e8c77b"],html[data-theme="light"] [style*="color: #e8c77b"],
+html[data-theme="light"] [style*="color:#dfc082"],html[data-theme="light"] [style*="color: #dfc082"]{color:#7a4d10!important}
+html[data-theme="light"] [style*="color:#b9bfae"],html[data-theme="light"] [style*="color: #b9bfae"]{color:#565b56!important}
+/* 浮動外觀鈕縮小半透明，不壓內文 */
+#themeFab{min-height:40px;padding:4px 12px;font-size:.8rem;opacity:.86;backdrop-filter:blur(6px);
+  box-shadow:0 2px 10px rgba(0,0,0,.18)}
+html[data-theme="light"] footer,html[data-theme="light"] .foot,html[data-theme="light"] footer .disc{color:#565b56!important}
+html[data-theme="light"] #tabbar button.on i,html[data-theme="light"] #tabbar button.on .sq{color:#1e3a2f!important;border-color:#1e3a2f!important}
+html[data-theme="light"] .xinnian p{color:#4c4f4c!important}
