@@ -1002,11 +1002,14 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 /* 卦音影片（2026-12-17 影片嵌入第一點） */
 .gyv{display:grid;gap:18px;align-items:center}
 .gyv-copy p{margin:0 0 12px}
-.gyv-stage{position:relative;justify-self:center;width:min(260px,78vw)}
-.gyv-stage video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;background:#0a1f18}
+.gyv-stage{position:relative;justify-self:center;width:min(300px,84vw)}
+.gyv-stage video{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:10px;background:#0a1f18;cursor:pointer}
+.gyv-big{position:absolute;left:0;right:0;top:0;height:calc(100% - 56px);display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:rgba(6,24,18,.28);border:0;border-radius:10px;color:#f3e9cf;font-family:inherit;cursor:pointer}
+.gyv-big .tri{width:64px;height:64px;border-radius:50%;border:1px solid rgba(243,233,207,.8);display:flex;align-items:center;justify-content:center;font-size:1.5rem;padding-left:5px;background:rgba(6,24,18,.55)}
+.gyv-big .lbl{font-size:.95rem;letter-spacing:.18em;text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .gyv-ctl{display:flex;gap:10px;justify-content:center;margin-top:12px}
 .gyv-ctl button{min-height:44px;padding:0 18px;border:1px solid rgba(217,201,163,.55);border-radius:6px;background:transparent;color:inherit;font-family:inherit;font-size:.9rem;letter-spacing:.12em;cursor:pointer}
-@media(min-width:900px){.gyv{grid-template-columns:minmax(0,560px) 240px;gap:44px;justify-content:center}.gyv-stage{width:240px}}
+@media(min-width:900px){.gyv{grid-template-columns:minmax(0,520px) 320px;gap:44px;justify-content:center}.gyv-stage{width:320px}}
 </style>
 <style>
 /* B 銅牌方角：紅實心按鈕全退場，紅只留印章/變爻/價格 */
@@ -1277,15 +1280,16 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
     <div class="gyv-copy">
       <p>三千年來，卦是用看的。易問把六爻變成聲音：陽爻升一階，是金色的高音；陰爻守本位，是松綠的低音；變爻出現時，還會有一聲回響。</p>
       <p>問完一卦、看每日一卦時，先聽再讀——你那一卦，會自己唱給你聽。分享圖卡也能帶著 30 秒卦音一起傳給朋友。</p>
-      <p class="hint">影片為卦音示意，靜音自動播放；按「開聲音」聽原聲。</p>
+      <p class="hint">影片為卦音示意，點播放就有聲音。</p>
     </div>
     <div class="gyv-stage">
-      <video id="guayinVideo" muted loop playsinline preload="none" poster="img/guayin-poster.webp" width="540" height="960" aria-label="卦音示意影片：六爻金綠光線與聲波">
-        <source data-src="video/guayin-15s.mp4" type="video/mp4">
+      <video id="guayinVideo" loop playsinline preload="none" poster="img/guayin-poster-45.webp" width="480" height="600" aria-label="卦音示意影片：六爻金綠光線與聲波">
+        <source data-src="video/guayin-15s-45.mp4" type="video/mp4">
       </video>
+      <button type="button" class="gyv-big" id="gyvBig" aria-label="播放卦音影片（有聲音）"><span class="tri">▶</span><span class="lbl">聽卦音</span></button>
       <div class="gyv-ctl">
-        <button type="button" id="gyvPlay">暫停</button>
-        <button type="button" id="gyvSound">開聲音</button>
+        <button type="button" id="gyvPlay">播放</button>
+        <button type="button" id="gyvSound">靜音</button>
       </div>
     </div>
   </div>
@@ -1443,23 +1447,21 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="i18n.js?v=20261217e"></script>
+<script src="i18n.js?v=20261217f"></script>
 <script src="guayin.js?v=20261217d"></script>
 <script>
 (function(){var v=document.getElementById("guayinVideo");if(!v)return;
-var playBtn=document.getElementById("gyvPlay"),soundBtn=document.getElementById("gyvSound");
-var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-var loaded=false,userPaused=false;
+var playBtn=document.getElementById("gyvPlay"),soundBtn=document.getElementById("gyvSound"),big=document.getElementById("gyvBig");
+var loaded=false;
 function load(){if(loaded)return;loaded=true;var s=v.querySelector("source");s.src=s.dataset.src;v.load()}
-var EN=document.documentElement.lang==="en";function sync(){playBtn.textContent=v.paused?(EN?"Play":"播放"):(EN?"Pause":"暫停");soundBtn.textContent=v.muted?(EN?"Sound on":"開聲音"):(EN?"Mute":"靜音")}
-playBtn.onclick=function(){load();if(v.paused){userPaused=false;v.play()}else{userPaused=true;v.pause()}setTimeout(sync,60)};
-soundBtn.onclick=function(){load();v.muted=!v.muted;if(!v.muted&&v.paused)v.play();sync()};
+var EN=document.documentElement.lang==="en";
+function sync(){playBtn.textContent=v.paused?(EN?"Play":"播放"):(EN?"Pause":"暫停");soundBtn.textContent=v.muted?(EN?"Sound on":"開聲音"):(EN?"Mute":"靜音");big.style.display=v.paused?"flex":"none"}
+function toggle(){load();if(v.paused){v.muted=false;v.play().catch(function(){})}else v.pause();setTimeout(sync,60)}
+playBtn.onclick=toggle;big.onclick=toggle;v.onclick=toggle;
+soundBtn.onclick=function(){load();v.muted=!v.muted;if(!v.muted&&v.paused)v.play().catch(function(){});sync()};
 v.addEventListener("play",sync);v.addEventListener("pause",sync);
-if(reduce){sync();return}
 if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.forEach(function(e){
- if(e.isIntersecting){load();if(!userPaused)v.play().catch(function(){})}
- else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
-else{load()}
+ if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
 <script src="app.js?v=20261217e"></script>
