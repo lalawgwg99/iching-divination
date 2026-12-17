@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://yiwen.taicalc.com/sitemap.xml
+Sitemap: https://yiwen64.com/sitemap.xml

@@ -129,11 +129,11 @@ function renderRefUnlock() {
     <div class="ln-ref-meta">你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.14em;">${esc(REF_STATE.ref_code)}</b></div>`;
     box.style.display = "";
     const cb0 = $("lnRefCopyBtn");
-    if (cb0) cb0.onclick = () => copyText(`https://yiwen.taicalc.com/?ref=${REF_STATE.ref_code}`, "已複製邀請連結");
+    if (cb0) cb0.onclick = () => copyText(`https://yiwen64.com/?ref=${REF_STATE.ref_code}`, "已複製邀請連結");
     return;
   }
   const s = REF_STATE;
-  const url = `https://yiwen.taicalc.com/?ref=${s.ref_code}`;
+  const url = `https://yiwen64.com/?ref=${s.ref_code}`;
   const lineUrl = "https://line.me/R/msg/text/?" + encodeURIComponent(`我剛在易問看了 2027 流年命書預覽，送你一卦，一起看。完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${url}`);
   const pct = Math.min(100, Math.round((s.valid_count / 5) * 100));
   const quotaNote = s.ln_left > 0

@@ -15,7 +15,7 @@ TRI_EN = {"乾": ("Qian", "Heaven", "strength, initiative, leadership"),
           "離": ("Li", "Fire", "clarity, visibility, attachment"),
           "艮": ("Gen", "Mountain", "stillness, boundaries, rest"),
           "兌": ("Dui", "Lake", "joy, openness, conversation")}
-BASE = "https://yiwen.taicalc.com"
+BASE = "https://yiwen64.com"
 
 def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/img/og-hero.jpg", zh_alt=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
@@ -59,7 +59,7 @@ def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/img/og-he
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217b"><script defer src="/theme.js?v=20261217b"></script></head>
 <body>
 <div class="wrap">
 {body}
@@ -96,6 +96,8 @@ def gua_en_page(g):
 <main>
 <img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="Ink painting for I Ching Hexagram {g['n']} {e(en['pinyin'])} {e(en['name_en'])}" loading="lazy">
 {lines_svg(bits_of(g))}
+<div data-guayin data-lang="en" data-bits="{''.join(map(str,bits_of(g)))}" data-name="{e(en['pinyin'])}" data-n="{g['n']}"></div>
+<script defer src="/guayin.js?v=20261217b"></script>
 <h2 id="meaning">What this hexagram means</h2>
 <p>{e(en['plain_en'])}</p>
 <h2 id="judgment">The Judgment</h2>
@@ -153,20 +155,20 @@ def landing_page():
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YIWEN64 — Ask the I Ching | Free Hexagram Reading</title>
 <meta name="description" content="Ask the I Ching a real question. Cast a hexagram with coins, time, numbers or a character, and get an AI interpretation grounded in the original Book of Changes text. Free.">
-<link rel="canonical" href="https://yiwen.taicalc.com/en/">
-<link rel="alternate" hreflang="en" href="https://yiwen.taicalc.com/en/">
-<link rel="alternate" hreflang="zh-Hant" href="https://yiwen.taicalc.com/">
-<link rel="alternate" hreflang="x-default" href="https://yiwen.taicalc.com/">
+<link rel="canonical" href="https://yiwen64.com/en/">
+<link rel="alternate" hreflang="en" href="https://yiwen64.com/en/">
+<link rel="alternate" hreflang="zh-Hant" href="https://yiwen64.com/">
+<link rel="alternate" hreflang="x-default" href="https://yiwen64.com/">
 <meta property="og:title" content="YIWEN64 — Ask the I Ching | Free Hexagram Reading">
 <meta property="og:description" content="Ask the I Ching a real question and get an AI interpretation grounded in the original Book of Changes text. Free.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://yiwen.taicalc.com/en/">
-<meta property="og:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
+<meta property="og:url" content="https://yiwen64.com/en/">
+<meta property="og:image" content="https://yiwen64.com/img/og-hero.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="YIWEN64 — Ask the I Ching">
-<meta name="twitter:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
+<meta name="twitter:image" content="https://yiwen64.com/img/og-hero.jpg">
 <meta name="theme-color" content="#14291f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -175,7 +177,7 @@ def landing_page():
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217b"><script defer src="/theme.js?v=20261217b"></script></head>
 <body>
 <p>YIWEN64 — Ask the I Ching. <a href="/">Continue to the free hexagram reading</a> · <a href="/en/gua/">Browse the 64 hexagrams</a></p>
 </body>

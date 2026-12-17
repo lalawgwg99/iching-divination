@@ -117,7 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 @media(prefers-reduced-motion:no-preference){header.top{animation:artUp .9s ease both}@keyframes artUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
 """
 
-def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwen.taicalc.com/img/og-hero.jpg", hreflang_en=None):
+def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwen64.com/img/og-hero.jpg", hreflang_en=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -126,12 +126,12 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="canonical" href="https://yiwen.taicalc.com{canonical}">
-{f'<link rel="alternate" hreflang="zh-Hant" href="https://yiwen.taicalc.com{canonical}"><link rel="alternate" hreflang="en" href="https://yiwen.taicalc.com{hreflang_en}"><link rel="alternate" hreflang="x-default" href="https://yiwen.taicalc.com{canonical}">' if hreflang_en else ""}
+<link rel="canonical" href="https://yiwen64.com{canonical}">
+{f'<link rel="alternate" hreflang="zh-Hant" href="https://yiwen64.com{canonical}"><link rel="alternate" hreflang="en" href="https://yiwen64.com{hreflang_en}"><link rel="alternate" hreflang="x-default" href="https://yiwen64.com{canonical}">' if hreflang_en else ""}
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://yiwen.taicalc.com{canonical}">
+<meta property="og:url" content="https://yiwen64.com{canonical}">
 <meta property="og:image" content="{og_image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -157,7 +157,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217b"><script defer src="/theme.js?v=20261217b"></script></head>
 <body>
 <div class="wrap">
 {body}
@@ -259,6 +259,8 @@ def gua_page(g):
 <a href="#sec-rel">相關卦</a>
 </nav>
 <main data-gua-n="{g['n']}" data-bits="{''.join(map(str,bits))}">
+<div data-guayin data-bits="{''.join(map(str,bits))}" data-name="{e(dname)}" data-n="{g['n']}"></div>
+<script defer src="/guayin.js?v=20261217b"></script>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">{e(g['guaci'])}</p>
 <p>白話：{e(bh['baihua'])}</p>
@@ -287,10 +289,10 @@ def gua_page(g):
 </main>
 """
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen.taicalc.com/"},
-        {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"},
-        {"@type": "ListItem", "position": 3, "name": f"{dname}卦", "item": f"https://yiwen.taicalc.com{url(g)}"}]}
-    return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen.taicalc.com/img/gua-og/{g['n']:02d}.jpg", hreflang_en=f"/en/gua/{slug(g)}")
+        {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"},
+        {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen64.com/gua/"},
+        {"@type": "ListItem", "position": 3, "name": f"{dname}卦", "item": f"https://yiwen64.com{url(g)}"}]}
+    return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen64.com/img/gua-og/{g['n']:02d}.jpg", hreflang_en=f"/en/gua/{slug(g)}")
 
 def hub_page():
     groups = {}
@@ -317,8 +319,8 @@ def hub_page():
         body += "</div>\n"
     body += "</main>"
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen.taicalc.com/"},
-        {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"}]}
+        {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"},
+        {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen64.com/gua/"}]}
     return page_shell("六十四卦總覽｜易問 YIWEN64・易經卦辭爻辭白話",
                       "易問 YIWEN64 六十四卦總覽：《周易》每卦卦辭、彖傳、象傳、六爻爻辭與白話解讀，依上卦八組排列，可點卦看全文或用該卦問事。",
                       "/gua/", body, jsonld, hreflang_en="/en/gua/")
@@ -377,13 +379,13 @@ def page_2027():
 def main():
     import os
     os.makedirs("gua", exist_ok=True)
-    urls = ["https://yiwen.taicalc.com/", "https://yiwen.taicalc.com/liunian", "https://yiwen.taicalc.com/sample", "https://yiwen.taicalc.com/2027", "https://yiwen.taicalc.com/gua/",
-            "https://yiwen.taicalc.com/ask/", "https://yiwen.taicalc.com/ask/buy-house", "https://yiwen.taicalc.com/ask/change-job",
-            "https://yiwen.taicalc.com/ask/break-up", "https://yiwen.taicalc.com/ask/start-business"]
+    urls = ["https://yiwen64.com/", "https://yiwen64.com/liunian", "https://yiwen64.com/sample", "https://yiwen64.com/2027", "https://yiwen64.com/gua/",
+            "https://yiwen64.com/ask/", "https://yiwen64.com/ask/buy-house", "https://yiwen64.com/ask/change-job",
+            "https://yiwen64.com/ask/break-up", "https://yiwen64.com/ask/start-business"]
     for g in GUA:
         p = f"gua/{slug(g)}.html"
         open(p, "w").write(gua_page(g))
-        urls.append(f"https://yiwen.taicalc.com{url(g)}")
+        urls.append(f"https://yiwen64.com{url(g)}")
     open("gua/index.html", "w").write(hub_page())
     open("2027.html", "w").write(page_2027())
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

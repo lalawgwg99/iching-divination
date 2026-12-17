@@ -15,7 +15,7 @@
 <title>我的權益｜易問 YIWEN64</title>
 <meta name="description" content="查看易問 YIWEN64 邀請進度、進階版天數與命書額度，換手機時移轉權益。">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
+<meta property="og:image" content="https://yiwen64.com/img/og-hero.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -265,7 +265,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
 .focus-row span,.pm span{border-radius:6px!important}
 @media print{.btn,.cta{box-shadow:none!important}}
 </style>
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261217b"><script defer src="/theme.js?v=20261217b"></script></head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -346,7 +346,7 @@ async function loadRefStatus() {
     if (!d || !d.ok || !s || !s.ref_code) throw new Error("fail");
     REF_STATE = s;
     try { localStorage.setItem("yiwen_ref_code", s.ref_code); } catch (e) {}
-    const url = `https://yiwen.taicalc.com/?ref=${s.ref_code}`;
+    const url = `https://yiwen64.com/?ref=${s.ref_code}`;
     const lineUrl = "https://line.me/R/msg/text/?" + encodeURIComponent(`我剛在易問算了一卦，送你一卦，一起看。完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${url}`);
     const pct = Math.min(100, Math.round((s.valid_count / 5) * 100));
     const badge = s.permanent

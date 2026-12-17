@@ -19,16 +19,16 @@
 <meta property="og:site_name" content="易問 YIWEN64">
 <meta property="og:title" content="易問 YIWEN64｜免費線上易經占卜、每日一卦與 2027 流年命書">
 <meta property="og:description" content="把人生難題放進易經六十四卦。免費線上金錢卦、梅花起卦、決策卦陣、每日卦歷與 2027 流年命書。不鐵口直斷，用白話陪你看清變化中的位置。">
-<meta property="og:url" content="https://yiwen.taicalc.com/">
-<meta property="og:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
+<meta property="og:url" content="https://yiwen64.com/">
+<meta property="og:image" content="https://yiwen64.com/img/og-hero.jpg">
 <meta property="og:locale" content="zh_TW">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://yiwen.taicalc.com/">
+<link rel="canonical" href="https://yiwen64.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"易問 YIWEN64","alternateName":"YIWEN64","url":"https://yiwen.taicalc.com/","applicationCategory":"LifestyleApplication","operatingSystem":"Any","inLanguage":"zh-Hant","description":"以易經六十四卦問事、觀變、看人生：免費起卦解卦、求籤、每日觀卦、人生運勢圖與 2027 流年命書。","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"易問 YIWEN64","alternateName":"YIWEN64","url":"https://yiwen64.com/","applicationCategory":"LifestyleApplication","operatingSystem":"Any","inLanguage":"zh-Hant","description":"以易經六十四卦問事、觀變、看人生：免費起卦解卦、求籤、每日觀卦、人生運勢圖與 2027 流年命書。","offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"}}
 </script>
 <style>
 :root{
@@ -1076,7 +1076,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 .xlink,.wx-grid button,.lang-seg,#tabbar button{border-radius:6px!important}
 </style>
 <style>.typing::after{content:"▍";color:#dfc082;animation:yaoBreath 1s ease-in-out infinite}</style>
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261217b"><script defer src="/theme.js?v=20261217b"></script>
 <style id="anim-v2">
 /* ===== 動畫高品質重做 2026-12-16（AI素材+物理曲線） ===== */
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.4,.64,1)}
@@ -1140,6 +1140,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <div class="gp-note">籤筒、銅錢與磬聲。iPhone 靜音開關開著時不會出聲。</div>
   <div class="gp-row" id="pushRow"><span>每日推播</span><button id="pushToggle" class="switch" aria-label="每日推播開關"><i></i></button></div>
   <div class="gp-note">每天早上 7 點推送今日一卦。iPhone 需先「加入主畫面」才能收到。</div>
+  <div class="gp-note yw-newdomain-note" style="display:none;">我們換新網址 yiwen64.com 了。以前在舊網址開過每日推播的話，要在這裡重新開啟一次，推播才會繼續來。</div>
   <div id="gearRefBox" class="gp-ref"></div>
 </div>
 <div class="wrap">
@@ -1231,6 +1232,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 
 <div class="card plain" id="aiCard" style="display:none;">
   <h2><span class="vol">卷三</span><span class="t">解卦</span></h2>
+  <div id="guayinResult"></div>
   <div class="quota" id="quotaBox"></div>
   <button class="btn cinnabar" id="goAI">請 AI 白話解卦</button>
   <div class="ai-sec" id="aiOut" style="margin-top:6px;"></div>
@@ -1282,6 +1284,8 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <div class="daily-date" id="dailyDate"></div>
   <div id="dailyHex"></div>
   <div class="daily-name" id="dailyName"></div>
+  <div id="guayinDaily"></div>
+  <div class="hint yw-newdomain-note" style="display:none;margin-top:8px;">我們換新網址 yiwen64.com 了。以前在舊網址開過每日推播的話，請到右上角「設定」重新開啟一次，推播才會繼續來。</div>
   <div class="daily-guaci" id="dailyGuaci"></div>
   <div class="daily-baihua" id="dailyBaihua"></div>
   <div class="daily-qs" id="dailyQs"></div>
@@ -1405,8 +1409,9 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="i18n.js?v=20261217a"></script>
-<script src="app.js?v=20261217a"></script>
+<script src="i18n.js?v=20261217b"></script>
+<script src="guayin.js?v=20261217b"></script>
+<script src="app.js?v=20261217b"></script>
 
 </body>
 </html>

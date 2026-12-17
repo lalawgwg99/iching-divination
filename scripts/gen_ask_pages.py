@@ -303,8 +303,8 @@ def hub_page():
 </main>
 """
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen.taicalc.com/"},
-        {"@type": "ListItem", "position": 2, "name": "問事題庫", "item": "https://yiwen.taicalc.com/ask/"}]}
+        {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"},
+        {"@type": "ListItem", "position": 2, "name": "問事題庫", "item": "https://yiwen64.com/ask/"}]}
     return page_shell("問事題庫：買房、轉職、分手、創業、搬家、考試、復合、退休、結婚｜易問 YIWEN64",
                       "問事題庫：該不該買房、轉職、分手、創業、搬家，考試會不會過、跟前任復合、退休時機、該不該結婚，先把問題問清楚，再看相關卦象與卦辭，最後用決策卦陣對照兩個選項。易問 YIWEN64。",
                       "/ask/", body, jsonld)
@@ -317,7 +317,7 @@ def main():
     # sitemap：讀現有，補 5 條（去重）
     sm = open("sitemap.xml").read()
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
-    new = ["https://yiwen.taicalc.com/ask/"] + [f"https://yiwen.taicalc.com/ask/{t['slug']}" for t in TOPICS]
+    new = ["https://yiwen64.com/ask/"] + [f"https://yiwen64.com/ask/{t['slug']}" for t in TOPICS]
     for u in new:
         if u not in locs:
             sm = sm.replace("</urlset>", f"<url><loc>{u}</loc></url>\n</urlset>")

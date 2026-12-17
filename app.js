@@ -4,7 +4,7 @@ const API_BASE = "https://yiwen-api.taicalc.com";
 function gaEvent(name, params) { try { if (window.gtag) gtag("event", name, params || {}); } catch (e) {} }
 document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest('a[href*="taicalc.com"]');
-  if (a && !a.href.includes("yiwen.taicalc.com")) gaEvent("crosslink_taicalc_click", { link_url: a.href });
+  if (a && !a.href.includes("yiwen64.com")) gaEvent("crosslink_taicalc_click", { link_url: a.href });
 });
 // 2026-10-11 兌換碼制：憑證走 Authorization Bearer，不再依賴 cookie
 //（iPhone Safari 擋跨站 credentials:include 會導致請求直接失敗）
@@ -430,6 +430,8 @@ return `<div class="yao in${y.yang? " yang": " yin"}${y.moving? " moving": ""}">
 }
 function renderGuaRest() {
 const { ben, zhi, yaos } = cur;
+if (window.GuaYin) GuaYin.mount($("guayinResult"), { bits: yaos.map(y => y.yang ? 1 : 0),
+  moving: yaos.map(y => !!y.moving), name: ben.name, n: ben.n, variant: "result" });
 $("gGuaci").textContent = "" + ben.guaci;
 $("gBaihua").textContent = "" + (bhOf(ben.name) || qsOf(ben.name) || "（白話解讀整理中）");
 const mv = yaos.map((y, i) => y.moving? i: -1).filter(i => i >= 0);
@@ -674,7 +676,7 @@ function cardFooter(x, W, H) {
   x.fillStyle = "#8a9a8c"; x.font = `26px ${CARD_SERIF}`; x.textAlign = "center";
   try { x.letterSpacing = "2px"; } catch (e) {}
   const rc = (typeof refMyCode === "function" && refMyCode()) ? `/?ref=${refMyCode()}` : "";
-  x.fillText(`易問 YIWEN64 ・ yiwen.taicalc.com${rc}`, W / 2, H - 58);
+  x.fillText(`易問 YIWEN64 ・ yiwen64.com${rc}`, W / 2, H - 58);
   try { x.letterSpacing = "0px"; } catch (e) {}
 }
 
@@ -708,13 +710,13 @@ async function gualiShareCard() {
   ls("0px");
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
-  showCardPreview(c.toDataURL("image/png"), `易問_今日卦象_${today.getMonth() + 1}${today.getDate()}.png`, `我今天在易問抽到第${g.n}卦・${g.name}卦，分享給你看看。今天的你，也來抽一卦吧：https://yiwen.taicalc.com/?gua=${g.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "guali");
+  showCardPreview(c.toDataURL("image/png"), `易問_今日卦象_${today.getMonth() + 1}${today.getDate()}.png`, `我今天在易問抽到第${g.n}卦・${g.name}卦，分享給你看看。今天的你，也來抽一卦吧：https://yiwen64.com/?gua=${g.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "guali");
   refClaimShareBonus("guali_card");
 }
 function copyGualiLink() {
   const { g } = glGuaForDate(new Date());
   const rc = refMyCode();
-  const url = `https://yiwen.taicalc.com/?gua=${g.n}${rc ? "&ref=" + rc : ""}`;
+  const url = `https://yiwen64.com/?gua=${g.n}${rc ? "&ref=" + rc : ""}`;
   const done = () => { toast("已複製今日卦象連結"); refClaimShareBonus("guali_link"); };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(url).then(done).catch(() => copyFallback(url, done));
@@ -749,7 +751,7 @@ function refFromCode() {
 }
 function refInviteUrl() {
   const c = refMyCode();
-  return c ? `https://yiwen.taicalc.com/?ref=${c}` : "https://yiwen.taicalc.com/";
+  return c ? `https://yiwen64.com/?ref=${c}` : "https://yiwen64.com/";
 }
 function refLineShareUrl() {
   const txt = `我剛在易問算了一卦，送你一卦，一起看。點這裡完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${refInviteUrl()}`;
@@ -1370,12 +1372,15 @@ ls("8px"); x.fillStyle = "#f3ecdc"; x.font = `34px ${CARD_SERIF}`;
 x.fillText("易 問 ・ 問事起卦", W / 2, 120);
 const bits = cur.yaos.map(y => y.yang ? 1 : 0);
 const moving = cur.yaos.map(y => !!y.moving);
-const yEnd = cardYao(x, W / 2, 580, bits, moving);
-cardName(x, W, `${guaLabel(cur.ben.n, cur.ben.name)}`, yEnd + 96);
+const yEnd = cardYao(x, W / 2, 520, bits, moving);
+cardName(x, W, `${guaLabel(cur.ben.n, cur.ben.name)}`, yEnd + 88);
 ls("4px"); x.fillStyle = "#b9bfae"; x.font = `30px ${CARD_SERIF}`;
-x.fillText(`${cur.ben.lower_trigram}下${cur.ben.upper_trigram}上`, W / 2, yEnd + 146);
+x.fillText(`${cur.ben.lower_trigram}下${cur.ben.upper_trigram}上`, W / 2, yEnd + 134);
+ls("3px"); x.fillStyle = "#d9c9a3"; x.font = `28px ${CARD_SERIF}`;
+x.fillText("卦音・我今天的卦是這樣唱的", W / 2, yEnd + 180);
+const waveEnd = window.GuaYin ? GuaYin.drawWave(x, W / 2, yEnd + 192, 730, 92, bits, moving) : yEnd + 310;
 ls("0px"); x.fillStyle = "#f3ecdc"; x.font = `32px ${CARD_SERIF}`;
-let yy = yEnd + 222;
+let yy = waveEnd + 56;
 wrapLinesC(x, "問：" + cur.question, 840, 2).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 48; });
 if (cur.ai && cur.ai.jianyi) {
   x.fillStyle = "#d9c9a3"; x.font = `34px ${CARD_SERIF}`;
@@ -1383,7 +1388,7 @@ if (cur.ai && cur.ai.jianyi) {
 }
 await cardSeal(x, W, H);
 cardFooter(x, W, H);
-showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`, `我剛在易問問了一卦，抽到第${cur.ben.n}卦・${cur.ben.name}卦。心裡有件事放不下時，你也可以來問一卦：https://yiwen.taicalc.com/?gua=${cur.ben.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "ask");
+showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`, `我今天的卦是這樣唱的——第${cur.ben.n}卦・${cur.ben.name}卦。點開就能聽這一卦的聲音，心裡有事也可以自己問一卦：https://yiwen64.com/?gua=${cur.ben.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "ask");
 refClaimShareBonus("divine_card");
 }
 
@@ -1416,6 +1421,8 @@ function renderDaily() {
   $("dailyDate").textContent = fmtDate(now, true);
   $("dailyHex").innerHTML = guaLinesHTML(g.name);
   $("dailyName").textContent = `${guaLabel(g.n, g.name)}`;
+  if (window.GuaYin) GuaYin.mount($("guayinDaily"), { bits: yaoBitsOf(g.name),
+    moving: [0,1,2,3,4,5].map(i => i === yi), name: g.name, n: g.n, variant: "daily" });
   $("dailyGuaci").textContent = g.guaci;
   $("dailyBaihua").textContent = bhOf(g.name);
   $("dailyQs").innerHTML = `<b>今日啟示</b><br>${esc(qsOf(g.name))}`;
@@ -1450,10 +1457,14 @@ async function dailyCard() {
   x.fillText("每日一卦", W / 2, 120);
   ls("4px"); x.fillStyle = "rgba(243,236,220,.85)"; x.font = `28px ${CARD_SERIF}`;
   x.fillText(fmtDate(date, true), W / 2, 172);
-  const yEnd = cardYao(x, W / 2, 580, yaoBitsOf(g.name), null);
-  cardName(x, W, `${guaLabel(g.n, g.name)}`, yEnd + 96);
+  const yEnd = cardYao(x, W / 2, 520, yaoBitsOf(g.name), null);
+  cardName(x, W, `${guaLabel(g.n, g.name)}`, yEnd + 88);
+  ls("3px"); x.fillStyle = "#d9c9a3"; x.font = `28px ${CARD_SERIF}`;
+  x.fillText("卦音・我今天的卦是這樣唱的", W / 2, yEnd + 132);
+  const waveEnd = window.GuaYin ? GuaYin.drawWave(x, W / 2, yEnd + 146, 730, 92,
+    yaoBitsOf(g.name), [0,1,2,3,4,5].map(i => i === yi)) : yEnd + 216;
   ls("2px"); x.fillStyle = "#d9c9a3"; x.font = `42px ${CARD_SERIF}`;
-  let yy = yEnd + 182;
+  let yy = waveEnd + 66;
   wrapLinesC(x, qsOf(g.name), 860, 2).forEach(ln => { x.fillText(ln, W / 2, yy); yy += 62; });
   const rq = (typeof REFLECT_Q !== "undefined" && REFLECT_Q[g.name]) || "";
   if (rq) {
@@ -1463,7 +1474,7 @@ async function dailyCard() {
   ls("0px");
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
-  showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`, `易問每日一卦：今天是第${g.n}卦・${g.name}卦，分享給你。每天抽一卦，看看今天的節奏：https://yiwen.taicalc.com/?gua=${g.n}`, "daily");
+  showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`, `我今天的卦是這樣唱的——每日一卦第${g.n}卦・${g.name}卦。點開聽聽今天這一卦的聲音：https://yiwen64.com/?gua=${g.n}`, "daily");
   refClaimShareBonus("daily_card");
 }
 $("dailyShare").addEventListener("click", () => { gaEvent("share_card_click", { source: "daily" }); dailyCard(); });
@@ -2221,7 +2232,7 @@ $("lifeShare").addEventListener("click", async () => {
   x.fillText(LIFE.peaks.map(p => `${p}歲・${LIFE.years[p].g.name}`).join("　"), W / 2, yy + 54);
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
-  showCardPreview(cv.toDataURL("image/png"), "易問-命運山水.png", `這是我在易問排出的人生命運山水，命卦是第${mg.n}卦・${mg.name}卦。你也可以免費排一張，看看自己的人生高峰在哪幾歲：https://yiwen.taicalc.com/${refMyCode() ? "?ref=" + refMyCode() : ""}`, "life");
+  showCardPreview(cv.toDataURL("image/png"), "易問-命運山水.png", `這是我在易問排出的人生命運山水，命卦是第${mg.n}卦・${mg.name}卦。你也可以免費排一張，看看自己的人生高峰在哪幾歲：https://yiwen64.com/${refMyCode() ? "?ref=" + refMyCode() : ""}`, "life");
 });
 $("lifeCanvas").addEventListener("click", e => {
   if (!LIFE || !LIFE._geom) return;
@@ -2325,7 +2336,7 @@ function showCardPreview(dataURL, filename, shareText, source) {
   dl.href = dataURL; dl.download = filename;
   $("cardModalShare").onclick = () => {
     gaEvent("share_card_click", { source: (source || "card") + "_share" });
-    shareCardFile(dataURL, filename, shareText || "https://yiwen.taicalc.com/");
+    shareCardFile(dataURL, filename, shareText || "https://yiwen64.com/");
   };
   m.classList.add("open");
 }
@@ -2625,4 +2636,10 @@ $("dcGo").addEventListener("click", dcGo);
     tg.addEventListener("click",()=>{ window.__ywMuted=!window.__ywMuted;
       try{localStorage.setItem("yw-sound",window.__ywMuted?"off":"on")}catch(e){}
       paint(); if(!window.__ywMuted&&window.ywSound) ywSound.chime(); }); }
+})();
+
+/* 換新網域推播提示：只在 yiwen64.com 顯示（舊網址的推播訂閱帶不過來，要重新開啟一次） */
+(function () {
+  if (!/(^|\.)yiwen64\.com$/.test(location.hostname)) return;
+  document.querySelectorAll(".yw-newdomain-note").forEach(el => { el.style.display = ""; });
 })();

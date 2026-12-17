@@ -264,8 +264,8 @@ $("shareBtn").onclick=()=>{
   x.fillStyle="#5c564a";x.font="30px serif";
   x.fillText("完整 12 個月節奏，看 2027 流年命書",540,yy+30);
   x.fillStyle="#8a8474";x.font="26px serif";
-  x.fillText("易問 YIWEN64・yiwen.taicalc.com",540,1245);
-  shareCardFile(c,"易問_2027關鍵3個月.png",`我用易問算了 2027 關鍵 3 個月：${top.map(x=>x.month+" 月適合推進").join("、")}，${low.month} 月適合守成。你也免費算算看自己哪幾個月最該動：https://yiwen.taicalc.com/2027/key-months`);
+  x.fillText("易問 YIWEN64・yiwen64.com",540,1245);
+  shareCardFile(c,"易問_2027關鍵3個月.png",`我用易問算了 2027 關鍵 3 個月：${top.map(x=>x.month+" 月適合推進").join("、")}，${low.month} 月適合守成。你也免費算算看自己哪幾個月最該動：https://yiwen64.com/2027/key-months`);
   try{if(window.gtag)gtag("event","share_card_click",{source:"key_months"});}catch(e){}
 };
 </script>
@@ -337,8 +337,8 @@ async function shareCardFile(canvas,filename,text){
   fallback();
 }
 
-// QR 矩陣：https://yiwen.taicalc.com/liunian.html（29x29，canvas 直接繪製）
-const QR_ROWS="11111110000101001011101111111/10000010010010110110001000001/10111010101100111001101011101/10111010100001111101001011101/10111010100101001111001011101/10000010100000110100101000001/11111110101010101010101111111/00000000111010010001000000000/10111110000010000100001111100/10100000100101001111111110001/01000110010011110000001110000/01110101111111001000111111010/11000011010010100111010001100/11110000101110000111111110001/11001110000100010100101101100/01101001100110101000011110010/11010010000010000100000101100/10001101010111101111101110101/10100011100111111000100110100/10010000111011010011010000010/10111111111100110100111110111/00000000111010001110100011111/11111110001100011011101011100/10000010111110110001100010011/10111010110010000100111110100/10111010111000101001000001111/10111010101010010000111111110/10000010001001101000110111010/11111110101000000101000001100".split("/");
+// QR 矩陣：https://yiwen64.com/liunian.html（29x29，canvas 直接繪製）
+const QR_ROWS="11111110011001101011001111111/10000010110110101010101000001/10111010111001000010101011101/10111010000000111101101011101/10111010011111000001001011101/10000010001011010111101000001/11111110101010101010101111111/00000000000101000100100000000/01110110001011101110000000110/10001000001111011011101111101/10000010000111101110001001010/01100001111000011011000010001/11000110110011001100010100111/10010000011100011001001101101/11110010011110000001111111011/10101000110011010010000011001/11100110010010010011110111000/00001000001010001110100100100/10001010110000110100101011000/00000000110101101100111010100/01001010001000011100111111101/00000000110011000001100011011/11111110000011100111101010110/10000010111100100000100010000/10111010010101110100111111101/10111010111110011101000011001/10111010110011100110100100101/10000010111111111010101011010/11111110010111011001101100010".split("/");
 function drawQR(x,cx,cy,size){
   const n=QR_ROWS.length,cell=size/n;
   x.fillStyle="#fff";x.fillRect(cx-size/2-14,cy-size/2-14,size+28,size+28);
@@ -365,9 +365,9 @@ $("makeBtn").onclick=()=>{
   x.fillStyle="#e8c87a";x.font="40px serif";
   x.fillText("2027 流年命書・易問 YIWEN64",540,980);
   x.fillStyle="#f6ecd4";x.font="30px serif";
-  if(code){x.fillText(`兌換碼：${code}`,540,1040);x.fillText("掃描 QR 或到 yiwen.taicalc.com 輸入兌換碼",540,1100);drawQR(x,540,1225,150);}
-  else{x.fillText("掃描 QR，免費預覽你的 2027 節奏",540,1040);x.fillText("yiwen.taicalc.com/liunian.html",540,1100);drawQR(x,540,1225,150);}
-  shareCardFile(c,"易問_2027命書紅包卡.png",`給${to}：${wish} 這是我在易問做的 2027 命書紅包卡，點進去可以免費預覽你 2027 年的節奏：https://yiwen.taicalc.com/liunian.html`);
+  if(code){x.fillText(`兌換碼：${code}`,540,1040);x.fillText("掃描 QR 或到 yiwen64.com 輸入兌換碼",540,1100);drawQR(x,540,1225,150);}
+  else{x.fillText("掃描 QR，免費預覽你的 2027 節奏",540,1040);x.fillText("yiwen64.com/liunian.html",540,1100);drawQR(x,540,1225,150);}
+  shareCardFile(c,"易問_2027命書紅包卡.png",`給${to}：${wish} 這是我在易問做的 2027 命書紅包卡，點進去可以免費預覽你 2027 年的節奏：https://yiwen64.com/liunian.html`);
   try{if(window.gtag){gtag("event","gift_card_make");gtag("event","share_card_click",{source:"gift_card"});}}catch(e){}
 };
 </script>
@@ -651,15 +651,15 @@ function showLit(justLit){
 }
 $("icsBtn").onclick=()=>{
   const km=state.keyMonth;const pad=n=>String(n).padStart(2,"0");
-  const ev=(uid,dt,sum,desc)=>["BEGIN:VEVENT","UID:"+uid+"@yiwen.taicalc.com","DTSTAMP:20261215T000000Z",
+  const ev=(uid,dt,sum,desc)=>["BEGIN:VEVENT","UID:"+uid+"@yiwen64.com","DTSTAMP:20261215T000000Z",
     "DTSTART:"+dt,"DTEND:"+dt.slice(0,8)+"T100000","SUMMARY:"+sum,"DESCRIPTION:"+desc,"END:VEVENT"].join("\r\n");
   const parts=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//YIWEN64//lamp//ZH"];
   if(km)parts.push(ev("lamp-keymonth","2027"+pad(km.month)+"01T090000","易問提醒：這個月放慢腳步",
-    "你點心燈時算出的守成月（"+km.gua+"卦）。大決定先緩、留餘裕。回望你的心念：https://yiwen.taicalc.com/2027/lamp"));
+    "你點心燈時算出的守成月（"+km.gua+"卦）。大決定先緩、留餘裕。回望你的心念：https://yiwen64.com/2027/lamp"));
   else parts.push(ev("lamp-august","20270901T090000","易問提醒：農曆八月前後放慢腳步",
-    "臨卦「至于八月有凶」：順境裡預留退路。回望你的心念：https://yiwen.taicalc.com/2027/lamp"));
+    "臨卦「至于八月有凶」：順境裡預留退路。回望你的心念：https://yiwen64.com/2027/lamp"));
   parts.push(ev("lamp-thanks","20280120T090000","謝太歲：回望今年的心念",
-    "農曆十二月廿四謝太歲。若有到廟宇登記，記得回去道謝；也回易問看看你的心燈亮了幾天：https://yiwen.taicalc.com/2027/lamp"));
+    "農曆十二月廿四謝太歲。若有到廟宇登記，記得回去道謝；也回易問看看你的心燈亮了幾天：https://yiwen64.com/2027/lamp"));
   parts.push("END:VCALENDAR");
   const blob=new Blob([parts.join("\r\n")],{type:"text/calendar"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="易問_2027心燈提醒.ics";
@@ -697,8 +697,8 @@ $("shareBtn").onclick=()=>{
   x.fillStyle="#b9bfae";x.font="36px serif";
   if(state.promise)wrapText(x,"願"+state.promise,880).slice(0,2).forEach((ln,i)=>x.fillText(ln,540,1560+i*58));
   x.fillStyle="#8a9a8c";x.font="30px serif";
-  x.fillText("易問 YIWEN64・yiwen.taicalc.com/2027/lamp",540,1810);
-  shareCardFile(c,"易問_2027心燈.png","我在易問替自己點了一盞 2027 心燈。歲首寫一句心念，看一眼今年的節奏，你也來留一盞安靜的燈：https://yiwen.taicalc.com/2027/lamp");
+  x.fillText("易問 YIWEN64・yiwen64.com/2027/lamp",540,1810);
+  shareCardFile(c,"易問_2027心燈.png","我在易問替自己點了一盞 2027 心燈。歲首寫一句心念，看一眼今年的節奏，你也來留一盞安靜的燈：https://yiwen64.com/2027/lamp");
   ga("lamp_share");ga("share_card_click",{source:"lamp"});
   }
 };
@@ -942,12 +942,12 @@ def main():
     open("2027/tianshe.html", "w").write(tianshe_page())
     sm = open("sitemap.xml").read()
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
-    for u in ["https://yiwen.taicalc.com/2027/taisui",
-              "https://yiwen.taicalc.com/2027/year-hexagram",
-              "https://yiwen.taicalc.com/2027/key-months",
-              "https://yiwen.taicalc.com/2027/gift-card",
-              "https://yiwen.taicalc.com/2027/lamp",
-              "https://yiwen.taicalc.com/2027/tianshe"]:
+    for u in ["https://yiwen64.com/2027/taisui",
+              "https://yiwen64.com/2027/year-hexagram",
+              "https://yiwen64.com/2027/key-months",
+              "https://yiwen64.com/2027/gift-card",
+              "https://yiwen64.com/2027/lamp",
+              "https://yiwen64.com/2027/tianshe"]:
         if u not in locs:
             sm = sm.replace("</urlset>", f"<url><loc>{u}</loc></url>\n</urlset>")
     open("sitemap.xml", "w").write(sm)
