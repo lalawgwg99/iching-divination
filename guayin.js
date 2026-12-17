@@ -1,16 +1,21 @@
-/* 易問「卦音」共用模組（2026-12-17，卦音優化版）
+/* 易問「卦音」共用模組（2026-12-17，音樂優化版：固定 80 BPM 拍格＋和弦進行）
    每一卦，都有自己的聲音：六爻變成旋律，陽爻高音、陰爻低音。
    音階：宮調五聲音階（宮=D），由下爻到上爻依序宮・商・角・徵・羽・宮′；
    陽爻升一階（高一音、音量大、金色高波），陰爻守本位（低一音、音量小、松綠低波）。
-   前 5 秒抓耳：0 秒主爻音先亮（變爻優先，否則五爻君位／最高陽爻），
-   0.85–4.6 秒六爻動機速唱一遍（聽完整卦輪廓），和弦 2.4 秒後才鋪進來。
-   旋律記憶點：陽爻正拍重音、陰爻遲拍守位、變爻回聲——節奏型跟陰陽走；
-   動機完整重複兩輪（4.8–16.8 每爻 2 秒；16.8–25.8 每爻 1.5 秒加花，
-   音高輪廓不變），25.8–30 主爻音歸位＋泛音收尾。64 卦音高序列互不相同。
+   作曲（2026-12-17 音樂優化）：固定 80 BPM（一拍 0.75 秒、全曲 40 拍），
+   所有音符對齊拍格（半拍為最小單位），不再有任意延遲的音效拼湊感。
+   和弦進行 I–V–vi–IV（D–A–Bm–G，宮調）逐爻推進：低音根音＋分解和弦＋
+   根五度鋪底，樂句有呼吸與終止式；第一輪尾停在 V（半終止、懸著），
+   第二輪加花後回 I，收尾主爻音歸宮。旋律音色＝柔和撥弦＋持續歌唱體
+   （慢起音、顫音、樂句力度弧線：漸強至五爻再收），陽爻升一階較亮、
+   陰爻守本位較柔，變爻在正拍上回聲。64 卦音高序列互不相同。
+   結構：0 拍主爻亮相→1–6 拍六爻動機→7 拍換氣→8–19 拍第一輪（每爻
+   2 拍）→20–31 拍第二輪加花→32–39 拍歸宮收尾。
    分享帶聲音：renderWav() 用 OfflineAudioContext 離線渲染同一份樂章成
    WAV（16-bit mono 22050Hz，30 秒約 1.3MB；瀏覽器無內建 MP3 編碼器，
    WAV 免編碼器、LINE／相簿都收得下，代價是檔案較大）。
-   古琴感合成：泛音列撥弦包絡＋指甲噪聲＋卷積殘響＋回聲延遲，全部 WebAudio、無音檔。
+   合成：柔和撥弦（低通、慢起音、弱指甲噪聲）＋持續體顫音＋卷積殘響
+   （濕聲收斂）＋半拍同步延遲，全部 WebAudio、無音檔。
    音效開關沿用站上設定（localStorage yw-sound / window.__ywMuted）：
    關閉時按播放走「靜音波形」——波形照樣逐爻亮起走完，並提示可一鍵開啟音效。 */
 (function () {
@@ -27,12 +32,15 @@
       var idx = i + (b ? 1 : 0);
       return { i: i, yang: !!b, idx: idx, name: DEG_NAME[idx],
                freq: BASE * Math.pow(2, DEG_SEMI[idx] / 12),
-               amp: b ? 0.5 : 0.26 };
+               amp: b ? 0.42 : 0.3 };
     });
   }
-  /* 時間軸（秒）：hook 主音＋動機速唱 → 第一輪 → 第二輪加花 → 收尾 */
-  var HOOK_MOTIF_AT = 0.85, HOOK_SLOT = 0.62;
-  var R1_AT = 4.8, R1_SLOT = 2, R2_AT = 16.8, R2_SLOT = 1.5, OUT_AT = 25.8;
+  /* 時間軸：固定 80 BPM，一拍 0.75 秒、全曲 40 拍＝30 秒。
+     0 拍主爻亮相、1–6 拍動機、7 拍換氣、8–19 第一輪、20–31 第二輪、32–39 收尾。 */
+  var BEAT = 0.75;
+  var HOOK_MOTIF_AT = 1 * BEAT, HOOK_SLOT = BEAT;
+  var R1_AT = 8 * BEAT, R1_SLOT = 2 * BEAT, R2_AT = 20 * BEAT, R2_SLOT = 2 * BEAT,
+      OUT_AT = 32 * BEAT;
   /* 主爻：變爻優先（這一卦正在變的那一爻最有代表性），否則五爻君位，
      再否則最高陽爻，全陰取二爻（坤卦主爻在二）。 */
   function mainLineOf(bits, moving) {
@@ -41,23 +49,38 @@
     for (var j = 5; j >= 0; j--) if (bits[j]) return j;
     return 1;
   }
-  /* 動機表：音高輪廓＋節奏型（陽正拍 accent、陰遲拍、變爻回聲）。
+  /* 動機表：音高輪廓＋拍格位置（每爻正拍落點，陽爻 accent、變爻回聲）。
      schedule() 照這張表演奏，驗證腳本也讀這張表——聽到的就是表上的。 */
   function motifOf(bits, moving) {
     var notes = notesOf(bits), ml = mainLineOf(bits, moving);
-    function row(at, slot, delayYin) {
+    function row(at, slot) {
       return notes.map(function (n, i) {
         return { line: i, idx: n.idx, name: n.name, yang: n.yang,
                  moving: !!(moving && moving[i]),
-                 at: +(at + i * slot + (n.yang ? 0 : delayYin)).toFixed(2),
+                 at: +(at + i * slot).toFixed(3),
                  accent: n.yang, echo: !!(moving && moving[i]) };
       });
     }
     return { mainLine: ml, mainIdx: notes[ml].idx, mainName: notes[ml].name,
-             hook: row(HOOK_MOTIF_AT, HOOK_SLOT, 0.18),
-             round1: row(R1_AT, R1_SLOT, 0.35),
-             round2: row(R2_AT, R2_SLOT, 0.22) };
+             hook: row(HOOK_MOTIF_AT, HOOK_SLOT),
+             round1: row(R1_AT, R1_SLOT),
+             round2: row(R2_AT, R2_SLOT) };
   }
+  /* 和弦進行 I–V–vi–IV（D–A–Bm–G）：每爻一個和弦，半音數相對 D3。
+     root＝低音根音、pad＝根＋五度鋪底（開放音程不跟五聲旋律打架）、
+     arp＝分解和弦音（根・三・五・八度）。第一輪尾停 V 半終止，
+     第二輪尾回 I 完全終止。 */
+  var CHORDS = {
+    D:  { root: 0,  pad: [0, 7],  arp: [0, 4, 7, 12] },
+    A:  { root: -5, pad: [-5, 2], arp: [-5, -1, 2, 7] },
+    Bm: { root: -3, pad: [-3, 4], arp: [-3, 0, 4, 9] },
+    G:  { root: -7, pad: [-7, 0], arp: [-7, -3, 0, 5] }
+  };
+  var PROG1 = ["D", "A", "Bm", "G", "D", "A"];
+  var PROG2 = ["D", "A", "Bm", "G", "D", "D"];
+  function semiFreq(semi) { return (BASE / 2) * Math.pow(2, semi / 12); }
+  /* 樂句力度弧線：由初爻漸強、五爻最亮、上爻收束 */
+  var ARC = [0.86, 0.93, 1.0, 1.05, 1.1, 0.96];
   function langOf(el, opts) {
     if (opts && opts.lang) return opts.lang;
     if (el && el.dataset && el.dataset.lang) return el.dataset.lang;
@@ -189,30 +212,36 @@
     return buf;
   }
   function buildGraph(ctx) {
-    var master = ctx.createGain(); master.gain.value = 0.72;   /* 留 headroom，WAV 不削波 */
+    var master = ctx.createGain(); master.gain.value = 0.85;   /* 留 headroom，WAV 不削波 */
     var comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18; comp.ratio.value = 4;
     master.connect(comp); comp.connect(ctx.destination);
-    var verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 2.8, 2.6);
-    var verbGain = ctx.createGain(); verbGain.gain.value = 0.34;
+    var verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 3.2, 2.2);
+    var verbGain = ctx.createGain(); verbGain.gain.value = 0.22;
     verb.connect(verbGain); verbGain.connect(master);
-    var delay = ctx.createDelay(1); delay.delayTime.value = 0.29;
-    var fb = ctx.createGain(); fb.gain.value = 0.26;
-    var dGain = ctx.createGain(); dGain.gain.value = 0.13;
-    delay.connect(fb); fb.connect(delay); delay.connect(dGain); dGain.connect(master);
+    /* 延遲同步半拍（80 BPM 的八分音符），回授過低通、越回越暗，不搶旋律 */
+    var delay = ctx.createDelay(1); delay.delayTime.value = BEAT / 2;
+    var fb = ctx.createGain(); fb.gain.value = 0.16;
+    var fbF = ctx.createBiquadFilter(); fbF.type = "lowpass"; fbF.frequency.value = 1600;
+    var dGain = ctx.createGain(); dGain.gain.value = 0.06;
+    delay.connect(fbF); fbF.connect(fb); fb.connect(delay);
+    delay.connect(dGain); dGain.connect(master);
     return { master: master, verb: verb, delay: delay };
   }
-  /* 古琴撥弦：泛音列＋快速起音＋指甲噪聲，低音衰減慢、高音衰減快 */
+  /* 柔和撥弦：泛音列收斂＋整體低通＋慢起音，指甲噪聲只留一點觸弦感 */
   function pluck(ctx, g, freq, t, amp, decay) {
     var out = ctx.createGain(); out.gain.value = 1;
-    out.connect(g.master); out.connect(g.verb); out.connect(g.delay);
-    var parts = [[1, 1], [2, 0.55], [3, 0.3], [4, 0.15], [5, 0.07]];
+    var lp = ctx.createBiquadFilter(); lp.type = "lowpass";
+    lp.frequency.value = Math.min(2600, freq * 4.5); lp.Q.value = 0.4;
+    lp.connect(g.master); lp.connect(g.verb); lp.connect(g.delay);
+    out.connect(lp);
+    var parts = [[1, 1], [2, 0.38], [3, 0.14], [4, 0.05]];
     parts.forEach(function (p, pi) {
       var o = ctx.createOscillator(), gn = ctx.createGain();
       o.type = "sine"; o.frequency.value = freq * p[0];
       var a = amp * p[1], dec = decay / (1 + pi * 0.55);
       gn.gain.setValueAtTime(0.0001, t);
-      gn.gain.exponentialRampToValueAtTime(Math.max(a, 0.0002), t + 0.008);
+      gn.gain.exponentialRampToValueAtTime(Math.max(a, 0.0002), t + 0.018);
       gn.gain.exponentialRampToValueAtTime(0.0001, t + dec);
       o.connect(gn); gn.connect(out);
       o.start(t); o.stop(t + dec + 0.1);
@@ -225,7 +254,7 @@
     var nf = ctx.createBiquadFilter(); nf.type = "bandpass";
     nf.frequency.value = Math.min(4200, freq * 6); nf.Q.value = 0.9;
     var ng = ctx.createGain();
-    ng.gain.setValueAtTime(amp * 0.16, t);
+    ng.gain.setValueAtTime(amp * 0.05, t);
     ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
     ns.connect(nf); nf.connect(ng); ng.connect(out); ns.start(t);
   }
@@ -238,11 +267,43 @@
     o.connect(gn); gn.connect(g.master); gn.connect(g.verb);
     o.start(t); o.stop(t + decay + 0.1);
   }
+  /* 旋律歌唱體：撥弦起音後接持續三角波，慢起、顫音漸入、句尾自然收——
+     音符之間連得起來，是樂句不是一顆顆音效。dur＝這一爻佔的拍長（秒）。 */
+  function sing(ctx, g, freq, t, amp, dur, yang) {
+    pluck(ctx, g, freq, t, amp, Math.max(1.6, dur * 1.15));
+    var o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = freq;
+    var lp = ctx.createBiquadFilter(); lp.type = "lowpass";
+    lp.frequency.value = Math.min(1800, freq * 3);
+    var gn = ctx.createGain(), peak = amp * (yang ? 0.34 : 0.3);
+    gn.gain.setValueAtTime(0.0001, t);
+    gn.gain.exponentialRampToValueAtTime(peak, t + 0.14);
+    gn.gain.setValueAtTime(peak, t + Math.max(0.16, dur - 0.34));
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.28);
+    var lfo = ctx.createOscillator(); lfo.frequency.value = 4.6;
+    var lfoG = ctx.createGain();
+    lfoG.gain.setValueAtTime(0, t);
+    lfoG.gain.linearRampToValueAtTime(2.6, t + Math.min(0.9, dur));
+    lfo.connect(lfoG); lfoG.connect(o.detune);
+    o.connect(lp); lp.connect(gn); gn.connect(g.master); gn.connect(g.verb);
+    o.start(t); o.stop(t + dur + 0.4); lfo.start(t); lfo.stop(t + dur + 0.4);
+  }
+  /* 低音根音：正弦＋三角波，慢起慢落，墊在樂句下面 */
+  function bass(ctx, g, freq, t, amp, dur) {
+    [[freq, "sine", 1], [freq * 2, "triangle", 0.22]].forEach(function (p) {
+      var o = ctx.createOscillator(); o.type = p[1]; o.frequency.value = p[0];
+      var gn = ctx.createGain(), a = amp * p[2];
+      gn.gain.setValueAtTime(0.0001, t);
+      gn.gain.exponentialRampToValueAtTime(a, t + 0.05);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(gn); gn.connect(g.master); gn.connect(g.verb);
+      o.start(t); o.stop(t + dur + 0.1);
+    });
+  }
   function pad(ctx, g, freqs, t0, t1, peak) {        /* 鋪底和弦：慢起慢落，過低通 */
-    var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 820;
+    var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 640;
     var gn = ctx.createGain();
     gn.gain.setValueAtTime(0.0001, t0);
-    gn.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(2.2, (t1 - t0) / 2));
+    gn.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.9, (t1 - t0) / 2));
     gn.gain.setValueAtTime(peak, Math.max(t0, t1 - 1.6));
     gn.gain.exponentialRampToValueAtTime(0.0001, t1);
     f.connect(gn); gn.connect(g.master); gn.connect(g.verb);
@@ -254,59 +315,77 @@
       });
     });
   }
+  /* 伴奏一格：低音根音（正拍）＋分解和弦（半拍交錯）＋根五度鋪底。
+     beats＝這一格佔幾拍；音量壓在旋律之下。 */
+  function accompany(ctx, g, chordName, t, beats, level) {
+    var c = CHORDS[chordName], dur = beats * BEAT;
+    bass(ctx, g, semiFreq(c.root), t, 0.3 * level, dur + BEAT * 0.6);
+    pad(ctx, g, c.pad.map(semiFreq), t, t + dur + BEAT * 0.5, 0.032 * level);
+    var steps = Math.round(beats * 2);
+    for (var k = 1; k < steps; k++) {
+      var tone = c.arp[[2, 1, 3, 2][k % 4]];
+      pluck(ctx, g, semiFreq(tone + 12), t + k * BEAT / 2,
+            0.055 * level, 1.1);
+    }
+  }
   function schedule(ctx, g, bits, moving, startAt) {
     var t0 = (startAt != null ? startAt : ctx.currentTime + 0.08);
     var notes = notesOf(bits), motif = motifOf(bits, moving);
     var main = notes[motif.mainLine];
-    var D2 = BASE / 4, D3 = BASE / 2, A3 = BASE * 0.75, B3 = BASE * Math.pow(2, 9 / 12) / 2;
-    /* 0 秒主爻音先亮：全曲最響的一聲，低音只墊底，不搶戲 */
-    pluck(ctx, g, main.freq, t0, 0.5, 2.6);
-    pluck(ctx, g, main.freq / 2, t0, 0.2, 2.4);
-    pluck(ctx, g, D2, t0, 0.26, 4.5);
-    if (main.yang) harmonic(ctx, g, main.freq * 2, t0 + 0.05, 0.06, 1.8);
-    /* 0.85–4.6 六爻動機速唱：陽正拍＋五度回聲、陰遲拍守位、變爻泛音點 */
+    /* 0 拍主爻亮相：主音歌唱＋主和弦墊底，先讓人記住這一卦的聲音 */
+    accompany(ctx, g, "D", t0, 1, 0.9);
+    sing(ctx, g, main.freq, t0, 0.44, BEAT, main.yang);
+    if (main.yang) harmonic(ctx, g, main.freq * 2, t0, 0.04, 1.6);
+    /* 1–6 拍六爻動機：每爻一拍，和弦逐爻走 I–V–vi–IV–I–V，
+       陽爻亮、陰爻柔，變爻半拍後輕回聲 */
     motif.hook.forEach(function (m, i) {
       var n = notes[i], t = t0 + m.at;
-      pluck(ctx, g, n.freq, t, n.yang ? 0.5 : 0.3, 1.7);
-      if (n.yang) pluck(ctx, g, n.freq * 1.5, t + 0.31, 0.13, 1.1);
-      if (m.moving) harmonic(ctx, g, n.freq * 3, t + 0.42, 0.05, 1.4);
+      accompany(ctx, g, PROG1[i], t, 1, 0.75);
+      sing(ctx, g, n.freq, t, n.amp * ARC[i], BEAT, n.yang);
+      if (m.moving) pluck(ctx, g, n.freq, t + BEAT / 2, n.amp * 0.32, 1.0);
     });
-    /* 和弦等動機亮相後才鋪（2.4 秒），不拖前奏 */
-    pad(ctx, g, [D3, A3, BASE], t0 + 2.4, t0 + 10.8, 0.045);
-    /* 4.8–16.8 第一輪：每爻 2 秒，陽正拍、陰遲 0.35 秒，變爻 1.1 秒後回聲 */
-    pad(ctx, g, [A3, BASE * 1.5], t0 + 10.8, t0 + R2_AT, 0.04);
+    /* 7 拍換氣：分解和弦上行，把動機送進第一輪 */
+    [0, 4, 7, 12].forEach(function (semi, k) {
+      pluck(ctx, g, semiFreq(semi + 12), t0 + 7 * BEAT + k * BEAT / 4, 0.06, 1.2);
+    });
+    bass(ctx, g, semiFreq(0), t0 + 7 * BEAT, 0.22, BEAT * 1.4);
+    /* 8–19 拍第一輪：每爻 2 拍完整唱，和弦 I–V–vi–IV–I–V，
+       句尾停在屬和弦懸著；變爻在第二拍正拍回聲 */
     motif.round1.forEach(function (m, i) {
-      var n = notes[i], t = t0 + m.at, slotT = t0 + R1_AT + i * R1_SLOT;
-      if (i === 0 || i === 3) pluck(ctx, g, i === 0 ? D2 : D3 * 0.75, slotT, 0.3, 3.6);
-      pluck(ctx, g, n.freq, t, n.amp, 2.6);
-      pluck(ctx, g, n.freq / 2, t, n.amp * 0.28, 2.2);
-      if (n.yang) harmonic(ctx, g, n.freq * 2, t + 0.06, 0.045, 1.6);
-      if (m.moving) pluck(ctx, g, n.freq, t + 1.1, n.amp * 0.45, 1.8);
+      var n = notes[i], t = t0 + m.at;
+      accompany(ctx, g, PROG1[i], t, 2, 1);
+      sing(ctx, g, n.freq, t, n.amp * ARC[i], 2 * BEAT, n.yang);
+      if (n.yang) harmonic(ctx, g, n.freq * 2, t, 0.032, 1.8);
+      if (m.moving) pluck(ctx, g, n.freq, t + BEAT, n.amp * 0.38, 1.4);
     });
-    /* 16.8–25.8 第二輪加花重複：倚音＋主音輪廓不變，陽加五度、陰加下鄰音 */
-    pad(ctx, g, [B3, D3, BASE * Math.pow(2, 4 / 12)], t0 + R2_AT, t0 + OUT_AT, 0.038);
+    /* 20–31 拍第二輪加花：半拍倚音滑入主音、第二拍鄰音應答，
+       輪廓不變；和弦尾回 I，樂句落定。變爻回聲優先於鄰音。 */
     motif.round2.forEach(function (m, i) {
       var n = notes[i], t = t0 + m.at;
+      accompany(ctx, g, PROG2[i], t, 2, 1);
       var grace = BASE * Math.pow(2, DEG_SEMI[Math.min(n.idx + 1, 8)] / 12);
-      pluck(ctx, g, grace, t - 0.22, n.amp * 0.32, 0.9);
-      pluck(ctx, g, n.freq, t, n.amp * 1.08, 2.2);
-      harmonic(ctx, g, n.freq * 2, t + 0.06, 0.055, 1.6);
-      if (n.yang) pluck(ctx, g, n.freq * 1.5, t + 0.5, 0.12, 1.2);
-      else pluck(ctx, g, BASE * Math.pow(2, DEG_SEMI[Math.max(n.idx - 1, 0)] / 12),
-                 t + 0.75, 0.1, 1.2);
-      if (m.moving) pluck(ctx, g, n.freq, t + 0.95, n.amp * 0.4, 1.6);
+      pluck(ctx, g, grace, t - BEAT / 2, n.amp * 0.26, 0.9);
+      sing(ctx, g, n.freq, t, n.amp * 1.06 * ARC[i], 2 * BEAT, n.yang);
+      if (m.moving) pluck(ctx, g, n.freq, t + BEAT, n.amp * 0.38, 1.4);
+      else if (n.yang) pluck(ctx, g, n.freq * 1.5, t + BEAT, 0.09, 1.2);
+      else pluck(ctx, g,
+        BASE * Math.pow(2, DEG_SEMI[Math.max(n.idx - 1, 0)] / 12),
+        t + BEAT, 0.08, 1.2);
     });
-    /* 25.8–30 收尾：主爻音歸位＋低音歸宮＋泛音琶音，餘韻散盡 */
-    pluck(ctx, g, main.freq, t0 + OUT_AT, 0.46, 3.6);
-    pluck(ctx, g, D2, t0 + OUT_AT, 0.4, 5);
-    pad(ctx, g, [D3, A3, BASE], t0 + OUT_AT, t0 + TOTAL, 0.042);
-    [2, 3, 4, 6].forEach(function (mult, k) {
-      harmonic(ctx, g, main.freq * mult / 2, t0 + OUT_AT + 0.5 + k * 0.95,
-               0.07 - k * 0.011, 3.2 - k * 0.4);
+    /* 32–39 拍收尾：主爻音歸位、和弦歸 I，泛音在拍點上慢慢散開 */
+    accompany(ctx, g, "D", t0 + OUT_AT, 4, 0.95);
+    sing(ctx, g, main.freq, t0 + OUT_AT, 0.42, 4 * BEAT, main.yang);
+    bass(ctx, g, semiFreq(-12), t0 + OUT_AT, 0.26, 6 * BEAT);
+    /* 36 拍落回宮音：最後一聲是「家」，餘韻托到曲終不提早消失 */
+    sing(ctx, g, BASE, t0 + OUT_AT + 4 * BEAT, 0.36, 3.4 * BEAT, false);
+    accompany(ctx, g, "D", t0 + OUT_AT + 4 * BEAT, 4, 0.8);
+    [2, 3, 4].forEach(function (mult, k) {
+      harmonic(ctx, g, BASE * mult / 2,
+               t0 + OUT_AT + (4.5 + k * 1.2) * BEAT, 0.045 - k * 0.008, 2.6 - k * 0.4);
     });
     return t0;
   }
-  function segAt(elapsed, mainLine) {   /* 回傳 {round, line}；round 0=hook、3=收尾 */
+  function segAt(elapsed, mainLine) {   /* 回傳 {round, line}；round 0=動機、3=收尾 */
     if (elapsed < HOOK_MOTIF_AT) return { round: 0, line: mainLine };
     if (elapsed < R1_AT) return { round: 0,
       line: Math.min(5, Math.floor((elapsed - HOOK_MOTIF_AT) / HOOK_SLOT)) };
