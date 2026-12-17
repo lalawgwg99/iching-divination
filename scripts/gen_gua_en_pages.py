@@ -98,7 +98,7 @@ def gua_en_page(g):
 <img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="Ink painting for I Ching Hexagram {g['n']} {e(en['pinyin'])} {e(en['name_en'])}" loading="lazy">
 {lines_svg(bits_of(g))}
 <div data-guayin data-lang="en" data-bits="{''.join(map(str,bits_of(g)))}" data-name="{e(en['pinyin'])}" data-n="{g['n']}"></div>
-<script defer src="/guayin.js?v=20261217b"></script>
+<script defer src="/guayin.js?v=20261217d"></script>
 <h2 id="meaning">What this hexagram means</h2>
 <p>{e(en['plain_en'])}</p>
 <h2 id="judgment">The Judgment</h2>

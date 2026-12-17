@@ -1437,7 +1437,7 @@ if (cur.ai && cur.ai.jianyi) {
 }
 await cardSeal(x, W, H);
 cardFooter(x, W, H);
-showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`, `我今天的卦是這樣唱的——第${cur.ben.n}卦・${cur.ben.name}卦。點開就能聽這一卦的聲音，心裡有事也可以自己問一卦：https://yiwen64.com/?gua=${cur.ben.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "ask");
+showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`, `我今天的卦是這樣唱的——第${cur.ben.n}卦・${cur.ben.name}卦。點開就能聽這一卦的聲音，心裡有事也可以自己問一卦：https://yiwen64.com/?gua=${cur.ben.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "ask", { bits, moving, name: cur.ben.name });
 refClaimShareBonus("divine_card");
 }
 
@@ -1523,7 +1523,7 @@ async function dailyCard() {
   ls("0px");
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
-  showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`, `我今天的卦是這樣唱的——每日一卦第${g.n}卦・${g.name}卦。點開聽聽今天這一卦的聲音：https://yiwen64.com/?gua=${g.n}`, "daily");
+  showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`, `我今天的卦是這樣唱的——每日一卦第${g.n}卦・${g.name}卦。點開聽聽今天這一卦的聲音：https://yiwen64.com/?gua=${g.n}`, "daily", { bits: yaoBitsOf(g.name), moving: [0,1,2,3,4,5].map(i => i === yi), name: g.name });
   refClaimShareBonus("daily_card");
 }
 $("dailyShare").addEventListener("click", () => { gaEvent("share_card_click", { source: "daily" }); dailyCard(); });
@@ -2336,33 +2336,56 @@ $("goAI").addEventListener("click", goAI);
 })();
 /* ---------- 圖卡分享（2026-12-16：分享出去要有圖卡，不要只有連結） ---------- */
 // 連結寫進 text、不放 url 欄位：files+url 同送時 LINE 會丟掉圖，只剩連結。
-async function shareCardFile(dataURL, filename, text) {
+async function shareCardFile(dataURL, filename, text, audio) {
+  // audio: { blob, name } 卦音 WAV（可缺）。三層退路：
+  // ① 圖卡＋聲音一起分享 ② 裝置不收雙檔→只分享圖卡，文案明說聲音沒跟上、點連結聽
+  // ③ 無系統分享→圖卡（＋聲音）下載、文案複製，貼到 LINE 即可。
+  const noAudioNote = "\n（聲音沒能一起傳出，點上面的連結就能聽這一卦）";
   const fallback = () => {
-    const a = document.createElement("a");
-    a.download = filename; a.href = dataURL;
-    document.body.appendChild(a); a.click(); a.remove();
-    const done = () => toast("圖卡已下載、文案已複製，貼到 LINE 即可");
-    if (text && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(() => copyFallback(text, done));
-    } else if (text) copyFallback(text, done);
-    else toast("圖卡已下載，貼到 LINE 即可");
+    const dl = (href, name) => {
+      const a = document.createElement("a");
+      a.download = name; a.href = href;
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    dl(dataURL, filename);
+    let audioUrl = "";
+    if (audio && audio.blob) { audioUrl = URL.createObjectURL(audio.blob); dl(audioUrl, audio.name); }
+    const msg = audio ? "圖卡和卦音已下載、文案已複製，一起貼到 LINE 即可"
+                      : "圖卡已下載、文案已複製，貼到 LINE 即可";
+    const done = () => { toast(msg); if (audioUrl) setTimeout(() => URL.revokeObjectURL(audioUrl), 4000); };
+    const copyText = audio ? (text || "") + noAudioNote : text;
+    if (copyText && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(copyText).then(done).catch(() => copyFallback(copyText, done));
+    } else if (copyText) copyFallback(copyText, done);
+    else toast(audio ? "圖卡和卦音已下載，貼到 LINE 即可" : "圖卡已下載，貼到 LINE 即可");
+    return "download";
   };
+  const track = mode => { try { gaEvent("guayin_share", { mode }); } catch (e) {} return mode; };
   try {
     const bin = atob(dataURL.split(",")[1] || "");
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const file = new File([new Blob([bytes], { type: "image/png" })], filename, { type: "image/png" });
-    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], text: text || "" });
-      return;
+    const imgFile = new File([new Blob([bytes], { type: "image/png" })], filename, { type: "image/png" });
+    const files = [imgFile];
+    if (audio && audio.blob) files.push(new File([audio.blob], audio.name, { type: "audio/wav" }));
+    if (navigator.share && navigator.canShare) {
+      if (files.length > 1 && navigator.canShare({ files })) {
+        await navigator.share({ files, text: text || "" });
+        return track("image+audio");
+      }
+      if (navigator.canShare({ files: [imgFile] })) {
+        await navigator.share({ files: [imgFile], text: (text || "") + (audio ? noAudioNote : "") });
+        if (audio) toast("這個裝置沒辦法把聲音一起傳出，已分享圖卡＋連結，點連結就能聽這一卦");
+        return track(audio ? "image_only_degraded" : "image_only");
+      }
     }
   } catch (e) {
-    if (e && e.name === "AbortError") return; // 使用者自己取消，不報錯也不下載
+    if (e && e.name === "AbortError") return "aborted"; // 使用者自己取消，不報錯也不下載
   }
-  fallback();
+  return track(fallback());
 }
 /* ---------- 圖卡預覽 ---------- */
-function showCardPreview(dataURL, filename, shareText, source) {
+function showCardPreview(dataURL, filename, shareText, source, audioSpec) {
   let m = $("cardModal");
   if (!m) {
     m = document.createElement("div");
@@ -2374,7 +2397,7 @@ function showCardPreview(dataURL, filename, shareText, source) {
         <a id="cardModalDl" class="btn ghost" target="_blank" rel="noopener">下載圖片</a>
         <button id="cardModalClose" class="btn ghost">關閉</button>
       </div>
-      <div class="hint">按「分享圖卡」可直接傳到 LINE；長按圖片也可儲存到相簿</div>
+      <div class="hint" id="cardModalHint">按「分享圖卡」可直接傳到 LINE；長按圖片也可儲存到相簿</div>
     </div>`;
     document.body.appendChild(m);
     m.querySelector(".cardmodal-bg").onclick = closeCardModal;
@@ -2383,9 +2406,25 @@ function showCardPreview(dataURL, filename, shareText, source) {
   $("cardModalImg").src = dataURL;
   const dl = $("cardModalDl");
   dl.href = dataURL; dl.download = filename;
-  $("cardModalShare").onclick = () => {
+  const shareBtn = $("cardModalShare"), hint = m.querySelector(".hint");
+  const canAudio = !!(audioSpec && window.GuaYin && GuaYin.renderWav);
+  // 預覽一開就在背景把卦音渲染好：按分享時直接送出，不讓等待吃掉系統分享的時機
+  const audioPromise = canAudio
+    ? GuaYin.renderWav(audioSpec.bits, audioSpec.moving)
+        .then(r => ({ blob: r.blob, name: `易問_${audioSpec.name}卦音.wav` }))
+        .catch(() => null)
+    : Promise.resolve(null);
+  shareBtn.textContent = canAudio ? "分享圖卡＋卦音" : "分享圖卡";
+  if (hint) hint.textContent = canAudio
+    ? "按分享，圖卡和這一卦的聲音（約 30 秒）一起傳到 LINE；裝置不支援雙檔時會改傳圖卡＋連結"
+    : "按「分享圖卡」可直接傳到 LINE；長按圖片也可儲存到相簿";
+  shareBtn.onclick = async () => {
     gaEvent("share_card_click", { source: (source || "card") + "_share" });
-    shareCardFile(dataURL, filename, shareText || "https://yiwen64.com/");
+    const label = shareBtn.textContent;
+    shareBtn.disabled = true; shareBtn.textContent = canAudio ? "正在做卦音…" : label;
+    const audio = await audioPromise;
+    shareBtn.disabled = false; shareBtn.textContent = label;
+    shareCardFile(dataURL, filename, shareText || "https://yiwen64.com/", audio);
   };
   m.classList.add("open");
 }

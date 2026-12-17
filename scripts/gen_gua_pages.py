@@ -263,7 +263,7 @@ def gua_page(g):
 </nav>
 <main data-gua-n="{g['n']}" data-bits="{''.join(map(str,bits))}">
 <div data-guayin data-bits="{''.join(map(str,bits))}" data-name="{e(dname)}" data-n="{g['n']}"></div>
-<script defer src="/guayin.js?v=20261217b"></script>
+<script defer src="/guayin.js?v=20261217d"></script>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">{e(g['guaci'])}</p>
 <p>白話：{e(bh['baihua'])}</p>

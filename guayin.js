@@ -1,9 +1,15 @@
-/* 易問「卦音」共用模組（2026-12-17）
+/* 易問「卦音」共用模組（2026-12-17，卦音優化版）
    每一卦，都有自己的聲音：六爻變成旋律，陽爻高音、陰爻低音。
    音階：宮調五聲音階（宮=D），由下爻到上爻依序宮・商・角・徵・羽・宮′；
    陽爻升一階（高一音、音量大、金色高波），陰爻守本位（低一音、音量小、松綠低波）。
-   樂章約 30 秒：0–4 低音鋪底和弦 → 4–16 六爻旋律第一輪（每爻 2 秒）
-   → 16–25 第二輪加花（倚音＋八度泛音，每爻 1.5 秒）→ 25–30 收尾泛音。
+   前 5 秒抓耳：0 秒主爻音先亮（變爻優先，否則五爻君位／最高陽爻），
+   0.85–4.6 秒六爻動機速唱一遍（聽完整卦輪廓），和弦 2.4 秒後才鋪進來。
+   旋律記憶點：陽爻正拍重音、陰爻遲拍守位、變爻回聲——節奏型跟陰陽走；
+   動機完整重複兩輪（4.8–16.8 每爻 2 秒；16.8–25.8 每爻 1.5 秒加花，
+   音高輪廓不變），25.8–30 主爻音歸位＋泛音收尾。64 卦音高序列互不相同。
+   分享帶聲音：renderWav() 用 OfflineAudioContext 離線渲染同一份樂章成
+   WAV（16-bit mono 22050Hz，30 秒約 1.3MB；瀏覽器無內建 MP3 編碼器，
+   WAV 免編碼器、LINE／相簿都收得下，代價是檔案較大）。
    古琴感合成：泛音列撥弦包絡＋指甲噪聲＋卷積殘響＋回聲延遲，全部 WebAudio、無音檔。
    音效開關沿用站上設定（localStorage yw-sound / window.__ywMuted）：
    關閉時按播放走「靜音波形」——波形照樣逐爻亮起走完，並提示可一鍵開啟音效。 */
@@ -23,6 +29,34 @@
                freq: BASE * Math.pow(2, DEG_SEMI[idx] / 12),
                amp: b ? 0.5 : 0.26 };
     });
+  }
+  /* 時間軸（秒）：hook 主音＋動機速唱 → 第一輪 → 第二輪加花 → 收尾 */
+  var HOOK_MOTIF_AT = 0.85, HOOK_SLOT = 0.62;
+  var R1_AT = 4.8, R1_SLOT = 2, R2_AT = 16.8, R2_SLOT = 1.5, OUT_AT = 25.8;
+  /* 主爻：變爻優先（這一卦正在變的那一爻最有代表性），否則五爻君位，
+     再否則最高陽爻，全陰取二爻（坤卦主爻在二）。 */
+  function mainLineOf(bits, moving) {
+    if (moving) for (var i = 0; i < 6; i++) if (moving[i]) return i;
+    if (bits[4]) return 4;
+    for (var j = 5; j >= 0; j--) if (bits[j]) return j;
+    return 1;
+  }
+  /* 動機表：音高輪廓＋節奏型（陽正拍 accent、陰遲拍、變爻回聲）。
+     schedule() 照這張表演奏，驗證腳本也讀這張表——聽到的就是表上的。 */
+  function motifOf(bits, moving) {
+    var notes = notesOf(bits), ml = mainLineOf(bits, moving);
+    function row(at, slot, delayYin) {
+      return notes.map(function (n, i) {
+        return { line: i, idx: n.idx, name: n.name, yang: n.yang,
+                 moving: !!(moving && moving[i]),
+                 at: +(at + i * slot + (n.yang ? 0 : delayYin)).toFixed(2),
+                 accent: n.yang, echo: !!(moving && moving[i]) };
+      });
+    }
+    return { mainLine: ml, mainIdx: notes[ml].idx, mainName: notes[ml].name,
+             hook: row(HOOK_MOTIF_AT, HOOK_SLOT, 0.18),
+             round1: row(R1_AT, R1_SLOT, 0.35),
+             round2: row(R2_AT, R2_SLOT, 0.22) };
   }
   function langOf(el, opts) {
     if (opts && opts.lang) return opts.lang;
@@ -155,7 +189,7 @@
     return buf;
   }
   function buildGraph(ctx) {
-    var master = ctx.createGain(); master.gain.value = 0.9;
+    var master = ctx.createGain(); master.gain.value = 0.72;   /* 留 headroom，WAV 不削波 */
     var comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -18; comp.ratio.value = 4;
     master.connect(comp); comp.connect(ctx.destination);
@@ -220,45 +254,64 @@
       });
     });
   }
-  function schedule(ctx, g, bits, moving) {
-    var t0 = ctx.currentTime + 0.08, notes = notesOf(bits);
+  function schedule(ctx, g, bits, moving, startAt) {
+    var t0 = (startAt != null ? startAt : ctx.currentTime + 0.08);
+    var notes = notesOf(bits), motif = motifOf(bits, moving);
+    var main = notes[motif.mainLine];
     var D2 = BASE / 4, D3 = BASE / 2, A3 = BASE * 0.75, B3 = BASE * Math.pow(2, 9 / 12) / 2;
-    /* 0–4 前奏：低音＋鋪底，宮、徵先探頭 */
-    pluck(ctx, g, D2, t0, 0.42, 4.5);
-    pad(ctx, g, [D3, A3, BASE], t0, t0 + 10, 0.045);
-    pluck(ctx, g, BASE, t0 + 1.3, 0.16, 2.4);
-    pluck(ctx, g, BASE * 1.5, t0 + 2.7, 0.14, 2.4);
-    /* 4–16 第一輪：每爻 2 秒，下卦／上卦換鋪底 */
-    pad(ctx, g, [A3, BASE * 1.5], t0 + 10, t0 + 16, 0.04);
-    notes.forEach(function (n, i) {
-      var t = t0 + 4 + i * 2;
-      if (i === 0 || i === 3) pluck(ctx, g, i === 0 ? D2 : D3 * 0.75, t, 0.3, 3.6);
+    /* 0 秒主爻音先亮：全曲最響的一聲，低音只墊底，不搶戲 */
+    pluck(ctx, g, main.freq, t0, 0.5, 2.6);
+    pluck(ctx, g, main.freq / 2, t0, 0.2, 2.4);
+    pluck(ctx, g, D2, t0, 0.26, 4.5);
+    if (main.yang) harmonic(ctx, g, main.freq * 2, t0 + 0.05, 0.06, 1.8);
+    /* 0.85–4.6 六爻動機速唱：陽正拍＋五度回聲、陰遲拍守位、變爻泛音點 */
+    motif.hook.forEach(function (m, i) {
+      var n = notes[i], t = t0 + m.at;
+      pluck(ctx, g, n.freq, t, n.yang ? 0.5 : 0.3, 1.7);
+      if (n.yang) pluck(ctx, g, n.freq * 1.5, t + 0.31, 0.13, 1.1);
+      if (m.moving) harmonic(ctx, g, n.freq * 3, t + 0.42, 0.05, 1.4);
+    });
+    /* 和弦等動機亮相後才鋪（2.4 秒），不拖前奏 */
+    pad(ctx, g, [D3, A3, BASE], t0 + 2.4, t0 + 10.8, 0.045);
+    /* 4.8–16.8 第一輪：每爻 2 秒，陽正拍、陰遲 0.35 秒，變爻 1.1 秒後回聲 */
+    pad(ctx, g, [A3, BASE * 1.5], t0 + 10.8, t0 + R2_AT, 0.04);
+    motif.round1.forEach(function (m, i) {
+      var n = notes[i], t = t0 + m.at, slotT = t0 + R1_AT + i * R1_SLOT;
+      if (i === 0 || i === 3) pluck(ctx, g, i === 0 ? D2 : D3 * 0.75, slotT, 0.3, 3.6);
       pluck(ctx, g, n.freq, t, n.amp, 2.6);
       pluck(ctx, g, n.freq / 2, t, n.amp * 0.28, 2.2);
-      if (moving && moving[i]) harmonic(ctx, g, n.freq * 3, t + 0.5, 0.05, 1.8);
+      if (n.yang) harmonic(ctx, g, n.freq * 2, t + 0.06, 0.045, 1.6);
+      if (m.moving) pluck(ctx, g, n.freq, t + 1.1, n.amp * 0.45, 1.8);
     });
-    /* 16–25 第二輪加花：倚音＋主音＋八度泛音，變爻回聲 */
-    pad(ctx, g, [B3, D3, BASE * Math.pow(2, 4 / 12)], t0 + 16, t0 + 25, 0.038);
-    notes.forEach(function (n, i) {
-      var t = t0 + 16 + i * 1.5;
+    /* 16.8–25.8 第二輪加花重複：倚音＋主音輪廓不變，陽加五度、陰加下鄰音 */
+    pad(ctx, g, [B3, D3, BASE * Math.pow(2, 4 / 12)], t0 + R2_AT, t0 + OUT_AT, 0.038);
+    motif.round2.forEach(function (m, i) {
+      var n = notes[i], t = t0 + m.at;
       var grace = BASE * Math.pow(2, DEG_SEMI[Math.min(n.idx + 1, 8)] / 12);
       pluck(ctx, g, grace, t - 0.22, n.amp * 0.32, 0.9);
       pluck(ctx, g, n.freq, t, n.amp * 1.08, 2.2);
       harmonic(ctx, g, n.freq * 2, t + 0.06, 0.055, 1.6);
-      if (moving && moving[i]) pluck(ctx, g, n.freq, t + 0.75, n.amp * 0.4, 1.6);
+      if (n.yang) pluck(ctx, g, n.freq * 1.5, t + 0.5, 0.12, 1.2);
+      else pluck(ctx, g, BASE * Math.pow(2, DEG_SEMI[Math.max(n.idx - 1, 0)] / 12),
+                 t + 0.75, 0.1, 1.2);
+      if (m.moving) pluck(ctx, g, n.freq, t + 0.95, n.amp * 0.4, 1.6);
     });
-    /* 25–30 收尾：低音歸宮＋泛音琶音，餘韻散盡 */
-    pluck(ctx, g, D2, t0 + 25, 0.4, 5);
-    pad(ctx, g, [D3, A3, BASE], t0 + 25, t0 + 30, 0.042);
+    /* 25.8–30 收尾：主爻音歸位＋低音歸宮＋泛音琶音，餘韻散盡 */
+    pluck(ctx, g, main.freq, t0 + OUT_AT, 0.46, 3.6);
+    pluck(ctx, g, D2, t0 + OUT_AT, 0.4, 5);
+    pad(ctx, g, [D3, A3, BASE], t0 + OUT_AT, t0 + TOTAL, 0.042);
     [2, 3, 4, 6].forEach(function (mult, k) {
-      harmonic(ctx, g, BASE * mult / 2 * 2, t0 + 25.4 + k * 1.05, 0.075 - k * 0.012, 3.4 - k * 0.4);
+      harmonic(ctx, g, main.freq * mult / 2, t0 + OUT_AT + 0.5 + k * 0.95,
+               0.07 - k * 0.011, 3.2 - k * 0.4);
     });
     return t0;
   }
-  function segAt(elapsed) {   /* 回傳 {round, line}；line=-1 前奏/收尾 */
-    if (elapsed < 4) return { round: 0, line: -1 };
-    if (elapsed < 16) return { round: 1, line: Math.floor((elapsed - 4) / 2) };
-    if (elapsed < 25) return { round: 2, line: Math.floor((elapsed - 16) / 1.5) };
+  function segAt(elapsed, mainLine) {   /* 回傳 {round, line}；round 0=hook、3=收尾 */
+    if (elapsed < HOOK_MOTIF_AT) return { round: 0, line: mainLine };
+    if (elapsed < R1_AT) return { round: 0,
+      line: Math.min(5, Math.floor((elapsed - HOOK_MOTIF_AT) / HOOK_SLOT)) };
+    if (elapsed < R2_AT) return { round: 1, line: Math.floor((elapsed - R1_AT) / R1_SLOT) };
+    if (elapsed < OUT_AT) return { round: 2, line: Math.floor((elapsed - R2_AT) / R2_SLOT) };
     return { round: 3, line: -1 };
   }
   function fmt(s) { s = Math.max(0, Math.min(TOTAL, Math.floor(s)));
@@ -300,11 +353,12 @@
     var timeEl = el.querySelector(".gy-time"), barEl = el.querySelector(".gy-bar i");
     var mutedEl = el.querySelector(".gy-muted");
     var segs = el.querySelectorAll("[data-gy-seg]"), lblEls = el.querySelectorAll("[data-gy-lbl]");
-    var player = { el: el, bits: bits, state: "idle", ctx: null, graph: null,
+    var player = { el: el, bits: bits, mainLine: mainLineOf(bits, moving),
+                   state: "idle", ctx: null, graph: null,
                    startCtx: 0, raf: 0, silent: false, silentStart: 0, silentAcc: 0, elapsed: 0 };
 
     function paint(elapsed) {
-      var s = segAt(elapsed);
+      var s = segAt(elapsed, player.mainLine);
       segs.forEach(function (gEl, i) {
         gEl.classList.toggle("on", i === s.line || s.round === 3);
         gEl.classList.toggle("done", s.round === 2 || (s.round === 1 && i < s.line));
@@ -412,7 +466,46 @@
     document.addEventListener("DOMContentLoaded", autoMount);
   else autoMount();
 
+  /* 離線渲染同一份樂章成 WAV：16-bit mono 22050Hz，30 秒約 1.3MB。
+     不做 MP3——瀏覽器沒有內建 MP3 編碼器，硬塞編碼器要多載上百 KB；
+     WAV 免編碼、LINE 與相簿都收，分享時檔案大一點是可接受的取捨。
+     單槽快取：同一卦重複分享不重渲染。 */
+  var wavCache = { key: "", promise: null };
+  function encodeWav(buf) {
+    var ch = buf.getChannelData(0), rate = buf.sampleRate, n = ch.length;
+    var ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);
+    function wstr(off, str) { for (var i = 0; i < str.length; i++) v.setUint8(off + i, str.charCodeAt(i)); }
+    wstr(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); wstr(8, "WAVEfmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+    v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    wstr(36, "data"); v.setUint32(40, n * 2, true);
+    for (var i = 0; i < n; i++) {
+      var x = Math.max(-1, Math.min(1, ch[i]));
+      v.setInt16(44 + i * 2, x < 0 ? x * 32768 : x * 32767, true);
+    }
+    return new Blob([ab], { type: "audio/wav" });
+  }
+  function renderWav(bits, moving) {
+    var key = bits.join("") + "|" + (moving || []).map(function (m) { return m ? 1 : 0; }).join("");
+    if (wavCache.key === key && wavCache.promise) return wavCache.promise;
+    var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OC) return Promise.reject(new Error("no OfflineAudioContext"));
+    var rate = 22050, ctx = new OC(1, rate * TOTAL, rate);
+    var g = buildGraph(ctx);
+    schedule(ctx, g, bits, moving, 0.05);
+    var promise = ctx.startRendering().then(function (buf) {
+      var blob = encodeWav(buf);
+      return { blob: blob, bytes: blob.size, duration: buf.duration,
+               sampleRate: rate, type: "audio/wav" };
+    });
+    wavCache = { key: key, promise: promise };
+    promise.catch(function () { if (wavCache.promise === promise) wavCache = { key: "", promise: null }; });
+    return promise;
+  }
+
   window.GuaYin = { mount: mount, drawWave: drawWave, notes: notesOf, TOTAL: TOTAL,
+    motif: motifOf, renderWav: renderWav,
     _state: function () {
       var p = activePlayer;
       return p ? { state: p.state, elapsed: p.elapsed, silent: p.silent,
