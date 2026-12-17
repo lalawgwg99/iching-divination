@@ -16,6 +16,47 @@ CTA = ('<a class="cta" href="/liunian.html">看我的 2027 流年命書免費預
 DISCLAIMER = ('<p class="hint">提醒：太歲與值年卦是傳統民俗與術數的說法，本站解讀僅供思考角度之用，'
               '非專業建議，也不保證任何結果。涉及金錢、法律、醫療的決定，請另行諮詢專業人士。</p>')
 
+SUBPAGES = [("/2027/taisui", "犯太歲四生肖"), ("/2027/year-hexagram", "值年卦地澤臨"),
+            ("/2027/key-months", "關鍵 3 個月"), ("/2027/tianshe", "天赦日"),
+            ("/2027/lamp", "線上點心燈"), ("/2027/gift-card", "命書紅包卡")]
+
+def subnav(current):
+    links = "".join(f'<a href="{u}">{t}</a>' for u, t in SUBPAGES if u != current)
+    return (f'<nav class="subnav2027" aria-label="2027 其他子頁">'
+            f'<a href="/2027.html">2027 總覽</a>{links}</nav>')
+
+DATE3_HTML = """<div class="date3">
+<div class="d-y"><label for="birthY">出生年</label><input type="number" id="birthY" min="1900" max="2026" inputmode="numeric" placeholder="西元年"></div>
+<div class="d-m"><label for="birthM">月</label><input type="number" id="birthM" min="1" max="12" inputmode="numeric" placeholder="月"></div>
+<div class="d-d"><label for="birthD">日</label><input type="number" id="birthD" min="1" max="31" inputmode="numeric" placeholder="日"></div>
+</div>
+<input type="hidden" id="birthDate">"""
+
+DATE3_JS = r"""
+<script>
+(function(){
+  var Y=document.getElementById("birthY"),M=document.getElementById("birthM"),
+      D=document.getElementById("birthD"),H=document.getElementById("birthDate");
+  if(!Y||!M||!D||!H)return;
+  function pad(n){return String(n).padStart(2,"0");}
+  function sync(){
+    var y=+Y.value,m=+M.value,d=+D.value;
+    if(y>=1900&&y<=2026&&m>=1&&m<=12&&d>=1&&d<=31){
+      var dt=new Date(y,m-1,d);
+      H.value=(dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d)
+        ? y+"-"+pad(m)+"-"+pad(d) : "";
+    }else H.value="";
+    H.dispatchEvent(new Event("change"));
+  }
+  [Y,M,D].forEach(function(el){el.addEventListener("input",sync);});
+  try{var saved=localStorage.getItem("yiwen_birth");
+    if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved)){
+      Y.value=saved.slice(0,4);M.value=+saved.slice(5,7);D.value=+saved.slice(8,10);sync();
+    }}catch(e){}
+})();
+</script>
+"""
+
 def faq_ld(faqs):
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
@@ -35,7 +76,8 @@ def taisui_page():
     body = f"""
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
-<h1>2027 犯太歲四生肖：羊、牛、鼠、狗，易經怎麼看</h1>
+<h1>2027 犯太歲四生肖</h1>
+<p class="hint">羊、牛、鼠、狗——易經怎麼看</p>
 <p class="hint">2027 是丁未年，太歲在未。屬羊值太歲、屬牛沖太歲、屬鼠害太歲、屬狗刑太歲。別人教你安太歲，易問陪你用易經看節奏：變動的年份，哪幾個月該動、哪幾個月該守。</p>
 </header>
 <nav class="secnav" aria-label="本頁分段導覽">
@@ -72,7 +114,7 @@ def taisui_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 {DISCLAIMER}
-<div class="navrow"><a href="/2027/lamp">2027 線上點心燈 →</a><a href="/2027/year-hexagram">2027 值年卦地澤臨 →</a></div>
+{subnav("/2027/taisui")}
 </main>
 """
     return page_shell(
@@ -94,7 +136,8 @@ def year_hexagram_page():
     body = f"""
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
-<h1>2027 值年卦：地澤臨，元亨利貞，八月有凶</h1>
+<h1>2027 值年卦：地澤臨</h1>
+<p class="hint">元亨利貞，至于八月有凶</p>
 <p class="hint">「值年卦」就是古人替每一年配的一卦，用來看這一年的大氣候。依《皇極經世》這套推算法，2027 年配到第十九卦「臨」。卦辭本來一片大好，卻留了一句煞車——「至于八月有凶」。這一頁把這卦講清楚，再陪你看自己的節奏。</p>
 </header>
 <nav class="secnav" aria-label="本頁分段導覽">
@@ -108,7 +151,7 @@ def year_hexagram_page():
 <p>這套排法出自北宋邵雍的《皇極經世》。簡單說，他把時間切成大段落，每一段配一卦，後人再細分到每一年。照這套算法，2027 丁未年配到地澤臨。先說清楚：這是術數推演的一種說法，各家排法不完全一樣。我們照實交代來源，把它當看年份氣候的一個角度，不是預言。</p>
 <p>臨卦的樣子是：下面是澤、上面是地，兩條陽爻在底部慢慢長起來。不是一下子衝出來，是慢慢回升——像冬天快結束，地底下的暖氣一點一點往上冒，慢，但方向定了。合起來看，2027 年的底色是：事情要親自到場看、好好談、逐項核對，不適合坐在上面發號施令。</p>
 <h2 id="sec-gua">臨卦原文</h2>
-<img class="hero-img" src="/img/gua/19.webp" alt="臨卦水墨圖" loading="lazy">
+<img class="hero-img" src="/img/gua/19-640.webp" srcset="/img/gua/19-640.webp 640w, /img/gua/19.webp 1200w" sizes="100vw" alt="臨卦水墨圖" loading="lazy">
 {gua_ref("臨")}
 <p>卦辭前半「元亨。利貞」，意思是大勢可成、走正道有利。緊接著「至于八月有凶」，是整卦最重要的一句煞車：好到一個程度，要防轉折。傳統解讀認為，到了農曆八月前後，順境裡鬆懈埋下的問題會開始浮出來。放到一年節奏上很簡單：上半年往前推進，下半年守成收口——機會在前面，風險在後面。</p>
 <h2 id="sec-you">值年卦是氣候，你的流年卦是走法</h2>
@@ -117,7 +160,7 @@ def year_hexagram_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 {DISCLAIMER}
-<div class="navrow"><a href="/2027/taisui">← 2027 犯太歲四生肖</a><a href="/2027/lamp">2027 線上點心燈 →</a></div>
+{subnav("/2027/year-hexagram")}
 </main>
 """
     return page_shell(
@@ -179,7 +222,7 @@ function compute(y,m,d){
 }
 $("goBtn").onclick=()=>{
   const v=$("birthDate").value;
-  if(!v){$("msg").textContent="請先選你的生日";return;}
+  if(!v){$("msg").textContent="請先填你的生日（年、月、日三格都要填）";return;}
   const [y,m,d]=v.split("-").map(Number);
   if(!(y>=1900&&y<=2026)){$("msg").textContent="生日不正確，請再檢查";return;}
   $("msg").textContent="";
@@ -188,7 +231,7 @@ $("goBtn").onclick=()=>{
   const sorted=[...C.months].sort((a,b)=>b.score-a.score);
   const top=sorted.slice(0,2), low=sorted[sorted.length-1];
   RESULT={C,top,low};
-  const card=(x,tag,cls)=>`<div class="yao ${cls}"><div><span class="lab">${x.month} 月・${tag}</span> <span class="jingwen">${disp(x.g.guaci)}</span></div><p class="bh">第${x.g.n}卦・${disp(x.g.name)}｜節奏分數 ${x.score}。${(BH[x.g.name]||{}).baihua||""}</p></div>`;
+  const card=(x,tag,cls)=>`<div class="yao ${cls}"><div><span class="lab">${x.month} 月・${tag}</span> <span class="jingwen">${disp(x.g.guaci)}</span></div><p class="bh">第${x.g.n}卦・${disp(x.g.name)}｜節奏分數 ${x.score}（滿分 100，本站算法）。${(BH[x.g.name]||{}).baihua||""}</p></div>`;
   $("result").innerHTML=
     `<h2>你的 2027 關鍵 3 個月</h2>
      <p>命卦第${C.ming.n}卦・${disp(C.ming.name)}，2027 流年卦第${C.yearGua.n}卦・${disp(C.yearGua.name)}。十二個月裡，這三個月最值得你先記下來：</p>`
@@ -240,13 +283,14 @@ def quiz_page():
     body = f"""
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
-<h1>2027 關鍵 3 個月：輸入生日，免費看你哪幾個月最該動</h1>
+<h1>2027 關鍵 3 個月</h1>
+<p class="hint">輸入生日，免費看你哪幾個月最該動</p>
 <p class="hint">不用註冊、不用付費。選你的生日，我們先算你的「命卦」（依生日起出、代表你性格底色的那一卦）和 2027 年的「流年卦」（你今年這一年的卦），再逐月算節奏，先給你最關鍵的三個月：兩個適合往前衝、一個適合守。</p>
-<img class="hero-img" src="/img/gua/19.webp" alt="2027 值年卦臨卦水墨圖" loading="lazy">
+<img class="hero-img" src="/img/gua/19-640.webp" srcset="/img/gua/19-640.webp 640w, /img/gua/19.webp 1200w" sizes="100vw" alt="2027 值年卦臨卦水墨圖" loading="lazy">
 </header>
 <main>
-<p><label for="birthDate">你的生日</label><br>
-<input type="date" id="birthDate" min="1900-01-01" max="2026-12-31" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box;"></p>
+<div class="field"><p style="margin:0 0 6px;">你的生日</p>
+{DATE3_HTML}</div>
 <button class="cta" id="goBtn" disabled style="border:none;cursor:pointer;width:100%;font-family:inherit;">看我的關鍵 3 個月 →</button>
 <p class="hint" id="msg"></p>
 <div id="result" style="display:none;"></div>
@@ -255,9 +299,10 @@ def quiz_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 {DISCLAIMER}
-<div class="navrow"><a href="/2027/taisui">2027 犯太歲四生肖</a><a href="/2027/year-hexagram">2027 值年卦地澤臨 →</a></div>
+{subnav("/2027/key-months")}
 </main>
 {QUIZ_JS}
+{DATE3_JS}
 """
     return page_shell(
         "2027 關鍵 3 個月測驗：輸入生日免費看｜易問 YIWEN64",
@@ -292,6 +337,15 @@ async function shareCardFile(canvas,filename,text){
   fallback();
 }
 
+// QR 矩陣：https://yiwen.taicalc.com/liunian.html（29x29，canvas 直接繪製）
+const QR_ROWS="11111110000101001011101111111/10000010010010110110001000001/10111010101100111001101011101/10111010100001111101001011101/10111010100101001111001011101/10000010100000110100101000001/11111110101010101010101111111/00000000111010010001000000000/10111110000010000100001111100/10100000100101001111111110001/01000110010011110000001110000/01110101111111001000111111010/11000011010010100111010001100/11110000101110000111111110001/11001110000100010100101101100/01101001100110101000011110010/11010010000010000100000101100/10001101010111101111101110101/10100011100111111000100110100/10010000111011010011010000010/10111111111100110100111110111/00000000111010001110100011111/11111110001100011011101011100/10000010111110110001100010011/10111010110010000100111110100/10111010111000101001000001111/10111010101010010000111111110/10000010001001101000110111010/11111110101000000101000001100".split("/");
+function drawQR(x,cx,cy,size){
+  const n=QR_ROWS.length,cell=size/n;
+  x.fillStyle="#fff";x.fillRect(cx-size/2-14,cy-size/2-14,size+28,size+28);
+  x.fillStyle="#1c1a14";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)
+    if(QR_ROWS[r][c]==="1")x.fillRect(cx-size/2+c*cell,cy-size/2+r*cell,Math.ceil(cell),Math.ceil(cell));
+}
 function wrap(x,text,maxW){const lines=[];let line="";for(const ch of text){if(x.measureText(line+ch).width>maxW){lines.push(line);line=ch;}else line+=ch;}if(line)lines.push(line);return lines;}
 $("makeBtn").onclick=()=>{
   const to=$("toName").value.trim()||"朋友";
@@ -311,8 +365,8 @@ $("makeBtn").onclick=()=>{
   x.fillStyle="#e8c87a";x.font="40px serif";
   x.fillText("2027 流年命書・易問 YIWEN64",540,980);
   x.fillStyle="#f6ecd4";x.font="30px serif";
-  if(code){x.fillText(`兌換碼：${code}`,540,1050);x.fillText("到 yiwen.taicalc.com 輸入兌換碼開通",540,1105);}
-  else{x.fillText("掃描或前往 yiwen.taicalc.com/liunian.html",540,1050);x.fillText("免費預覽你的 2027 節奏",540,1105);}
+  if(code){x.fillText(`兌換碼：${code}`,540,1040);x.fillText("掃描 QR 或到 yiwen.taicalc.com 輸入兌換碼",540,1100);drawQR(x,540,1225,150);}
+  else{x.fillText("掃描 QR，免費預覽你的 2027 節奏",540,1040);x.fillText("yiwen.taicalc.com/liunian.html",540,1100);drawQR(x,540,1225,150);}
   shareCardFile(c,"易問_2027命書紅包卡.png",`給${to}：${wish} 這是我在易問做的 2027 命書紅包卡，點進去可以免費預覽你 2027 年的節奏：https://yiwen.taicalc.com/liunian.html`);
   try{if(window.gtag){gtag("event","gift_card_make");gtag("event","share_card_click",{source:"gift_card"});}}catch(e){}
 };
@@ -331,9 +385,10 @@ def gift_page():
     body = f"""
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
-<h1>2027 命書紅包送禮卡：把一年的節奏，送給重要的人</h1>
+<h1>2027 命書紅包送禮卡</h1>
+<p class="hint">把一年的節奏，送給重要的人</p>
 <p class="hint">過年送禮不用想破頭。填對方的稱呼和一句祝福，我們幫你做一張紅包卡圖片，附上 2027 流年命書的入口。送的不是紅包，是一整年的節奏提醒。</p>
-<img class="hero-img" src="/img/home-hero.webp" alt="觀星台夜色：雲海山巒、滿月與宮燈" loading="lazy">
+<img class="hero-img" src="/img/home-hero-800.webp" srcset="/img/home-hero-800.webp 800w, /img/home-hero.webp 1920w" sizes="100vw" alt="觀星台夜色：雲海山巒、滿月與宮燈" loading="lazy">
 </header>
 <main>
 <p><label for="toName">送給誰（稱呼）</label><br>
@@ -348,7 +403,7 @@ def gift_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 {DISCLAIMER}
-<div class="navrow"><a href="/2027/key-months">先看我的關鍵 3 個月</a><a href="/">回首頁問事 →</a></div>
+{subnav("/2027/gift-card")}
 </main>
 {GIFT_JS}
 """
@@ -357,12 +412,12 @@ def gift_page():
         "農曆年送禮新選擇：免費做一張 2027 流年命書紅包卡，填稱呼與祝福下載傳給對方，附命書免費預覽入口。易問 YIWEN64。",
         "/2027/gift-card", body, faq_ld(faqs))
 
-# ── 2027 丁未年線上點心燈（2026-12-15 榮德下令，Gemini Pro 規格協作）──
+# ── 2027 丁未年線上點心燈 ──
 # 定位：歲首立心與易理備忘，非廟宇科儀；不宣稱效力、不賣符、正式安太歲導回廟宇。
 # 值年太歲繆丙大將軍（2027 丁未年，已核實）；立春 2027-02-04、正月初一 02-06、元宵 02-20、謝太歲 2028-01-20。
 LAMP_CSS = """
 <style>
-/* 點心燈視覺重做 2026-12-15：真宮燈圖主角＋高質感動畫（榮德追加） */
+/* 點心燈：真宮燈圖主角＋動畫 */
 .lamp-hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);min-height:92svh;overflow:hidden;background:#0b1a13}
 .lantern-stage{position:absolute;inset:0;transform-origin:50% 0;animation:sway 9s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(.45deg)}50%{transform:rotate(-.45deg)}}
@@ -374,9 +429,9 @@ LAMP_CSS = """
 .lamp-hero.lit .lamp-glow{animation:breatheLit 4.6s ease-in-out infinite}
 @keyframes breatheLit{0%,100%{opacity:.72;transform:translate(-50%,-50%) scale(1)}50%{opacity:.95;transform:translate(-50%,-50%) scale(1.06)}}
 .lamp-shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,26,19,.55),transparent 26%,transparent 52%,rgba(11,26,19,.88) 88%,#14291f)}
-.lamp-inscription{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);writing-mode:vertical-rl;font-size:clamp(17px,4.2vw,26px);letter-spacing:.34em;color:rgba(42,32,18,.82);opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 12px rgba(255,214,140,.65);pointer-events:none}
+.lamp-inscription{position:absolute;left:50%;top:32.5%;transform:translate(-50%,-50%);writing-mode:vertical-rl;font-size:clamp(16px,4vw,24px);letter-spacing:.24em;line-height:1.15;white-space:nowrap;color:rgba(42,32,18,.82);opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 12px rgba(255,214,140,.65);pointer-events:none}
 .lamp-hero.lit .lamp-inscription,.result-lamp .lamp-inscription{opacity:1}
-.lamp-hero-txt{position:absolute;left:0;right:0;bottom:0;padding:0 22px 34px;text-align:center}
+.lamp-hero-txt{position:absolute;left:0;right:0;bottom:0;padding:64px 22px 34px;text-align:center;background:linear-gradient(to bottom,transparent,rgba(11,26,19,.72) 42%,rgba(11,26,19,.94))}
 .lamp-eyebrow{color:#e8d9b0;text-shadow:0 1px 14px rgba(0,0,0,.85);letter-spacing:.5em;font-size:.82rem;margin:0 0 10px}
 .lamp-hero h1{font-size:clamp(30px,7.4vw,46px);line-height:1.5;letter-spacing:.14em;margin:0;text-shadow:0 2px 24px rgba(0,0,0,.7)}
 .lamp-sub{color:#f0e7d2;text-shadow:0 1px 14px rgba(0,0,0,.8);font-size:1rem;line-height:1.9;margin:14px auto 4px;max-width:560px}
@@ -393,6 +448,7 @@ LAMP_CSS = """
 .field label{display:block;font-size:.95rem;color:#d9c9a3;letter-spacing:.14em;margin-bottom:10px}
 .field input[type=text],.field input[type=number],.field input[type=date]{width:100%;min-height:54px;padding:12px 4px;border:none;border-bottom:1px solid rgba(217,201,163,.4);border-radius:0;font-size:1.05rem;font-family:inherit;background:transparent;color:#f3ecdc;color-scheme:dark;box-sizing:border-box;outline:none}
 .field input:focus{border-bottom-color:#e8c87a}
+.field .date3 input{border:1px solid rgba(217,201,163,.4);border-radius:6px;padding:10px 12px;min-height:52px}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chips button{flex:1 1 30%;min-height:50px;padding:10px 8px;border:1px solid rgba(217,201,163,.35);border-radius:6px;background:transparent;color:#f3ecdc;font-family:inherit;font-size:.98rem;cursor:pointer;transition:background .3s,color .3s}
 .chips button[aria-pressed=true]{background:linear-gradient(180deg,#1d3a2c,#12241b);border-color:#d9c9a3;color:#e8d5a8;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45)}
@@ -506,10 +562,13 @@ function keyMonthOf(birth){
   return low;
 }
 function renderTie(){
-  const who=state.name||"○○", yr=state.year?STEMS[(state.year-4)%10]+BRANCH[(state.year-4)%12]+"年生、屬"+state.zod:"生年未題";
-  const pr=state.promise||"（寫一句今年的承諾）";
+  const yr=state.year?STEMS[(state.year-4)%10]+BRANCH[(state.year-4)%12]+"年生、屬"+state.zod:"";
   const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  const html="丁未年歲首，弟子<span class='seg' data-k='who'>"+esc(who)+"</span>，<span class='seg' data-k='yr'>"+esc(yr)+"</span>。心念<span class='seg' data-k='care'>"+esc(state.care)+"</span>，願<span class='seg' data-k='pr'>"+esc(pr)+"</span>。燈下立心，歲末回望，不負此念。";
+  const html="丁未年歲首，弟子"+(state.name?"<span class='seg' data-k='who'>"+esc(state.name)+"</span>":"")+
+    (yr?"，<span class='seg' data-k='yr'>"+esc(yr)+"</span>":"")+
+    "。心念<span class='seg' data-k='care'>"+esc(state.care)+"</span>"+
+    (state.promise?"，願<span class='seg' data-k='pr'>"+esc(state.promise)+"</span>":"")+
+    "。燈下立心，歲末回望，不負此念。";
   if($("tieBody").dataset.html!==html){const prev={};document.querySelectorAll("#tieBody .seg").forEach(el=>prev[el.dataset.k]=el.textContent);
     $("tieBody").innerHTML=html;$("tieBody").dataset.html=html;
     document.querySelectorAll("#tieBody .seg").forEach(el=>{if(prev[el.dataset.k]!==undefined&&prev[el.dataset.k]!==el.textContent)el.classList.add("ink");});}
@@ -568,8 +627,13 @@ function spawnDust(host){if(reduced)return;for(let i=0;i<16;i++){const d=documen
   setTimeout(()=>d.remove(),8500);}}
 function showLit(justLit){
   $("lampHero").classList.add("lit");
-  const insc=(state.name||"心燈")+"・"+state.gua+"卦";
+  const inscName=state.name?state.name.slice(0,6):"心燈";
+  const insc=inscName+"・"+state.gua+"卦";
+  const inscSize=insc.length>9?"13px":insc.length>7?"15px":"";
+  const inscLs=insc.length>7?".05em":"";
   $("heroInsc").textContent=insc;$("resultInsc").textContent=insc;
+  $("heroInsc").style.fontSize=inscSize;$("resultInsc").style.fontSize=inscSize;
+  $("heroInsc").style.letterSpacing=inscLs;$("resultInsc").style.letterSpacing=inscLs;
   if(justLit)spawnDust($("resultLamp"));
   $("tieSeal").classList.add("stamped");
   const days=Math.max(1,Math.floor((Date.now()-new Date(state.litAt).getTime())/86400000)+1);
@@ -579,7 +643,7 @@ function showLit(justLit){
   $("guaRead").innerHTML="<p class='hint'>"+(state.zod?"屬"+state.zod+(state.fan?"・"+state.fan.t:"")+"，":"")+"今年陪你的是第"+g.n+"卦・"+state.gua+"卦。卦辭與大象傳是《周易》原文：</p>"+
     "<p class='dx'>「"+g.daxiang+"」</p><p class='gc'>卦辭："+g.guaci+"</p>"+
     "<p>"+(state.fan?state.fan.note:"臨卦講親臨現場、逐項核對：事情到場看、好好談，上半年推進、下半年守成。")+"</p>"+
-    (state.keyMonth?"<p>依你的生日算，你 2027 年最需要放慢的是 <b>"+state.keyMonth.month+" 月</b>（"+state.keyMonth.gua+"卦，節奏分數 "+state.keyMonth.score+"）。那個月大決定先緩、留餘裕。其他十一個月的節奏，在命書免費預覽裡。</p>"
+    (state.keyMonth?"<p>依你的生日算，你 2027 年最需要放慢的是 <b>"+state.keyMonth.month+" 月</b>（"+state.keyMonth.gua+"卦，節奏分數 "+state.keyMonth.score+"，滿分 100，本站算法）。那個月大決定先緩、留餘裕。其他十一個月的節奏，在命書免費預覽裡。</p>"
       :"<p>2027 值年卦臨卦的卦辭留了一句煞車：「至于八月有凶」。農曆八月前後記得放慢腳步、預留退路。想知道你個人最需要放慢的是哪個月，填生日就能算。</p>")+
     "<p>想正式安太歲，請到你信任的廟宇登記——記得帶：姓名、農曆生辰、住址。2027 年立春 2 月 4 日、正月初一 2 月 6 日、元宵 2 月 20 日前後是登記旺季；年底 2028 年 1 月 20 日（農曆十二月廿四）是謝太歲的日子，記得回去道謝。</p>";
   $("resultZone").style.display="";
@@ -649,7 +713,8 @@ $("clearBtn").onclick=()=>{try{localStorage.removeItem("yiwen64_lamp_2027_v1");}
   renderTie();
   if(saved&&saved.litAt){Object.assign(state,saved);
     $("nameInput").value=state.name||"";if(state.year)$("birthYear").value=state.year;
-    if(state.birth)$("birthDate").value=state.birth;
+    if(state.birth){$("birthDate").value=state.birth;
+      $("birthY").value=state.birth.slice(0,4);$("birthM").value=+state.birth.slice(5,7);$("birthD").value=+state.birth.slice(8,10);}
     onYear();renderTie();showLit(false);}
 })();
 </script>
@@ -721,8 +786,8 @@ def lamp_page():
 <div class="field"><label for="birthYear">出生年（算生肖與犯太歲）</label>
 <input type="number" id="birthYear" min="1920" max="2027" inputmode="numeric" placeholder="例如：1991"></div>
 <p class="zodiac-line" id="zodiacLine">填出生年，我們即時幫你算生肖與犯太歲。</p>
-<div class="field"><label for="birthDate">生日（選填，算你 2027 最需要放慢的月份）</label>
-<input type="date" id="birthDate" min="1920-01-01" max="2026-12-31"></div>
+<div class="field"><label>生日（選填，算你 2027 最需要放慢的月份）</label>
+{DATE3_HTML}</div>
 <div class="field"><label>今年，你最在意什麼？</label>
 <div class="chips" id="careChips">
 <button type="button" data-v="家人健康" aria-pressed="true">家人健康</button>
@@ -741,7 +806,7 @@ def lamp_page():
 </div>
 <input type="text" id="promiseCustom" maxlength="30" placeholder="寫一句你今年想守住的話" style="display:none;margin-top:10px;">
 </div>
-<p class="hint">以上只存在你的瀏覽器裡，不上傳。寫完，往下啟燈。</p>
+<p class="hint">你寫的內容只存在你的瀏覽器裡，不上傳、也不進統計。寫完，往下啟燈。</p>
 </div>
 <div class="tie-col">
 <div class="tie" aria-label="題名帖預覽">
@@ -754,7 +819,7 @@ def lamp_page():
 </div>
 <div class="press-zone rv" id="pressZone">
 <h2 id="sec-light" style="text-align:center;">啟燈</h2>
-<p class="hint" id="pressHint">按住圓鈕，慢慢數到三。燈亮之前，先把心放下來。</p>
+<p class="hint" id="pressHint">按住圓鈕約 2 秒（1.8 秒）不要放。燈亮之前，先把心放下來。</p>
 <div class="press-stage" id="pressStage">
 <img src="/img/lamp.webp" alt="未點亮的宮燈" loading="lazy">
 <div class="lamp-glow"></div><div class="lamp-shade"></div>
@@ -791,14 +856,81 @@ def lamp_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 <p class="hint">再說一次，免得誤會：點心燈是歲首立心的個人儀式感練習，不是廟宇科儀，本站不宣稱任何效力、不賣符、不保證任何結果。正式安太歲請至你信任的廟宇登記（帶姓名、農曆生辰、住址）。太歲與卦象是傳統民俗與術數的說法，解讀僅供思考角度之用，非專業建議；金錢、法律、醫療決定請諮詢專業人士。</p>
-<div class="navrow"><a href="/2027/taisui">← 2027 犯太歲四生肖</a><a href="/2027/key-months">關鍵 3 個月測驗 →</a></div>
+{subnav("/2027/lamp")}
 </main>
 {js}
+{DATE3_JS}
 """
     return page_shell(
         "2027 線上點心燈：丁未年犯太歲，替自己留一盞燈｜易問 YIWEN64",
         "2027 丁未年線上點心燈：屬羊值太歲、牛沖、鼠害、狗刑，先題名立心、長按啟燈，再讀你的對照卦象與最需要放慢的月份。非廟宇儀式、不賣符，正式安太歲導回廟宇，附流年命書免費預覽。",
         "/2027/lamp", body, faq_ld(faqs))
+
+def tianshe_page():
+    # 查證（2026-12-17）：規則春戊寅、夏甲午、秋戊申、冬甲子，以立春/立夏/立秋/立冬分季；
+    # 六日干支逐日推算與曆法來源一致（日本國立天文台曆要項節氣＋干支曆，台灣媒體亦載 2027 首日 2/28）。
+    days = [
+        ("2 月 28 日（週日）", "農曆正月廿二", "春・戊寅日", "農曆新年剛過，年節的熱鬧退了，正好把今年想改的一個習慣寫下來，重新開始。"),
+        ("4 月 29 日（週四）", "農曆三月廿三", "春・戊寅日", "春末的一天。年初立的目標走到三分之一，適合盤點：哪件該繼續、哪件該放下。"),
+        ("5 月 15 日（週六）", "農曆四月初十", "夏・甲午日", "入夏後第一個天赦日，落在週六。適合整理家裡與帳目，把拖著的小事一次清掉。"),
+        ("7 月 14 日（週三）", "農曆六月十一", "夏・甲午日", "年中。適合跟一直掛心的那個人把話說開，或把下半年的計劃重新排一次。"),
+        ("9 月 26 日（週日）", "農曆八月廿六", "秋・戊申日", "秋天唯一的一個，落在週日。適合安靜反省、道歉與道謝，不必趕行程。"),
+        ("12 月 11 日（週六）", "農曆十一月十四", "冬・甲子日", "年底最後一個。適合結清舊帳、整理錢包與文件，替新年留一個乾淨的開始。"),
+    ]
+    rows = "".join(f'<div class="row"><b>{d}</b><span>{l}・{g}。{note}</span></div>'
+                   for d, l, g, note in days)
+    faqs = [
+        ("2027 年天赦日有哪幾天？",
+         "2027 年共有六天：2 月 28 日（農曆正月廿二，戊寅日）、4 月 29 日（三月廿三，戊寅日）、5 月 15 日（四月初十，甲午日）、7 月 14 日（六月十一，甲午日）、9 月 26 日（八月廿六，戊申日）、12 月 11 日（十一月十四，甲子日）。"),
+        ("天赦日是怎麼算出來的？",
+         "依干支曆法：春天（立春到立夏前）的戊寅日、夏天（立夏到立秋前）的甲午日、秋天（立秋到立冬前）的戊申日、冬天（立冬到立春前）的甲子日，就是天赦日。一年大約五到六天，所以才顯得珍貴。古書口訣說：「春赦戊寅夏甲午，戊申赦日喜秋逢，三冬甲子甚為吉。」"),
+        ("天赦日補財庫，真的會發財嗎？",
+         "本站不保證這種事。補財庫是民間習俗，沒有證據顯示拜了就會發財。天赦日比較實在的用法，是當成一個提醒自己反省、整理財務、重新立目標的日子——錢要靠儲蓄與理財規劃，不靠日子。"),
+        ("天赦日一定要去廟裡拜嗎？",
+         "不一定。想去天公廟（拜玉皇大帝）參拜，是很多人的習慣，出發前先看該廟公告；在家靜心反省、把想改的事寫下來，也完全可以。重點是誠心面對自己，不是形式。"),
+        ("天赦日有什麼禁忌？",
+         "民間常說這天不宜殺生、不要與人爭吵說惡言。說穿了就是：上天赦人的日子，自己也別為難別人。醫療、簽約這類大事，該照專業安排就照專業安排，不必為了選日子延誤。"),
+    ]
+    body = f"""
+<header class="top">
+<a class="back" href="/">← 回易問 YIWEN64 首頁</a>
+<h1>2027 天赦日</h1>
+<p class="hint">一年只有六天——把日子先標進行事曆</p>
+<p class="hint">天赦日，說白了就是民間信仰裡「上天赦免過錯」的日子，一年只有五、六天。2027 年有六天，其中四天落在週末。這一頁把六天的日期、農曆與干支列清楚，再老實講：這天適合做什麼、不適合拿來保證什麼。</p>
+<img class="hero-img" src="/img/home-hero-800.webp" srcset="/img/home-hero-800.webp 800w, /img/home-hero.webp 1920w" sizes="100vw" alt="觀星台夜色：雲海、滿月與宮燈" loading="lazy">
+</header>
+<nav class="secnav" aria-label="本頁分段導覽">
+<a href="#sec-days">六天日期</a>
+<a href="#sec-what">天赦日是什麼</a>
+<a href="#sec-do">適合做什麼</a>
+<a href="#sec-faq">常見問題</a>
+</nav>
+<main>
+<h2 id="sec-days">2027 年六個天赦日</h2>
+{rows}
+<p class="hint">算法：春天看戊寅日、夏天看甲午日、秋天看戊申日、冬天看甲子日，季節以立春、立夏、立秋、立冬切分。2027 年立春在 2 月 4 日、立夏 5 月 6 日、立秋 8 月 8 日、立冬 11 月 8 日。</p>
+<h2 id="sec-what">天赦日是什麼</h2>
+<p>「赦」就是赦免。民間信仰認為，這天是玉皇大帝（天公）赦免眾生過錯的日子，清代曆法典籍《欽定協紀辨方書》也把天赦記為「赦過宥罪之辰」。所以這天的重點從來不是許願要好運，而是懺悔：先誠實面對自己做錯、拖著、欠著的事，再談往後怎麼改。</p>
+<p>這跟易經講的其實是同一件事。復卦講「不遠復，無祇悔」——走偏了不要走太遠，及早回頭，就不至於後悔。天赦日一年給你六次回頭的提醒，日子本身沒有魔法，願意回頭才是重點。</p>
+{gua_ref("復")}
+<h2 id="sec-do">這天適合做什麼</h2>
+<p>一、反省與道歉。把一直掛心的事寫下來：欠誰一句道歉、哪個習慣該改、哪筆帳該結清。寫下來，挑一件當天就做。</p>
+<p>二、整理財務。民間愛在這天「補財庫」，我們講實在的：整理錢包、盤點帳戶、把自動扣款與訂閱看一遍、訂一個存得下來的目標。這些做完，比任何儀式都更接近「財庫」。</p>
+<p>三、重新開始。換新錢包、啟用新計劃、戒掉一個壞習慣——選在這天開始，是給自己一個好記的起點。想去天公廟參拜也可以，供品簡單就好：清茶與水果，稟告姓名、生辰、住址，誠心懺悔；各廟規定不同，以現場公告為準。</p>
+<p>先講清楚，免得誤會：天赦日不是百無禁忌的萬能吉日，拜了不保證補財庫、不保證消災解厄，更不能取代醫療、法律與理財的專業安排。明知故犯、拜完照舊，日子再好也沒用。它的價值，是提醒你停下來、回頭看、重新開始。</p>
+<h2>把六天跟你的節奏對照</h2>
+<p>日子是大家共用的，你的節奏是你自己的。易問的<a href="/2027/lamp">線上點心燈</a>可以先替 2027 立一句心念、算出你最需要放慢的月份；想看整年十二個月的節奏，用 2027 流年命書免費預覽，輸入生日先看曲線。</p>
+{CTA}
+<h2 id="sec-faq">常見問題</h2>
+{"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
+{DISCLAIMER}
+{subnav("/2027/tianshe")}
+</main>
+"""
+    return page_shell(
+        "2027 天赦日六天日期：2/28、4/29、5/15、7/14、9/26、12/11｜易問 YIWEN64",
+        "2027 年天赦日共有六天：2 月 28 日、4 月 29 日、5 月 15 日、7 月 14 日、9 月 26 日、12 月 11 日，附農曆日期與干支（春戊寅、夏甲午、秋戊申、冬甲子）。天赦日是什麼、適合做什麼，易問白話講清楚，不保證補財庫。",
+        "/2027/tianshe", body, faq_ld(faqs))
 
 def main():
     os.makedirs("2027", exist_ok=True)
@@ -807,13 +939,15 @@ def main():
     open("2027/key-months.html", "w").write(quiz_page())
     open("2027/gift-card.html", "w").write(gift_page())
     open("2027/lamp.html", "w").write(lamp_page())
+    open("2027/tianshe.html", "w").write(tianshe_page())
     sm = open("sitemap.xml").read()
     locs = re.findall(r"<loc>([^<]+)</loc>", sm)
     for u in ["https://yiwen.taicalc.com/2027/taisui",
               "https://yiwen.taicalc.com/2027/year-hexagram",
               "https://yiwen.taicalc.com/2027/key-months",
               "https://yiwen.taicalc.com/2027/gift-card",
-              "https://yiwen.taicalc.com/2027/lamp"]:
+              "https://yiwen.taicalc.com/2027/lamp",
+              "https://yiwen.taicalc.com/2027/tianshe"]:
         if u not in locs:
             sm = sm.replace("</urlset>", f"<url><loc>{u}</loc></url>\n</urlset>")
     open("sitemap.xml", "w").write(sm)

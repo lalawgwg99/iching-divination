@@ -1,6 +1,8 @@
 /* 易問 2027 流年命書 liunian.js */
 const API_BASE = "https://yiwen-api.taicalc.com";
 const $ = id => document.getElementById(id);
+function fetchTimeout(url, opts, ms) { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms || 15000); return fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })).finally(() => clearTimeout(t)); }
+const dispName = n => n === "恒" ? "恆" : n;
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function credToken() { try { return localStorage.getItem("yiwen_cred_token") || ""; } catch (e) { return ""; } }
 function authHeaders() { const h = { "Content-Type": "application/json" }; const t = credToken(); if (t) h["Authorization"] = "Bearer " + t; return h; }
@@ -88,21 +90,21 @@ function copyText(txt, okMsg) {
 
 async function loadData() {
   const [g, b, s] = await Promise.all([
-    fetch("data/gua.json").then(r => r.json()),
-    fetch("data/baihua.json").then(r => r.json()).catch(() => ({})),
-    fetch("data/gua_symbols.json").then(r => r.json()).catch(() => ({})),
+    fetchTimeout("data/gua.json").then(r => r.json()),
+    fetchTimeout("data/baihua.json").then(r => r.json()).catch(() => ({})),
+    fetchTimeout("data/gua_symbols.json").then(r => r.json()).catch(() => ({})),
   ]);
   GUA = g; BH = b; SYM = s; DAILY_GUA = GUA;
 }
 async function loadCred() {
-  try { const r = await fetch(API_BASE + "/api/cred", { headers: authHeaders() }); const d = await r.json(); CRED = d.cred; }
+  try { const r = await fetchTimeout(API_BASE + "/api/cred", { headers: authHeaders() }); const d = await r.json(); CRED = d.cred; }
   catch (e) { CRED = null; }
   renderCredState();
 }
 let TRIAL = false;
 async function loadRef() {
   try {
-    const r = await fetch(API_BASE + "/api/ref/init", {
+    const r = await fetchTimeout(API_BASE + "/api/ref/init", {
       method: "POST", headers: authHeaders(),
       body: JSON.stringify({ client_id: lnClientId() })
     });
@@ -119,22 +121,33 @@ async function loadRef() {
 function renderRefUnlock() {
   const box = $("refUnlockBox");
   if (!box || !REF_STATE) return;
+  if (TRIAL) {
+    box.innerHTML = `<div class="ln-ref-eyebrow">試用期間</div>
+    <h3 class="ln-ref-title">試用期直接免費生成；邀朋友，開賣後也免費</h3>
+    <p class="ln-ref-desc">現在不用邀人，填好生日就能免費生成完整命書。邀朋友完成首次解卦，雙方各得 7 天進階版，正式開賣後也能免費生成命書 1 份。</p>
+    <div class="ln-ref-acts"><button type="button" class="ln-ref-gold" id="lnRefCopyBtn">複製邀請連結（已邀 ${Math.min(REF_STATE.valid_count,5)}/5）</button></div>
+    <div class="ln-ref-meta">你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.14em;">${esc(REF_STATE.ref_code)}</b></div>`;
+    box.style.display = "";
+    const cb0 = $("lnRefCopyBtn");
+    if (cb0) cb0.onclick = () => copyText(`https://yiwen.taicalc.com/?ref=${REF_STATE.ref_code}`, "已複製邀請連結");
+    return;
+  }
   const s = REF_STATE;
   const url = `https://yiwen.taicalc.com/?ref=${s.ref_code}`;
-  const lineUrl = "https://line.me/R/msg/text/?" + encodeURIComponent(`我剛在易問看了 2027 流年命書預覽，贈你一卦同參。完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${url}`);
+  const lineUrl = "https://line.me/R/msg/text/?" + encodeURIComponent(`我剛在易問看了 2027 流年命書預覽，送你一卦，一起看。完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${url}`);
   const pct = Math.min(100, Math.round((s.valid_count / 5) * 100));
   const quotaNote = s.ln_left > 0
     ? `你目前已有 <b style="color:#f3ecdc;">${s.ln_left} 份</b> 贈友免費命書額度，填好生日預覽後可直接按上方「生成我的命書」。`
-    : `分享專屬連結給 1 位朋友並完成首次解卦，你與朋友雙雙立即獲得 <b style="color:#f3ecdc;">2027 完整命書 1 份（原價 NT$399）＋7 天進階版</b>。`;
+    : `分享專屬連結給 1 位朋友並完成首次解卦，你與朋友雙雙立即獲得 <b style="color:#f3ecdc;">2027 完整命書 1 份（定價 NT$399）＋7 天進階版</b>。`;
   box.innerHTML = `<div class="ln-ref-eyebrow">贈友一卦・0 元解鎖完整命書</div>
-    <h3 class="ln-ref-title">不想等開賣？邀 1 位朋友問一卦，免費解鎖原價 NT$399 命書</h3>
+    <h3 class="ln-ref-title">不想等開賣？邀 1 位朋友問一卦，免費解鎖定價 NT$399 命書</h3>
     <p class="ln-ref-desc">${quotaNote}</p>
     <div class="ln-ref-bar"><i style="width:${pct}%"></i></div>
     <div class="ln-ref-acts">
       <button type="button" class="ln-ref-gold" id="lnRefCopyBtn">複製贈友連結（已邀 ${Math.min(s.valid_count,5)}/5）</button>
       <a class="ln-ref-ghost" href="${lineUrl}" target="_blank" rel="noopener">用 LINE 贈友一卦</a>
     </div>
-    <div class="ln-ref-meta">你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.14em;">${esc(s.ref_code)}</b>・1 人送 1 份命書＋7 天進階・3 人升級 3 份＋30 天・5 人永久創始席。<a href="/account.html#refSec" style="color:#d9c9a3;margin-left:6px;">查看進度 →</a></div>`;
+    <div class="ln-ref-meta">你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.14em;">${esc(s.ref_code)}</b>・1 人送 1 份命書＋7 天進階・3 人升級 3 份＋30 天・5 人創始席（未來收費時保留進階資格）。<a href="/account.html#refSec" style="color:#d9c9a3;margin-left:6px;">查看進度 →</a></div>`;
   box.style.display = "";
   const cb = $("lnRefCopyBtn");
   if (cb) cb.onclick = () => copyText(url, "已複製贈友連結，好友完成首卦雙方即解鎖命書");
@@ -158,7 +171,7 @@ function renderCredState() {
 function applyTrialUI() {
   if (!TRIAL) return;
   const pl = document.querySelector(".price-line");
-  if (pl) pl.innerHTML = `<span class="price-n">免費試用</span><span class="price-d"><del style="color:var(--ink2);margin-right:6px;">原價 NT$399</del>試用期免費生成・完整正文約 3,000–4,000 字<br>同網路（IP）每日限 3 份・生成後保存連結永久有效<br>每月 1 日推播本月流月，命書跟著你走完 2027</span>`;
+  if (pl) pl.innerHTML = `<span class="price-n">免費試用</span><span class="price-d">定價 NT$399，試用期間免費生成・完整正文約 3,000–4,000 字<br>同網路（IP）每日限 3 份・生成後保存連結長期有效<br>每月 1 日推播本月流月（生成後開啟提醒），命書跟著你走完 2027</span>`;
   const banner = $("trialBanner"); if (banner) banner.style.display = "none"; /* 試用說明已合併進 trustTrial，不再重複顯示 */
   const ts = $("trustSale"); if (ts) ts.style.display = "none";
   const tt = $("trustTrial"); if (tt) tt.style.display = "";
@@ -167,10 +180,12 @@ function applyTrialUI() {
   const ri = $("redeemInput"); if (ri) ri.style.display = "none";
   const rb = $("redeemBtn"); if (rb) rb.style.display = "none";
   const faq = $("faqPay");
-  if (faq) faq.innerHTML = `<summary>試用期間要付費嗎？</summary><p>不用。命書原價 NT$399，試用期間免費生成完整命書，不用付款、不用開通碼，同網路（IP）每日最多 3 份。正式開賣後恢復 NT$399，試用期生成的命書保存連結照常有效。</p>`;
+  if (faq) faq.innerHTML = `<summary>試用期間要付費嗎？</summary><p>不用。命書定價 NT$399，試用期間免費生成完整命書，不用付款、不用開通碼，同網路（IP）每日最多 3 份。正式開賣後恢復定價，試用期生成的命書保存連結照常有效。</p>`;
+  const sub = document.querySelector(".ln-sub"); if (sub) sub.textContent = "免費生成完整命書 →";
   const pb = $("pvGotoBuy");
   if (pb) pb.textContent = "免費生成我的 2027 完整命書 ↓";
   renderCredState();
+  renderRefUnlock();
 }
 function doPreview(silent) {
   const v = $("birthDate").value;
@@ -185,7 +200,7 @@ function doPreview(silent) {
   renderPreview();
   if (!silent) {
     try { if (window.gtag) gtag("event", "liunian_preview"); } catch (e) {}
-    fetch(API_BASE + "/api/liunian/preview-log", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
+    fetchTimeout(API_BASE + "/api/liunian/preview-log", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
   }
   renderCredState();
   if (!silent) $("previewBox").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -212,21 +227,21 @@ function renderPreview() {
     return `<div class="pv-dom"><div class="pv-dom-top"><span>${DOM_LBL[d.key]}${isLow ? ' <span class="trial-tag" style="margin-left:6px;">今年最需留意</span>' : ""}</span><b>${d.score}</b></div><div class="pv-dom-bar"><i class="${isLow ? "low" : ""}" style="width:${d.score}%"></i></div></div>`;
   }).join("");
   const rows = C.months.map((mo, i) => {
-    if (i === 0) return `<div class="mrow open"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${mo.g.name} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div>
+    if (i === 0) return `<div class="mrow open"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${dispName(mo.g.name)} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div>
       <p class="mtrial"><span class="trial-tag">試閱</span>${esc(mo.g.guaci)}<br>${esc(bhOf(mo.g.name))} ${esc(qsOf(mo.g.name))}<br>${scoreHint(mo.score)}完整命書會把這個月寫成一段專屬解讀，並給出「宜／忌」各一項。</p></div>`;
-    return `<div class="mrow"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${mo.g.name} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="mlock">逐月解讀與宜忌，解鎖全文後揭曉。</p></div>`;
+    return `<div class="mrow"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${dispName(mo.g.name)} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="mlock">逐月解讀與宜忌，解鎖全文後揭曉。</p></div>`;
   }).join("");
   const ctaLabel = TRIAL ? "免費生成我的 2027 完整命書 ↓" : "解鎖完整命書（NT$399・看 12 個月詳解與行動計劃）↓";
   $("previewBox").innerHTML = `
     <h3 class="pv-h">你的免費預覽</h3>
     <div class="pv-grid">
-      <div><div class="pv-label">命卦</div>${guaLinesHTML(C.ming.name)}<div class="pv-name">第${C.ming.n}卦・${C.ming.name}</div>${guaImgHTML(C.ming.n, C.ming.name, true)}<p>${esc(C.ming.guaci)}<br>${esc(bhOf(C.ming.name))}</p></div>
-      <div><div class="pv-label">2027 流年卦</div>${guaLinesHTML(C.yearGua.name)}<div class="pv-name">第${C.yearGua.n}卦・${C.yearGua.name}</div><p>${esc(C.yearGua.guaci)}<br>${esc(bhOf(C.yearGua.name))}</p></div>
+      <div><div class="pv-label">命卦</div>${guaLinesHTML(C.ming.name)}<div class="pv-name">第${C.ming.n}卦・${dispName(C.ming.name)}</div>${guaImgHTML(C.ming.n, C.ming.name, true)}<p>${esc(C.ming.guaci)}<br>${esc(bhOf(C.ming.name))}</p></div>
+      <div><div class="pv-label">2027 流年卦</div>${guaLinesHTML(C.yearGua.name)}<div class="pv-name">第${C.yearGua.n}卦・${dispName(C.yearGua.name)}</div><p>${esc(C.yearGua.guaci)}<br>${esc(bhOf(C.yearGua.name))}</p></div>
     </div>
-    <div class="pv-score"><span class="pv-score-n">${C.yearScore}</span><span>2027 全年運勢指標（本站指標，滿分 100）<br>${scoreHint(C.yearScore)}</span></div>
+    <div class="pv-score"><span class="pv-score-n">${C.yearScore}</span><span>2027 全年運勢指標（滿分 100，本站算法）<br>${scoreHint(C.yearScore)}</span></div>
     <div class="pv-hooks">
-      <div><div class="pv-hook-tag">全年推進窗口（高點）</div><div class="pv-hook-val">${hiM.month} 月・${hiM.g.name}卦（${hiM.score} 分）</div><div class="hint">完整命書詳解本月該如何出手</div></div>
-      <div><div class="pv-hook-tag">全年防雷守成（低谷）</div><div class="pv-hook-val low">${loM.month} 月・${loM.g.name}卦（${loM.score} 分）</div><div class="hint">完整命書詳解本月該避開什麼</div></div>
+      <div><div class="pv-hook-tag">全年推進窗口（高點）</div><div class="pv-hook-val">${hiM.month} 月・${dispName(hiM.g.name)}卦（${hiM.score} 分）</div><div class="hint">完整命書詳解本月該如何出手</div></div>
+      <div><div class="pv-hook-tag">全年防雷守成（低谷）</div><div class="pv-hook-val low">${loM.month} 月・${dispName(loM.g.name)}卦（${loM.score} 分）</div><div class="hint">完整命書詳解本月該避開什麼</div></div>
     </div>
     <div class="pv-label" style="margin-top:18px;">2027 十二個月運勢曲線</div>
     ${curveSVG(C.months)}
@@ -254,19 +269,26 @@ function renderPreview() {
 let __payinfo = null;
 async function loadPayinfo() {
   if (__payinfo) return __payinfo;
-  try { const r = await fetch(API_BASE + "/api/payinfo"); __payinfo = await r.json(); }
-  catch (e) { __payinfo = { bank: { enabled: true, account: "請向商家索取轉帳帳號" }, linepay: { enabled: false }, verify_note: "" }; }
+  try { const r = await fetchTimeout(API_BASE + "/api/payinfo"); if (!r.ok) throw new Error("payinfo"); __payinfo = await r.json(); }
+  catch (e) { __payinfo = null; }
   return __payinfo;
 }
 async function initOrder() {
   const pi = await loadPayinfo();
+  if (!pi) {
+    const sk = $("paySkeleton"); if (sk) sk.textContent = "連線不穩，付款方式暫時載入不了。免費預覽照常可用，請稍後重新整理再看開通方式。";
+    const cs = $("credState"); if (cs && !CRED) cs.textContent = "連線不穩，暫時確認不了開通狀態；免費預覽照常可用。";
+    return;
+  }
   TRIAL = !!pi.trial;
   if (TRIAL) { applyTrialUI(); return; }
+  const of = $("orderForm"); if (of) of.style.display = "";
+  const sk2 = $("paySkeleton"); if (sk2) sk2.style.display = "none";
   const vn = $("verifyNote"); if (vn) vn.textContent = pi.verify_note ? "⏳ " + pi.verify_note : "";
   const box = $("payMethods"); const methods = [];
   if (pi.bank && pi.bank.enabled) methods.push("bank");
   if (pi.linepay && pi.linepay.enabled) methods.push("linepay");
-  if (!methods.length) { box.innerHTML = '<span class="hint">商家尚未開通線上付款，請直接聯絡商家。</span>'; return; }
+  if (!methods.length) { box.innerHTML = '<span class="hint">我們尚未開通線上付款，請直接聯絡我們。</span>'; return; }
   box.innerHTML = methods.map((mm, i) => `<label class="pm${i === 0 ? " on" : ""}" data-m="${mm}"><input type="radio" name="pm" value="${mm}" ${i === 0 ? "checked" : ""}><span>${mm === "bank" ? "銀行轉帳" : "LINE Pay"}</span></label>`).join("");
   const render = () => {
     const sel = document.querySelector('input[name="pm"]:checked'); const mm = sel ? sel.value : methods[0];
@@ -277,7 +299,7 @@ async function initOrder() {
       const cb = $("copyPayBtn");
       if (cb) cb.onclick = () => copyText(pi.bank.account, "已複製轉帳帳號");
     } else {
-      det.innerHTML = `<p class="hint">${pi.linepay.code ? `打開 LINE → 錢包 → LINE Pay → 掃描，輸入轉帳代碼：<b>${esc(pi.linepay.code)}</b><br><button type="button" class="copy-inline" id="copyPayBtn">複製轉帳代碼</button>` : "請向商家索取 LINE Pay 轉帳代碼"}${pi.linepay.name ? `<br>收款人：${esc(pi.linepay.name)}` : ""}<br>金額 NT$399。轉帳完成後填你的 LINE 顯示名稱：</p><input id="ordPayRef" placeholder="例如：陳小明" maxlength="40" autocomplete="off">`;
+      det.innerHTML = `<p class="hint">${pi.linepay.code ? `打開 LINE → 錢包 → LINE Pay → 掃描，輸入轉帳代碼：<b>${esc(pi.linepay.code)}</b><br><button type="button" class="copy-inline" id="copyPayBtn">複製轉帳代碼</button>` : "請向我們索取 LINE Pay 轉帳代碼"}${pi.linepay.name ? `<br>收款人：${esc(pi.linepay.name)}` : ""}<br>金額 NT$399。轉帳完成後填你的 LINE 顯示名稱：</p><input id="ordPayRef" placeholder="例如：陳小明" maxlength="40" autocomplete="off">`;
       const cb = $("copyPayBtn");
       if (cb && pi.linepay.code) cb.onclick = () => copyText(pi.linepay.code, "已複製轉帳代碼");
     }
@@ -299,10 +321,10 @@ async function submitOrder() {
   msg.textContent = "送出中…";
   for (let i = 0; i < 3; i++) {
     try {
-      const r = await fetch(API_BASE + "/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ buyer_name: name, contact, type: "liunian2027", pay_method, last5, pay_ref }) });
+      const r = await fetchTimeout(API_BASE + "/api/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ buyer_name: name, contact, type: "liunian2027", pay_method, last5, pay_ref }) });
       const d = await r.json();
       if (d.ok) {
-        $("orderForm").innerHTML = `<div class="order-done">訂單已送出<div class="order-no">訂單編號 #${d.order_no || ""}</div><p class="hint">商家確認收到 NT$399 後，會把命書開通連結傳給你（${esc(contact)}）。${__payinfo.verify_note ? "<br>⏳ " + esc(__payinfo.verify_note) : ""}</p></div>`;
+        $("orderForm").innerHTML = `<div class="order-done">${d.duplicate ? "這筆訂單之前已送出，不用重複付款" : "訂單已送出"}<div class="order-no">訂單編號 #${d.order_no || ""}</div><p class="hint">我們確認收到 NT$399 後，會把命書開通連結傳給你（${esc(contact)}）。${__payinfo.verify_note ? "<br>⏳ " + esc(__payinfo.verify_note) : ""}</p></div>`;
         return;
       }
       msg.textContent = d.error === "too_many" ? "送出太多次，請 10 分鐘後再試" : "送出失敗，請再試一次";
@@ -315,11 +337,11 @@ async function submitOrder() {
 async function doRedeem(codeInput) {
   const msg = $("redeemMsg");
   const code = (codeInput || $("redeemInput").value).trim();
-  if (!code) { msg.textContent = "請輸入開通碼"; return; }
+  if (!code) { msg.textContent = "請輸入開通碼（付款後我們給你的開通代碼）"; return; }
   msg.textContent = "驗證中…";
   for (let i = 0; i < 3; i++) {
     try {
-      const r = await fetch(API_BASE + "/redeem", { method: "POST", headers: authHeaders(), body: JSON.stringify({ code }) });
+      const r = await fetchTimeout(API_BASE + "/redeem", { method: "POST", headers: authHeaders(), body: JSON.stringify({ code }) });
       const d = await r.json();
       if (d.ok) {
         try { localStorage.setItem("yiwen_cred_token", d.token); } catch (e) {}
@@ -353,11 +375,16 @@ async function doGenerate() {
     },
   };
   $("genBtn").disabled = true;
-  msg.textContent = "命書撰寫中，約需 2–3 分鐘，請不要關閉頁面…";
+  const _stages = ["正在排你的命卦與流年卦…", "正在寫命卦人物與 2027 總論…", "正在逐月寫 12 個月的節奏與宜忌…", "正在整理關鍵月份行動計劃…", "快好了，正在做最後檢查…"];
+  let _si = 0;
+  msg.textContent = _stages[0] + "（約 2–3 分鐘，請不要關閉頁面）";
+  const _stageTimer = setInterval(() => { _si = Math.min(_si + 1, _stages.length - 1); msg.textContent = _stages[_si] + "（約 2–3 分鐘，請不要關閉頁面）"; }, 30000);
   try {
-    const r = await fetch(API_BASE + "/api/liunian/generate", { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) });
+    const r = await fetchTimeout(API_BASE + "/api/liunian/generate", { method: "POST", headers: authHeaders(), body: JSON.stringify(payload) }, 240000);
+    clearInterval(_stageTimer);
     const d = await r.json();
     if (d.ok) {
+      if (d.reused) toast("這份命書之前已生成，直接打開給你，不會重複扣次數");
       REPORT = d;
       history.replaceState(null, "", location.pathname + "?report=" + d.report_id);
       renderReport(d.content, d.report_id);
@@ -366,8 +393,8 @@ async function doGenerate() {
       await loadRef();
       return;
     }
-    msg.textContent = (d.error === "trial_limit" || d.error === "trial_global_limit") ? (d.message || "今天的免費試用名額已用完，明天再來。") : d.error === "need_liunian_cred" ? "尚未開通命書，請先購買或輸入開通碼" : d.error === "busy" ? "現在人多，請稍後再試" : "生成失敗，請再試一次";
-  } catch (e) { msg.textContent = "連線失敗，請再試一次（不會扣次數）"; }
+    msg.textContent = d.message || ((d.error === "trial_limit" || d.error === "trial_global_limit") ? "今天的免費試用名額已用完，明天再來。" : d.error === "need_liunian_cred" ? "尚未開通命書，請先購買或輸入開通碼（付款後我們給你的開通代碼）" : (d.error === "busy" || r.status === 429) ? "現在人多，請稍後再試" : "生成失敗，請再試一次");
+  } catch (e) { clearInterval(_stageTimer); msg.textContent = "連線失敗或等太久，請再試一次（不會扣次數）"; }
   $("genBtn").disabled = false;
 }
 function lnCurrentMonth() {
@@ -428,7 +455,7 @@ async function initLnPush(reportId) {
       box.innerHTML = `<p class="hint">每月流月提醒已開啟：每月 1 日早上推播本月流月，點開直達命書當月段落。</p><button class="btn ghost" id="lnPushOff">關閉每月提醒</button>`;
       $("lnPushOff").addEventListener("click", async () => {
         try {
-          await fetch(API_BASE + "/api/push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
+          await fetchTimeout(API_BASE + "/api/push/unsubscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
           await sub.unsubscribe(); localStorage.removeItem("ln_push_report");
           toast("已關閉每月提醒"); render();
         } catch (e) { toast("關閉失敗，請再試一次"); }
@@ -441,7 +468,7 @@ async function initLnPush(reportId) {
           if (perm !== "granted") { toast("需要允許通知才能開啟提醒"); return; }
           const s = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: lnB64ToU8(LN_VAPID_PUB) });
           const j = s.toJSON();
-          const r = await fetch(API_BASE + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, report_id: reportId }) });
+          const r = await fetchTimeout(API_BASE + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, report_id: reportId }) });
           if (!r.ok) throw new Error("srv");
           localStorage.setItem("ln_push_report", reportId);
           toast("已開啟！每月 1 日推播本月流月"); render();
@@ -453,7 +480,7 @@ async function initLnPush(reportId) {
 }
 async function loadReport(id) {
   try {
-    const r = await fetch(API_BASE + "/api/liunian/report?id=" + encodeURIComponent(id));
+    const r = await fetchTimeout(API_BASE + "/api/liunian/report?id=" + encodeURIComponent(id));
     const d = await r.json();
     if (d.ok) { REPORT = d; renderReport(d.content, d.report_id); return true; }
   } catch (e) {}
@@ -510,7 +537,7 @@ async function submitWaitlist() {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = "email 格式看起來不對，再檢查一下。"; return; }
   $("waitlistBtn").disabled = true;
   try {
-    const r = await fetch(API_BASE + "/api/liunian/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    const r = await fetchTimeout(API_BASE + "/api/liunian/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.ok) {
       msg.textContent = d.already ? "這個 email 已經登記過了，開賣時會通知你。" : "已登記，正式開賣時會寄信通知你。";

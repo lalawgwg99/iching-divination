@@ -11,9 +11,17 @@
 <meta property="og:description" content="輸入生日免費看你 2027 年最關鍵的 3 個月：兩個適合推進、一個適合守成，附卦象與分享圖卡。完整 12 個月節奏在易問 2027 流年命書。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://yiwen.taicalc.com/2027/key-months">
-<meta property="og:image" content="https://yiwen.taicalc.com/og-image.png">
+<meta property="og:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2027 關鍵 3 個月測驗：輸入生日免費看｜易問 YIWEN64">
+<meta name="twitter:description" content="輸入生日免費看你 2027 年最關鍵的 3 個月：兩個適合推進、一個適合守成，附卦象與分享圖卡。完整 12 個月節奏在易問 2027 流年命書。">
+<meta name="twitter:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
+<meta name="theme-color" content="#14291f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "關鍵 3 個月是怎麼算出來的？", "acceptedAnswer": {"@type": "Answer", "text": "依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最高的兩個月當推進月、最低的一個月當守成月。算法與流年命書同一套，結果可以對照。"}}, {"@type": "Question", "name": "生日會被上傳嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不會。這個測驗全程在你的瀏覽器裡計算，生日只存在你的裝置上。生成完整命書時生日才會送到伺服器起卦，以雜湊保存、不存原文。"}}, {"@type": "Question", "name": "分數低的月份是不是很倒楣？", "acceptedAnswer": {"@type": "Answer", "text": "不是。分數講的是節奏：高分月適合主動推進，低分月適合守成、整理、蓄勢。沒有好壞，只有適不適合大動作。"}}]}</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
@@ -25,7 +33,7 @@
 </script>
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "fc52ec52f63a4268954aff761a9d5814"}'></script><!-- End Cloudflare Web Analytics -->
 <style>
-/* C 深青綠沉浸（2026-12-14 榮德選定，全站統一） */
+/* C 深青綠沉浸（全站統一） */
 :root{--paper:#14291f;--ink:#f3ecdc;--ink2:#b9bfae;--brand:#d9c9a3;--cinnabar:#c0392b;--line:rgba(217,201,163,.28);}
 *{box-sizing:border-box}html{font-size:17px}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;line-height:1.75}
@@ -38,6 +46,7 @@ header.top{padding:36px 0 4px}
 .secnav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;color:var(--ink2);text-decoration:none;font-size:14px;white-space:nowrap;border-radius:6px}
 .secnav a:hover,.secnav a:active{background:rgba(217,201,163,.16);color:#e8d5a8}
 h1{font-size:32px;margin:14px 0 6px;letter-spacing:.1em;color:var(--ink)}
+[id]{scroll-margin-top:68px}
 h2{scroll-margin-top:68px;font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
 h3{font-size:17px;margin:20px 0 4px;color:var(--ink)}
 p{margin:8px 0;font-size:.98rem}
@@ -46,6 +55,20 @@ p{margin:8px 0;font-size:.98rem}
 .gua-lines{color:var(--ink);display:block;margin:8px 0}
 .gua-img{width:100vw;max-width:none;margin:18px calc(50% - 50vw) 10px;height:min(52vh,460px);object-fit:cover;object-position:50% 36%;display:block;border:none;filter:saturate(.92) brightness(.94)}
 .hub-thumb{width:76px;height:57px;object-fit:cover;display:block;flex:none}
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin:6px 0 10px}
+.hub-card{display:block;text-decoration:none;color:var(--ink);min-height:44px}
+.hub-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.hub-card .hc-name{display:block;font-size:19px;letter-spacing:.08em;margin-top:8px;color:var(--ink)}
+.hub-card .hc-kw{display:block;color:var(--ink2);font-size:.92rem;line-height:1.55}
+@media (min-width:1024px){.hub-grid{grid-template-columns:repeat(4,1fr);gap:28px 22px}}
+.ask-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;padding:8px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:1.05rem;letter-spacing:.06em}
+.ask-row .ar-go{color:var(--brand);flex:none}
+.subnav2027{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem}
+.subnav2027 a{display:inline-flex;align-items:center;min-height:44px}
+.date3{display:flex;gap:10px;align-items:flex-end}
+.date3 label{display:block;font-size:.85rem;color:var(--ink2);letter-spacing:.14em;margin-bottom:4px}
+.date3 input{width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:var(--ink);color-scheme:dark;box-sizing:border-box}
+.date3 .d-y{flex:1.4}.date3 .d-m,.date3 .d-d{flex:1}
 .row{align-items:center}
 .row span{flex:1}
 .jingwen{font-size:1.02rem}
@@ -61,7 +84,7 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
-.cta{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px 0;min-height:48px;letter-spacing:.22em}
+.cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
 .navrow a{display:inline-flex;align-items:center;min-height:44px}
 .rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
@@ -69,25 +92,31 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-scheme:dark}
 @media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
-@media (min-width:1024px){.wrap{max-width:920px}h1{font-size:42px}h2{font-size:26px;margin-top:48px}}
+@media (min-width:1024px){.wrap{max-width:1100px}h1{font-size:42px}h2{font-size:26px;margin-top:48px}main{max-width:800px;margin:0 auto}main.hub-main,main.wide-main{max-width:none}header.top:not(.hub-head){max-width:800px;margin:0 auto}}
 @media(prefers-reduced-motion:no-preference){header.top{animation:artUp .9s ease both}@keyframes artUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261216c"><script defer src="/theme.js?v=20261216b"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script></head>
 <body>
 <div class="wrap">
 
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
-<h1>2027 關鍵 3 個月：輸入生日，免費看你哪幾個月最該動</h1>
+<h1>2027 關鍵 3 個月</h1>
+<p class="hint">輸入生日，免費看你哪幾個月最該動</p>
 <p class="hint">不用註冊、不用付費。選你的生日，我們先算你的「命卦」（依生日起出、代表你性格底色的那一卦）和 2027 年的「流年卦」（你今年這一年的卦），再逐月算節奏，先給你最關鍵的三個月：兩個適合往前衝、一個適合守。</p>
-<img class="hero-img" src="/img/gua/19.webp" alt="2027 值年卦臨卦水墨圖" loading="lazy">
+<img class="hero-img" src="/img/gua/19-640.webp" srcset="/img/gua/19-640.webp 640w, /img/gua/19.webp 1200w" sizes="100vw" alt="2027 值年卦臨卦水墨圖" loading="lazy">
 </header>
 <main>
-<p><label for="birthDate">你的生日</label><br>
-<input type="date" id="birthDate" min="1900-01-01" max="2026-12-31" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box;"></p>
+<div class="field"><p style="margin:0 0 6px;">你的生日</p>
+<div class="date3">
+<div class="d-y"><label for="birthY">出生年</label><input type="number" id="birthY" min="1900" max="2026" inputmode="numeric" placeholder="西元年"></div>
+<div class="d-m"><label for="birthM">月</label><input type="number" id="birthM" min="1" max="12" inputmode="numeric" placeholder="月"></div>
+<div class="d-d"><label for="birthD">日</label><input type="number" id="birthD" min="1" max="31" inputmode="numeric" placeholder="日"></div>
+</div>
+<input type="hidden" id="birthDate"></div>
 <button class="cta" id="goBtn" disabled style="border:none;cursor:pointer;width:100%;font-family:inherit;">看我的關鍵 3 個月 →</button>
 <p class="hint" id="msg"></p>
 <div id="result" style="display:none;"></div>
@@ -96,7 +125,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <h2 id="sec-faq">常見問題</h2>
 <h3>關鍵 3 個月是怎麼算出來的？</h3><p>依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最高的兩個月當推進月、最低的一個月當守成月。算法與流年命書同一套，結果可以對照。</p><h3>生日會被上傳嗎？</h3><p>不會。這個測驗全程在你的瀏覽器裡計算，生日只存在你的裝置上。生成完整命書時生日才會送到伺服器起卦，以雜湊保存、不存原文。</p><h3>分數低的月份是不是很倒楣？</h3><p>不是。分數講的是節奏：高分月適合主動推進，低分月適合守成、整理、蓄勢。沒有好壞，只有適不適合大動作。</p>
 <p class="hint">提醒：太歲與值年卦是傳統民俗與術數的說法，本站解讀僅供思考角度之用，非專業建議，也不保證任何結果。涉及金錢、法律、醫療的決定，請另行諮詢專業人士。</p>
-<div class="navrow"><a href="/2027/taisui">2027 犯太歲四生肖</a><a href="/2027/year-hexagram">2027 值年卦地澤臨 →</a></div>
+<nav class="subnav2027" aria-label="2027 其他子頁"><a href="/2027.html">2027 總覽</a><a href="/2027/taisui">犯太歲四生肖</a><a href="/2027/year-hexagram">值年卦地澤臨</a><a href="/2027/tianshe">天赦日</a><a href="/2027/lamp">線上點心燈</a><a href="/2027/gift-card">命書紅包卡</a></nav>
 </main>
 
 <script>
@@ -152,7 +181,7 @@ function compute(y,m,d){
 }
 $("goBtn").onclick=()=>{
   const v=$("birthDate").value;
-  if(!v){$("msg").textContent="請先選你的生日";return;}
+  if(!v){$("msg").textContent="請先填你的生日（年、月、日三格都要填）";return;}
   const [y,m,d]=v.split("-").map(Number);
   if(!(y>=1900&&y<=2026)){$("msg").textContent="生日不正確，請再檢查";return;}
   $("msg").textContent="";
@@ -161,7 +190,7 @@ $("goBtn").onclick=()=>{
   const sorted=[...C.months].sort((a,b)=>b.score-a.score);
   const top=sorted.slice(0,2), low=sorted[sorted.length-1];
   RESULT={C,top,low};
-  const card=(x,tag,cls)=>`<div class="yao ${cls}"><div><span class="lab">${x.month} 月・${tag}</span> <span class="jingwen">${disp(x.g.guaci)}</span></div><p class="bh">第${x.g.n}卦・${disp(x.g.name)}｜節奏分數 ${x.score}。${(BH[x.g.name]||{}).baihua||""}</p></div>`;
+  const card=(x,tag,cls)=>`<div class="yao ${cls}"><div><span class="lab">${x.month} 月・${tag}</span> <span class="jingwen">${disp(x.g.guaci)}</span></div><p class="bh">第${x.g.n}卦・${disp(x.g.name)}｜節奏分數 ${x.score}（滿分 100，本站算法）。${(BH[x.g.name]||{}).baihua||""}</p></div>`;
   $("result").innerHTML=
     `<h2>你的 2027 關鍵 3 個月</h2>
      <p>命卦第${C.ming.n}卦・${disp(C.ming.name)}，2027 流年卦第${C.yearGua.n}卦・${disp(C.yearGua.name)}。十二個月裡，這三個月最值得你先記下來：</p>`
@@ -201,8 +230,33 @@ $("shareBtn").onclick=()=>{
 </script>
 
 
+<script>
+(function(){
+  var Y=document.getElementById("birthY"),M=document.getElementById("birthM"),
+      D=document.getElementById("birthD"),H=document.getElementById("birthDate");
+  if(!Y||!M||!D||!H)return;
+  function pad(n){return String(n).padStart(2,"0");}
+  function sync(){
+    var y=+Y.value,m=+M.value,d=+D.value;
+    if(y>=1900&&y<=2026&&m>=1&&m<=12&&d>=1&&d<=31){
+      var dt=new Date(y,m-1,d);
+      H.value=(dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d)
+        ? y+"-"+pad(m)+"-"+pad(d) : "";
+    }else H.value="";
+    H.dispatchEvent(new Event("change"));
+  }
+  [Y,M,D].forEach(function(el){el.addEventListener("input",sync);});
+  try{var saved=localStorage.getItem("yiwen_birth");
+    if(saved&&/^\d{4}-\d{2}-\d{2}$/.test(saved)){
+      Y.value=saved.slice(0,4);M.value=+saved.slice(5,7);D.value=+saved.slice(8,10);sync();
+    }}catch(e){}
+})();
+</script>
+
+
 <footer>
-<div>易問 YIWEN64・易經六十四卦，問事、觀變、看人生。卦象解讀僅供思考角度之用，非專業建議。</div>
+<div>易問 YIWEN64・易經六十四卦白話解讀。卦象解讀僅供思考角度之用，非專業建議。</div>
+<div>聯絡我們：<a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
 <div><a href="/">回易問 YIWEN64 首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027.html">2027 流年運勢</a></div>
 </footer>
 </div>

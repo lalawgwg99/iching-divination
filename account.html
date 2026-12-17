@@ -2,8 +2,20 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>我的權益｜易問 YIWEN64</title>
+<meta name="description" content="查看易問 YIWEN64 邀請進度、進階版天數與命書額度，換手機時移轉權益。">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -180,7 +192,7 @@
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "fc52ec52f63a4268954aff761a9d5814"}'></script><!-- End Cloudflare Web Analytics -->
 
 <style>
-/* C 深青綠沉浸覆寫（2026-12-14 榮德選定，全站統一） */
+/* C 深青綠沉浸覆寫 */
 :root{--paper:#14291f;--paper2:rgba(243,236,220,.08);--soft:rgba(243,236,220,.08);
   --ink:#f3ecdc;--ink2:#b9bfae;--brand:#d9c9a3;--cinnabar:#c0392b;
   --line:rgba(217,201,163,.28);--card:rgba(243,236,220,.05);}
@@ -214,7 +226,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
 @media(min-width:1024px){.art-hero img{height:min(50vh,460px)}header.top h1{font-size:42px}}
 @media(prefers-reduced-motion:no-preference){.art-hero img{animation:artKen 26s ease-in-out infinite alternate}@keyframes artKen{from{transform:scale(1.02)}to{transform:scale(1.08)}}header.top{animation:artUp .9s ease both}@keyframes artUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
 @media print{.art-hero{display:none!important}}
-/* 贈友一卦・引薦進度與創始席位（深青綠鎏金，嚴禁亮紅廉價按鈕） */
+/* 贈友一卦・邀請進度與創始席位（深青綠鎏金，嚴禁亮紅廉價按鈕） */
 .ref-pill{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid rgba(217,201,163,.45);color:#d9c9a3;font-size:.84rem;letter-spacing:.12em;margin-bottom:8px}
 .ref-prog{height:6px;background:rgba(217,201,163,.16);border-radius:99px;overflow:hidden;margin:12px 0 14px}
 .ref-prog>i{display:block;height:100%;background:linear-gradient(90deg,#d9c9a3,#f3ecdc);border-radius:99px;transition:width .35s ease}
@@ -230,7 +242,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
 @media(max-width:520px){.ref-steps{grid-template-columns:1fr}}
 </style>
 <style>
-/* B 銅牌方角（2026-12-16 榮德選定）：紅實心按鈕全退場，紅只留印章/變爻/價格 */
+/* B 銅牌方角：紅實心按鈕全退場，紅只留印章/變爻/價格 */
 .btn,button.btn,.cta,#askCard #goDivine,#goDivine,#castBtn,.cast-btn,.lamp-start,.lamp-cta{
   background:linear-gradient(180deg,#1d3a2c,#12241b)!important;color:#e8d5a8!important;
   border:1px solid #d9c9a3!important;border-radius:6px!important;letter-spacing:.22em;
@@ -253,7 +265,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
 .focus-row span,.pm span{border-radius:6px!important}
 @media print{.btn,.cta{box-shadow:none!important}}
 </style>
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261216c"><script defer src="/theme.js?v=20261216b"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script></head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -264,22 +276,22 @@ header.top h1{font-size:34px;letter-spacing:.14em}
   </header>
 
   <section id="refSec" aria-labelledby="sec-ref">
-    <h2 id="sec-ref"><span class="vol">贈友</span><span>贈友一卦・引薦進度</span></h2>
-    <div id="refBox"><p class="hint">載入引薦進度中…</p></div>
+    <h2 id="sec-ref"><span class="vol">卷一</span><span>贈友一卦・邀請進度</span></h2>
+    <div id="refBox"><p class="hint">載入邀請進度中…</p></div>
   </section>
 
   <section aria-labelledby="sec-status">
-    <h2 id="sec-status"><span class="vol">卷一</span><span>目前狀態</span></h2>
+    <h2 id="sec-status"><span class="vol">卷二</span><span>目前狀態</span></h2>
     <div class="status-big" id="statusBox">查詢中…</div>
     <p class="hint" id="statusHint"></p>
     <div class="quick-links" id="quickLinks" style="display:none;">
-      <a href="/liunian.html">前往 2027 流年命書（限時免費試用）→</a>
+      <a href="/liunian.html">前往 2027 流年命書（試用期間免費生成）→</a>
       <a href="/">回首頁免費起卦問事 →</a>
     </div>
   </section>
 
   <section id="oldPhoneCard" style="display:none;" aria-labelledby="sec-old">
-    <h2 id="sec-old"><span class="vol">卷二</span><span>換手機・舊機操作</span></h2>
+    <h2 id="sec-old"><span class="vol">卷三</span><span>換手機・舊機操作</span></h2>
     <p class="hint">產生一組 6 位一次性移轉碼，<b>10 分鐘內</b>在新手機輸入，剩餘天數或次數就會移轉過去，舊手機憑證自動作廢。</p>
     <button class="btn" id="genBtn" onclick="genTransfer()">產生 6 位移轉碼</button>
     <div id="transferOut" aria-live="polite"></div>
@@ -287,7 +299,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
   </section>
 
   <section aria-labelledby="sec-new">
-    <h2 id="sec-new"><span class="vol">卷三</span><span>換手機・新機接收</span></h2>
+    <h2 id="sec-new"><span class="vol">卷四</span><span>換手機・新機接收</span></h2>
     <p class="hint">請先在舊手機的「我的權益」產生移轉碼，再將 6 位數字輸入下方：</p>
     <label class="fl" for="tcode">6 位移轉碼</label>
     <input id="tcode" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
@@ -296,13 +308,14 @@ header.top h1{font-size:34px;letter-spacing:.14em}
   </section>
 
   <footer>
-    <div>易問 YIWEN64・憑證以 SHA-256 雜湊保護，僅存於你的裝置</div>
-    <div><a href="/">首頁問事</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/gua/">六十四卦</a></div>
+    <div>易問 YIWEN64・憑證以 SHA-256 雜湊保護（雜湊就是把資料變成一串看不出原文的代碼），僅存於你的裝置</div>
+    <div><a href="/">首頁問事</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/gua/">六十四卦</a>・<a href="mailto:mumu9988@muse.ai">聯絡我們 mumu9988@muse.ai</a></div>
   </footer>
 </div>
 
 <script>
 const API = "https://yiwen-api.taicalc.com";
+function fetchTimeout(url, opts, ms) { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms || 15000); return fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })).finally(() => clearTimeout(t)); }
 const $ = id => document.getElementById(id);
 function token() { try { return localStorage.getItem("yiwen_cred_token") || ""; } catch (e) { return ""; } }
 function authHeaders() {
@@ -324,7 +337,7 @@ async function loadRefStatus() {
   const box = $("refBox");
   if (!box) return;
   try {
-    const r = await fetch(API + "/api/ref/init", {
+    const r = await fetchTimeout(API + "/api/ref/init", {
       method: "POST", headers: authHeaders(),
       body: JSON.stringify({ client_id: clientId() })
     });
@@ -334,18 +347,18 @@ async function loadRefStatus() {
     REF_STATE = s;
     try { localStorage.setItem("yiwen_ref_code", s.ref_code); } catch (e) {}
     const url = `https://yiwen.taicalc.com/?ref=${s.ref_code}`;
-    const lineUrl = "https://line.me/R/msg/text/?" + encodeURIComponent(`我剛在易問算了一卦，贈你一卦同參。完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${url}`);
+    const lineUrl = "https://line.me/R/msg/text/?" + encodeURIComponent(`我剛在易問算了一卦，送你一卦，一起看。完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${url}`);
     const pct = Math.min(100, Math.round((s.valid_count / 5) * 100));
     const badge = s.permanent
-      ? `創始觀變會員・第 #${String(s.founder_seat || 1).padStart(4, "0")} 席（永久有效）`
+      ? `創始觀變會員・第 #${String(s.founder_seat || 1).padStart(4, "0")} 席（長期有效）`
       : (s.is_pro ? `觀變進階版（有效至 ${fmtDate(s.pro_until)}）` : "基本版（免費・每日 3 次＋分享 +1）");
     box.innerHTML = `<span class="ref-pill">${esc(badge)}</span>
-      <div class="status-big">已引薦 <b>${Math.min(s.valid_count,5)}</b> / 5 位同好・今日解卦剩 <b>${s.daily_left}</b>/${s.daily_limit} 次${s.ln_left > 0 ? `・命書免費額度 <b>${s.ln_left}</b> 份` : ""}</div>
+      <div class="status-big">已邀請 <b>${Math.min(s.valid_count,5)}</b> / 5 位同好・今日解卦剩 <b>${s.daily_left}</b>/${s.daily_limit} 次${s.ln_left > 0 ? `・命書免費額度 <b>${s.ln_left}</b> 份` : ""}</div>
       <div class="ref-prog"><i style="width:${pct}%"></i></div>
       <div class="ref-steps">
         <div class="ref-step${s.valid_count >= 1 ? " on" : ""}"><b>1 位同好</b>雙方 7 天進階版（8次/日＋無限追問＋決策對照）＋2027 完整命書 1 份</div>
         <div class="ref-step${s.valid_count >= 3 ? " on" : ""}"><b>3 位同好</b>進階版延長 30 天＋進階驗卦檔案＋2027 命書額度升級 3 份</div>
-        <div class="ref-step${s.valid_count >= 5 ? " on" : ""}"><b>5 位同好（封頂）</b>創始觀變會員永久資格＋專屬席位編號，未來收費永久保留</div>
+        <div class="ref-step${s.valid_count >= 5 ? " on" : ""}"><b>5 位同好（封頂）</b>創始觀變會員長期資格＋專屬席位編號，未來收費時保留進階資格</div>
       </div>
       <div class="code-display">${esc(s.ref_code)}</div>
       <p class="hint" style="text-align:center;margin-top:0;">專屬贈友連結：${esc(url)}</p>
@@ -354,9 +367,9 @@ async function loadRefStatus() {
         <a class="ref-ghost-btn" href="${lineUrl}" target="_blank" rel="noopener">用 LINE 贈友一卦</a>
       </div>
       <div class="ref-bind">
-        <label class="fl" for="refEmail">資格防遺失綁定（選填，僅存 SHA-256 雜湊、不存明文不寄廣告）</label>
-        <input id="refEmail" type="email" placeholder="${s.has_email ? "已綁定防遺失雜湊（可重新輸入覆蓋）" : "you@example.com"}" maxlength="254" autocomplete="email">
-        <button type="button" class="ref-ghost-btn" style="width:100%;margin-top:10px;" id="refBindBtn">${s.has_email ? "更新綁定雜湊" : "綁定防遺失 Email"}</button>
+        <label class="fl" for="refEmail">綁定 Email（選填，僅存看不出原文的代碼、不寄廣告；綁定不能用信箱找回資格，換手機請用下方移轉碼）</label>
+        <input id="refEmail" type="email" placeholder="${s.has_email ? "已綁定（可重新輸入覆蓋）" : "you@example.com"}" maxlength="254" autocomplete="email">
+        <button type="button" class="ref-ghost-btn" style="width:100%;margin-top:10px;" id="refBindBtn">${s.has_email ? "更新綁定" : "綁定 Email"}</button>
         <div class="msg" id="refBindMsg" role="status"></div>
       </div>`;
     $("refCopyBtn").onclick = () => {
@@ -365,7 +378,7 @@ async function loadRefStatus() {
     };
     $("refBindBtn").onclick = bindRefEmail;
   } catch (e) {
-    box.innerHTML = `<p class="hint">暫時無法載入引薦進度，請重新整理再試。</p>`;
+    box.innerHTML = `<p class="hint" style="font-size:.85rem;">暫時載入不了邀請進度，可能是連線不穩。</p><button type="button" class="ref-ghost-btn" onclick="loadRefStatus()">重新載入</button>`;
   }
 }
 
@@ -376,17 +389,17 @@ async function bindRefEmail() {
   $("refBindBtn").disabled = true;
   msg.textContent = "加密綁定中…"; msg.className = "msg";
   try {
-    const r = await fetch(API + "/api/ref/bind-email", {
+    const r = await fetchTimeout(API + "/api/ref/bind-email", {
       method: "POST", headers: authHeaders(),
       body: JSON.stringify({ client_id: clientId(), email })
     });
     const d = await r.json();
     if (d && d.ok) {
-      msg.textContent = "已完成防遺失雜湊綁定（系統不保存你的 Email 明文）。";
+      msg.textContent = d.message || "已完成綁定。提醒：綁定不能用信箱找回資格，換手機請用移轉碼。";
       msg.className = "msg ok";
       $("refEmail").value = "";
     } else {
-      msg.textContent = "綁定失敗，請再試一次";
+      msg.textContent = d.message || "綁定失敗，請再試一次";
       msg.className = "msg err";
     }
   } catch (e) {
@@ -398,12 +411,12 @@ async function bindRefEmail() {
 
 async function loadStatus() {
   try {
-    const r = await fetch(API + "/api/cred", { headers: authHeaders() });
+    const r = await fetchTimeout(API + "/api/cred", { headers: authHeaders() });
     const d = await r.json();
     const c = d.cred;
     if (!c) {
-      $("statusBox").textContent = "目前這支手機無需開通碼，可直接使用";
-      $("statusHint").textContent = "全站問事、求籤、每日卦歷皆免費開放；2027 流年命書目前限時免費試用（同網路每日限 3 份）。若你是換新手機且舊機有既有憑證，請在下方輸入 6 位移轉碼。";
+      $("statusBox").textContent = "目前這支手機無需開通碼（付款後我們給的開通代碼），可直接使用";
+      $("statusHint").textContent = "每天免費 3 次 AI 解卦，分享圖卡再 +1 次；邀朋友完成首次解卦，雙方各得 7 天進階版（每天 8 次）。2027 流年命書定價 NT$399，試用期間免費生成（同網路每日限 3 份）。若你是換新手機且舊機有既有憑證，請在下方輸入 6 位移轉碼。";
       $("quickLinks").style.display = "flex";
       $("oldPhoneCard").style.display = "none";
       return;
@@ -415,7 +428,7 @@ async function loadStatus() {
     } else if (c.type === "liunian2027") {
       $("statusBox").innerHTML = c.uses_left > 0
         ? `2027 流年命書開通憑證・可生成 <b>${c.uses_left}</b> 份`
-        : `2027 流年命書開通憑證已使用（可透過保存連結永久回看）`;
+        : `2027 流年命書開通憑證已使用（可透過保存連結長期回看）`;
     } else {
       $("statusBox").innerHTML = c.uses_left > 0
         ? `單次開通憑證・還可解卦 <b>${c.uses_left}</b> 次`
@@ -426,7 +439,7 @@ async function loadStatus() {
       $("oldPhoneCard").style.display = "";
     }
   } catch (e) {
-    $("statusBox").textContent = "暫時無法連線，請重新整理再試";
+    $("statusBox").innerHTML = `暫時連不上<div class="hint" style="font-size:.85rem;font-weight:400;">可能是連線不穩，你的權益不會因此消失。</div><button type="button" class="ref-ghost-btn" style="margin-top:8px;" onclick="loadStatus()">重新載入</button>`;
   }
 }
 
@@ -435,7 +448,7 @@ async function genTransfer() {
   $("genMsg").textContent = ""; $("genMsg").className = "msg";
   $("genBtn").disabled = true; $("genBtn").textContent = "產生中…";
   try {
-    const r = await fetch(API + "/api/transfer/generate", { method: "POST", headers: authHeaders() });
+    const r = await fetchTimeout(API + "/api/transfer/generate", { method: "POST", headers: authHeaders(), body: JSON.stringify({ client_id: clientId() }) });
     const d = await r.json();
     if (d.ok) {
       let left = d.expires_in;
@@ -462,7 +475,7 @@ async function claimTransfer() {
   $("claimBtn").disabled = true;
   $("claimMsg").textContent = "移轉中…"; $("claimMsg").className = "msg";
   try {
-    const r = await fetch(API + "/api/transfer/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transfer_code: code }) });
+    const r = await fetchTimeout(API + "/api/transfer/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ transfer_code: code, new_client_id: clientId() }) });
     const d = await r.json();
     if (d.ok) {
       try { localStorage.setItem("yiwen_cred_token", d.token); } catch (e) {}

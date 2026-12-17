@@ -17,7 +17,7 @@ TRI_EN = {"乾": ("Qian", "Heaven", "strength, initiative, leadership"),
           "兌": ("Dui", "Lake", "joy, openness, conversation")}
 BASE = "https://yiwen.taicalc.com"
 
-def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/og-image.png", zh_alt=None):
+def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/img/og-hero.jpg", zh_alt=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     alt = (f'<link rel="alternate" hreflang="en" href="{BASE}{canonical}">'
            f'<link rel="alternate" hreflang="zh-Hant" href="{BASE}{zh_alt}">'
@@ -38,6 +38,14 @@ def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/og-image.
 <meta property="og:image" content="{og_image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{og_image}">
+<meta name="theme-color" content="#14291f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 {ld}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
 <script>
@@ -51,13 +59,14 @@ def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/og-image.
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261216c"><script defer src="/theme.js?v=20261216b"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script></head>
 <body>
 <div class="wrap">
 {body}
 <footer>
 <div>YIWEN64 — the 64 hexagrams of the I Ching (Book of Changes). Readings are a lens for reflection, not professional advice.</div>
 <div><a href="/en/">Ask the I Ching</a> · <a href="/en/gua/">All 64 hexagrams</a> · <a href="/">中文版</a></div>
+<div>Contact: <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
 </footer>
 </div>
 </body>
@@ -79,13 +88,13 @@ def gua_en_page(g):
 <header class="top">
 <a class="back" href="/en/gua/">← All 64 hexagrams</a>
 <h1>Hexagram {g['n']}: {e(en['pinyin'])} · {e(en['name_en'])}</h1>
-<p class="hint">{e(zh_name)} {e(SYM[g['name']])} — keywords: {e(en['keyword'])}</p>
+<p class="hint">{e(zh_name)} — keywords: {e(en['keyword'])}</p>
 </header>
 <nav class="secnav" aria-label="Sections">
 <a href="#meaning">Meaning</a><a href="#judgment">The Judgment</a><a href="#image">The Image</a><a href="#trigrams">Trigrams</a><a href="#ask">Ask with this hexagram</a>
 </nav>
 <main>
-<img class="gua-img" src="/img/gua/{g['n']:02d}.webp" alt="Ink painting for I Ching Hexagram {g['n']} {e(en['pinyin'])} {e(en['name_en'])}" loading="lazy">
+<img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="Ink painting for I Ching Hexagram {g['n']} {e(en['pinyin'])} {e(en['name_en'])}" loading="lazy">
 {lines_svg(bits_of(g))}
 <h2 id="meaning">What this hexagram means</h2>
 <p>{e(en['plain_en'])}</p>
@@ -118,18 +127,18 @@ def hub_en_page():
     rows = []
     for g in GUA:
         en = EN[g["n"]]
-        rows.append(f'<div class="row"><img class="hub-thumb" src="/img/gua/{g["n"]:02d}.webp" alt="Hexagram {g["n"]} {e(en["name_en"])}" loading="lazy">'
-                    f'<b><a href="/en/gua/{slug(g)}">{g["n"]}. {e(en["pinyin"])} · {e(en["name_en"])}</a></b>'
-                    f'<span>{e(en["plain_en"])}</span></div>')
+        rows.append(f'<a class="hub-card" href="/en/gua/{slug(g)}"><img src="/img/gua/{g["n"]:02d}-640.webp" alt="Hexagram {g["n"]} {e(en["name_en"])}" loading="lazy">'
+                    f'<span class="hc-name">{g["n"]}. {e(en["pinyin"])}</span>'
+                    f'<span class="hc-kw">{e(en["name_en"])} — {e(en["keyword"])}</span></a>')
     body = f"""
-<header class="top">
+<header class="top hub-head">
 <a class="back" href="/en/">← YIWEN64</a>
 <h1>The 64 Hexagrams of the I Ching</h1>
 <p class="hint">Every hexagram of the Book of Changes: original Chinese text, James Legge's public-domain English translation, and a plain-English meaning. Tap any hexagram to read it, or cast your own.</p>
 <p style="margin-top:16px;"><a class="cta" href="/">Cast a hexagram — free</a></p>
 </header>
-<main>
-{''.join(rows)}
+<main class="hub-main">
+<div class="hub-grid">{''.join(rows)}</div>
 </main>
 """
     return shell("The 64 Hexagrams of the I Ching — Meanings & Legge Translation | YIWEN64",
@@ -148,11 +157,25 @@ def landing_page():
 <link rel="alternate" hreflang="en" href="https://yiwen.taicalc.com/en/">
 <link rel="alternate" hreflang="zh-Hant" href="https://yiwen.taicalc.com/">
 <link rel="alternate" hreflang="x-default" href="https://yiwen.taicalc.com/">
+<meta property="og:title" content="YIWEN64 — Ask the I Ching | Free Hexagram Reading">
+<meta property="og:description" content="Ask the I Ching a real question and get an AI interpretation grounded in the original Book of Changes text. Free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yiwen.taicalc.com/en/">
+<meta property="og:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="YIWEN64 — Ask the I Ching">
+<meta name="twitter:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
+<meta name="theme-color" content="#14291f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <script>try{localStorage.setItem("yw-lang","en")}catch(e){}location.replace("/");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261216c"><script defer src="/theme.js?v=20261216b"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script></head>
 <body>
 <p>YIWEN64 — Ask the I Ching. <a href="/">Continue to the free hexagram reading</a> · <a href="/en/gua/">Browse the 64 hexagrams</a></p>
 </body>

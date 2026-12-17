@@ -10,7 +10,7 @@
     document.querySelectorAll('.theme-seg button').forEach(function(b){
       b.classList.toggle('on',b.dataset.theme===m);});
     var fab=document.getElementById('themeFab');
-    if(fab)fab.textContent='◐ '+(m==='auto'?'自動':m==='light'?'淺色':'深色');
+    if(fab){fab.textContent='◐';fab.title=(window.LANG==='en'?'Appearance: ':'外觀：')+(m==='auto'?(window.LANG==='en'?'Auto':'自動'):m==='light'?(window.LANG==='en'?'Light':'淺色'):(window.LANG==='en'?'Dark':'深色'));}
   }
   function apply(m){try{localStorage.setItem('yw-theme',m);}catch(e){}paint(m);}
   window.ywSetTheme=apply;
@@ -19,18 +19,77 @@
     var gp=document.getElementById('gearPanel');
     if(gp){
       var row=document.createElement('div');row.className='gp-row';
-      row.innerHTML='<span>外觀</span><span class="theme-seg"><button type="button" data-theme="auto">自動</button><button type="button" data-theme="dark">深色</button><button type="button" data-theme="light">淺色</button></span>';
+      var en=window.LANG==='en';row.innerHTML='<span>'+(en?'Appearance':'外觀')+'</span><span class="theme-seg"><button type="button" data-theme="auto">'+(en?'Auto':'自動')+'</button><button type="button" data-theme="dark">'+(en?'Dark':'深色')+'</button><button type="button" data-theme="light">'+(en?'Light':'淺色')+'</button></span>';
       var rows=gp.querySelectorAll('.gp-row');
       if(rows.length)rows[0].after(row);else gp.appendChild(row);
       row.querySelectorAll('button').forEach(function(b){
         b.addEventListener('click',function(){apply(b.dataset.theme);});});
     }else{
       var fab=document.createElement('button');fab.id='themeFab';fab.type='button';
-      fab.setAttribute('aria-label','切換外觀：自動、深色、淺色');
+      fab.setAttribute('aria-label',window.LANG==='en'?'Switch appearance: Auto, Dark, Light':'切換外觀：自動、深色、淺色');fab.textContent='◐';
       fab.addEventListener('click',function(){
         var m=mode();apply(m==='auto'?'dark':m==='dark'?'light':'auto');});
       document.body.appendChild(fab);
     }
     paint(mode());
+  });
+})();
+
+/* 日期三格輸入：把 input[type=date] 換成年/月/日三格下拉，底層 value 仍是 yyyy-mm-dd，讀值邏輯不變 */
+(function(){
+  function enhance(inp){
+    if(!inp||inp.dataset.ywDate)return; inp.dataset.ywDate='1';
+    var now=new Date();
+    var minY=inp.min?parseInt(inp.min.slice(0,4),10):1900;
+    var maxY=inp.max?parseInt(inp.max.slice(0,4),10):now.getFullYear()+5;
+    if(!(minY>1800))minY=1900; if(!(maxY>=minY))maxY=minY+5;
+    var wrap=document.createElement('span'); wrap.className='yw-date3';
+    wrap.setAttribute('role','group'); wrap.setAttribute('aria-label','選擇日期（年、月、日）');
+    function sel(label,from,to,unit,desc){
+      var s=document.createElement('select'); s.className='yw-date3-sel'; s.setAttribute('aria-label',label);
+      var o=document.createElement('option'); o.value=''; o.textContent=label; s.appendChild(o);
+      var step=desc?-1:1;
+      for(var v=desc?to:from; desc?v>=from:v<=to; v+=step){
+        var op=document.createElement('option'); op.value=String(v); op.textContent=v+unit; s.appendChild(op);
+      }
+      return s;
+    }
+    var ys=sel('年',minY,maxY,'年',true), ms=sel('月',1,12,'月',false), ds=sel('日',1,31,'日',false);
+    wrap.appendChild(ys); wrap.appendChild(ms); wrap.appendChild(ds);
+    inp.parentNode.insertBefore(wrap,inp);
+    inp.style.display='none'; inp.setAttribute('aria-hidden','true'); inp.tabIndex=-1;
+    var desc=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value');
+    function syncFromInput(){
+      var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(desc.get.call(inp)||'');
+      ys.value=m?String(parseInt(m[1],10)):''; ms.value=m?String(parseInt(m[2],10)):''; ds.value=m?String(parseInt(m[3],10)):'';
+    }
+    function syncToInput(){
+      if(ys.value&&ms.value&&ds.value){
+        var v=ys.value+'-'+String(ms.value).padStart(2,'0')+'-'+String(ds.value).padStart(2,'0');
+        desc.set.call(inp,v);
+      }else desc.set.call(inp,'');
+      inp.dispatchEvent(new Event('input',{bubbles:true}));
+      inp.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    [ys,ms,ds].forEach(function(s){s.addEventListener('change',syncToInput);});
+    try{
+      Object.defineProperty(inp,'value',{
+        configurable:true,
+        get:function(){return desc.get.call(inp);},
+        set:function(v){desc.set.call(inp,v); syncFromInput();}
+      });
+    }catch(e){}
+    syncFromInput();
+  }
+  function scan(root){
+    if(root&&root.querySelectorAll)root.querySelectorAll('input[type="date"]').forEach(enhance);
+  }
+  document.addEventListener('DOMContentLoaded',function(){
+    scan(document);
+    if(window.MutationObserver){
+      new MutationObserver(function(muts){
+        muts.forEach(function(mu){mu.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.matches&&n.matches('input[type="date"]'))enhance(n); scan(n);}});});
+      }).observe(document.body,{childList:true,subtree:true});
+    }
   });
 })();

@@ -2,8 +2,19 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>串接示範：別人的網站怎麼用兌換碼系統</title>
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://yiwen.taicalc.com/img/og-hero.jpg">
 <style>
   body { font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; max-width: 560px; margin: 0 auto; padding: 24px 16px; color: #2b2620; background: #faf8f3; }
   h1 { font-size: 1.3rem; }
@@ -52,10 +63,12 @@
 
 <script>
 const API = "https://yiwen-api.taicalc.com";
+function fetchTimeout(url, opts, ms) { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms || 15000); return fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })).finally(() => clearTimeout(t)); }
+function toast(msg) { const el = document.createElement("div"); el.textContent = msg; el.style.cssText = "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2620;color:#fff;padding:12px 20px;border-radius:8px;z-index:99;max-width:90vw;text-align:center;"; document.body.appendChild(el); setTimeout(() => el.remove(), 3400); }
 const $ = id => document.getElementById(id);
 function key() { return $("apikey").value.trim(); }
 async function call(path, method, body) {
-  const r = await fetch(API + path, { method, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key() }, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetchTimeout(API + path, { method, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key() }, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json().catch(() => ({}));
   return { status: r.status, body: d };
 }

@@ -1,4 +1,4 @@
-/* 易問深淺雙主題（2026-12-16 榮德拍板，Gemini 效果圖＋審查五點）
+/* 易問深淺雙主題
    深色松墨綠精修為預設；淺色宣紙 html[data-theme="light"]。列印維持白底。 */
 
 /* ── 深色精修：三階明度＋噪點＋選中統一＋朱膘小字＋香檳金高光＋朱砂主鈕 ── */
@@ -30,7 +30,7 @@ html:not([data-theme="light"]) .grid64 .g64 .kw{color:#DE6652!important}
 .btn:not(.ghost),button.btn:not(.ghost),.cta,#askCard #goDivine,#goDivine,#castBtn,.cast-btn,.lamp-start,.lamp-cta,.btn.cinnabar{
   background:linear-gradient(180deg,#A5382D,#8E2D24)!important;color:#F2ECE0!important;
   border:1px solid rgba(223,192,130,.75)!important;border-radius:6px!important;
-  box-shadow:inset 0 0 0 3px rgba(142,45,36,.9),inset 0 0 0 4px rgba(223,192,130,.5),0 4px 18px rgba(165,56,45,.35)!important}
+  box-shadow:inset 0 0 0 3px rgba(142,45,36,.9),inset 0 0 0 4px rgba(223,192,130,.5),0 2px 9px rgba(165,56,45,.18)!important}
 .btn:not(.ghost):active,.cta:active{filter:brightness(1.08)}
 
 /* ── 淺色宣紙 ── */
@@ -102,7 +102,7 @@ html[data-theme="light"] .modes button{color:#4c4230!important;border-color:#B4A
 html[data-theme="light"] .modes button.on{color:#232625!important}
 html[data-theme="light"] a{color:#7a4d10}
 
-/* ── 爻線古籍質感（2026-12-16 榮德：太簡陋廉價要提升）
+/* ── 爻線古籍質感
    毛筆筆觸：暖金漸層＋兩端收筆 mask＋微光暈；陰爻斷口收筆；變爻朱砂金邊呼吸光 ── */
 .gua-lines{width:150px;gap:10px}
 .gua-lines i{height:10px;border-radius:5px;
@@ -156,7 +156,7 @@ html[data-theme="light"] svg.gua-lines{filter:drop-shadow(0 1px 2px rgba(90,74,4
 @media (prefers-reduced-motion:reduce){.gua-lines i.mv,.yao.moving .bar i{animation:none}}
 @media print{.gua-lines i,.yao .bar i{background:#333!important;box-shadow:none!important;-webkit-mask-image:none;mask-image:none}}
 
-/* ── 淺色對比漏網修（2026-12-16 榮德真機截圖：淡金字不可讀）
+/* ── 淺色對比漏網修
    淡金 #d9c9a3/#e8d5a8/#e8c87a 在宣紙底僅 ~1.4:1，淺色一律加深古銅 #7a4d10（~6.3:1）；
    次字 #6E726E 4.27:1 加深 #565b56（~6:1）。深色不動。 ── */
 html[data-theme="light"]{--ink2:#565b56}
@@ -204,3 +204,44 @@ html[data-theme="light"] [style*="color:#b9bfae"],html[data-theme="light"] [styl
 html[data-theme="light"] footer,html[data-theme="light"] .foot,html[data-theme="light"] footer .disc{color:#565b56!important}
 html[data-theme="light"] #tabbar button.on i,html[data-theme="light"] #tabbar button.on .sq{color:#1e3a2f!important;border-color:#1e3a2f!important}
 html[data-theme="light"] .xinnian p{color:#4c4f4c!important}
+
+/* ── 打磨：外觀鈕/設定/日期/桌機/小字/觸控 ── */
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+#themeFab{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:19px;line-height:1;
+  display:flex;align-items:center;justify-content:center;opacity:.72;backdrop-filter:blur(6px)}
+#themeFab:hover,#themeFab:focus-visible{opacity:1}
+.gp-row{flex-wrap:nowrap;gap:10px}
+.gp-row>span:first-child{flex:none;white-space:nowrap}
+.theme-seg{flex:none}
+.theme-seg button{padding:6px 11px;white-space:nowrap}
+@media(max-width:480px){.theme-seg button{padding:6px 9px;font-size:.9rem}}
+.yw-date3{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center}
+.yw-date3-sel{min-height:48px;padding:8px 10px;border:1px solid var(--line,#d8cfbb);border-radius:6px;
+  font-size:1rem;font-family:inherit;background:transparent;color:inherit}
+.life-input .yw-date3{flex:1}
+.dc-dl .yw-date3{display:flex;margin-top:6px}
+#birthDate+.yw-date3{width:100%}
+.yw-date3-sel{flex:1;min-width:96px}
+.hint,.gp-note,footer,.foot{font-size:max(12.5px,.85rem);font-weight:600}
+footer a,.foot a{min-height:44px;display:inline-flex;align-items:center}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.btn,.cta,button.btn{border-radius:6px!important}
+#askCard{border:none!important;box-shadow:none!important;background:transparent!important}
+#askCard .scroll-body{border:none!important;box-shadow:none!important}
+.trial-tag,.cur-tag{border-radius:3px!important;letter-spacing:.18em}
+h1{word-break:keep-all}
+.gl-img{filter:brightness(.82) saturate(.92);
+  -webkit-mask-image:radial-gradient(ellipse 92% 88% at 50% 45%,#000 62%,transparent 100%);
+          mask-image:radial-gradient(ellipse 92% 88% at 50% 45%,#000 62%,transparent 100%)}
+html[data-theme="light"] header.top .core64,html[data-theme="light"] header.top .motto{
+  color:#232625!important;font-weight:700;text-shadow:0 1px 0 rgba(244,239,230,.9)}
+html[data-theme="light"] header.top::after{
+  background:linear-gradient(180deg,rgba(244,239,230,.72),rgba(244,239,230,.55) 42%,rgba(244,239,230,.96) 92%,#F4EFE6)!important}
+@media(min-width:1024px){
+  #goDivine,#qianBtn,#previewBtn,#genBtn,#pvGotoBuy,.ln-main{max-width:480px;margin-left:auto;margin-right:auto;display:flex;justify-content:center}
+  header.top{padding-top:34px!important;padding-bottom:34px!important}
+  header.top h1{margin-top:0}
+  .card p,.card .hint,section p,main p{max-width:72ch}
+  .lede{max-width:72ch}
+}
+@media print{body{padding-bottom:0}}

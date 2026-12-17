@@ -54,7 +54,7 @@ def lines_svg(bits, w=120):
     return f'<svg class="gua-lines" width="{w}" height="102" viewBox="0 0 {w} 102" role="img" aria-label="卦象爻線"><defs><linearGradient id="yaoGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dfae"/><stop offset=".45" stop-color="#d9c9a3"/><stop offset="1" stop-color="#8f7a48"/></linearGradient></defs>{"".join(rows)}</svg>'
 
 CSS = """
-/* C 深青綠沉浸（2026-12-14 榮德選定，全站統一） */
+/* C 深青綠沉浸（全站統一） */
 :root{--paper:#14291f;--ink:#f3ecdc;--ink2:#b9bfae;--brand:#d9c9a3;--cinnabar:#c0392b;--line:rgba(217,201,163,.28);}
 *{box-sizing:border-box}html{font-size:17px}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;line-height:1.75}
@@ -67,6 +67,7 @@ header.top{padding:36px 0 4px}
 .secnav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;color:var(--ink2);text-decoration:none;font-size:14px;white-space:nowrap;border-radius:6px}
 .secnav a:hover,.secnav a:active{background:rgba(217,201,163,.16);color:#e8d5a8}
 h1{font-size:32px;margin:14px 0 6px;letter-spacing:.1em;color:var(--ink)}
+[id]{scroll-margin-top:68px}
 h2{scroll-margin-top:68px;font-size:21px;margin:34px 0 8px;letter-spacing:.08em;color:var(--brand)}
 h3{font-size:17px;margin:20px 0 4px;color:var(--ink)}
 p{margin:8px 0;font-size:.98rem}
@@ -75,6 +76,20 @@ p{margin:8px 0;font-size:.98rem}
 .gua-lines{color:var(--ink);display:block;margin:8px 0}
 .gua-img{width:100vw;max-width:none;margin:18px calc(50% - 50vw) 10px;height:min(52vh,460px);object-fit:cover;object-position:50% 36%;display:block;border:none;filter:saturate(.92) brightness(.94)}
 .hub-thumb{width:76px;height:57px;object-fit:cover;display:block;flex:none}
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin:6px 0 10px}
+.hub-card{display:block;text-decoration:none;color:var(--ink);min-height:44px}
+.hub-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.hub-card .hc-name{display:block;font-size:19px;letter-spacing:.08em;margin-top:8px;color:var(--ink)}
+.hub-card .hc-kw{display:block;color:var(--ink2);font-size:.92rem;line-height:1.55}
+@media (min-width:1024px){.hub-grid{grid-template-columns:repeat(4,1fr);gap:28px 22px}}
+.ask-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px;padding:8px 2px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:1.05rem;letter-spacing:.06em}
+.ask-row .ar-go{color:var(--brand);flex:none}
+.subnav2027{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem}
+.subnav2027 a{display:inline-flex;align-items:center;min-height:44px}
+.date3{display:flex;gap:10px;align-items:flex-end}
+.date3 label{display:block;font-size:.85rem;color:var(--ink2);letter-spacing:.14em;margin-bottom:4px}
+.date3 input{width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:var(--ink);color-scheme:dark;box-sizing:border-box}
+.date3 .d-y{flex:1.4}.date3 .d-m,.date3 .d-d{flex:1}
 .row{align-items:center}
 .row span{flex:1}
 .jingwen{font-size:1.02rem}
@@ -90,7 +105,7 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
-.cta{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px 0;min-height:48px;letter-spacing:.22em}
+.cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
 .navrow a{display:inline-flex;align-items:center;min-height:44px}
 .rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
@@ -98,11 +113,11 @@ footer{margin-top:44px;border-top:1px solid var(--line);padding-top:16px;color:v
 footer a{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
 input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-scheme:dark}
 @media (max-width:480px){.row{flex-direction:column;gap:2px}.row b{white-space:normal}}
-@media (min-width:1024px){.wrap{max-width:920px}h1{font-size:42px}h2{font-size:26px;margin-top:48px}}
+@media (min-width:1024px){.wrap{max-width:1100px}h1{font-size:42px}h2{font-size:26px;margin-top:48px}main{max-width:800px;margin:0 auto}main.hub-main,main.wide-main{max-width:none}header.top:not(.hub-head){max-width:800px;margin:0 auto}}
 @media(prefers-reduced-motion:no-preference){header.top{animation:artUp .9s ease both}@keyframes artUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
 """
 
-def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwen.taicalc.com/og-image.png", hreflang_en=None):
+def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwen.taicalc.com/img/og-hero.jpg", hreflang_en=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
@@ -120,6 +135,14 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <meta property="og:image" content="{og_image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{og_image}">
+<meta name="theme-color" content="#14291f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 {ld}
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
@@ -134,12 +157,13 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261216c"><script defer src="/theme.js?v=20261216b"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217a"><script defer src="/theme.js?v=20261217a"></script></head>
 <body>
 <div class="wrap">
 {body}
 <footer>
-<div>易問 YIWEN64・易經六十四卦，問事、觀變、看人生。卦象解讀僅供思考角度之用，非專業建議。</div>
+<div>易問 YIWEN64・易經六十四卦白話解讀。卦象解讀僅供思考角度之用，非專業建議。</div>
+<div>聯絡我們：<a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
 <div><a href="/">回易問 YIWEN64 首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027.html">2027 流年運勢</a></div>
 </footer>
 </div>
@@ -148,7 +172,8 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 """
 
 def situations(g):
-    bh = BAIHUA[g["name"]]
+    g = dict(g, name={"无妄": "無妄", "恒": "恆"}.get(g["name"], g["name"]))
+    bh = BAIHUA[{"無妄": "无妄", "恆": "恒"}.get(g["name"], g["name"])]
     core = bh["baihua"].rstrip("。")
     qs = bh["qishi"]
     up, lo = g["upper_trigram"], g["lower_trigram"]
@@ -220,11 +245,10 @@ def gua_page(g):
     body = f"""
 <header class="top">
 <a class="back" href="/gua/">← 六十四卦總覽</a>
-<div class="gua-sym">{e(SYM[name])}</div>
-<h1>第{g['n']}卦・{e(name)}卦</h1>
+<h1>第{g['n']}卦・{e(dname)}卦</h1>
 <p class="hint">{e(g['upper_trigram'])}{TRI_SYM[g['upper_trigram']]}上・{e(g['lower_trigram'])}{TRI_SYM[g['lower_trigram']]}下</p>
 {lines_svg(bits)}
-<img class="gua-img" src="/img/gua/{g['n']:02d}.webp" alt="{e(name)}卦意象圖" loading="lazy">
+<img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="{e(dname)}卦意象圖" loading="lazy">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
 <a href="#sec-guaci">卦辭</a>
@@ -249,23 +273,23 @@ def gua_page(g):
 <h2 id="sec-yao">六爻爻辭與白話</h2>
 {yao_html}
 {yong}
-<h2>命卦是{e(name)}的人</h2>
+<h2>命卦是{e(dname)}的人</h2>
 <p>{e(ming)}</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
 {sit}
 <h2 id="sec-rel">相關卦</h2>
-<p class="rel">錯卦（陰陽全反，看對立面）：<a href="{url(cuo)}">{e(cuo['name'])}卦</a><br>
-綜卦（上下顛倒，換立場看）：<a href="{url(zong)}">{e(zong['name'])}卦</a><br>
-互卦（中間四爻，看內在過程）：<a href="{url(hu)}">{e(hu['name'])}卦</a></p>
-<a class="cta" href="/?gua={g['n']}">用{e(name)}卦問事</a>
-<div class="navrow"><a href="{url(prev_g)}">← 第{prev_g['n']}卦・{e(prev_g['name'])}</a><a href="{url(next_g)}">第{next_g['n']}卦・{e(next_g['name'])} →</a></div>
+<p class="rel">錯卦（陰陽全反，看對立面）：<a href="{url(cuo)}">{e(DISP_NAME.get(cuo['name'],cuo['name']))}卦</a><br>
+綜卦（上下顛倒，換立場看）：<a href="{url(zong)}">{e(DISP_NAME.get(zong['name'],zong['name']))}卦</a><br>
+互卦（中間四爻，看內在過程）：<a href="{url(hu)}">{e(DISP_NAME.get(hu['name'],hu['name']))}卦</a></p>
+<a class="cta" href="/?gua={g['n']}">用{e(dname)}卦問事</a>
+<div class="navrow"><a href="{url(prev_g)}">← 第{prev_g['n']}卦・{e(DISP_NAME.get(prev_g['name'],prev_g['name']))}</a><a href="{url(next_g)}">第{next_g['n']}卦・{e(DISP_NAME.get(next_g['name'],next_g['name']))} →</a></div>
 </main>
 """
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen.taicalc.com/"},
         {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"},
-        {"@type": "ListItem", "position": 3, "name": f"{name}卦", "item": f"https://yiwen.taicalc.com{url(g)}"}]}
+        {"@type": "ListItem", "position": 3, "name": f"{dname}卦", "item": f"https://yiwen.taicalc.com{url(g)}"}]}
     return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen.taicalc.com/img/gua-og/{g['n']:02d}.jpg", hreflang_en=f"/en/gua/{slug(g)}")
 
 def hub_page():
@@ -273,27 +297,31 @@ def hub_page():
     for g in GUA:
         groups.setdefault(g["upper_trigram"], []).append(g)
     body = """
-<header class="top">
+<header class="top hub-head">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
 <h1>六十四卦總覽</h1>
 <p class="hint">易問 YIWEN64 的 64，就是這六十四卦——八卦相重，六十四種人生處境。《周易》每卦含卦辭、彖傳、象傳、六爻爻辭與本站白話。點任一卦看全文，或用該卦問事。</p>
 </header>
 <nav class="secnav" aria-label="上卦快速跳轉">
-<a href="#tri-乾">乾 ☰</a><a href="#tri-兌">兌 ☱</a><a href="#tri-離">離 ☲</a><a href="#tri-震">震 ☳</a><a href="#tri-巽">巽 ☴</a><a href="#tri-坎">坎 ☵</a><a href="#tri-艮">艮 ☶</a><a href="#tri-坤">坤 ☷</a>
+<a href="#tri-乾">上卦・乾</a><a href="#tri-兌">兌</a><a href="#tri-離">離</a><a href="#tri-震">震</a><a href="#tri-巽">巽</a><a href="#tri-坎">坎</a><a href="#tri-艮">艮</a><a href="#tri-坤">坤</a>
 </nav>
-<main>
+<main class="hub-main">
 """
     for tri in ["乾", "兌", "離", "震", "巽", "坎", "艮", "坤"]:
-        body += f'<h2 id="tri-{tri}">上卦・{tri} {TRI_SYM[tri]}</h2>\n'
+        body += f'<h2 id="tri-{tri}">上卦・{tri}</h2>\n<div class="hub-grid">\n'
         for g in groups[tri]:
-            body += f'<div class="row"><img class="hub-thumb" src="/img/gua/{g["n"]:02d}.webp" alt="{e(g["name"])}卦意象圖" loading="lazy"><b><a href="{url(g)}">第{g["n"]}卦・{e(g["name"])} {e(SYM[g["name"]])}</a></b><span>{e(BAIHUA[g["name"]]["baihua"])}</span></div>\n'
+            dn = DISP_NAME.get(g["name"], g["name"])
+            kw = re.split(r"[，。：；]", BAIHUA[g["name"]]["baihua"])[0]
+            body += (f'<a class="hub-card" href="{url(g)}"><img src="/img/gua/{g["n"]:02d}-640.webp" alt="{e(dn)}卦意象圖" loading="lazy">'
+                     f'<span class="hc-name">第{g["n"]}卦・{e(dn)}</span><span class="hc-kw">{e(kw)}</span></a>\n')
+        body += "</div>\n"
     body += "</main>"
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen.taicalc.com/"},
         {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen.taicalc.com/gua/"}]}
     return page_shell("六十四卦總覽｜易問 YIWEN64・易經卦辭爻辭白話",
                       "易問 YIWEN64 六十四卦總覽：《周易》每卦卦辭、彖傳、象傳、六爻爻辭與白話解讀，依上卦八組排列，可點卦看全文或用該卦問事。",
-                      "/gua/", body, jsonld)
+                      "/gua/", body, jsonld, hreflang_en="/en/gua/")
 
 def page_2027():
     faqs = [
@@ -320,7 +348,7 @@ def page_2027():
     body = f"""
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
-<img class="hero-img" src="/img/home-hero.webp" alt="觀星台夜色：雲海、滿月與宮燈">
+<img class="hero-img" src="/img/home-hero-800.webp" srcset="/img/home-hero-800.webp 800w, /img/home-hero.webp 1920w" sizes="100vw" alt="觀星台夜色：雲海、滿月與宮燈">
 <h1>2027 流年運勢</h1>
 <p class="hint">2027 丁未年・易經流年卦與逐月運勢</p>
 </header>
@@ -335,6 +363,9 @@ def page_2027():
 <h2>常見問題</h2>
 {faq_html}
 <p style="margin-top:20px;"><a class="cta" href="/liunian.html">看我的 2027 流年命書</a></p>
+<nav class="subnav2027" aria-label="2027 子頁">
+<a href="/2027/taisui">犯太歲四生肖</a><a href="/2027/year-hexagram">值年卦地澤臨</a><a href="/2027/key-months">關鍵 3 個月</a><a href="/2027/tianshe">天赦日</a><a href="/2027/lamp">線上點心燈</a><a href="/2027/gift-card">命書紅包卡</a>
+</nav>
 </main>
 """
     jsonld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [

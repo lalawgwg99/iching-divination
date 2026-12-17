@@ -238,26 +238,60 @@ function twDay() {
   const p = n => String(n).padStart(2, "0");
   return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())}`;
 }
-async function aiGuard(env, iph) {
-  const day = twDay();
-  const g = await env.DB.prepare("SELECT n FROM ai_global WHERE day = ?").bind(day).first();
-  if (g && g.n >= 2000) return false;
-  const u = await env.DB.prepare("SELECT n FROM ai_usage WHERE day = ? AND ip = ?").bind(day, iph).first();
-  if (u && u.n >= 60) return false;
-  return true;
-}
-async function aiGuardHit(env, iph) {
+/* 原子預扣：AI 呼叫前先佔全域（2000/日）與單 IP（60/日）額度，併發不超賣；
+   AI 失敗呼叫 aiGuardRelease 回補。aiGuard = 預扣 1 次（舊呼叫點語意升級）。 */
+async function aiGuardReserve(env, iph, cost = 1) {
   const day = twDay();
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO ai_global(day, n) VALUES(?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1").bind(day),
-    env.DB.prepare("INSERT INTO ai_usage(day, ip, n) VALUES(?, ?, 1) ON CONFLICT(day, ip) DO UPDATE SET n = n + 1").bind(day, iph),
+    env.DB.prepare("INSERT OR IGNORE INTO ai_global(day, n) VALUES(?, 0)").bind(day),
+    env.DB.prepare("INSERT OR IGNORE INTO ai_usage(day, ip, n) VALUES(?, ?, 0)").bind(day, iph),
   ]);
+  const g = await env.DB.prepare("UPDATE ai_global SET n = n + ? WHERE day = ? AND n + ? <= 2000").bind(cost, day, cost).run();
+  if (!g.meta.changes) return false;
+  const u = await env.DB.prepare("UPDATE ai_usage SET n = n + ? WHERE day = ? AND ip = ? AND n + ? <= 60").bind(cost, day, iph, cost).run();
+  if (!u.meta.changes) {
+    try { await env.DB.prepare("UPDATE ai_global SET n = MAX(0, n - ?) WHERE day = ?").bind(cost, day).run(); } catch {}
+    return false;
+  }
   if (Math.random() < 0.05) { // 偶爾清 3 天前舊資料
     try {
       await env.DB.prepare("DELETE FROM ai_usage WHERE day < date(?, '-3 days')").bind(day).run();
       await env.DB.prepare("DELETE FROM ai_global WHERE day < date(?, '-3 days')").bind(day).run();
     } catch {}
   }
+  return true;
+}
+async function aiGuardRelease(env, iph, cost = 1) {
+  const day = twDay();
+  try {
+    await env.DB.batch([
+      env.DB.prepare("UPDATE ai_global SET n = MAX(0, n - ?) WHERE day = ?").bind(cost, day),
+      env.DB.prepare("UPDATE ai_usage SET n = MAX(0, n - ?) WHERE day = ? AND ip = ?").bind(cost, day, iph),
+    ]);
+  } catch {}
+}
+async function aiGuard(env, iph) { return aiGuardReserve(env, iph, 1); }
+/* 預扣制下成功不需再計次；保留空函式相容舊呼叫點（勿再用它計數） */
+async function aiGuardHit(env, iph) {}
+/* 輸入上限小工具：所有進 prompt 的欄位一律 slice，不信前端長度 */
+const sCap = (v, n) => String(v == null ? "" : v).slice(0, n);
+function capGua(g) { return g && typeof g === "object" ? { n: g.n, name: sCap(g.name, 6), guaci: sCap(g.guaci, 400), baihua: sCap(g.baihua, 400) } : g; }
+function capMoving(mv) {
+  return (Array.isArray(mv) ? mv : []).slice(0, 6).map(m => ({
+    label: sCap(m && m.label, 10), ben: sCap(m && m.ben, 200),
+    zhi: sCap(m && m.zhi, 200), zhiLabel: sCap(m && m.zhiLabel, 10),
+  }));
+}
+/* client_id 缺失（舊快取頁）改以 IP hash 當日限身分，不再繞過；ip: 前綴保留給系統，冒用視同缺失 */
+function effectiveCid(rawCid, iph) {
+  const cid = String(rawCid || "").trim().slice(0, 64);
+  if (cid && !cid.startsWith("ip:")) return { cid, isIp: false };
+  return { cid: "ip:" + iph, isIp: true };
+}
+function dailyMsg(st) {
+  if (st && st.is_pro) return "今天的進階額度（8 次）已用完，明天再來。";
+  if (st && st.share_bonus_claimed) return "今天免費額度（4 次，含分享 +1）已用完。贈友一卦邀 1 位朋友完成首卦，立刻升級每日 8 次＋免費解鎖 2027 命書！";
+  return "今天免費額度（3 次）已用完。分享圖卡立刻 +1 次（共 4 次），或邀 1 位朋友升級每日 8 次！";
 }
 
 /* ---------- 綠界 CheckMacValue ---------- */
@@ -573,7 +607,7 @@ export default {
             .bind(reason, iph, now).run();
         } catch {}
       };
-      const norm = normalizeCode(codeInput);
+      const norm = normalizeCode(String(codeInput || "").slice(0, 64));
       if (!norm) { await logFail("empty"); return { ok: false, error: "invalid", status: 400 }; }
       if (/[0O1IL]/.test(norm)) { // 密碼字元集沒有這些字，直接給抄寫提示，不查庫
         await logFail("confusable");
@@ -582,6 +616,33 @@ export default {
       if (norm.length !== 12) { await logFail("bad_length"); return { ok: false, error: "invalid", status: 400 }; }
       const h = await sha256hex(norm);
       const code = await env.DB.prepare("SELECT * FROM codes WHERE code_hash = ?").bind(h).first();
+      /* 同碼短時間重送（雙擊／網路重試）回同一 token，不燒碼：
+         token 以 SESSION_SECRET 衍生金鑰 AES-GCM 加密暫存 10 分鐘，庫裡無明碼；
+         僅同 IP 可重放，過窗即刪。無 SESSION_SECRET 時不啟用重放（照舊流程）。 */
+      const replayKey = async () => {
+        if (!env.SESSION_SECRET) return null;
+        const raw = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("yiwen-replay|" + env.SESSION_SECRET));
+        return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+      };
+      const replayLookup = async () => {
+        try {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS redeem_replay(code_id INTEGER PRIMARY KEY, ip_hash TEXT, token_enc TEXT, created_at INTEGER)").run();
+          await env.DB.prepare("DELETE FROM redeem_replay WHERE created_at < ?").bind(now - 600).run();
+          if (!code || code.status !== "active" || (code.expires_at && code.expires_at < now)) return null;
+          const row = await env.DB.prepare("SELECT * FROM redeem_replay WHERE code_id = ? AND ip_hash = ? AND created_at >= ?")
+            .bind(code.id, iph, now - 600).first();
+          if (!row) return null;
+          const key = await replayKey(); if (!key) return null;
+          const [ivB, ctB] = String(row.token_enc).split(".");
+          const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64u(ivB) }, key, unb64u(ctB));
+          const token = new TextDecoder().decode(pt);
+          const cred = await getCredByToken(env, token);
+          if (!cred) return null;
+          return { ok: true, type: cred.type, uses_left: cred.uses_left, expires_at: cred.expires_at, token, replayed: true };
+        } catch { return null; }
+      };
+      const replayed = await replayLookup();
+      if (replayed) return replayed;
       // 失敗一律模糊回應，不區分不存在／已用／過期／撤銷
       if (!code || code.status !== "active" || (code.expires_at && code.expires_at < now) || code.used_count >= code.max_uses) {
         await logFail(!code ? "not_found" : "invalid_state");
@@ -597,14 +658,38 @@ export default {
       const expAt = (code.type === "one_time" || isLn) ? 0 : now + planDays * 86400;
       const credType = isLn ? "liunian2027" : code.type === "one_time" ? "one_time" : "subscription";
       const idem = "r" + h.slice(0, 16) + "-" + now + "-" + code.id;
-      const rs = await env.DB.batch([
-        env.DB.prepare("UPDATE codes SET used_count = used_count + 1 WHERE id = ? AND used_count < max_uses").bind(code.id),
-        env.DB.prepare("INSERT INTO redemption_events(code_id, event_type, result, idempotency_key, ip_hash, created_at) VALUES(?, 'redeem', 'ok', ?, ?, ?)")
-          .bind(code.id, idem, iph, now),
-        env.DB.prepare("INSERT INTO credentials(code_id, token_hash, type, uses_left, expires_at, created_at) VALUES(?, ?, ?, ?, ?, ?)")
-          .bind(code.id, th, credType, usesLeft, expAt, now),
-      ]);
-      if (!rs[0].meta.changes) { await logFail("race_used_up"); return { ok: false, error: "invalid", status: 400 }; }
+      // 先原子搶額度，搶到才發憑證（舊 batch 搶輸也會插入孤兒憑證）
+      const claim = await env.DB.prepare(
+        "UPDATE codes SET used_count = used_count + 1 WHERE id = ? AND status = 'active' AND used_count < max_uses").bind(code.id).run();
+      if (!claim.meta.changes) {
+        // 併發同碼：等贏家寫入重放紀錄後回同一 token
+        for (let i = 0; i < 3; i++) {
+          await new Promise(r => setTimeout(r, 250));
+          const rp = await replayLookup();
+          if (rp) return rp;
+        }
+        await logFail("race_used_up"); return { ok: false, error: "invalid", status: 400 };
+      }
+      try {
+        const stmts = [
+          env.DB.prepare("INSERT INTO redemption_events(code_id, event_type, result, idempotency_key, ip_hash, created_at) VALUES(?, 'redeem', 'ok', ?, ?, ?)")
+            .bind(code.id, idem, iph, now),
+          env.DB.prepare("INSERT INTO credentials(code_id, token_hash, type, uses_left, expires_at, created_at) VALUES(?, ?, ?, ?, ?, ?)")
+            .bind(code.id, th, credType, usesLeft, expAt, now),
+        ];
+        const key = await replayKey();
+        if (key) {
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(token));
+          stmts.push(env.DB.prepare(
+            "INSERT INTO redeem_replay(code_id, ip_hash, token_enc, created_at) VALUES(?, ?, ?, ?) ON CONFLICT(code_id) DO UPDATE SET ip_hash = excluded.ip_hash, token_enc = excluded.token_enc, created_at = excluded.created_at")
+            .bind(code.id, iph, b64url(iv) + "." + b64url(ct), now));
+        }
+        await env.DB.batch(stmts);
+      } catch (e) {
+        try { await env.DB.prepare("UPDATE codes SET used_count = MAX(0, used_count - 1) WHERE id = ?").bind(code.id).run(); } catch {}
+        throw e;
+      }
       return { ok: true, type: credType, uses_left: usesLeft, expires_at: expAt, token };
     }
     if (path === "/redeem" && req.method === "POST") {
@@ -739,29 +824,48 @@ export default {
       });
     }
 
-    /* ===== 換手機移轉（2026-10-11）：舊手機產生 6 位移轉碼，新手機輸入繼承剩餘權益 ===== */
-    // 舊手機：產生移轉碼（需有效憑證；10 分鐘有效，一次性）
+    /* ===== 換手機移轉（2026-10-11；擴及引薦進階/命書額度）：舊手機產生 6 位移轉碼，新手機輸入繼承 ===== */
+    async function tfEnsureCol(env) {
+      const info = await env.DB.prepare("PRAGMA table_info(transfer_codes)").all();
+      if (!(info.results || []).some(r => r.name === "owner_cid"))
+        await env.DB.prepare("ALTER TABLE transfer_codes ADD COLUMN owner_cid TEXT").run();
+    }
+    // 舊手機：產生移轉碼（有效憑證或引薦權益擇一即可；前端帶 client_id 才搬引薦權益；10 分鐘有效，一次性）
     if (path === "/api/transfer/generate" && req.method === "POST") {
       try {
+        await tfEnsureCol(env);
+        const b = await req.json().catch(() => ({}));
         const cred = await getCred(env, req);
         const now = Math.floor(Date.now() / 1000);
-        if (!cred) return json(req, { error: "no_cred" }, 401);
-        if (cred.type === "subscription" && cred.expires_at && cred.expires_at < now)
+        const cid = String((b && b.client_id) || "").trim().slice(0, 64);
+        let refRow = null;
+        if (cid && !cid.startsWith("ip:")) {
+          await refEnsureTables(env);
+          refRow = await env.DB.prepare("SELECT * FROM referrals WHERE owner_cid = ?").bind(cid).first();
+          const st = refRow ? refStatusPayload(refRow) : null;
+          if (!st || !(st.is_pro || st.ln_left > 0 || st.valid_count > 0)) refRow = null;
+        }
+        if (!cred && !refRow) return json(req, { error: "no_cred", message: "這支手機目前沒有可移轉的權益（付費憑證或贈友進階／命書額度）。" }, 401);
+        if (cred && cred.type === "subscription" && cred.expires_at && cred.expires_at < now && !refRow)
           return json(req, { error: "expired" }, 409);
-        if (cred.type === "one_time" && (!cred.uses_left || cred.uses_left <= 0))
+        if (cred && cred.type === "one_time" && (!cred.uses_left || cred.uses_left <= 0) && !refRow)
           return json(req, { error: "quota_exhausted" }, 409);
-        // 同一憑證一次只有一組有效移轉碼：先作廢舊的
-        await env.DB.prepare("UPDATE transfer_codes SET used = 1 WHERE credential_id = ? AND used = 0").bind(cred.id).run();
+        const usableCred = cred && !(cred.type === "subscription" && cred.expires_at && cred.expires_at < now)
+          && !(cred.type === "one_time" && (!cred.uses_left || cred.uses_left <= 0)) ? cred : null;
+        // 同一來源一次只有一組有效移轉碼：先作廢舊的
+        if (usableCred) await env.DB.prepare("UPDATE transfer_codes SET used = 1 WHERE credential_id = ? AND used = 0").bind(usableCred.id).run();
+        if (refRow) await env.DB.prepare("UPDATE transfer_codes SET used = 1 WHERE owner_cid = ? AND used = 0").bind(cid).run();
         const code = String(100000 + Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
         const h = await sha256hex("transfer|" + code);
-        await env.DB.prepare("INSERT INTO transfer_codes(code_hash, credential_id, expires_at, created_at) VALUES(?, ?, ?, ?)")
-          .bind(h, cred.id, now + 600, now).run();
-        return json(req, { ok: true, code, expires_in: 600 });
+        await env.DB.prepare("INSERT INTO transfer_codes(code_hash, credential_id, owner_cid, expires_at, created_at) VALUES(?, ?, ?, ?, ?)")
+          .bind(h, usableCred ? usableCred.id : 0, refRow ? cid : null, now + 600, now).run();
+        return json(req, { ok: true, code, expires_in: 600, includes_referral: !!refRow, includes_cred: !!usableCred });
       } catch (e) { return json(req, { error: "gen_failed" }, 500); }
     }
-    // 新手機：輸入移轉碼 → 舊憑證作廢 → 發新憑證繼承剩餘權益
+    // 新手機：輸入移轉碼（帶 new_client_id 才搬引薦權益）→ 舊權益作廢/歸零 → 新手機繼承
     if (path === "/api/transfer/claim" && req.method === "POST") {
       try {
+        await tfEnsureCol(env);
         const iph = await ipHash(req);
         const now = Math.floor(Date.now() / 1000);
         const att = await env.DB.prepare(
@@ -775,31 +879,76 @@ export default {
               .bind(reason, iph, now).run();
           } catch {}
         };
-        const b = await req.json();
+        const b = await req.json().catch(() => ({}));
         const input = String(b.transfer_code || "").replace(/\D/g, "").slice(0, 6);
         if (input.length !== 6) { await logTfFail("bad_code"); return json(req, { error: "bad_code" }, 400); }
         const h = await sha256hex("transfer|" + input);
         const tc = await env.DB.prepare("SELECT * FROM transfer_codes WHERE code_hash = ?").bind(h).first();
         if (!tc || tc.used || tc.expires_at < now) { await logTfFail("invalid"); return json(req, { error: "invalid_or_expired" }, 400); }
-        const cred = await env.DB.prepare("SELECT * FROM credentials WHERE id = ?").bind(tc.credential_id).first();
-        if (!cred || cred.revoked) return json(req, { error: "invalid_or_expired" }, 400);
-        if (cred.type === "subscription" && cred.expires_at && cred.expires_at < now)
-          return json(req, { error: "expired" }, 409);
-        if (cred.type === "one_time" && (!cred.uses_left || cred.uses_left <= 0))
-          return json(req, { error: "quota_exhausted" }, 409);
-        // 發新憑證＋作廢舊憑證＋移轉碼標已用（原子 batch）
-        const tokBytes = crypto.getRandomValues(new Uint8Array(32));
-        const token = b64url(tokBytes);
-        const th = await sha256hex(token);
-        await env.DB.batch([
-          env.DB.prepare("INSERT INTO credentials(code_id, token_hash, type, uses_left, expires_at, created_at) VALUES(?, ?, ?, ?, ?, ?)")
-            .bind(cred.code_id, th, cred.type, cred.uses_left, cred.expires_at, now),
-          env.DB.prepare("UPDATE credentials SET revoked = 1 WHERE id = ?").bind(cred.id),
-          env.DB.prepare("UPDATE transfer_codes SET used = 1 WHERE id = ?").bind(tc.id),
-        ]);
-        const headers = { ...cors(req),
-          "Set-Cookie": `yiwen_cred=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=2592000` };
-        return new Response(JSON.stringify({ ok: true, token, type: cred.type, uses_left: cred.uses_left, expires_at: cred.expires_at }), { headers });
+        const newCid = String(b.new_client_id || b.client_id || "").trim().slice(0, 64);
+        // 含引薦權益但沒帶新裝置 client_id：不消耗移轉碼，讓前端補帶後重送
+        if (tc.owner_cid && (!newCid || newCid.startsWith("ip:")))
+          return json(req, { error: "need_new_client_id", message: "移轉贈友權益需要新手機的裝置識別，請更新頁面後再輸入一次移轉碼（移轉碼未被消耗）。" }, 400);
+        let cred = null;
+        if (tc.credential_id) {
+          cred = await env.DB.prepare("SELECT * FROM credentials WHERE id = ?").bind(tc.credential_id).first();
+          if (!cred || cred.revoked) cred = null;
+          else if (cred.type === "subscription" && cred.expires_at && cred.expires_at < now) cred = null;
+          else if (cred.type === "one_time" && (!cred.uses_left || cred.uses_left <= 0)) cred = null;
+        }
+        if (!cred && !tc.owner_cid) return json(req, { error: "invalid_or_expired" }, 400);
+        // 原子消耗移轉碼：併發輸入只有一個成功
+        const claimTc = await env.DB.prepare("UPDATE transfer_codes SET used = 1 WHERE id = ? AND used = 0 AND expires_at >= ?").bind(tc.id, now).run();
+        if (!claimTc.meta.changes) { await logTfFail("race_used"); return json(req, { error: "invalid_or_expired" }, 400); }
+        const out = { ok: true };
+        if (cred) {
+          const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
+          const th = await sha256hex(token);
+          await env.DB.batch([
+            env.DB.prepare("INSERT INTO credentials(code_id, token_hash, type, uses_left, expires_at, created_at) VALUES(?, ?, ?, ?, ?, ?)")
+              .bind(cred.code_id, th, cred.type, cred.uses_left, cred.expires_at, now),
+            env.DB.prepare("UPDATE credentials SET revoked = 1 WHERE id = ?").bind(cred.id),
+          ]);
+          out.token = token; out.type = cred.type; out.uses_left = cred.uses_left; out.expires_at = cred.expires_at;
+        }
+        if (tc.owner_cid && newCid && newCid !== tc.owner_cid) {
+          await refEnsureTables(env);
+          const oldRow = await env.DB.prepare("SELECT * FROM referrals WHERE owner_cid = ?").bind(tc.owner_cid).first();
+          const newRow = await refGetOrCreate(env, req, newCid);
+          if (oldRow && newRow) {
+            const day = twDay();
+            // 合併取較優值（不相加，防雙裝置疊加）；命書已用量取較大值防重複花用
+            const merged = {
+              valid_count: Math.max(oldRow.valid_count || 0, newRow.valid_count || 0),
+              pro_until: Math.max(oldRow.pro_until || 0, newRow.pro_until || 0),
+              permanent: Math.max(oldRow.permanent || 0, newRow.permanent || 0),
+              founder_seat: (newRow.founder_seat || 0) > 0 ? newRow.founder_seat : (oldRow.founder_seat || 0),
+              ln_quota: Math.max(oldRow.ln_quota || 0, newRow.ln_quota || 0),
+              ln_used: Math.max(oldRow.ln_used || 0, newRow.ln_used || 0),
+              share_bonus_day: (oldRow.share_bonus_day === day || newRow.share_bonus_day === day) ? day : (newRow.share_bonus_day || ""),
+              daily_day: day,
+              daily_used: Math.max(oldRow.daily_day === day ? (oldRow.daily_used || 0) : 0, newRow.daily_day === day ? (newRow.daily_used || 0) : 0),
+              email_hash: newRow.email_hash || oldRow.email_hash || "",
+            };
+            await env.DB.batch([
+              env.DB.prepare("UPDATE referrals SET valid_count = ?, pro_until = ?, permanent = ?, founder_seat = ?, ln_quota = ?, ln_used = ?, share_bonus_day = ?, daily_day = ?, daily_used = ?, email_hash = ? WHERE owner_cid = ?")
+                .bind(merged.valid_count, merged.pro_until, merged.permanent, merged.founder_seat, merged.ln_quota, merged.ln_used, merged.share_bonus_day, merged.daily_day, merged.daily_used, merged.email_hash, newCid),
+              // 舊裝置權益歸零（保留 ref_code 與紀錄，但不再享有進階/命書額度）
+              env.DB.prepare("UPDATE referrals SET pro_until = 0, permanent = 0, founder_seat = 0, ln_quota = ln_used WHERE owner_cid = ?").bind(tc.owner_cid),
+            ]);
+            out.referral_transferred = true;
+            const fresh = await env.DB.prepare("SELECT * FROM referrals WHERE owner_cid = ?").bind(newCid).first();
+            out.ref_status = refStatusPayload(fresh);
+          }
+        } else if (tc.owner_cid && newCid === tc.owner_cid) {
+          out.referral_transferred = false; // 同裝置輸入，不搬也不歸零
+        }
+        if (out.token) {
+          const headers = { ...cors(req),
+            "Set-Cookie": `yiwen_cred=${encodeURIComponent(out.token)}; Path=/; HttpOnly; Secure; SameSite=None; Max-Age=2592000` };
+          return new Response(JSON.stringify(out), { headers });
+        }
+        return json(req, out);
       } catch (e) { return json(req, { error: "claim_failed" }, 500); }
     }
 
@@ -865,15 +1014,27 @@ export default {
         const b = await req.json();
         const id = parseInt(b.id) || 0;
         const o = await env.DB.prepare("SELECT * FROM orders WHERE id = ?").bind(id).first();
-        if (!o || o.status !== "pending") return json(req, { error: "not_found" }, 404);
+        if (!o) return json(req, { error: "not_found" }, 404);
+        if (o.status === "confirmed") return json(req, { error: "already_confirmed", message: "這筆訂單已確認過，不會再發第二組密碼（原密碼明碼無法重查，請查當時紀錄）。" }, 409);
+        if (o.status !== "pending") return json(req, { error: "not_found" }, 404);
+        // 原子搶確認：併發雙擊只有一個能把 pending→confirmed，另一個不會發第二組碼
+        const claim = await env.DB.prepare("UPDATE orders SET status = 'confirmed' WHERE id = ? AND status = 'pending'").bind(id).run();
+        if (!claim.meta.changes) return json(req, { error: "already_confirmed", message: "這筆訂單已確認過，不會再發第二組密碼。" }, 409);
         const now = Math.floor(Date.now() / 1000);
         const c = genCode();
         const h = await sha256hex(normalizeCode(c));
-        const cr = await env.DB.prepare(
-          "INSERT INTO codes(code_hash, code_prefix, type, expires_at, max_uses, note, buyer_name, contact, created_at) VALUES(?, ?, ?, 0, 1, ?, ?, ?, ?)")
-          .bind(h, c.slice(0, 4), o.type, "訂單#" + o.id, o.buyer_name, o.contact, now).run();
-        const codeId = cr.meta.last_row_id;
-        await env.DB.prepare("UPDATE orders SET status = 'confirmed', code_id = ? WHERE id = ?").bind(codeId, id).run();
+        let codeId;
+        try {
+          const cr = await env.DB.prepare(
+            "INSERT INTO codes(code_hash, code_prefix, type, expires_at, max_uses, note, buyer_name, contact, created_at) VALUES(?, ?, ?, 0, 1, ?, ?, ?, ?)")
+            .bind(h, c.slice(0, 4), o.type, "訂單#" + o.id, o.buyer_name, o.contact, now).run();
+          codeId = cr.meta.last_row_id;
+          await env.DB.prepare("UPDATE orders SET code_id = ? WHERE id = ? AND status = 'confirmed'").bind(codeId, id).run();
+        } catch (e) {
+          // 發碼失敗退回 pending，讓商家可重按（僅退自己搶到的那筆）
+          try { await env.DB.prepare("UPDATE orders SET status = 'pending' WHERE id = ? AND status = 'confirmed' AND (code_id IS NULL OR code_id = 0)").bind(id).run(); } catch {}
+          throw e;
+        }
         const linkBase = o.type === "liunian2027" ? "https://yiwen.taicalc.com/liunian.html?code=" : "https://yiwen.taicalc.com/?code=";
         return json(req, { ok: true, code: c, link: linkBase + encodeURIComponent(c) });
       } catch (e) { return json(req, { error: "confirm_failed" }, 500); }
@@ -924,8 +1085,8 @@ export default {
       const trial = s.liunian_trial !== "0"; // 試用模式：不顯示收款資訊（收款設定本身不動）
       return json(req, {
         trial,
-        bank: { enabled: !trial && s.pay_bank_enabled !== "0", account: trial ? "" : (s.bank_account || "") },
-        linepay: { enabled: !trial && s.pay_linepay_enabled === "1", code: trial ? "" : (s.linepay_code || ""), name: trial ? "" : (s.linepay_name || "") },
+        bank: { enabled: !trial && s.pay_bank_enabled !== "0" && !!(s.bank_account || "").trim(), account: trial ? "" : (s.bank_account || "") },
+        linepay: { enabled: !trial && s.pay_linepay_enabled === "1" && !!(s.linepay_code || "").trim(), code: trial ? "" : (s.linepay_code || ""), name: trial ? "" : (s.linepay_name || "") },
         // 2026-10-11 盲點1：人工審核預期管理文案，買家下單頁顯示，商家可在後台改
         verify_note: s.verify_note || "本服務採人工對帳，款項確認後約 30 分鐘內發送開通連結。每日審核時段 09:00–22:00，深夜付款將於隔日早晨依序處理，敬請見諒。"
       });
@@ -972,6 +1133,10 @@ export default {
         if (!contact) return json(req, { error: "need_contact" }, 400);
         if (pay_method === "bank" && last5.length !== 5) return json(req, { error: "bad_last5" }, 400);
         if (pay_method === "linepay" && !pay_ref) return json(req, { error: "need_pay_ref" }, 400);
+        const dup = await env.DB.prepare(
+          "SELECT id FROM orders WHERE lower(contact) = lower(?) AND type = ? AND pay_method = ? AND last5 = ? AND pay_ref = ? AND status = 'pending' AND created_at > ? ORDER BY id DESC LIMIT 1")
+          .bind(contact, type, pay_method, last5, pay_ref, now - 1800).first();
+        if (dup) return json(req, { ok: true, order_no: dup.id, duplicate: true, message: "這筆訂單已收到，不用重複送出。" });
         const ins = await env.DB.prepare(
           "INSERT INTO orders(buyer_name, contact, type, pay_method, last5, pay_ref, status, ip_hash, created_at) VALUES(?, ?, ?, ?, ?, ?, 'pending', ?, ?)")
           .bind(buyer_name, contact, type, pay_method, last5, pay_ref, iph, now).run();
@@ -993,8 +1158,13 @@ const sinfo = await env.DB.prepare("PRAGMA table_info(liunian_stats)").all();
 if (!(sinfo.results || []).some(r => r.name === "trial_generates")) {
 await env.DB.prepare("ALTER TABLE liunian_stats ADD COLUMN trial_generates INTEGER DEFAULT 0").run();
 }
+const rinfo = await env.DB.prepare("PRAGMA table_info(liunian_reports)").all();
+if (!(rinfo.results || []).some(r => r.name === "idem_key")) {
+await env.DB.prepare("ALTER TABLE liunian_reports ADD COLUMN idem_key TEXT").run();
 }
-/* 免費試用模式（2026-12-08 榮德決定）：settings.liunian_trial 預設開啟；設 "0" 即恢復收費 */
+await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_ln_reports_idem ON liunian_reports(idem_key) WHERE idem_key IS NOT NULL AND idem_key <> ''").run();
+}
+/* 免費試用模式（試用模式設定）：settings.liunian_trial 預設開啟；設 "0" 即恢復收費 */
 async function lnTrialOn(env) {
 try {
 const r = await env.DB.prepare("SELECT v FROM settings WHERE k = 'liunian_trial'").first();
@@ -1117,20 +1287,26 @@ return json(req, { ok: true, report_id: id, content: JSON.parse(r.content_json)}
 } catch (e) { return json(req, { error: "report_failed"}, 500);}
 }
 if (path === "/api/liunian/generate" && req.method === "POST") {
+/* 原子預扣三路（付費憑證／贈友額度／試用 IP）＋冪等鍵（身分+生日 hash）：
+   先查既有報告回同一份不重扣；預扣後 AI 失敗全回補。 */
 let trialReserved = false, trialDay = "", trialKey = "";
-const rollbackTrial = async () => {
-if (!trialReserved) return;
-trialReserved = false;
-try {
-await env.DB.batch([
+let paidReserved = false, refLnReserved = false, guardReserved = false, guardIph = "";
+let credRef = null, refCid = "";
+const rollbackQuota = async () => {
+if (trialReserved) { trialReserved = false; try { await env.DB.batch([
 env.DB.prepare("UPDATE liunian_trial_ip SET n = MAX(0, n - 1) WHERE day = ? AND ip = ?").bind(trialDay, trialKey),
 env.DB.prepare("UPDATE liunian_stats SET trial_generates = MAX(0, COALESCE(trial_generates, 0) - 1) WHERE day = ?").bind(trialDay),
-]);
-} catch {}
+]); } catch {} }
+if (paidReserved && credRef) { paidReserved = false; try { await env.DB.prepare("UPDATE credentials SET uses_left = uses_left + 1 WHERE id = ?").bind(credRef.id).run(); } catch {} }
+if (refLnReserved && refCid) { refLnReserved = false; try { await env.DB.prepare("UPDATE referrals SET ln_used = MAX(0, ln_used - 1) WHERE owner_cid = ?").bind(refCid).run(); } catch {} }
+};
+const rollbackTrial = async () => { // 相容舊呼叫點：額度＋aiGuard 一起回補
+await rollbackQuota();
+if (guardReserved) { guardReserved = false; await aiGuardRelease(env, guardIph, 4); }
 };
 try {
 await lnEnsureTables(env);
-const cred = await getCred(env, req);
+const cred = await getCred(env, req); credRef = cred;
 const paid = !!(cred && cred.type === "liunian2027");
 let trialMode = false;
 const b = await req.json();
@@ -1146,27 +1322,44 @@ const chk = (o, g) => o && o.n === g.n && o.name === g.name;
 if (!chk(T.ming, C.ming) ||!chk(T.year, C.yearGua) ||!chk(T.zhi, C.zhiGua)) return json(req, { error: "gua_mismatch"}, 400);
 const tMonths = Array.isArray(T.months)? T.months: [];
 if (tMonths.length!== 12 || tMonths.some((t, i) =>!chk(t, C.months[i].g))) return json(req, { error: "gua_mismatch"}, 400);
-const iph = await ipHash(req);
-if (!(await aiGuard(env, iph))) return json(req, { error: "busy"}, 429);
+const iph = await ipHash(req); guardIph = iph;
+const rawCid = String(b.client_id || "").trim().slice(0, 64);
+refCid = (rawCid && !rawCid.startsWith("ip:")) ? rawCid : "";
+trialKey = await trialIpKey(req);
+const bhash = await sha256hex(`ln|${y}-${m}-${d}`);
+const ownerKey = paid ? "cred:" + cred.code_id : refCid ? "cid:" + refCid : "ip:" + trialKey;
+const idemKey = await sha256hex("ln-idem|" + ownerKey + "|" + bhash);
+b._idemKey = idemKey; b._bhash = bhash;
+// 冪等：同身分同生日已生成過 → 回同一份，不重扣任何額度
+const idemExist = await env.DB.prepare("SELECT id, content_json FROM liunian_reports WHERE idem_key = ?").bind(idemKey).first();
+if (idemExist) return json(req, { ok: true, report_id: idemExist.id, content: JSON.parse(idemExist.content_json), reused: true});
 if (paid) {
 const exist = await env.DB.prepare(
 "SELECT r.id, r.content_json FROM liunian_reports r JOIN credentials c ON c.id = r.cred_id WHERE c.code_id =? ORDER BY r.created_at ASC LIMIT 1")
 .bind(cred.code_id).first();
 if (exist) return json(req, { ok: true, report_id: exist.id, content: JSON.parse(exist.content_json), reused: true});
-if (!cred.uses_left || cred.uses_left <= 0) return json(req, { error: "quota_exhausted"}, 402);
-} else if (!(await lnTrialOn(env)) && b.client_id && await (async () => {
-const rr = await refGetOrCreate(env, req, b.client_id);
-const st = refStatusPayload(rr);
-return !!(st && st.ln_left > 0);
-})()) {
-// 贈友一卦解鎖額度：不走付費也不佔試用 IP 次數
-trialMode = false;
-b._useRefLn = true;
+}
+guardReserved = await aiGuardReserve(env, iph, 4);
+if (!guardReserved) return json(req, { error: "busy", message: "現在問的人比較多，請稍後再試。"}, 429);
+const reserveRefLn = async () => {
+if (!refCid) return false;
+await refGetOrCreate(env, req, refCid);
+const rr = await env.DB.prepare(
+"UPDATE referrals SET ln_used = ln_used + 1 WHERE owner_cid = ? AND ln_used < CASE WHEN permanent = 1 THEN MAX(5, ln_quota) ELSE ln_quota END")
+.bind(refCid).run();
+if (rr.meta.changes) { refLnReserved = true; return true; }
+return false;
+};
+if (paid) {
+const pr = await env.DB.prepare("UPDATE credentials SET uses_left = uses_left - 1, last_used_at = ? WHERE id = ? AND uses_left > 0")
+.bind(Math.floor(Date.now() / 1000), cred.id).run();
+if (!pr.meta.changes) { await rollbackTrial(); return json(req, { error: "quota_exhausted", message: "這組命書憑證已使用過，無法再生成一份。"}, 402); }
+paidReserved = true;
+} else if (!(await lnTrialOn(env))) {
+if (!(await reserveRefLn())) { await rollbackTrial(); return json(req, { error: "need_liunian_cred", message: "命書需要付費憑證，或贈友一卦解鎖的命書額度。"}, 402); }
 } else {
-if (!(await lnTrialOn(env))) return json(req, { error: "need_liunian_cred"}, 402);
 trialMode = true;
 trialDay = twDay();
-trialKey = await trialIpKey(req);
 // 原子預扣：先佔額度再跑 AI，杜絕併發繞過；失敗時 rollbackTrial() 自動回補
 await env.DB.batch([
 env.DB.prepare("INSERT OR IGNORE INTO liunian_stats(day, trial_generates) VALUES(?, 0)").bind(trialDay),
@@ -1175,19 +1368,18 @@ env.DB.prepare("INSERT OR IGNORE INTO liunian_trial_ip(day, ip, n) VALUES(?, ?, 
 const gRes = await env.DB.prepare(
 "UPDATE liunian_stats SET trial_generates = COALESCE(trial_generates, 0) + 1 WHERE day = ? AND COALESCE(trial_generates, 0) < 200")
 .bind(trialDay).run();
-if (!gRes.meta.changes) return json(req, { error: "trial_global_limit", message: "今天的免費試用名額已滿，明天再來，或等正式開賣後購買。"}, 429);
+if (!gRes.meta.changes) { await rollbackTrial(); return json(req, { error: "trial_global_limit", message: "今天的免費試用名額已滿，明天再來，或等正式開賣後購買。"}, 429); }
 const ipRes = await env.DB.prepare(
 "UPDATE liunian_trial_ip SET n = n + 1 WHERE day = ? AND ip = ? AND n < 3")
 .bind(trialDay, trialKey).run();
 if (!ipRes.meta.changes) {
 await env.DB.prepare("UPDATE liunian_stats SET trial_generates = MAX(0, COALESCE(trial_generates, 0) - 1) WHERE day = ?").bind(trialDay).run();
 // 試用同網路額度滿：有贈友命書額度就改用贈友額度，不擋人
-const rr2 = b.client_id ? await refGetOrCreate(env, req, b.client_id) : null;
-const st2 = rr2 ? refStatusPayload(rr2) : null;
-if (st2 && st2.ln_left > 0) { trialMode = false; b._useRefLn = true; }
-else return json(req, { error: "trial_limit", message: "今天的免費試用次數已用完（同網路每日限 3 份），明天再來，或等正式開賣後購買。"}, 429);
+if (await reserveRefLn()) { trialMode = false; }
+else { await rollbackTrial(); return json(req, { error: "trial_limit", message: "今天的免費試用次數已用完（同網路每日限 3 份），明天再來，或等正式開賣後購買。"}, 429); }
+} else {
+trialReserved = true;
 }
-if (!b._useRefLn) trialReserved = true;
 }
 const bh = s => String(s || "").slice(0, 200);
 const moving = (Array.isArray(T.moving)? T.moving: []).slice(0, 3)
@@ -1255,25 +1447,17 @@ closing: fixQ(String(part4.closing || "")).slice(0, 120),
 generated_at: Math.floor(Date.now() / 1000),
 };
 const reportId = crypto.randomUUID();
-const bhash = await sha256hex(`ln|${y}-${m}-${d}`);
-if (paid) {
-await env.DB.batch([
-env.DB.prepare("UPDATE credentials SET uses_left = uses_left - 1, last_used_at =? WHERE id =? AND uses_left > 0").bind(Math.floor(Date.now() / 1000), cred.id),
-env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, content_json, created_at) VALUES(?,?,?,?,?,?)")
-.bind(reportId, cred.id, bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000)),
-]);
-} else if (b._useRefLn && b.client_id) {
-await env.DB.batch([
-env.DB.prepare("UPDATE referrals SET ln_used = ln_used + 1 WHERE owner_cid = ?").bind(String(b.client_id).slice(0, 64)),
-env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, content_json, created_at) VALUES(?,?,?,?,?,?)")
-.bind(reportId, 0, bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000)),
-]);
-} else {
-await env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, content_json, created_at) VALUES(?,?,?,?,?,?)")
-.bind(reportId, 0, bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000)).run();
-trialReserved = false;
+try {
+await env.DB.prepare("INSERT INTO liunian_reports(id, cred_id, birthday_hash, focus, content_json, created_at, idem_key) VALUES(?,?,?,?,?,?,?)")
+.bind(reportId, paid ? cred.id : 0, b._bhash, focus, JSON.stringify(content), Math.floor(Date.now() / 1000), b._idemKey).run();
+} catch (e) {
+// 併發同冪等鍵：另一份已先寫入 → 回補本次額度（AI 已跑，aiGuard 不回補），回既有那份
+const exist2 = await env.DB.prepare("SELECT id, content_json FROM liunian_reports WHERE idem_key = ?").bind(b._idemKey).first();
+if (!exist2) throw e;
+await rollbackQuota();
+return json(req, { ok: true, report_id: exist2.id, content: JSON.parse(exist2.content_json), reused: true});
 }
-for (let i = 0; i < 4; i++) await aiGuardHit(env, iph);
+trialReserved = false; paidReserved = false; refLnReserved = false; guardReserved = false;
 await lnStat(env, "generates");
 return json(req, { ok: true, report_id: reportId, content, trial: trialMode});
 } catch (e) {
@@ -1308,24 +1492,36 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       return new Response("1|OK");
     }
 
+    /* ===== AI 端點共用日限閘門：缺 client_id 以 IP hash 計（舊快取頁不繞過） ===== */
+    async function dailyGate(env, req, rawCid, feature, iph) {
+      const { cid, isIp } = effectiveCid(rawCid, iph);
+      const rq = await refCheckDailyQuota(env, req, cid, feature);
+      if (!rq.ok) return { ok: false, resp: json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402) };
+      if (!rq.status) return { ok: false, resp: json(req, { error: "busy", message: "系統忙碌，請稍後再試。" }, 429) };
+      const reserved = await refReserveDaily(env, cid, rq.status.daily_limit);
+      if (!reserved) return { ok: false, resp: json(req, { error: "daily_quota_exhausted", message: dailyMsg(rq.status), ref_status: rq.status }, 402) };
+      return { ok: true, cid, isIp, status: rq.status };
+    }
+    const acc402 = (req, acc) => json(req, { error: acc.reason || "quota_exhausted", message: "你的解卦額度已用完。" }, 402);
+    const busy429 = (req) => json(req, { error: "busy", message: "現在問的人比較多，請稍後再試。" }, 429);
+
     /* ===== 單爻求籤短解 ===== */
     if (path === "/divine/yao" && req.method === "POST") {
+      let gate = null, guardReserved = false, acc = null;
       try {
         const b = await req.json();
-        const acc = await checkAccess(env, req);
-        if (!acc.ok) return json(req, { error: acc.reason }, 402);
-        if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
-        let refReserved = false;
-        if (b.client_id) {
-          const rq = await refCheckDailyQuota(env, req, b.client_id, "divine");
-          if (!rq.ok) return json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402);
-          refReserved = await refReserveDaily(env, b.client_id, rq.status.daily_limit);
-          if (!refReserved) return json(req, { error: "daily_quota_exhausted", message: "今天的額度已用完，明天再來。", ref_status: rq.status }, 402);
-        }
-        try {
+        const guaN = parseInt(b.guaN) || 0;
+        const guaName = sCap(b.guaName, 6), yaoLabel = sCap(b.yaoLabel, 10), yaoText = sCap(b.yaoText, 200);
+        if (guaInvalid({ n: guaN, name: guaName }) || !yaoText.trim()) return json(req, { error: "gua_mismatch" }, 400);
+        acc = await checkAccess(env, req);
+        if (!acc.ok) return acc402(req, acc);
+        gate = await dailyGate(env, req, b.client_id, "divine", acc.iph);
+        if (!gate.ok) return gate.resp;
+        guardReserved = await aiGuardReserve(env, acc.iph, 1);
+        if (!guardReserved) { await refReleaseDaily(env, gate.cid); gate = null; return busy429(req); }
         const messages = [
           { role: "system", content: langSys("你是「易問」的解籤人，精通《周易》爻辭。你用台灣繁體中文、白話但典雅的語氣，針對抽到的爻給 2-4 句籤語短解：先點出這一爻在說什麼處境，再給一句今天可用的提醒；另外給一個 7 天內可以完成的小行動（微行動），具體、不用花大錢、一句話。引用爻辭時必須與 user 提供的原文一字不差，絕對不准杜撰或改寫爻辭。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出 JSON：{\"answer\":\"籤語短解\",\"action\":\"7 天微行動一句話（20 字內）\"}，不要其他文字。全文一律繁體中文（台灣用法），嚴禁簡體字。", b.lang) },
-          { role: "user", content: `第${b.guaN}卦${b.guaName}・${b.yaoLabel}：「${b.yaoText}」\n請給籤語短解與 7 天微行動。` },
+          { role: "user", content: `第${guaN}卦${guaName}・${yaoLabel}：「${yaoText}」\n請給籤語短解與 7 天微行動。` },
         ];
         let txt = await callAI(env, messages);
         if (b.lang !== "en" && SIMP_RE.test(txt)) {
@@ -1336,43 +1532,80 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         const mm = txt.match(/\{[\s\S]*\}/);
         if (mm) { try { const j = JSON.parse(mm[0]); if (j.answer) { answer = String(j.answer); action = String(j.action || "").slice(0, 60); } } catch {} }
         await afterAI(env, acc);
-        await aiGuardHit(env, acc.iph);
         return json(req, { answer: answer.slice(0, 600), action });
-        } catch (e) { if (refReserved) await refReleaseDaily(env, b.client_id); throw e; }
-      } catch (e) { return json(req, { error: "divine_failed" }, 500); }
+      } catch (e) {
+        if (gate) await refReleaseDaily(env, gate.cid);
+        if (guardReserved && acc) await aiGuardRelease(env, acc.iph, 1);
+        return json(req, { error: "divine_failed" }, 500);
+      }
     }
 
     /* ===== 追問 ===== */
     if (path === "/divine/follow" && req.method === "POST") {
+      let gate = null, guardReserved = false, acc = null, roundReserved = null;
       try {
         const b = await req.json();
-        // 兌換碼憑證 → 舊登入額度 → 匿名每月 3 次免費
-        const acc = await checkAccess(env, req);
-        if (!acc.ok) return json(req, { error: acc.reason }, 402);
-        if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
-        let refReserved = false;
-        if (b.client_id) {
-          const rq = await refCheckDailyQuota(env, req, b.client_id, "follow");
-          if (!rq.ok) return json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402);
-          if (rq.status && !rq.status.is_pro && Array.isArray(b.history) && b.history.length >= 2) {
-            return json(req, { error: "need_pro_follow", message: "基本版每卦可追問 1 輪。贈友一卦邀 1 位朋友完成首卦，雙方立刻解鎖無限追問 7 天！", ref_status: rq.status }, 402);
-          }
-          refReserved = await refReserveDaily(env, b.client_id, rq.status.daily_limit);
-          if (!refReserved) return json(req, { error: "daily_quota_exhausted", message: "今天的額度已用完，明天再來。", ref_status: rq.status }, 402);
+        const benGua = capGua(b.benGua), zhiGua = capGua(b.zhiGua);
+        if (guaInvalid(benGua) || guaInvalid(zhiGua)) return json(req, { error: "gua_mismatch" }, 400);
+        const question = sCap(b.question, 500), followQ = sCap(b.follow, 500).trim();
+        const prev = sCap(b.prev, 1000), topicTxt = sCap(b.topic, 20);
+        if (!followQ) return json(req, { error: "bad_request", message: "追問內容是空的。" }, 400);
+        /* 追問輪次後端驗證：history 須 user/assistant 交替、每則長度合理；
+           前端另帶 hist_id 時改以伺服器計數為準（不信 history.length） */
+        const rawHist = Array.isArray(b.history) ? b.history : [];
+        if (rawHist.length > 40) return json(req, { error: "bad_history" }, 400);
+        const histArr = [];
+        for (let i = 0; i < rawHist.length; i++) {
+          const h = rawHist[i] || {};
+          const role = h.role === "user" ? "user" : h.role === "assistant" ? "assistant" : null;
+          const text = String(h.text || "");
+          if (!role || role !== (i % 2 === 0 ? "user" : "assistant") || !text.trim() || text.length > 2000)
+            return json(req, { error: "bad_history", message: "追問紀錄格式不對，請重新整理頁面再試。" }, 400);
+          histArr.push({ role, text: text.slice(0, 800) });
         }
-        try {
-        // 卦名-卦序校驗：對不上就拒絕，不解錯卦
-        if (guaInvalid(b.benGua) || guaInvalid(b.zhiGua)) { if (refReserved) await refReleaseDaily(env, b.client_id); return json(req, { error: "gua_mismatch" }, 400); }
-        const hist = (b.history || []).slice(-6).map(h => (h.role === "user" ? "問" : "答") + "：" + h.text).join("\n");
-        const topic = b.topic ? `\n問事領域：${b.topic}` : "";
+        const priorRounds = histArr.filter(h => h.role === "user").length;
+        acc = await checkAccess(env, req);
+        if (!acc.ok) return acc402(req, acc);
+        gate = await dailyGate(env, req, b.client_id, "follow", acc.iph);
+        if (!gate.ok) return gate.resp;
+        const isPro = !!(gate.status && gate.status.is_pro);
+        const histId = sCap(b.hist_id, 64).trim();
+        if (histId) {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS follow_rounds(cid TEXT, hist_id TEXT, rounds INTEGER DEFAULT 0, updated_at INTEGER, PRIMARY KEY(cid, hist_id))").run();
+          await env.DB.prepare("INSERT OR IGNORE INTO follow_rounds(cid, hist_id, rounds, updated_at) VALUES(?, ?, 0, ?)").bind(gate.cid, histId, Math.floor(Date.now() / 1000)).run();
+          const limit = isPro ? 20 : 1;
+          const rr = await env.DB.prepare("UPDATE follow_rounds SET rounds = rounds + 1, updated_at = ? WHERE cid = ? AND hist_id = ? AND rounds < ?")
+            .bind(Math.floor(Date.now() / 1000), gate.cid, histId, limit).run();
+          if (!rr.meta.changes) {
+            await refReleaseDaily(env, gate.cid);
+            return isPro
+              ? json(req, { error: "follow_limit", message: "這一卦追問已達 20 輪，建議重新起一卦看新局。" }, 402)
+              : json(req, { error: "need_pro_follow", message: "基本版每卦可追問 1 輪。贈友一卦邀 1 位朋友完成首卦，雙方立刻解鎖無限追問 7 天！", ref_status: gate.status }, 402);
+          }
+          roundReserved = { cid: gate.cid, histId };
+        } else if (!isPro && priorRounds >= 1) {
+          await refReleaseDaily(env, gate.cid);
+          return json(req, { error: "need_pro_follow", message: "基本版每卦可追問 1 輪。贈友一卦邀 1 位朋友完成首卦，雙方立刻解鎖無限追問 7 天！", ref_status: gate.status }, 402);
+        } else if (isPro && priorRounds >= 20) {
+          await refReleaseDaily(env, gate.cid);
+          return json(req, { error: "follow_limit", message: "這一卦追問已達 20 輪，建議重新起一卦看新局。" }, 402);
+        }
+        guardReserved = await aiGuardReserve(env, acc.iph, 1);
+        if (!guardReserved) {
+          await refReleaseDaily(env, gate.cid); gate = null;
+          if (roundReserved) { try { await env.DB.prepare("UPDATE follow_rounds SET rounds = MAX(0, rounds - 1) WHERE cid = ? AND hist_id = ?").bind(roundReserved.cid, roundReserved.histId).run(); } catch {} roundReserved = null; }
+          return busy429(req);
+        }
+        const hist = histArr.slice(-6).map(h => (h.role === "user" ? "問" : "答") + "：" + h.text).join("\n");
+        const topic = topicTxt ? `\n問事領域：${topicTxt}` : "";
         // 追問接地：把本次經文原文注入 prompt，模型只能引用這些原文
         const jw = (g) => `第${g.n}卦 ${g.name}，卦辭「${g.guaci || ""}」，白話「${g.baihua || ""}」`;
-        const mvTxt = (b.moving || []).map(m =>
+        const mvTxt = capMoving(b.moving).map(m =>
           `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
-        const jingwen = `【本次經文（只能引用以下原文）】\n本卦：${jw(b.benGua)}\n${mvTxt}\n之卦：${jw(b.zhiGua)}`;
+        const jingwen = `【本次經文（只能引用以下原文）】\n本卦：${jw(benGua)}\n${mvTxt}\n之卦：${jw(zhiGua)}`;
         const messages = [
           { role: "system", content: langSys("你是「易問」的解卦師，精通《周易》。針對使用者的追問，用台灣繁體中文、白話但典雅的語氣回答（2-5句），緊扣原本的卦象與先前的解卦，不要重複整段解卦內容。回答只能引用【本次經文】中提供的經文原文；未提供的爻辭一律不引用、不杜撰、不編造出處；引用爻辭時必須與原文一字不差。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出回答文字，不要輸出 JSON。全文一律繁體中文（台灣用法），嚴禁簡體字。", b.lang) },
-          { role: "user", content: `${jingwen}\n原問事：${b.question}${topic}\n先前建議：${b.prev || ""}${hist ? "\n先前追問：\n" + hist : ""}\n本次追問：${b.follow}` },
+          { role: "user", content: `${jingwen}\n原問事：${question}${topic}\n先前建議：${prev}${hist ? "\n先前追問：\n" + hist : ""}\n本次追問：${followQ}` },
         ];
         let txt = await callAI(env, messages, null, null, false);
         if (b.lang !== "en" && SIMP_RE.test(txt)) {
@@ -1380,54 +1613,64 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
           txt = await callAI(env, messages, null, null, false);
         }
         await afterAI(env, acc);
-        await aiGuardHit(env, acc.iph);
         return json(req, { answer: txt.slice(0, 1500) });
-        } catch (e) { if (refReserved) await refReleaseDaily(env, b.client_id); throw e; }
       } catch (e) {
+        if (gate) await refReleaseDaily(env, gate.cid);
+        if (guardReserved && acc) await aiGuardRelease(env, acc.iph, 1);
+        if (roundReserved) { try { await env.DB.prepare("UPDATE follow_rounds SET rounds = MAX(0, rounds - 1) WHERE cid = ? AND hist_id = ?").bind(roundReserved.cid, roundReserved.histId).run(); } catch {} }
         return json(req, { error: "divine_failed" }, 500);
       }
     }
 
-    /* ===== 釐清式解卦：AI 先問關鍵問題 ===== */
+    /* ===== 釐清式解卦：AI 先問關鍵問題（aiGuard 預扣計次；被擋回 clarify_unavailable，前端直接解卦） ===== */
     if (path === "/divine/clarify" && req.method === "POST") {
+      let guardReserved = false, iph = null;
       try {
         const b = await req.json();
+        const question = sCap(b.question, 500);
         // 明顯具體的問題（夠長）直接跳過，不浪費一次 AI 判斷
-        if ((b.question || "").trim().length >= 15) return json(req, { questions: [] });
+        if (question.trim().length >= 15) return json(req, { questions: [] });
+        const benGua = capGua(b.benGua), zhiGua = capGua(b.zhiGua);
+        if (guaInvalid(benGua) || guaInvalid(zhiGua))
+          return json(req, { questions: [], error: "clarify_unavailable" }, 400);
+        iph = await ipHash(req);
+        guardReserved = await aiGuardReserve(env, iph, 1);
+        if (!guardReserved) return json(req, { questions: [], error: "clarify_unavailable", message: "現在問的人比較多，先直接為你解卦。" }, 429);
         const messages = [
           { role: "system", content: langSys("你是「易問」的解卦師。用戶剛起了一卦，準備請你解卦。你先判斷他的問題是否具體到可以準確解卦。\n- 若問題含糊籠統（如「幫我看看」「最近怎麼樣」「問事業」但沒說情境），回傳 1-2 個最關鍵的釐清問題（繁體中文、口語、每個不超過 30 字），幫你解得更準。\n- 若問題已有明確的人、事或抉擇點（例如已說出選項、數字、時間），一律回傳空陣列，直接解卦，不要多問。寧可少問，不可擾民。\n只輸出 JSON：{\"questions\": [\"問題1\", \"問題2\"]}，不要其他文字。全文繁體中文（台灣用法），嚴禁簡體字。", b.lang) },
-          { role: "user", content: `問事：${b.question || ""}${b.topic ? "\n領域：" + b.topic : ""}\n本卦：第${b.benGua.n}卦 ${b.benGua.name}；之卦：第${b.zhiGua.n}卦 ${b.zhiGua.name}` },
+          { role: "user", content: `問事：${question}${b.topic ? "\n領域：" + sCap(b.topic, 20) : ""}\n本卦：第${benGua.n}卦 ${benGua.name}；之卦：第${zhiGua.n}卦 ${zhiGua.name}` },
         ];
         let txt = await callAI(env, messages, null, 300);
         const m = txt.match(/\{[\s\S]*\}/);
         let out = { questions: [] };
-        if (m) { try { const j = JSON.parse(m[0]); if (Array.isArray(j.questions)) out.questions = j.questions.slice(0, 2); } catch {} }
+        if (m) { try { const j = JSON.parse(m[0]); if (Array.isArray(j.questions)) out.questions = j.questions.slice(0, 2).map(q => sCap(q, 60)); } catch {} }
         return json(req, out);
-      } catch (e) { return json(req, { questions: [] }); }
+      } catch (e) {
+        if (guardReserved && iph) await aiGuardRelease(env, iph, 1);
+        return json(req, { questions: [], error: "clarify_unavailable" }, 502);
+      }
     }
 
     /* ===== AI 解卦 ===== */
     if (path === "/divine" && req.method === "POST") {
+      let gate = null, guardReserved = false, acc = null;
       try {
         const b = await req.json();
-        // 兌換碼憑證 → 舊登入額度 → 匿名每月 3 次免費
-        const acc = await checkAccess(env, req);
-        if (!acc.ok) return json(req, { error: acc.reason }, 402);
-        if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
-        let refReserved = false;
-        if (b.client_id) {
-          const rq = await refCheckDailyQuota(env, req, b.client_id, "divine");
-          if (!rq.ok) return json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402);
-          refReserved = await refReserveDaily(env, b.client_id, rq.status.daily_limit);
-          if (!refReserved) return json(req, { error: "daily_quota_exhausted", message: "今天的額度已用完，明天再來。", ref_status: rq.status }, 402);
-        }
-        try {
-        // 卦名-卦序校驗：對不上就拒絕，不解錯卦
-        if (guaInvalid(b.benGua) || guaInvalid(b.zhiGua)) { if (refReserved) await refReleaseDaily(env, b.client_id); return json(req, { error: "gua_mismatch" }, 400); }
-        const moving = (b.moving || []).map(m =>
+        const benGua = capGua(b.benGua), zhiGua = capGua(b.zhiGua);
+        if (guaInvalid(benGua) || guaInvalid(zhiGua)) return json(req, { error: "gua_mismatch" }, 400);
+        const question = sCap(b.question, 500), topicTxt = sCap(b.topic, 20);
+        acc = await checkAccess(env, req);
+        if (!acc.ok) return acc402(req, acc);
+        gate = await dailyGate(env, req, b.client_id, "divine", acc.iph);
+        if (!gate.ok) return gate.resp;
+        guardReserved = await aiGuardReserve(env, acc.iph, 1);
+        if (!guardReserved) { await refReleaseDaily(env, gate.cid); gate = null; return busy429(req); }
+        const moving = capMoving(b.moving).map(m =>
           `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
-        const topic = b.topic ? `\n問事領域：${b.topic}（請多從該領域角度切入）` : "";
-        const clarifyTxt = (b.clarify || []).filter(c => c.a && c.a.trim()).map(c => `問：${c.q}\n答：${c.a}`).join("\n");
+        const topic = topicTxt ? `\n問事領域：${topicTxt}（請多從該領域角度切入）` : "";
+        const clarifyTxt = (Array.isArray(b.clarify) ? b.clarify : []).slice(0, 2)
+          .filter(c => c && c.a && String(c.a).trim())
+          .map(c => `問：${sCap(c.q, 100)}\n答：${sCap(c.a, 300)}`).join("\n");
         // 卦象複現雷達：前端挑 1 筆最相關歷史摘要（同卦優先），只帶摘要進 prompt
         let radarTxt = "";
         const hs = b.histSummary;
@@ -1435,7 +1678,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
           const days = Math.max(0, Math.min(3650, parseInt(hs.daysAgo) || 0));
           radarTxt = `\n【卦史對照】${days} 天前，他問「${String(hs.q || "").slice(0, 60)}」${hs.topic ? `（領域：${String(hs.topic).slice(0, 12)}）` : ""}，得第${parseInt(hs.benN) || ""}卦 ${String(hs.ben).slice(0, 6)}${hs.zhi ? `→${String(hs.zhi).slice(0, 6)}` : ""}。${hs.outcome ? `後來他回報：${String(hs.outcome).slice(0, 20)}${hs.note ? `，心得「${String(hs.note).slice(0, 60)}」` : ""}。` : "尚未回報後續。"}`;
         }
-        const user = `問事：${b.question}${topic}\n本卦：第${b.benGua.n}卦 ${b.benGua.name}，卦辭「${b.benGua.guaci}」，白話「${b.benGua.baihua}」\n${moving}\n之卦：第${b.zhiGua.n}卦 ${b.zhiGua.name}，卦辭「${b.zhiGua.guaci}」，白話「${b.zhiGua.baihua}」${clarifyTxt ? "\n解卦師先釐清：\n" + clarifyTxt + "\n（請將以上問答納入解卦，解得更貼近他的真實處境）" : ""}${radarTxt}\n請依以上起卦結果解卦，只輸出 JSON。`;
+        const user = `問事：${question}${topic}\n本卦：第${benGua.n}卦 ${benGua.name}，卦辭「${benGua.guaci}」，白話「${benGua.baihua}」\n${moving}\n之卦：第${zhiGua.n}卦 ${zhiGua.name}，卦辭「${zhiGua.guaci}」，白話「${zhiGua.baihua}」${clarifyTxt ? "\n解卦師先釐清：\n" + clarifyTxt + "\n（請將以上問答納入解卦，解得更貼近他的真實處境）" : ""}${radarTxt}\n請依以上起卦結果解卦，只輸出 JSON。`;
         const messages = [
           { role: "system", content: langSys(SYS, b.lang) },
           { role: "user", content: user },
@@ -1463,18 +1706,19 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
           if (!out.xiankuang) throw new Error("ai_empty_response");
         }
         await afterAI(env, acc);
-        await aiGuardHit(env, acc.iph);
         let refReward = null;
-        if (b.client_id) {
-          try { refReward = await refCompleteIfPending(env, req, b.client_id, b.ref_code); } catch {}
+        if (!gate.isIp) {
+          try { refReward = await refCompleteIfPending(env, req, gate.cid, sCap(b.ref_code, 16)); } catch {}
         }
         if (refReward && refReward.ok) out._ref_reward = refReward;
         return json(req, out);
-        } catch (e) { if (refReserved) await refReleaseDaily(env, b.client_id); throw e; }
       } catch (e) {
+        if (gate) await refReleaseDaily(env, gate.cid);
+        if (guardReserved && acc) await aiGuardRelease(env, acc.iph, 1);
         return json(req, { error: "divine_failed", detail: String(e && e.message || e).slice(0, 200) }, 500);
       }
     }
+
 
     /* ===== 占問雲端同步＋統計 ===== */
     if ((path === "/api/history/sync" || path === "/api/history/add") && req.method === "POST") {
@@ -1630,24 +1874,22 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS yiwen_decisions(id INTEGER PRIMARY KEY AUTOINCREMENT, client_id TEXT, hist_id TEXT, q TEXT, a_label TEXT, b_label TEXT, a_ben TEXT, b_ben TEXT, deadline INTEGER, choice TEXT, reminded INTEGER DEFAULT 0, created_at INTEGER, UNIQUE(client_id, hist_id))").run();
     }
     if (path === "/divine/decision" && req.method === "POST") {
+      let gate = null, guardReserved = false, acc = null;
       try {
         const b = await req.json();
-        const acc = await checkAccess(env, req);
-        if (!acc.ok) return json(req, { error: acc.reason }, 402);
-        if (!(await aiGuard(env, acc.iph))) return json(req, { error: "busy" }, 429);
-        let refReserved = false;
-        if (b.client_id) {
-          const rq = await refCheckDailyQuota(env, req, b.client_id, "decision");
-          if (!rq.ok) return json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402);
-          refReserved = await refReserveDaily(env, b.client_id, rq.status.daily_limit);
-          if (!refReserved) return json(req, { error: "daily_quota_exhausted", message: "今天的額度已用完，明天再來。", ref_status: rq.status }, 402);
-        }
-        try {
+        const capOpt = o => o && typeof o === "object" ? { label: sCap(o.label, 40), benGua: capGua(o.benGua), zhiGua: capGua(o.zhiGua), moving: capMoving(o.moving), tiyong: sCap(o.tiyong, 60), score: Math.max(0, Math.min(100, parseInt(o.score) || 0)) } : null;
+        const optA = capOpt(b.a), optB = capOpt(b.b);
         const opt = o => o && !guaInvalid(o.benGua) && !guaInvalid(o.zhiGua);
-        if (!opt(b.a) || !opt(b.b)) { if (refReserved) await refReleaseDaily(env, b.client_id); return json(req, { error: "gua_mismatch" }, 400); }
+        if (!opt(optA) || !opt(optB)) return json(req, { error: "gua_mismatch" }, 400);
+        acc = await checkAccess(env, req);
+        if (!acc.ok) return acc402(req, acc);
+        gate = await dailyGate(env, req, b.client_id, "decision", acc.iph);
+        if (!gate.ok) return gate.resp;
+        guardReserved = await aiGuardReserve(env, acc.iph, 1);
+        if (!guardReserved) { await refReleaseDaily(env, gate.cid); gate = null; return busy429(req); }
         const fmtOpt = (o, tag) => {
-          const mv = (o.moving || []).map(m => `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
-          return `【選項${tag}：${String(o.label || "").slice(0, 40)}】\n本卦：第${o.benGua.n}卦 ${o.benGua.name}，卦辭「${o.benGua.guaci}」，白話「${o.benGua.baihua}」\n${mv}\n之卦：第${o.zhiGua.n}卦 ${o.zhiGua.name}，卦辭「${o.zhiGua.guaci}」，白話「${o.zhiGua.baihua}」\n體用：${String(o.tiyong || "").slice(0, 60)}；卦象指標 ${parseInt(o.score) || 0} 分（本站算法：陽爻比例＋體用生剋加權）`;
+          const mv = o.moving.map(m => `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
+          return `【選項${tag}：${o.label}】\n本卦：第${o.benGua.n}卦 ${o.benGua.name}，卦辭「${o.benGua.guaci}」，白話「${o.benGua.baihua}」\n${mv}\n之卦：第${o.zhiGua.n}卦 ${o.zhiGua.name}，卦辭「${o.zhiGua.guaci}」，白話「${o.zhiGua.baihua}」\n體用：${o.tiyong}；卦象指標 ${o.score} 分（本站算法：陽爻比例＋體用生剋加權）`;
         };
         const SYS_DC = `你是「易問」的決策參謀，精通《周易》。使用者在兩個選項之間抉擇，你用兩卦對照幫他把局看清楚。
 規則：
@@ -1658,7 +1900,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
 5. 語氣是參謀，不是神明；最後把決定權留給使用者。全文繁體中文（台灣用法），嚴禁簡體字。`;
         const messages = [
           { role: "system", content: langSys(SYS_DC, b.lang) },
-          { role: "user", content: `抉擇問題：${String(b.question || "").slice(0, 200)}\n${fmtOpt(b.a, "A")}\n${fmtOpt(b.b, "B")}\n請輸出對照 JSON。` },
+          { role: "user", content: `抉擇問題：${String(b.question || "").slice(0, 200)}\n${fmtOpt(optA, "A")}\n${fmtOpt(optB, "B")}\n請輸出對照 JSON。` },
         ];
         let txt = await callAI(env, messages, null, 1800);
         if (b.lang !== "en" && SIMP_RE.test(txt)) {
@@ -1677,15 +1919,15 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
           if (!out.a || !out.verdict) throw new Error("ai_empty_response");
         }
         await afterAI(env, acc);
-        await aiGuardHit(env, acc.iph);
         let refReward = null;
-        if (b.client_id) {
-          try { refReward = await refCompleteIfPending(env, req, b.client_id, b.ref_code); } catch {}
+        if (!gate.isIp) {
+          try { refReward = await refCompleteIfPending(env, req, gate.cid, sCap(b.ref_code, 16)); } catch {}
         }
         if (refReward && refReward.ok) out._ref_reward = refReward;
         return json(req, out);
-        } catch (e) { if (refReserved) await refReleaseDaily(env, b.client_id); throw e; }
       } catch (e) {
+        if (gate) await refReleaseDaily(env, gate.cid);
+        if (guardReserved && acc) await aiGuardRelease(env, acc.iph, 1);
         return json(req, { error: "decision_failed", detail: String(e && e.message || e).slice(0, 200) }, 500);
       }
     }
@@ -1727,6 +1969,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       await env.DB.batch([
         env.DB.prepare("CREATE TABLE IF NOT EXISTS referrals(ref_code TEXT PRIMARY KEY, owner_cid TEXT UNIQUE, owner_ip64 TEXT, valid_count INTEGER DEFAULT 0, pro_until INTEGER DEFAULT 0, permanent INTEGER DEFAULT 0, founder_seat INTEGER DEFAULT 0, ln_quota INTEGER DEFAULT 0, ln_used INTEGER DEFAULT 0, share_bonus_day TEXT DEFAULT '', daily_day TEXT DEFAULT '', daily_used INTEGER DEFAULT 0, email_hash TEXT DEFAULT '', created_at INTEGER)"),
         env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_hits(id INTEGER PRIMARY KEY AUTOINCREMENT, ref_code TEXT, invitee_cid TEXT UNIQUE, invitee_ip64 TEXT, status TEXT DEFAULT 'pending', created_at INTEGER, completed_at INTEGER DEFAULT 0)"),
+        env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_ip_daily(day TEXT, ip64 TEXT, n INTEGER DEFAULT 0, PRIMARY KEY(day, ip64))"),
       ]);
     }
     function genRefCode() {
@@ -1841,17 +2084,27 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       if (!refCode || refCode.length !== 6) return null;
       const inviter = await env.DB.prepare("SELECT * FROM referrals WHERE ref_code = ?").bind(refCode).first();
       if (!inviter || inviter.owner_cid === cid) return null;
-      // 防刷（2026-12-16 榮德拍板放寬）：家人同戶同網路可結算，不再以同 /64 擋。
+      // 防刷（同戶放寬）：家人同戶同網路可結算，不再以同 /64 擋。
       // 保留三道：真實首卦才結算（本函式僅由 divine 成功路徑呼叫）、
       // 單一 client_id 終生一次（referral_hits UNIQUE＋completed 不重計）、
       // 自邀（owner_cid===cid 上行擋）與假碼（inviter 查無擋）。ip64 僅記錄供稽核。
+      /* 同 IP（/64）每日結算上限 2 人：家人同戶仍可結算，但自刷永久席至少要跨 3 天。
+         超限不結算也不作廢 pending，明天完成首卦時自動再試。原子預扣防併發超額。 */
+      const settleDay = twDay();
+      await env.DB.prepare("INSERT OR IGNORE INTO referral_ip_daily(day, ip64, n) VALUES(?, ?, 0)").bind(settleDay, ip64).run();
+      const settleClaim = await env.DB.prepare(
+        "UPDATE referral_ip_daily SET n = n + 1 WHERE day = ? AND ip64 = ? AND n < 2").bind(settleDay, ip64).run();
+      if (!settleClaim.meta.changes) return null;
+      const releaseSettle = async () => {
+        try { await env.DB.prepare("UPDATE referral_ip_daily SET n = MAX(0, n - 1) WHERE day = ? AND ip64 = ?").bind(settleDay, ip64).run(); } catch {}
+      };
       // 確保受邀人也有 referrals 記錄
       const inviteeRow = await refGetOrCreate(env, req, cid);
-      if (!inviteeRow) return null;
+      if (!inviteeRow) { await releaseSettle(); return null; }
       const markHit = await env.DB.prepare(
         "INSERT INTO referral_hits(ref_code, invitee_cid, invitee_ip64, status, created_at, completed_at) VALUES(?,?,?,'completed',?,?) ON CONFLICT(invitee_cid) DO UPDATE SET ref_code=excluded.ref_code, status='completed', completed_at=excluded.completed_at WHERE referral_hits.status != 'completed'")
         .bind(refCode, cid, ip64, now, now).run();
-      if (!markHit.meta.changes) return null;
+      if (!markHit.meta.changes) { await releaseSettle(); return null; }
       // 1. 受邀人獎勵：7 天進階版＋1 份 2027 命書
       const invProUntil = Math.max(inviteeRow.pro_until || 0, now) + 7 * 86400;
       await env.DB.prepare("UPDATE referrals SET pro_until = ?, ln_quota = MAX(ln_quota, 1) WHERE owner_cid = ?")
@@ -1936,7 +2189,10 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         const eh = await sha256hex("ref-email|" + email);
         await env.DB.prepare("UPDATE referrals SET email_hash = ? WHERE owner_cid = ?").bind(eh, cid).run();
         row.email_hash = eh;
-        return json(req, { ok: true, status: refStatusPayload(row) });
+        // 誠實化：目前無信箱找回流程，不可暗示綁了就能找回
+        return json(req, { ok: true, bound: true, recoverable: false,
+          message: "已記錄信箱（只存雜湊）。目前還沒有用信箱找回進階／命書額度的流程，換手機請先用移轉碼搬權益；信箱是日後找回功能上線時核對用。",
+          status: refStatusPayload(row) });
       } catch (e) { return json(req, { error: "bind_failed" }, 500); }
     }
 
@@ -1969,12 +2225,15 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
   }
   ,
   async scheduled(event, env, ctx) {
-    await sendDailyPush(env, null);
-    const tw = new Date(Date.now() + 8 * 3600 * 1000);
-    if (lnMonthlyDue(tw).due) await sendLiunianMonthly(env, {});
-    try { await sendReviewPushes(env, {}); } catch (e) {}
-    try { await sendDecisionPushes(env, {}); } catch (e) {}
-    try { await sendGualiPushes(env, {}); } catch (e) {}
+    // 每段獨立 try/catch：一段失敗不拖死其他推播
+    try { await sendDailyPush(env, null); } catch (e) { console.log("[scheduled] daily failed", String(e && e.message || e).slice(0, 120)); }
+    try {
+      const tw = new Date(Date.now() + 8 * 3600 * 1000);
+      if (lnMonthlyDue(tw).due) await sendLiunianMonthly(env, {});
+    } catch (e) { console.log("[scheduled] liunian failed", String(e && e.message || e).slice(0, 120)); }
+    try { await sendReviewPushes(env, {}); } catch (e) { console.log("[scheduled] review failed", String(e && e.message || e).slice(0, 120)); }
+    try { await sendDecisionPushes(env, {}); } catch (e) { console.log("[scheduled] decision failed", String(e && e.message || e).slice(0, 120)); }
+    try { await sendGualiPushes(env, {}); } catch (e) { console.log("[scheduled] guali failed", String(e && e.message || e).slice(0, 120)); }
   }
 };
 

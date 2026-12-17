@@ -19,10 +19,10 @@ def gua_ref(name):
     g = GUA[name]
     n = g["n"]
     slug = f"{n:02d}-{PINYIN[n]}"
-    return (f'<div class="yao gua-ref"><img src="/img/gua/{n:02d}.webp" alt="{e(disp(name))}卦水墨圖" loading="lazy">'
+    return (f'<div class="yao gua-ref"><img src="/img/gua/{n:02d}-640.webp" alt="{e(disp(name))}卦水墨圖" loading="lazy">'
             f'<div class="gr-txt"><div><span class="lab">第{n}卦・{e(disp(name))}</span> '
             f'<span class="jingwen">{e(disp(g["guaci"]))}</span></div>\n'
-            f'<p class="bh">白話說：{e(BAIHUA[name]["baihua"])}</p>\n'
+            f'<p class="bh">傳統解讀：{e(BAIHUA[name]["baihua"])}</p>\n'
             f'<p><a href="/gua/{slug}">看{e(disp(name))}卦全文（卦辭、爻辭、白話）→</a></p></div></div>')
 
 def ask_page(t):
@@ -54,7 +54,7 @@ def ask_page(t):
 <p>易經問事的第一步不是起卦，是把問題說具體。同一句「該不該」，背後可能是三個完全不同的問題，先分清楚，卦才有辦法對上：</p>
 {three}
 <h2 id="sec-guas">易經怎麼看這類問題</h2>
-<p>下面幾卦，是這類問題最常碰到的處境。卦辭是《周易》原文，一字不改；下面附一句白話，幫你看懂。先說好：卦象是給你換個角度想事情的線索，不會直接給你答案。</p>
+<p>下面幾卦，是這類問題最常碰到的處境。卦辭引自《周易》原文（無、恆等字依現代寫法顯示）；下面附一句傳統解讀，幫你看懂。先說好：卦象是給你換個角度想事情的線索，不會直接給你答案。</p>
 {guas}
 <h2 id="sec-opts">兩個選項，對照著想</h2>
 <p>「決策卦陣」就是兩個選項各起一卦，放在一起對照，看哪邊的節奏比較順。起卦之前，先用下面這張表想一想：兩邊各自要付什麼代價、節奏是快是慢。</p>
@@ -286,8 +286,8 @@ TOPICS = [
 
 def hub_page():
     rows = "".join(
-        f'<div class="row"><b><a href="/ask/{t["slug"]}">{e(t["h1"])}</a></b>'
-        f'<span>{e(t["lede"])}</span></div>' for t in TOPICS)
+        f'<a class="ask-row" href="/ask/{t["slug"]}"><span>{e(t["h1"])}</span><span class="ar-go">→</span></a>'
+        for t in TOPICS)
     body = f"""
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
