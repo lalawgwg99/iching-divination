@@ -80,8 +80,9 @@ def tri_line(zh, pos):
 def gua_en_page(g):
     en = EN[g["n"]]
     zh_name = g["name"].replace("无", "無").replace("恒", "恆")
-    title = f"Hexagram {g['n']}: {en['pinyin']} — {en['name_en']} | I Ching Meaning | YIWEN64"
-    desc = f"I Ching Hexagram {g['n']} {en['pinyin']} ({en['name_en']}): {en['plain_en']} Original text, Legge translation and plain-English meaning."
+    title = f"Hexagram {g['n']} {en['pinyin']}: {en['name_en']} | YIWEN64"
+    desc = (f"I Ching Hexagram {g['n']} {en['pinyin']} ({en['name_en']}): {en['keyword']}. "
+            f"Plain-English meaning plus Legge's translation.")
     prev_g = GUA[g["n"] - 2] if g["n"] > 1 else GUA[63]
     next_g = GUA[g["n"]] if g["n"] < 64 else GUA[0]
     body = f"""
@@ -136,16 +137,31 @@ def hub_en_page():
 <header class="top hub-head">
 <a class="back" href="/en/">← YIWEN64</a>
 <h1>The 64 Hexagrams of the I Ching</h1>
+<a class="cta cta-hero" href="/">Cast a hexagram — free</a>
 <p class="hint">Every hexagram of the Book of Changes: original Chinese text, James Legge's public-domain English translation, and a plain-English meaning. Tap any hexagram to read it, or cast your own.</p>
-<p style="margin-top:16px;"><a class="cta" href="/">Cast a hexagram — free</a></p>
 </header>
+<nav class="secnav" aria-label="Site">
+<a href="/en/">Ask the I Ching</a><a href="#hexagrams">All 64 hexagrams</a><a href="/gua/">中文六十四卦</a>
+</nav>
 <main class="hub-main">
-<div class="hub-grid">{''.join(rows)}</div>
+<div class="hub-grid" id="hexagrams">{''.join(rows)}</div>
+<nav class="relhub" aria-label="More from YIWEN64">
+<div>More from YIWEN64: <a href="/">Free hexagram reading</a> · <a href="/ask/">問事題庫 (question guide, Chinese)</a> · <a href="/2027.html">2027 流年運勢 (2027 outlook, Chinese)</a> · <a href="/liunian.html">2027 流年命書 (2027 year book, Chinese)</a></div>
+</nav>
 </main>
 """
-    return shell("The 64 Hexagrams of the I Ching — Meanings & Legge Translation | YIWEN64",
-                 "All 64 I Ching hexagrams with original text, Legge's public-domain English translation and plain-English meanings. Free hexagram casting with AI interpretation.",
-                 "/en/gua/", body, zh_alt="/gua/")
+    jsonld = [
+        {"@context": "https://schema.org", "@type": "CollectionPage",
+         "name": "64 Hexagrams of the I Ching", "url": f"{BASE}/en/gua/",
+         "inLanguage": "en",
+         "description": "All 64 I Ching hexagrams with original text, Legge's public-domain translation and plain-English meanings.",
+         "isPartOf": {"@type": "WebSite", "name": "YIWEN64", "url": f"{BASE}/"}},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "YIWEN64", "item": f"{BASE}/en/"},
+            {"@type": "ListItem", "position": 2, "name": "64 Hexagrams", "item": f"{BASE}/en/gua/"}]}]
+    return shell("64 Hexagrams of the I Ching | YIWEN64",
+                 "All 64 I Ching hexagrams: original Chinese text, Legge's public-domain translation and plain-English meanings. Cast a hexagram free with AI interpretation.",
+                 "/en/gua/", body, jsonld, zh_alt="/gua/")
 
 def landing_page():
     return """<!DOCTYPE html>
@@ -154,7 +170,7 @@ def landing_page():
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YIWEN64 — Ask the I Ching | Free Hexagram Reading</title>
-<meta name="description" content="Ask the I Ching a real question. Cast a hexagram with coins, time, numbers or a character, and get an AI interpretation grounded in the original Book of Changes text. Free.">
+<meta name="description" content="Ask the I Ching a real question and cast a hexagram free. AI interpretation grounded in the original Book of Changes text, with all 64 hexagrams in English.">
 <link rel="canonical" href="https://yiwen64.com/en/">
 <link rel="alternate" hreflang="en" href="https://yiwen64.com/en/">
 <link rel="alternate" hreflang="zh-Hant" href="https://yiwen64.com/">
@@ -173,13 +189,22 @@ def landing_page():
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "YIWEN64", "url": "https://yiwen64.com/en/", "inLanguage": "en", "description": "Ask the I Ching a real question and cast a hexagram free, with an AI interpretation grounded in the original Book of Changes text."}</script>
 <script>try{localStorage.setItem("yw-lang","en")}catch(e){}location.replace("/");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
 <script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217b"><script defer src="/theme.js?v=20261217b"></script></head>
 <body>
-<p>YIWEN64 — Ask the I Ching. <a href="/">Continue to the free hexagram reading</a> · <a href="/en/gua/">Browse the 64 hexagrams</a></p>
+<header>
+<h1>YIWEN64 — Ask the I Ching</h1>
+</header>
+<main>
+<p>Ask the I Ching a real question. <a href="/">Continue to the free hexagram reading</a> · <a href="/en/gua/">Browse the 64 hexagrams</a></p>
+</main>
+<footer>
+<p>YIWEN64 — the 64 hexagrams of the I Ching (Book of Changes), with free hexagram casting and AI interpretation grounded in the original text.</p>
+</footer>
 </body>
 </html>
 """

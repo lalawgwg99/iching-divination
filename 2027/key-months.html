@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "關鍵 3 個月是怎麼算出來的？", "acceptedAnswer": {"@type": "Answer", "text": "依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最高的兩個月當推進月、最低的一個月當守成月。算法與流年命書同一套，結果可以對照。"}}, {"@type": "Question", "name": "生日會被上傳嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不會。這個測驗全程在你的瀏覽器裡計算，生日只存在你的裝置上。生成完整命書時生日才會送到伺服器起卦，以雜湊保存、不存原文。"}}, {"@type": "Question", "name": "分數低的月份是不是很倒楣？", "acceptedAnswer": {"@type": "Answer", "text": "不是。分數講的是節奏：高分月適合主動推進，低分月適合守成、整理、蓄勢。沒有好壞，只有適不適合大動作。"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "關鍵 3 個月是怎麼算出來的？", "acceptedAnswer": {"@type": "Answer", "text": "依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最高的兩個月當推進月、最低的一個月當守成月。算法與流年命書同一套，結果可以對照。"}}, {"@type": "Question", "name": "生日會被上傳嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不會。這個測驗全程在你的瀏覽器裡計算，生日只存在你的裝置上。生成完整命書時生日才會送到伺服器起卦，以雜湊保存、不存原文。"}}, {"@type": "Question", "name": "分數低的月份是不是很倒楣？", "acceptedAnswer": {"@type": "Answer", "text": "不是。分數講的是節奏：高分月適合主動推進，低分月適合守成、整理、蓄勢。沒有好壞，只有適不適合大動作。"}}, {"@type": "Question", "name": "關鍵 3 個月和完整流年命書差在哪？", "acceptedAnswer": {"@type": "Answer", "text": "這一頁只挑三個月給你先記下來：兩個推進月、一個守成月。完整命書則是十二個月逐月寫滿，含每月卦象、白話解讀、宜忌與關鍵月份行動計劃，還有命卦人物、2027 總論和事業、財運、感情、健康四面向。想先看格式，可以看公開樣張；想看自己的，先用免費預覽。"}}, {"@type": "Question", "name": "同一個生日，結果會變嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不會。這套算法以生日為種子固定推演，同一生日永遠排出同一組命卦、流年卦與流月卦，隨時可以回來複算對照。它看的是一整年的節奏安排，不是每天變動的運勢籤。"}}]}</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
 <script>
@@ -85,6 +85,9 @@ p{margin:8px 0;font-size:.98rem}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
+.cta-hero{margin:14px auto 10px}
+.relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
+.relhub a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
 .navrow a{display:inline-flex;align-items:center;min-height:44px}
 .rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
@@ -122,8 +125,14 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div id="result" style="display:none;"></div>
 <button class="cta" id="shareBtn" style="display:none;border:none;cursor:pointer;width:100%;font-family:inherit;">分享圖卡</button>
 <a class="cta" href="/liunian.html">看我的 2027 流年命書免費預覽 →</a><p class="hint">預覽免費：先看你的命卦、2027 流年卦與逐月節奏，再決定要不要看完整命書。也可以先看<a href="/sample">公開樣張</a>。</p>
+<h2>這個測驗在算什麼</h2>
+<p>先講三個名詞，都是白話。「命卦」是依你的生日起出的那一卦，代表你的性格底色——你做事的習慣、容易卡住的地方。「流年卦」是你 2027 這一整年的卦，看的是全年的主題與節奏。「流月卦」再把一年細分到每個月，一個月一卦，各有一個節奏分數：分數高，代表這個月順風、適合主動推進；分數低，代表逆風、適合守成整理。這個測驗把十二個月的分數排出來，挑最高的兩個月和最低的一個月，就是你的關鍵 3 個月。</p>
+<p>分數不是吉凶，也不是保證。它比較像天氣預報裡的風向：順風的時候出門辦大事省力，逆風的時候不是不能出門，是要多留一點力氣和緩衝。知道哪幾個月順、哪幾個月逆，你排事情的順序就會不一樣。</p>
+<h2>算完之後怎麼用</h2>
+<p>兩個推進月，拿來排需要主動出手的事：提案、談判、面試、開店、告白、把拖了很久的計畫正式啟動。這些事本來就要靠你推，放在順風的月份，阻力通常小一點。守成月則反過來用：整理財務、清掉舊帳、修補關係、把身體和作息養回來，重大決定能延後就延後，真的不能延，也先把風險和退路想清楚再動。</p>
+<p>適合在年初或生日後排一整年計畫的人先算一次，把三個月記進行事曆；也適合正考慮轉職、創業、搬家這類有時機問題的大事，先看哪幾個月適合啟動，再回<a href="/ask/">問事題庫</a>把問題本身想清楚。測驗全程在你的瀏覽器裡計算，不用註冊、不用付費，生日不會上傳。想看十二個月逐月詳解與行動計劃，再到 2027 流年命書免費預覽。</p>
 <h2 id="sec-faq">常見問題</h2>
-<h3>關鍵 3 個月是怎麼算出來的？</h3><p>依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最高的兩個月當推進月、最低的一個月當守成月。算法與流年命書同一套，結果可以對照。</p><h3>生日會被上傳嗎？</h3><p>不會。這個測驗全程在你的瀏覽器裡計算，生日只存在你的裝置上。生成完整命書時生日才會送到伺服器起卦，以雜湊保存、不存原文。</p><h3>分數低的月份是不是很倒楣？</h3><p>不是。分數講的是節奏：高分月適合主動推進，低分月適合守成、整理、蓄勢。沒有好壞，只有適不適合大動作。</p>
+<h3>關鍵 3 個月是怎麼算出來的？</h3><p>依你的生日起命卦與 2027 流年卦，再逐月起流月卦算節奏分數，挑分數最高的兩個月當推進月、最低的一個月當守成月。算法與流年命書同一套，結果可以對照。</p><h3>生日會被上傳嗎？</h3><p>不會。這個測驗全程在你的瀏覽器裡計算，生日只存在你的裝置上。生成完整命書時生日才會送到伺服器起卦，以雜湊保存、不存原文。</p><h3>分數低的月份是不是很倒楣？</h3><p>不是。分數講的是節奏：高分月適合主動推進，低分月適合守成、整理、蓄勢。沒有好壞，只有適不適合大動作。</p><h3>關鍵 3 個月和完整流年命書差在哪？</h3><p>這一頁只挑三個月給你先記下來：兩個推進月、一個守成月。完整命書則是十二個月逐月寫滿，含每月卦象、白話解讀、宜忌與關鍵月份行動計劃，還有命卦人物、2027 總論和事業、財運、感情、健康四面向。想先看格式，可以看公開樣張；想看自己的，先用免費預覽。</p><h3>同一個生日，結果會變嗎？</h3><p>不會。這套算法以生日為種子固定推演，同一生日永遠排出同一組命卦、流年卦與流月卦，隨時可以回來複算對照。它看的是一整年的節奏安排，不是每天變動的運勢籤。</p>
 <p class="hint">提醒：太歲與值年卦是傳統民俗與術數的說法，本站解讀僅供思考角度之用，非專業建議，也不保證任何結果。涉及金錢、法律、醫療的決定，請另行諮詢專業人士。</p>
 <nav class="subnav2027" aria-label="2027 其他子頁"><a href="/2027.html">2027 總覽</a><a href="/2027/taisui">犯太歲四生肖</a><a href="/2027/year-hexagram">值年卦地澤臨</a><a href="/2027/tianshe">天赦日</a><a href="/2027/lamp">線上點心燈</a><a href="/2027/gift-card">命書紅包卡</a></nav>
 </main>

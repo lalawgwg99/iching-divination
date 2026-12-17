@@ -241,7 +241,53 @@ html[data-theme="light"] header.top::after{
   #goDivine,#qianBtn,#previewBtn,#genBtn,#pvGotoBuy,.ln-main{max-width:480px;margin-left:auto;margin-right:auto;display:flex;justify-content:center}
   header.top{padding-top:34px!important;padding-bottom:34px!important}
   header.top h1{margin-top:0}
-  .card p,.card .hint,section p,main p{max-width:72ch}
+  .card p,.card .hint,section p{max-width:72ch}
   .lede{max-width:72ch}
 }
 @media print{body{padding-bottom:0}}
+
+/* ── 引薦元件對比修（2026-12-17 壓力測試 P1/P3）
+   深綠卡（解鎖卡/命書牆）兩主題都維持深綠底＋宣紙白字，不被淺色全域 h3/a 蓋掉；
+   淺底元件（quota bar/gear/account 階梯）淺色改深墨/古銅，皆 ≥4.5:1。
+   觸控：引薦連結撐到 44px（兩主題）。 ── */
+.gp-ref-link{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 0}
+.ref-card-foot a{display:inline-flex;align-items:center;min-height:44px;padding:6px 2px}
+.gp-ref-meta{font-size:.82rem;color:#b9bfae}
+.gp-ref-meta b{color:#f3ecdc}
+.ref-card-code{color:#d9c9a3;letter-spacing:.12em}
+/* 深綠卡內文字：特異度高於淺色全域 h3/a 與 inline 淡金覆寫，兩主題一致 */
+html[data-theme="light"] .ref-card,html[data-theme="light"] .ln-ref-box{background:#14291f!important}
+html[data-theme="light"] .ref-card .ref-card-eyebrow,html[data-theme="light"] .ln-ref-box .ln-ref-eyebrow{color:#d9c9a3!important}
+html[data-theme="light"] .ref-card h3.ref-card-title,html[data-theme="light"] .ln-ref-box h3.ln-ref-title{color:#f3ecdc!important}
+html[data-theme="light"] .ref-card .ref-card-desc,html[data-theme="light"] .ln-ref-box .ln-ref-desc{color:#b9bfae!important}
+html[data-theme="light"] .ref-card .ref-card-foot,html[data-theme="light"] .ln-ref-box .ln-ref-meta{color:#a8b8a4!important}
+html[data-theme="light"] .ref-card .ref-card-foot a,html[data-theme="light"] .ln-ref-box .ln-ref-meta a{color:#d9c9a3!important}
+html[data-theme="light"] .ref-card .ref-card-code,html[data-theme="light"] .ln-ref-box .ln-ref-meta b{color:#d9c9a3!important}
+html[data-theme="light"] .ln-ref-box .ln-ref-desc b{color:#f3ecdc!important}
+html[data-theme="light"] .ref-card .ref-btn-ghost,html[data-theme="light"] .ln-ref-box .ln-ref-ghost{
+  color:#d9c9a3!important;border-color:rgba(217,201,163,.55)!important;background:transparent!important}
+/* quota bar（淺底） */
+html[data-theme="light"] .ref-bar{color:#3f4440}
+html[data-theme="light"] .ref-bar b{color:#7a4d10}
+html[data-theme="light"] .ref-bar-btn{color:#7a4d10;border-bottom-color:rgba(122,77,16,.55)}
+html[data-theme="light"] .ref-bar-btn:hover{color:#1e3a2f;border-bottom-color:#1e3a2f}
+/* gear 面板贈友區（淺底） */
+html[data-theme="light"] .gp-ref{color:#565b56;border-top-color:#D8CFBB}
+html[data-theme="light"] .gp-ref-head,html[data-theme="light"] .gp-ref-title{color:#232625}
+html[data-theme="light"] .gp-ref-code{color:#7a4d10}
+html[data-theme="light"] .gp-ref-meta{color:#565b56}
+html[data-theme="light"] .gp-ref-meta b{color:#232625}
+html[data-theme="light"] .gp-ref-bar{background:rgba(122,77,16,.18)}
+html[data-theme="light"] .gp-ref-bar>i{background:linear-gradient(90deg,#a8843f,#7a4d10)}
+html[data-theme="light"] .gp-ref-link{color:#7a4d10}
+/* account 邀請進度（淺底）：徽章/階梯/進度條/邀請碼/綁定與 LINE 鈕 */
+html[data-theme="light"] .ref-pill{color:#7a4d10;border-color:#B4A488;background:#FBF8F0}
+html[data-theme="light"] .ref-prog{background:rgba(122,77,16,.18)}
+html[data-theme="light"] .ref-prog>i{background:linear-gradient(90deg,#a8843f,#7a4d10)}
+html[data-theme="light"] .ref-step{background:#FBF8F0;border-color:#D8CFBB;color:#565b56}
+html[data-theme="light"] .ref-step b{color:#7a4d10}
+html[data-theme="light"] .ref-step.on{background:#E7DCC2;border-color:#a8843f;color:#232625}
+html[data-theme="light"] .ref-step.on b{color:#7a4d10}
+html[data-theme="light"] .code-display{background:#EBE4D6;color:#1e3a2f}
+html[data-theme="light"] .ref-ghost-btn{color:#7a4d10!important;border-color:#B4A488!important;background:#FBF8F0!important}
+html[data-theme="light"] .ref-bind{border-top-color:#D8CFBB}

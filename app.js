@@ -753,16 +753,19 @@ function refInviteUrl() {
   const c = refMyCode();
   return c ? `https://yiwen64.com/?ref=${c}` : "https://yiwen64.com/";
 }
+function refEn() { return typeof LANG !== "undefined" && LANG === "en"; }
 function refLineShareUrl() {
-  const txt = `我剛在易問算了一卦，送你一卦，一起看。點這裡完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${refInviteUrl()}`;
+  const txt = refEn()
+    ? `I just cast a hexagram on YIWEN64 — here's one for you. Finish your first reading and we both unlock 7 days of Pro plus the full 2027 Year Ahead Reading, free: ${refInviteUrl()}`
+    : `我剛在易問算了一卦，送你一卦，一起看。點這裡完成首次解卦，你我都可免費解鎖 7 天進階版＋2027 完整流年命書：${refInviteUrl()}`;
   return "https://line.me/R/msg/text/?" + encodeURIComponent(txt);
 }
 function refCopyInvite(el) {
   const url = refInviteUrl();
   const done = () => {
     gaEvent("ref_copy_link", { code: refMyCode() });
-    if (el) { const old = el.textContent; el.textContent = "已複製贈友連結"; setTimeout(() => { el.textContent = old; }, 2200); }
-    toast("已複製贈友連結，貼給好友即可同享進階版");
+    if (el) { const old = el.textContent; el.textContent = refEn() ? "Invite link copied" : "已複製贈友連結"; setTimeout(() => { el.textContent = old; }, 2200); }
+    toast(refEn() ? "Invite link copied — send it to a friend and you both get Pro" : "已複製贈友連結，貼給好友即可同享進階版");
     refClaimShareBonus("ref_copy");
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -821,7 +824,7 @@ async function refClaimShareBonus(source) {
       renderGearRef();
       if (d.granted) {
         gaEvent("ref_share_bonus", { source: source || "card" });
-        toast("分享成功！今日解卦額度立刻 +1 次");
+        toast(refEn() ? "Shared! +1 reading added for today" : "分享成功！今日解卦額度立刻 +1 次");
       }
     }
   } catch (e) {}
@@ -833,45 +836,72 @@ function refTriggerQuickShare() {
 }
 function refUnlockCardHTML(reason, serverMsg) {
   // 後端 402 契約：daily_quota_exhausted / quota_exhausted / need_pro_follow /
-  // need_pro_decision / follow_limit / need_liunian_cred；標題優先用後端 message
+  // need_pro_decision / follow_limit / need_liunian_cred；標題優先用後端 message（英文模式不用，避免中文殘留）
   if (reason === "quota_exhausted") reason = "daily_quota_exhausted";
   if (reason === "follow_limit") reason = "need_pro_follow";
   if (!["daily_quota_exhausted","need_pro_follow","need_pro_decision","need_liunian_cred"].includes(reason) && serverMsg) {
     if (/進階|pro/i.test(serverMsg) && !/今日|額度|用完|上限/.test(serverMsg)) reason = "need_pro";
     else if (/今日|額度|用完|上限|明天/.test(serverMsg)) reason = "daily_quota_exhausted";
   }
+  const en = refEn();
   const s = REF_STATE || { valid_count: 0, share_bonus_claimed: false, daily_limit: 3, is_pro: false };
   const canSharePlus1 = !s.is_pro && !s.share_bonus_claimed && reason === "daily_quota_exhausted";
-  let eyebrow = "贈友一卦・解鎖觀變進階版（每天 8 次的進階額度）";
-  let title = serverMsg ? String(serverMsg).slice(0, 60) : "今日 3 次免費解卦已用完";
-  let desc = "分享一張卦卡立刻 +1 次今日額度；或贈友一卦，朋友完成首次解卦後，你與朋友雙雙立即開通 7 天進階版（每日 8 次、無限追問、決策卦陣對照）＋免費 2027 完整流年命書 1 份。";
+  let eyebrow = en ? "Gift a reading · Unlock Pro (8 readings a day)" : "贈友一卦・解鎖觀變進階版（每天 8 次的進階額度）";
+  let title, desc;
   if (reason === "need_pro") {
-    if (!serverMsg) title = "這項功能需要進階版・贈友 1 位即免費開通";
-    desc = "邀朋友完成首次解卦，雙方各得 7 天進階版（每天 8 次、無限追問、決策卦陣 AI 對照）。";
+    title = en ? "This feature needs Pro — invite 1 friend to unlock it free" : "這項功能需要進階版・贈友 1 位即免費開通";
+    desc = en
+      ? "Invite a friend to finish their first reading, and you both get 7 days of Pro (8 readings a day, unlimited follow-ups, AI decision comparison)."
+      : "邀朋友完成首次解卦，雙方各得 7 天進階版（每天 8 次、無限追問、決策卦陣 AI 對照）。";
   } else if (reason === "need_pro_follow") {
-    if (!serverMsg) title = "進階深度追問・贈友 1 位即免費開通";
-    desc = "免費版每卦含 1 輪追問。將專屬連結分享給 1 位朋友完成首卦，雙方立刻解鎖 7 天觀變進階版（無限追問＋每日 8 次＋2027 完整命書 1 份）。";
+    title = en ? "Deeper follow-ups need Pro — invite 1 friend to unlock free" : "進階深度追問・贈友 1 位即免費開通";
+    desc = en
+      ? "The free plan includes 1 follow-up per reading. Share your link with 1 friend who finishes a first reading, and you both unlock 7 days of Pro (unlimited follow-ups, 8 readings a day, plus 1 full 2027 Year Ahead Reading)."
+      : "免費版每卦含 1 輪追問。將專屬連結分享給 1 位朋友完成首卦，雙方立刻解鎖 7 天觀變進階版（無限追問＋每日 8 次＋2027 完整命書 1 份）。";
   } else if (reason === "need_liunian_cred") {
-    if (!serverMsg) title = "命書尚未開通";
-    desc = "試用期間可直接免費生成；正式開賣後定價 NT$399，或邀朋友完成首次解卦免費解鎖 1 份。";
+    title = en ? "Your Year Ahead Reading isn't unlocked yet" : "命書尚未開通";
+    desc = en
+      ? "During the trial you can generate it free. After launch it is NT$399 — or invite a friend to finish a first reading and unlock 1 copy free."
+      : "試用期間可直接免費生成；正式開賣後定價 NT$399，或邀朋友完成首次解卦免費解鎖 1 份。";
   } else if (reason === "need_pro_decision") {
-    if (!serverMsg) title = "雙卦與指標已免費排出・解鎖 AI 深度對照";
-    desc = "決策卦陣的 A/B 雙卦與陽爻體用指標完全免費。贈友 1 位完成首卦，雙方立刻解鎖 7 天觀變進階版，開啟 AI 雙選項深度對照與風險分析。";
+    title = en ? "Both hexagrams and indicators are free — unlock the AI comparison" : "雙卦與指標已免費排出・解鎖 AI 深度對照";
+    desc = en
+      ? "The A/B hexagrams and line indicators are completely free. Invite 1 friend to finish a first reading and you both unlock 7 days of Pro, including the AI side-by-side comparison and risk analysis."
+      : "決策卦陣的 A/B 雙卦與陽爻體用指標完全免費。贈友 1 位完成首卦，雙方立刻解鎖 7 天觀變進階版，開啟 AI 雙選項深度對照與風險分析。";
+  } else if (canSharePlus1) {
+    // 基本版 3 次用完、今日分享加碼還沒領：分享圖卡立刻 +1
+    title = en ? `You've used today's ${s.daily_limit} free readings` : `今日 ${s.daily_limit} 次免費解卦已用完`;
+    desc = en
+      ? "Share a reading card to get +1 reading right away. Or gift a reading to a friend: when they finish their first reading, you both unlock 7 days of Pro (8 readings a day, unlimited follow-ups, AI decision comparison) plus 1 full 2027 Year Ahead Reading, free."
+      : "分享一張卦卡立刻 +1 次今日額度；或贈友一卦，朋友完成首次解卦後，你與朋友雙雙立即開通 7 天進階版（每日 8 次、無限追問、決策卦陣對照）＋免費 2027 完整流年命書 1 份。";
+  } else if (s.is_pro) {
+    // 進階版今日額度（8 次）用完：不再講分享 +1，也不再叫他解鎖已有的進階版
+    title = en ? `You've used today's ${s.daily_limit} Pro readings` : `今日 ${s.daily_limit} 次進階解卦已用完`;
+    desc = en
+      ? "Your Pro allowance resets tomorrow. You can keep inviting friends in the meantime: 3 friends extend Pro to 30 days, and 5 earn a founding seat."
+      : "進階版額度明天重置。等待期間可以繼續贈友一卦：邀滿 3 位進階版延長 30 天，邀滿 5 位成為創始觀變會員。";
+  } else {
+    // 基本版含分享加碼（4 次）已用完：分享 +1 今日已領，不再重複承諾
+    title = en ? "You've used all of today's readings, including the share bonus" : "今日額度已用完（含分享加碼）";
+    desc = en
+      ? "Today's share bonus is already claimed, and your allowance resets tomorrow. Or gift a reading to a friend: when they finish their first reading, you both unlock 7 days of Pro (8 readings a day, unlimited follow-ups) plus 1 full 2027 Year Ahead Reading, free."
+      : "今日分享加碼已領，額度明天重置；或贈友一卦，朋友完成首次解卦後，你與朋友雙雙立即開通 7 天進階版（每日 8 次、無限追問）＋免費 2027 完整流年命書 1 份。";
   }
+  if (serverMsg && !en) title = String(serverMsg).slice(0, 60);
   const shareBtn = canSharePlus1
-    ? `<button type="button" class="ref-btn-gold" onclick="refTriggerQuickShare()">分享卦卡・今日立刻 +1 次</button>`
-    : `<button type="button" class="ref-btn-gold" onclick="refCopyInvite(this)">複製贈友連結（已邀 ${Math.min(s.valid_count,5)}/5）</button>`;
+    ? `<button type="button" class="ref-btn-gold" onclick="refTriggerQuickShare()">${en ? "Share a card · +1 reading now" : "分享卦卡・今日立刻 +1 次"}</button>`
+    : `<button type="button" class="ref-btn-gold" onclick="refCopyInvite(this)">${en ? `Copy invite link (invited ${Math.min(s.valid_count,5)}/5)` : `複製贈友連結（已邀 ${Math.min(s.valid_count,5)}/5）`}</button>`;
   const secondBtn = canSharePlus1
-    ? `<button type="button" class="ref-btn-ghost" onclick="refCopyInvite(this)">複製贈友連結（邀 1 人解鎖 7 天）</button>`
-    : `<a class="ref-btn-ghost" href="${refLineShareUrl()}" target="_blank" rel="noopener">用 LINE 贈友一卦</a>`;
+    ? `<button type="button" class="ref-btn-ghost" onclick="refCopyInvite(this)">${en ? "Copy invite link (1 friend = 7 days Pro)" : "複製贈友連結（邀 1 人解鎖 7 天）"}</button>`
+    : `<a class="ref-btn-ghost" href="${refLineShareUrl()}" target="_blank" rel="noopener">${en ? "Gift a reading via LINE" : "用 LINE 贈友一卦"}</a>`;
   return `<div class="ref-card">
     <div class="ref-card-eyebrow">${eyebrow}</div>
-    <h3 class="ref-card-title">${title}</h3>
+    <h3 class="ref-card-title">${esc(title)}</h3>
     <p class="ref-card-desc">${desc}</p>
     <div class="ref-card-actions">${shareBtn}${secondBtn}</div>
     <div class="ref-card-foot">
-      <span>你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.12em;">${esc(refMyCode() || "載入中")}</b>（1人7天・3人30天・5人創始席（未來收費時保留進階資格））</span>
-      <span><a href="/account.html#refSec">查看進度與兌換碼 →</a></span>
+      <span>${en ? "Your invite code: " : "你的邀請碼："}<b class="ref-card-code">${esc(refMyCode() || (en ? "loading" : "載入中"))}</b>${en ? " (1 friend = 7 days · 3 = 30 days · 5 = founding seat, Pro kept when paid plans launch)" : "（1人7天・3人30天・5人創始席（未來收費時保留進階資格））"}</span>
+      <span><a class="ref-card-foot-link" href="/account.html#refSec">${en ? "See progress &amp; redemption codes →" : "查看進度與兌換碼 →"}</a></span>
     </div>
   </div>`;
 }
@@ -880,48 +910,67 @@ function renderGearRef() {
   if (!box) return;
   const s = REF_STATE;
   if (!s) { box.innerHTML = ""; return; }
+  const en = refEn();
   const pct = Math.min(100, Math.round((s.valid_count / 5) * 100));
+  const proDays = Math.max(1, Math.ceil((s.pro_until - Date.now() / 1000) / 86400));
   const tierLabel = s.permanent
-    ? `創始觀變會員・第 #${String(s.founder_seat || 1).padStart(4, "0")} 席`
-    : (s.is_pro ? `觀變進階版（剩 ${Math.max(1, Math.ceil((s.pro_until - Date.now() / 1000) / 86400))} 天）` : `基本版（今日剩 ${s.daily_left}/${s.daily_limit} 次）`);
-  box.innerHTML = `<div class="gp-ref-head"><span>贈友一卦</span><span class="gp-ref-code">${esc(s.ref_code)}</span></div>
-    <div style="font-size:.82rem;color:#b9bfae;">${tierLabel}・已邀請 <b style="color:#f3ecdc;">${Math.min(s.valid_count,5)}</b> / 5 位${s.ln_left > 0 ? `・命書額度 ${s.ln_left} 份` : ""}</div>
+    ? (en ? `Founding member · Seat #${String(s.founder_seat || 1).padStart(4, "0")}` : `創始觀變會員・第 #${String(s.founder_seat || 1).padStart(4, "0")} 席`)
+    : (s.is_pro
+      ? (en ? `Pro (${proDays} day${proDays > 1 ? "s" : ""} left)` : `觀變進階版（剩 ${proDays} 天）`)
+      : (en ? `Free plan (${s.daily_left}/${s.daily_limit} readings left today)` : `基本版（今日剩 ${s.daily_left}/${s.daily_limit} 次）`));
+  const meta = en
+    ? `${tierLabel} · Invited <b>${Math.min(s.valid_count,5)}</b> / 5 friends${s.ln_left > 0 ? ` · Year Ahead credits: ${s.ln_left}` : ""}`
+    : `${tierLabel}・已邀請 <b>${Math.min(s.valid_count,5)}</b> / 5 位${s.ln_left > 0 ? `・命書額度 ${s.ln_left} 份` : ""}`;
+  box.innerHTML = `<div class="gp-ref-head"><span class="gp-ref-title">${en ? "Gift a reading" : "贈友一卦"}</span><span class="gp-ref-code">${esc(s.ref_code)}</span></div>
+    <div class="gp-ref-meta">${meta}</div>
     <div class="gp-ref-bar"><i style="width:${pct}%"></i></div>
-    <button type="button" class="gp-ref-btn" onclick="refCopyInvite(this)">複製贈友連結</button>
-    <a class="gp-ref-link" href="/account.html#refSec">查看完整進度與免費解鎖命書 →</a>`;
+    <button type="button" class="gp-ref-btn" onclick="refCopyInvite(this)">${en ? "Copy invite link" : "複製贈友連結"}</button>
+    <a class="gp-ref-link" href="/account.html#refSec">${en ? "See full progress &amp; unlock your free Year Ahead Reading →" : "查看完整進度與免費解鎖命書 →"}</a>`;
 }
 function renderQuota() {
   const box = $("quotaBox");
   if (!box) return;
   if (!REF_STATE) { box.innerHTML = ""; return; }
+  const en = refEn();
   const s = REF_STATE;
   if (s.permanent) {
-    box.innerHTML = `<div class="ref-bar"><span>創始觀變會員 <b>第 #${String(s.founder_seat || 1).padStart(4, "0")} 席</b>・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次</span><a class="ref-bar-btn" href="/account.html#refSec">會員進度</a></div>`;
+    box.innerHTML = en
+      ? `<div class="ref-bar"><span>Founding member <b>Seat #${String(s.founder_seat || 1).padStart(4, "0")}</b> · <b>${s.daily_left}</b>/${s.daily_limit} readings left today</span><a class="ref-bar-btn" href="/account.html#refSec">Membership</a></div>`
+      : `<div class="ref-bar"><span>創始觀變會員 <b>第 #${String(s.founder_seat || 1).padStart(4, "0")} 席</b>・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次</span><a class="ref-bar-btn" href="/account.html#refSec">會員進度</a></div>`;
     return;
   }
   if (s.is_pro) {
     const days = Math.max(1, Math.ceil((s.pro_until - Date.now() / 1000) / 86400));
-    box.innerHTML = `<div class="ref-bar"><span>觀變進階版（剩 ${days} 天）・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次・已邀請 <b>${Math.min(s.valid_count,5)}/5</b></span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">贈友一卦</button></div>`;
+    box.innerHTML = en
+      ? `<div class="ref-bar"><span>Pro (${days} day${days > 1 ? "s" : ""} left) · <b>${s.daily_left}</b>/${s.daily_limit} readings left today · Invited <b>${Math.min(s.valid_count,5)}/5</b></span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">Gift a reading</button></div>`
+      : `<div class="ref-bar"><span>觀變進階版（剩 ${days} 天）・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次・已邀請 <b>${Math.min(s.valid_count,5)}/5</b></span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">贈友一卦</button></div>`;
     return;
   }
-  const bonusHint = s.share_bonus_claimed ? "今日分享加碼已領" : "分享圖卡立刻 +1 次";
-  box.innerHTML = `<div class="ref-bar"><span>今日免費解卦剩 <b>${s.daily_left}</b>/${s.daily_limit} 次・${bonusHint}</span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">贈友 1 位解鎖 7 天＋命書</button></div>`;
+  const bonusHint = en
+    ? (s.share_bonus_claimed ? "today's share bonus claimed" : "share a card for +1 today")
+    : (s.share_bonus_claimed ? "今日分享加碼已領" : "分享圖卡立刻 +1 次");
+  box.innerHTML = en
+    ? `<div class="ref-bar"><span>Free readings left today: <b>${s.daily_left}</b>/${s.daily_limit} · ${bonusHint}</span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">Invite 1 friend: 7 days Pro + Year Ahead Reading</button></div>`
+    : `<div class="ref-bar"><span>今日免費解卦剩 <b>${s.daily_left}</b>/${s.daily_limit} 次・${bonusHint}</span><button type="button" class="ref-bar-btn" onclick="refCopyInvite(this)">贈友 1 位解鎖 7 天＋命書</button></div>`;
 }
 function renderQuotaMember() {
   // 2026-10-11：登入制已退役，僅 grandfather 舊會話；新用戶走兌換碼
   const box = $("quotaBox");
+  const en = refEn();
   if (ME.plan === "monthly") {
-    box.innerHTML = `月訂會員・無限解卦 <span style="color:var(--ink2);font-size:.85rem;">有效期至 ${new Date(ME.expiresAt * 1000).toLocaleDateString(LANG === "en" ? "en-US" : "zh-TW")}</span>`;
+    box.innerHTML = en
+      ? `Monthly member · unlimited readings <span style="color:var(--ink2);font-size:.85rem;">valid until ${new Date(ME.expiresAt * 1000).toLocaleDateString("en-US")}</span>`
+      : `月訂會員・無限解卦 <span style="color:var(--ink2);font-size:.85rem;">有效期至 ${new Date(ME.expiresAt * 1000).toLocaleDateString("zh-TW")}</span>`;
     return;
   }
   const parts = [];
-  if (ME.freeLeft > 0) parts.push(`本月免費 <b style="font-size:1.5rem;">${ME.freeLeft}</b> 次`);
-  if (ME.credits > 0) parts.push(`單次包剩餘 <b style="font-size:1.5rem;color:var(--cinnabar);">${ME.credits}</b> 次`);
+  if (ME.freeLeft > 0) parts.push(en ? `Free this month: <b style="font-size:1.5rem;">${ME.freeLeft}</b>` : `本月免費 <b style="font-size:1.5rem;">${ME.freeLeft}</b> 次`);
+  if (ME.credits > 0) parts.push(en ? `Single-reading credits left: <b style="font-size:1.5rem;color:var(--cinnabar);">${ME.credits}</b>` : `單次包剩餘 <b style="font-size:1.5rem;color:var(--cinnabar);">${ME.credits}</b> 次`);
   if (!parts.length) {
     box.innerHTML = refUnlockCardHTML("daily_quota_exhausted");
     return;
   }
-  box.innerHTML = parts.join("・");
+  box.innerHTML = parts.join(en ? " · " : "・");
 }
 
 async function goAI() {

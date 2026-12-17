@@ -265,7 +265,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
 .focus-row span,.pm span{border-radius:6px!important}
 @media print{.btn,.cta{box-shadow:none!important}}
 </style>
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261217b"><script defer src="/theme.js?v=20261217b"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261217c"><script defer src="/theme.js?v=20261217b"></script></head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -292,7 +292,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
 
   <section id="oldPhoneCard" style="display:none;" aria-labelledby="sec-old">
     <h2 id="sec-old"><span class="vol">卷三</span><span>換手機・舊機操作</span></h2>
-    <p class="hint">產生一組 6 位一次性移轉碼，<b>10 分鐘內</b>在新手機輸入，剩餘天數或次數就會移轉過去，舊手機憑證自動作廢。</p>
+    <p class="hint">產生一組 6 位一次性移轉碼，<b>10 分鐘內</b>在新手機輸入，剩餘進階天數、命書額度或開通次數就會移轉過去，舊手機的權益自動作廢。</p>
     <button class="btn" id="genBtn" onclick="genTransfer()">產生 6 位移轉碼</button>
     <div id="transferOut" aria-live="polite"></div>
     <div class="msg" id="genMsg" role="status"></div>
@@ -333,6 +333,15 @@ function clientId() {
 }
 
 let REF_STATE = null;
+let CRED_KNOWN_NONE = false;   // 已確認這支手機沒有開通憑證（卷二文案需配合引薦狀態）
+let CRED_CAN_TRANSFER = false; // 有可移轉的開通憑證
+function refHasBenefit() {
+  const s = REF_STATE;
+  return !!(s && (s.is_pro || s.permanent || s.valid_count > 0 || s.ln_left > 0));
+}
+function syncTransferCard() {
+  $("oldPhoneCard").style.display = (CRED_CAN_TRANSFER || refHasBenefit()) ? "" : "none";
+}
 async function loadRefStatus() {
   const box = $("refBox");
   if (!box) return;
@@ -377,6 +386,8 @@ async function loadRefStatus() {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(() => {});
     };
     $("refBindBtn").onclick = bindRefEmail;
+    syncTransferCard();
+    if (CRED_KNOWN_NONE) renderNoCredStatus();
   } catch (e) {
     box.innerHTML = `<p class="hint" style="font-size:.85rem;">暫時載入不了邀請進度，可能是連線不穩。</p><button type="button" class="ref-ghost-btn" onclick="loadRefStatus()">重新載入</button>`;
   }
@@ -409,16 +420,35 @@ async function bindRefEmail() {
   $("refBindBtn").disabled = false;
 }
 
+function renderNoCredStatus() {
+  const s = REF_STATE;
+  $("quickLinks").style.display = "flex";
+  if (s && (s.is_pro || s.permanent)) {
+    // 引薦進階用戶（無開通碼）：進階版已開通，不要再寫基本版免費 3 次
+    $("statusBox").textContent = s.permanent
+      ? `創始觀變會員已開通（第 #${String(s.founder_seat || 1).padStart(4, "0")} 席）`
+      : `觀變進階版已開通（有效至 ${fmtDate(s.pro_until)}）`;
+    $("statusHint").textContent = `你的進階版來自「贈友一卦」引薦，這支手機沒有另外的開通碼（付款後我們給的開通代碼）。今日解卦剩 ${s.daily_left}/${s.daily_limit} 次${s.ln_left > 0 ? `，命書免費額度 ${s.ln_left} 份` : ""}。換手機時，用下方卷三的移轉碼把進階天數與命書額度搬過去。`;
+    return;
+  }
+  if (s && (s.valid_count > 0 || s.ln_left > 0)) {
+    $("statusBox").textContent = `基本版（免費）・已邀請 ${Math.min(s.valid_count, 5)}/5 位同好`;
+    $("statusHint").textContent = `這支手機沒有另外的開通碼（付款後我們給的開通代碼）。每天免費 3 次 AI 解卦，分享圖卡再 +1 次，今日剩 ${s.daily_left}/${s.daily_limit} 次${s.ln_left > 0 ? `；命書免費額度 ${s.ln_left} 份` : ""}。換手機時，用下方卷三的移轉碼把邀請進度與命書額度搬過去；若你是換新手機且舊機有既有憑證，請在卷四輸入 6 位移轉碼。`;
+    return;
+  }
+  $("statusBox").textContent = "目前這支手機無需開通碼（付款後我們給的開通代碼），可直接使用";
+  $("statusHint").textContent = "每天免費 3 次 AI 解卦，分享圖卡再 +1 次；邀朋友完成首次解卦，雙方各得 7 天進階版（每天 8 次）。2027 流年命書定價 NT$399，試用期間免費生成（同網路每日限 3 份）。若你是換新手機且舊機有既有憑證，請在下方輸入 6 位移轉碼。";
+}
+
 async function loadStatus() {
   try {
     const r = await fetchTimeout(API + "/api/cred", { headers: authHeaders() });
     const d = await r.json();
     const c = d.cred;
     if (!c) {
-      $("statusBox").textContent = "目前這支手機無需開通碼（付款後我們給的開通代碼），可直接使用";
-      $("statusHint").textContent = "每天免費 3 次 AI 解卦，分享圖卡再 +1 次；邀朋友完成首次解卦，雙方各得 7 天進階版（每天 8 次）。2027 流年命書定價 NT$399，試用期間免費生成（同網路每日限 3 份）。若你是換新手機且舊機有既有憑證，請在下方輸入 6 位移轉碼。";
-      $("quickLinks").style.display = "flex";
-      $("oldPhoneCard").style.display = "none";
+      CRED_KNOWN_NONE = true;
+      renderNoCredStatus();
+      syncTransferCard();
       return;
     }
     $("quickLinks").style.display = "none";
@@ -435,9 +465,8 @@ async function loadStatus() {
         : `單次開通憑證已用完`;
     }
     $("statusHint").textContent = "";
-    if ((c.type === "subscription") || ((c.type === "one_time" || c.type === "liunian2027") && c.uses_left > 0)) {
-      $("oldPhoneCard").style.display = "";
-    }
+    CRED_CAN_TRANSFER = (c.type === "subscription") || ((c.type === "one_time" || c.type === "liunian2027") && c.uses_left > 0);
+    syncTransferCard();
   } catch (e) {
     $("statusBox").innerHTML = `暫時連不上<div class="hint" style="font-size:.85rem;font-weight:400;">可能是連線不穩，你的權益不會因此消失。</div><button type="button" class="ref-ghost-btn" style="margin-top:8px;" onclick="loadStatus()">重新載入</button>`;
   }
@@ -462,7 +491,7 @@ async function genTransfer() {
       };
       clearInterval(countdownTimer); tick(); countdownTimer = setInterval(tick, 1000);
     } else {
-      $("genMsg").textContent = d.error === "no_cred" ? "這支手機沒有有效憑證" : d.error === "expired" ? "會員已到期" : d.error === "quota_exhausted" ? "次數已用完" : "產生失敗，請再試一次";
+      $("genMsg").textContent = d.error === "no_cred" ? "這支手機目前沒有可移轉的權益（進階版或開通憑證）" : d.error === "expired" ? "會員已到期" : d.error === "quota_exhausted" ? "次數已用完" : "產生失敗，請再試一次";
       $("genMsg").className = "msg err";
     }
   } catch (e) { $("genMsg").textContent = "連線失敗，請檢查網路"; $("genMsg").className = "msg err"; }

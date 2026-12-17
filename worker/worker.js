@@ -282,11 +282,23 @@ function capMoving(mv) {
     zhi: sCap(m && m.zhi, 200), zhiLabel: sCap(m && m.zhiLabel, 10),
   }));
 }
-/* client_id 缺失（舊快取頁）改以 IP hash 當日限身分，不再繞過；ip: 前綴保留給系統，冒用視同缺失 */
+/* client_id 缺失（舊快取頁）改以 IP hash 當日限身分，不再繞過；ip: 前綴保留給系統，冒用視同缺失。
+   型別錯/超長一律視同缺失，不截斷（截斷會讓不同 id 碰撞成同一身分） */
 function effectiveCid(rawCid, iph) {
-  const cid = String(rawCid || "").trim().slice(0, 64);
-  if (cid && !cid.startsWith("ip:")) return { cid, isIp: false };
+  const cid = typeof rawCid === "string" ? rawCid.trim() : "";
+  if (cid && cid.length <= 64 && !cid.startsWith("ip:")) return { cid, isIp: false };
   return { cid: "ip:" + iph, isIp: true };
+}
+/* HTTP 邊界 client_id 檢查：缺失（undefined/null/空字串）回 {cid:null} 由呼叫端決定是否允許；
+   有帶但型別非字串、trim 後 >64、或 ip: 前綴（系統保留）回 {bad:true}，呼叫端回 400，不截斷。
+   前端正常值為 UUID（36 字）或備援短字串，不受影響 */
+function clientIdField(v) {
+  if (v == null || v === "") return { cid: null };
+  if (typeof v !== "string") return { bad: true };
+  const cid = v.trim();
+  if (!cid) return { cid: null };
+  if (cid.length > 64 || cid.startsWith("ip:")) return { bad: true };
+  return { cid };
 }
 function dailyMsg(st) {
   if (st && st.is_pro) return "今天的進階額度（8 次）已用完，明天再來。";
@@ -837,9 +849,11 @@ export default {
         const b = await req.json().catch(() => ({}));
         const cred = await getCred(env, req);
         const now = Math.floor(Date.now() / 1000);
-        const cid = String((b && b.client_id) || "").trim().slice(0, 64);
+        const cidF = clientIdField(b && b.client_id);
+        if (cidF.bad) return json(req, { error: "bad_client_id" }, 400);
+        const cid = cidF.cid;
         let refRow = null;
-        if (cid && !cid.startsWith("ip:")) {
+        if (cid) {
           await refEnsureTables(env);
           refRow = await env.DB.prepare("SELECT * FROM referrals WHERE owner_cid = ?").bind(cid).first();
           const st = refRow ? refStatusPayload(refRow) : null;
@@ -885,9 +899,11 @@ export default {
         const h = await sha256hex("transfer|" + input);
         const tc = await env.DB.prepare("SELECT * FROM transfer_codes WHERE code_hash = ?").bind(h).first();
         if (!tc || tc.used || tc.expires_at < now) { await logTfFail("invalid"); return json(req, { error: "invalid_or_expired" }, 400); }
-        const newCid = String(b.new_client_id || b.client_id || "").trim().slice(0, 64);
+        const newCidF = clientIdField(b.new_client_id != null && b.new_client_id !== "" ? b.new_client_id : b.client_id);
+        if (newCidF.bad) { await logTfFail("bad_client_id"); return json(req, { error: "bad_client_id" }, 400); }
+        const newCid = newCidF.cid;
         // 含引薦權益但沒帶新裝置 client_id：不消耗移轉碼，讓前端補帶後重送
-        if (tc.owner_cid && (!newCid || newCid.startsWith("ip:")))
+        if (tc.owner_cid && !newCid)
           return json(req, { error: "need_new_client_id", message: "移轉贈友權益需要新手機的裝置識別，請更新頁面後再輸入一次移轉碼（移轉碼未被消耗）。" }, 400);
         let cred = null;
         if (tc.credential_id) {
@@ -931,10 +947,12 @@ export default {
               email_hash: newRow.email_hash || oldRow.email_hash || "",
             };
             await env.DB.batch([
+              // 舊裝置權益全歸零（含 valid_count：不清會再產生移轉碼、再邀人直接跳永久+創始席；
+              // 歸零後舊裝置再邀人從 0 重新累計）。先歸零舊裝置再寫新裝置，
+              // 避免 founder_seat 唯一索引在搬移瞬間同號衝突。保留 ref_code 與紀錄。
+              env.DB.prepare("UPDATE referrals SET valid_count = 0, pro_until = 0, permanent = 0, founder_seat = 0, ln_quota = ln_used WHERE owner_cid = ?").bind(tc.owner_cid),
               env.DB.prepare("UPDATE referrals SET valid_count = ?, pro_until = ?, permanent = ?, founder_seat = ?, ln_quota = ?, ln_used = ?, share_bonus_day = ?, daily_day = ?, daily_used = ?, email_hash = ? WHERE owner_cid = ?")
                 .bind(merged.valid_count, merged.pro_until, merged.permanent, merged.founder_seat, merged.ln_quota, merged.ln_used, merged.share_bonus_day, merged.daily_day, merged.daily_used, merged.email_hash, newCid),
-              // 舊裝置權益歸零（保留 ref_code 與紀錄，但不再享有進階/命書額度）
-              env.DB.prepare("UPDATE referrals SET pro_until = 0, permanent = 0, founder_seat = 0, ln_quota = ln_used WHERE owner_cid = ?").bind(tc.owner_cid),
             ]);
             out.referral_transferred = true;
             const fresh = await env.DB.prepare("SELECT * FROM referrals WHERE owner_cid = ?").bind(newCid).first();
@@ -1323,8 +1341,9 @@ if (!chk(T.ming, C.ming) ||!chk(T.year, C.yearGua) ||!chk(T.zhi, C.zhiGua)) retu
 const tMonths = Array.isArray(T.months)? T.months: [];
 if (tMonths.length!== 12 || tMonths.some((t, i) =>!chk(t, C.months[i].g))) return json(req, { error: "gua_mismatch"}, 400);
 const iph = await ipHash(req); guardIph = iph;
-const rawCid = String(b.client_id || "").trim().slice(0, 64);
-refCid = (rawCid && !rawCid.startsWith("ip:")) ? rawCid : "";
+const cidF = clientIdField(b.client_id);
+if (cidF.bad) return json(req, { error: "bad_client_id"}, 400);
+refCid = cidF.cid || "";
 trialKey = await trialIpKey(req);
 const bhash = await sha256hex(`ln|${y}-${m}-${d}`);
 const ownerKey = paid ? "cred:" + cred.code_id : refCid ? "cid:" + refCid : "ip:" + trialKey;
@@ -1333,6 +1352,15 @@ b._idemKey = idemKey; b._bhash = bhash;
 // 冪等：同身分同生日已生成過 → 回同一份，不重扣任何額度
 const idemExist = await env.DB.prepare("SELECT id, content_json FROM liunian_reports WHERE idem_key = ?").bind(idemKey).first();
 if (idemExist) return json(req, { ok: true, report_id: idemExist.id, content: JSON.parse(idemExist.content_json), reused: true});
+/* 併發同冪等鍵：先到者可能在預扣後才寫入報告，後到者預扣/額度失敗時
+   先再查一次既有報告，有就回 reused 同份（並回補本次預扣），不要誤回 402/429 */
+const quotaFail = async (payload, status) => {
+let ex = null;
+try { ex = await env.DB.prepare("SELECT id, content_json FROM liunian_reports WHERE idem_key = ?").bind(idemKey).first(); } catch {}
+await rollbackTrial();
+return ex ? json(req, { ok: true, report_id: ex.id, content: JSON.parse(ex.content_json), reused: true})
+: json(req, payload, status);
+};
 if (paid) {
 const exist = await env.DB.prepare(
 "SELECT r.id, r.content_json FROM liunian_reports r JOIN credentials c ON c.id = r.cred_id WHERE c.code_id =? ORDER BY r.created_at ASC LIMIT 1")
@@ -1340,7 +1368,7 @@ const exist = await env.DB.prepare(
 if (exist) return json(req, { ok: true, report_id: exist.id, content: JSON.parse(exist.content_json), reused: true});
 }
 guardReserved = await aiGuardReserve(env, iph, 4);
-if (!guardReserved) return json(req, { error: "busy", message: "現在問的人比較多，請稍後再試。"}, 429);
+if (!guardReserved) return quotaFail({ error: "busy", message: "現在問的人比較多，請稍後再試。"}, 429);
 const reserveRefLn = async () => {
 if (!refCid) return false;
 await refGetOrCreate(env, req, refCid);
@@ -1353,10 +1381,10 @@ return false;
 if (paid) {
 const pr = await env.DB.prepare("UPDATE credentials SET uses_left = uses_left - 1, last_used_at = ? WHERE id = ? AND uses_left > 0")
 .bind(Math.floor(Date.now() / 1000), cred.id).run();
-if (!pr.meta.changes) { await rollbackTrial(); return json(req, { error: "quota_exhausted", message: "這組命書憑證已使用過，無法再生成一份。"}, 402); }
+if (!pr.meta.changes) { return quotaFail({ error: "quota_exhausted", message: "這組命書憑證已使用過，無法再生成一份。"}, 402); }
 paidReserved = true;
 } else if (!(await lnTrialOn(env))) {
-if (!(await reserveRefLn())) { await rollbackTrial(); return json(req, { error: "need_liunian_cred", message: "命書需要付費憑證，或贈友一卦解鎖的命書額度。"}, 402); }
+if (!(await reserveRefLn())) { return quotaFail({ error: "need_liunian_cred", message: "命書需要付費憑證，或贈友一卦解鎖的命書額度。"}, 402); }
 } else {
 trialMode = true;
 trialDay = twDay();
@@ -1368,7 +1396,7 @@ env.DB.prepare("INSERT OR IGNORE INTO liunian_trial_ip(day, ip, n) VALUES(?, ?, 
 const gRes = await env.DB.prepare(
 "UPDATE liunian_stats SET trial_generates = COALESCE(trial_generates, 0) + 1 WHERE day = ? AND COALESCE(trial_generates, 0) < 200")
 .bind(trialDay).run();
-if (!gRes.meta.changes) { await rollbackTrial(); return json(req, { error: "trial_global_limit", message: "今天的免費試用名額已滿，明天再來，或等正式開賣後購買。"}, 429); }
+if (!gRes.meta.changes) { return quotaFail({ error: "trial_global_limit", message: "今天的免費試用名額已滿，明天再來，或等正式開賣後購買。"}, 429); }
 const ipRes = await env.DB.prepare(
 "UPDATE liunian_trial_ip SET n = n + 1 WHERE day = ? AND ip = ? AND n < 3")
 .bind(trialDay, trialKey).run();
@@ -1376,7 +1404,7 @@ if (!ipRes.meta.changes) {
 await env.DB.prepare("UPDATE liunian_stats SET trial_generates = MAX(0, COALESCE(trial_generates, 0) - 1) WHERE day = ?").bind(trialDay).run();
 // 試用同網路額度滿：有贈友命書額度就改用贈友額度，不擋人
 if (await reserveRefLn()) { trialMode = false; }
-else { await rollbackTrial(); return json(req, { error: "trial_limit", message: "今天的免費試用次數已用完（同網路每日限 3 份），明天再來，或等正式開賣後購買。"}, 429); }
+else { return quotaFail({ error: "trial_limit", message: "今天的免費試用次數已用完（同網路每日限 3 份），明天再來，或等正式開賣後購買。"}, 429); }
 } else {
 trialReserved = true;
 }
@@ -1405,8 +1433,7 @@ const part4 = await lnAI(env, SYS_LN,
 const mText = {};
 for (const p of [part2, part3, part3b]) for (const x of (p.months || [])) mText[x.month] = x;
 if (!part1.ming_text ||!part1.year_text || C.months.some(mo =>!mText[mo.month] ||!mText[mo.month].text)) {
-await rollbackTrial();
-return json(req, { error: "ai_incomplete"}, 502);
+return quotaFail({ error: "ai_incomplete"}, 502);
 }
 // 字數檢核：太短的段落定向重寫一次（只換更長的版本）
 const shortMonths = C.months.filter(mo => String(mText[mo.month].text).length < 70).map(mo => mo.month - 1);
@@ -1494,6 +1521,10 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
 
     /* ===== AI 端點共用日限閘門：缺 client_id 以 IP hash 計（舊快取頁不繞過） ===== */
     async function dailyGate(env, req, rawCid, feature, iph) {
+      // 有帶 client_id 但型別錯/超長/ip: 冒用 → 400（不截斷碰撞、不冒充系統身分）；
+      // 完全沒帶（舊快取頁）才走 IP 身分
+      if (clientIdField(rawCid).bad)
+        return { ok: false, resp: json(req, { error: "bad_client_id", message: "裝置識別格式不對，請重新整理頁面再試。" }, 400) };
       const { cid, isIp } = effectiveCid(rawCid, iph);
       const rq = await refCheckDailyQuota(env, req, cid, feature);
       if (!rq.ok) return { ok: false, resp: json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402) };
@@ -1583,10 +1614,12 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
               : json(req, { error: "need_pro_follow", message: "基本版每卦可追問 1 輪。贈友一卦邀 1 位朋友完成首卦，雙方立刻解鎖無限追問 7 天！", ref_status: gate.status }, 402);
           }
           roundReserved = { cid: gate.cid, histId };
-        } else if (!isPro && priorRounds >= 1) {
+        } else if (!isPro) {
+          // 基本版必須帶 hist_id 以伺服器計數放行 1 輪；不帶 hist_id 竄改 history
+          // 就能無限繞過，一律視為已用輪次擋下（前端正常流程有帶 hist_id）
           await refReleaseDaily(env, gate.cid);
           return json(req, { error: "need_pro_follow", message: "基本版每卦可追問 1 輪。贈友一卦邀 1 位朋友完成首卦，雙方立刻解鎖無限追問 7 天！", ref_status: gate.status }, 402);
-        } else if (isPro && priorRounds >= 20) {
+        } else if (priorRounds >= 20) {
           await refReleaseDaily(env, gate.cid);
           return json(req, { error: "follow_limit", message: "這一卦追問已達 20 輪，建議重新起一卦看新局。" }, 402);
         }
@@ -1971,6 +2004,12 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_hits(id INTEGER PRIMARY KEY AUTOINCREMENT, ref_code TEXT, invitee_cid TEXT UNIQUE, invitee_ip64 TEXT, status TEXT DEFAULT 'pending', created_at INTEGER, completed_at INTEGER DEFAULT 0)"),
         env.DB.prepare("CREATE TABLE IF NOT EXISTS referral_ip_daily(day TEXT, ip64 TEXT, n INTEGER DEFAULT 0, PRIMARY KEY(day, ip64))"),
       ]);
+      // 創始席唯一：部分索引只管 >0 的席次，0/NULL（未得席）不衝突。
+      // 既有資料若已有重號，建索引會失敗——吞掉不讓引薦全站掛掉，
+      // 席次分配本身已改單句原子 UPDATE，重號清掉後下次呼叫會自動建上。
+      try {
+        await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_referrals_founder_seat ON referrals(founder_seat) WHERE founder_seat > 0").run();
+      } catch {}
     }
     function genRefCode() {
       const r = crypto.getRandomValues(new Uint8Array(6));
@@ -2080,7 +2119,8 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       const now = Math.floor(Date.now() / 1000);
       let hit = await env.DB.prepare("SELECT * FROM referral_hits WHERE invitee_cid = ?").bind(cid).first();
       if (hit && hit.status === "completed") return null;
-      const refCode = normalizeCode((hit && hit.status === "pending" && hit.ref_code) || explicitCode || (hit && hit.ref_code) || "").slice(0, 6);
+      // 正規化後必須恰 6 碼：CODE+後綴（>6）直接拒絕，不截斷成別人的碼
+      const refCode = normalizeCode((hit && hit.status === "pending" && hit.ref_code) || explicitCode || (hit && hit.ref_code) || "");
       if (!refCode || refCode.length !== 6) return null;
       const inviter = await env.DB.prepare("SELECT * FROM referrals WHERE ref_code = ?").bind(refCode).first();
       if (!inviter || inviter.owner_cid === cid) return null;
@@ -2127,21 +2167,31 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       } else if (newCount >= 5) {
         newPerm = 1;
         newLnQ = Math.max(newLnQ, 5);
-        if (!newSeat) {
-          const mx = await env.DB.prepare("SELECT COALESCE(MAX(founder_seat), 0) m FROM referrals").first();
-          newSeat = ((mx && mx.m) || 0) + 1;
-        }
       }
       await env.DB.prepare(
-        "UPDATE referrals SET pro_until = MAX(pro_until, ?), permanent = MAX(permanent, ?), founder_seat = CASE WHEN founder_seat > 0 THEN founder_seat ELSE ? END, ln_quota = MAX(ln_quota, ?) WHERE ref_code = ?")
-        .bind(newProUntil, newPerm, newSeat, newLnQ, refCode).run();
+        "UPDATE referrals SET pro_until = MAX(pro_until, ?), permanent = MAX(permanent, ?), ln_quota = MAX(ln_quota, ?) WHERE ref_code = ?")
+        .bind(newProUntil, newPerm, newLnQ, refCode).run();
+      // 創始席原子分配：單句 UPDATE 內算 MAX+1 且只在未得席時寫入，
+      // 併發結算不會讀到同一個 MAX 重號；唯一索引衝突時重試一次。
+      // 兩次都失敗不擋永久權益（已寫入），下次結算 newCount>=5 且無席會再補分配。
+      if (newCount >= 5 && !newSeat) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            await env.DB.prepare(
+              "UPDATE referrals SET founder_seat = (SELECT COALESCE(MAX(founder_seat), 0) + 1 FROM referrals) WHERE ref_code = ? AND COALESCE(founder_seat, 0) = 0")
+              .bind(refCode).run();
+            break;
+          } catch (e) { if (attempt === 1) break; }
+        }
+      }
       return { ok: true, ref_code: refCode, invitee_pro_days: 7, inviter_count: newCount };
     }
     if (path === "/api/ref/init" && req.method === "POST") {
       try {
         const b = await req.json().catch(() => ({}));
-        const cid = String(b.client_id || "").trim().slice(0, 64);
-        if (!cid) return json(req, { error: "bad_client_id" }, 400);
+        const cidF = clientIdField(b.client_id);
+        if (cidF.bad || !cidF.cid) return json(req, { error: "bad_client_id" }, 400);
+        const cid = cidF.cid;
         const row = await refGetOrCreate(env, req, cid);
         return json(req, { ok: true, status: refStatusPayload(row) });
       } catch (e) { return json(req, { error: "ref_init_failed" }, 500); }
@@ -2149,8 +2199,9 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
     if (path === "/api/ref/share-bonus" && req.method === "POST") {
       try {
         const b = await req.json().catch(() => ({}));
-        const cid = String(b.client_id || "").trim().slice(0, 64);
-        if (!cid) return json(req, { error: "bad_client_id" }, 400);
+        const cidF = clientIdField(b.client_id);
+        if (cidF.bad || !cidF.cid) return json(req, { error: "bad_client_id" }, 400);
+        const cid = cidF.cid;
         const row = await refGetOrCreate(env, req, cid);
         const day = twDay();
         const upd = await env.DB.prepare(
@@ -2165,9 +2216,17 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       try {
         await refEnsureTables(env);
         const b = await req.json().catch(() => ({}));
-        const cid = String(b.client_id || "").trim().slice(0, 64);
-        const code = normalizeCode(b.ref_code || "").slice(0, 6);
-        if (!cid || code.length !== 6) return json(req, { ok: false }, 400);
+        const cidF = clientIdField(b.client_id);
+        // ref 碼正規化後必須恰 6 碼：CODE+後綴拒絕，不截斷
+        const code = normalizeCode(typeof b.ref_code === "string" ? b.ref_code : "");
+        if (cidF.bad || !cidF.cid || code.length !== 6) return json(req, { ok: false, error: "bad_request" }, 400);
+        const cid = cidF.cid;
+        // 已有歸因就回實際那筆，不假裝新碼生效：completed 明確拒絕，pending 回既有碼
+        const existing = await env.DB.prepare("SELECT ref_code, status FROM referral_hits WHERE invitee_cid = ?").bind(cid).first();
+        if (existing && existing.status === "completed")
+          return json(req, { ok: false, reason: "already_completed", ref_code: existing.ref_code });
+        if (existing)
+          return json(req, { ok: true, ref_code: existing.ref_code, pending: true });
         const inviter = await env.DB.prepare("SELECT owner_cid FROM referrals WHERE ref_code = ?").bind(code).first();
         if (!inviter || inviter.owner_cid === cid) return json(req, { ok: false, reason: "invalid_or_self" });
         const ip64 = await trialIpKey(req);
@@ -2175,13 +2234,19 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         await env.DB.prepare(
           "INSERT OR IGNORE INTO referral_hits(ref_code, invitee_cid, invitee_ip64, status, created_at) VALUES(?,?,?,'pending',?)")
           .bind(code, cid, ip64, now).run();
-        return json(req, { ok: true, ref_code: code });
+        // 併發二次異碼：以實際落庫那筆為準回報
+        const hit = await env.DB.prepare("SELECT ref_code, status FROM referral_hits WHERE invitee_cid = ?").bind(cid).first();
+        if (hit && hit.status === "completed")
+          return json(req, { ok: false, reason: "already_completed", ref_code: hit.ref_code });
+        return json(req, { ok: true, ref_code: hit ? hit.ref_code : code, pending: true });
       } catch (e) { return json(req, { ok: false }, 500); }
     }
     if (path === "/api/ref/bind-email" && req.method === "POST") {
       try {
         const b = await req.json().catch(() => ({}));
-        const cid = String(b.client_id || "").trim().slice(0, 64);
+        const cidF = clientIdField(b.client_id);
+        if (cidF.bad || !cidF.cid) return json(req, { error: "bad_client_id" }, 400);
+        const cid = cidF.cid;
         const email = String(b.email || "").trim().toLowerCase();
         if (!cid || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 254)
           return json(req, { error: "bad_email" }, 400);

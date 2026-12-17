@@ -106,6 +106,9 @@ p{margin:8px 0;font-size:.98rem}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
+.cta-hero{margin:14px auto 10px}
+.relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
+.relhub a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
 .navrow a{display:inline-flex;align-items:center;min-height:44px}
 .rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
@@ -302,12 +305,16 @@ def hub_page():
 <header class="top hub-head">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
 <h1>六十四卦總覽</h1>
+<a class="cta cta-hero" href="/">免費問事起一卦</a>
 <p class="hint">易問 YIWEN64 的 64，就是這六十四卦——八卦相重，六十四種人生處境。《周易》每卦含卦辭、彖傳、象傳、六爻爻辭與本站白話。點任一卦看全文，或用該卦問事。</p>
 </header>
 <nav class="secnav" aria-label="上卦快速跳轉">
 <a href="#tri-乾">上卦・乾</a><a href="#tri-兌">兌</a><a href="#tri-離">離</a><a href="#tri-震">震</a><a href="#tri-巽">巽</a><a href="#tri-坎">坎</a><a href="#tri-艮">艮</a><a href="#tri-坤">坤</a>
 </nav>
 <main class="hub-main">
+<h2>六十四卦是什麼？怎麼看這一頁</h2>
+<p>《易經》（《周易》）用六十四卦描寫六十四種處境。每一卦由上下兩個三爻的「八卦」疊起來：下卦是你自己的內在狀態，上卦是你遇到的外在局面，兩邊怎麼互動，就是這一卦在講的事。卦辭是整卦的總綱，六爻爻辭則是同一個處境從開始到收尾的六個階段；彖傳、象傳是後人替卦辭寫的註解，幫你看懂古人為什麼這樣判斷。</p>
+<p>這一頁依上卦分成八組，方便你對照：上卦是乾，局面偏主動、向上；是坤，偏承載、守成；震是啟動，巽是順勢滲透，坎是險阻中找路，離是看清與依附，艮是停下來守界線，兌是交流與喜悅。不知道從哪一卦看起，可以先想自己現在的處境比較像哪一種，或直接回首頁免費起一卦，讓卦來對你的問題。點進任一卦，都有卦辭、彖象傳、六爻白話與事業、感情情境，讀完也能用該卦問事。</p>
 """
     for tri in ["乾", "兌", "離", "震", "巽", "坎", "艮", "坤"]:
         body += f'<h2 id="tri-{tri}">上卦・{tri}</h2>\n<div class="hub-grid">\n'
@@ -317,7 +324,10 @@ def hub_page():
             body += (f'<a class="hub-card" href="{url(g)}"><img src="/img/gua/{g["n"]:02d}-640.webp" alt="{e(dn)}卦意象圖" loading="lazy">'
                      f'<span class="hc-name">第{g["n"]}卦・{e(dn)}</span><span class="hc-kw">{e(kw)}</span></a>\n')
         body += "</div>\n"
-    body += "</main>"
+    body += """<nav class="relhub" aria-label="相關入口">
+<div>接著看：<a href="/">免費問事起一卦</a>・<a href="/ask/">問事題庫</a>・<a href="/2027.html">2027 流年運勢</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027/key-months">關鍵 3 個月測驗</a>・<a href="/en/gua/">English: 64 Hexagrams</a></div>
+</nav>
+</main>"""
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"},
         {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen64.com/gua/"}]}

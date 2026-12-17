@@ -22,7 +22,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"}, {"@type": "ListItem", "position": 2, "name": "問事題庫", "item": "https://yiwen64.com/ask/"}]}</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"}, {"@type": "ListItem", "position": 2, "name": "問事題庫", "item": "https://yiwen64.com/ask/"}]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "問事題庫和直接起卦有什麼不同？", "acceptedAnswer": {"@type": "Answer", "text": "直接起卦是先有卦、再對問題；題庫是反過來，先陪你把問題拆清楚。很多時候卡住不是因為沒有答案，而是問題問得太籠統——例如「該不該轉職」其實混了薪水、成長和時機三件事。先拆開，起卦時卦象才對得上你真正在乎的那一件。"}}, {"@type": "Question", "name": "題庫裡沒有我的問題怎麼辦？", "acceptedAnswer": {"@type": "Answer", "text": "先挑最接近的一題看拆法，把同樣的拆法套到自己的問題上：為什麼卡住、兩個選項各要付什麼代價、時機對不對。拆完之後，直接回首頁用自己的問題免費起一卦，或用決策卦陣對照兩個選項。"}}, {"@type": "Question", "name": "看完一題，一定要起卦嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不一定。有些題目光是把三個問法寫下來、把兩個選項的代價攤開，答案就自己浮出來了。起卦是多一個角度：看這件事現在的節奏是該推進還是該守。想看再起，不想看，題庫本身就是完整的思考工具。"}}, {"@type": "Question", "name": "題庫會告訴我該選哪一個嗎？", "acceptedAnswer": {"@type": "Answer", "text": "不會。本站不替你做決定，也不鐵口直斷。每一題講的是相關卦象怎麼看這類處境、兩個選項各自的代價與節奏；最後選哪邊，永遠在你手上。涉及金錢、法律、醫療的決定，請另行諮詢專業人士。"}}]}]</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
 <script>
@@ -85,6 +85,9 @@ p{margin:8px 0;font-size:.98rem}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
+.cta-hero{margin:14px auto 10px}
+.relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
+.relhub a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
 .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:26px;font-size:.95rem}
 .navrow a{display:inline-flex;align-items:center;min-height:44px}
 .rel a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;padding:0 4px}
@@ -105,14 +108,28 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
 <h1>問事題庫</h1>
+<a class="cta cta-hero" href="/">免費問事起一卦</a>
 <p class="hint">人生最常卡住的幾個問題：買房、轉職、分手、創業、搬家、考試、復合、退休、結婚。每一題先幫你把問題問清楚，再講相關卦象怎麼看，最後用決策卦陣對照兩個選項。本站不替你做決定，只陪你把問題想清楚。</p>
 </header>
+<nav class="secnav" aria-label="問事題庫導覽">
+<a href="#sec-topics">題目列表</a><a href="#sec-how">怎麼用</a><a href="#sec-who">適合誰</a><a href="#sec-faq">常見問題</a><a href="/gua/">六十四卦總覽</a>
+</nav>
 <main>
+<h2 id="sec-topics">先挑你卡住的那一題</h2>
 <a class="ask-row" href="/ask/buy-house"><span>該不該買房？</span><span class="ar-go">→</span></a><a class="ask-row" href="/ask/change-job"><span>該不該轉職？</span><span class="ar-go">→</span></a><a class="ask-row" href="/ask/break-up"><span>該不該分手？</span><span class="ar-go">→</span></a><a class="ask-row" href="/ask/start-business"><span>該不該創業？</span><span class="ar-go">→</span></a><a class="ask-row" href="/ask/move-house"><span>要不要搬家？</span><span class="ar-go">→</span></a><a class="ask-row" href="/ask/exam"><span>考試會不會過？</span><span class="ar-go">→</span></a><a class="ask-row" href="/ask/get-back"><span>跟前任復合？</span><span class="ar-go">→</span></a><a class="ask-row" href="/ask/retirement"><span>什麼時候退休比較好？</span><span class="ar-go">→</span></a><a class="ask-row" href="/ask/marriage"><span>該不該結婚？</span><span class="ar-go">→</span></a>
-<h2>怎麼用這個題庫</h2>
-<p>每一頁的結構都一樣：先把問題拆成三個具體問法，再看相關卦象（卦辭引自《周易》原文），最後用一張對照表想清楚兩個選項各自的代價與節奏。想完之後，到<a href="/?tab=ask&goto=decision">決策卦陣</a>各起一卦，攤開對照。</p>
+<h2 id="sec-how">怎麼用這個題庫</h2>
+<p>每一頁的結構都一樣，分三步。第一步，先把問題拆成三個具體問法：同一句「該不該」，背後常常是錢、時機、對象三件不同的事，纏在一起想只會越想越亂，拆開來每一件都有自己的算法。第二步，看相關卦象怎麼談這類處境，卦辭引自《周易》原文，旁邊附本站白話，幫你把古人的判斷翻成現代生活聽得懂的話。第三步，用一張對照表想清楚兩個選項各自要付什麼代價、節奏是快是慢。</p>
+<p>三步走完，再到<a href="/?tab=ask&goto=decision">決策卦陣</a>，兩個選項各起一卦攤開對照，看哪一邊的節奏比較順。順序不要顛倒：先想清楚再起卦，卦象對得上你真正在乎的事，不會看完還是一頭霧水。如果你的問題不在題庫裡，也可以把拆法借過去用，再回首頁用自己的問題免費起一卦。</p>
+<h2 id="sec-who">適合誰用</h2>
+<p>適合正站在十字路口、兩邊都說得通的人：買房怕買貴又怕錯過、想轉職又怕外面更差、感情修不好又捨不得放。題庫不給你「買」或「不買」的答案，它給的是把問題問對的方法——先分清哪一部分該用數字算、哪一部分該看時機、哪一部分要誠實面對自己的狀態。數字能回答的先算清楚（各題會連到對應的試算工具），剩下的節奏與取捨，再交給卦象陪你看。</p>
+<p>也適合單純想學易經的人：每一題挑的都是該類問題最常碰到的三卦，讀完一題，你就認識了三卦的處境與卦辭，比從第一卦硬背到第六十四卦更容易記住。想系統地看全部卦象，到<a href="/gua/">六十四卦總覽</a>依上卦分組慢慢讀。</p>
 <p class="hint">題庫會陸續增加。醫療、法律、投資標的類問題不收進題庫，請諮詢專業人士。</p>
 <a class="cta" href="/?tab=ask&goto=decision">去決策卦陣對照我的兩個選項 →</a>
+<h2 id="sec-faq">常見問題</h2>
+<h3>問事題庫和直接起卦有什麼不同？</h3><p>直接起卦是先有卦、再對問題；題庫是反過來，先陪你把問題拆清楚。很多時候卡住不是因為沒有答案，而是問題問得太籠統——例如「該不該轉職」其實混了薪水、成長和時機三件事。先拆開，起卦時卦象才對得上你真正在乎的那一件。</p><h3>題庫裡沒有我的問題怎麼辦？</h3><p>先挑最接近的一題看拆法，把同樣的拆法套到自己的問題上：為什麼卡住、兩個選項各要付什麼代價、時機對不對。拆完之後，直接回首頁用自己的問題免費起一卦，或用決策卦陣對照兩個選項。</p><h3>看完一題，一定要起卦嗎？</h3><p>不一定。有些題目光是把三個問法寫下來、把兩個選項的代價攤開，答案就自己浮出來了。起卦是多一個角度：看這件事現在的節奏是該推進還是該守。想看再起，不想看，題庫本身就是完整的思考工具。</p><h3>題庫會告訴我該選哪一個嗎？</h3><p>不會。本站不替你做決定，也不鐵口直斷。每一題講的是相關卦象怎麼看這類處境、兩個選項各自的代價與節奏；最後選哪邊，永遠在你手上。涉及金錢、法律、醫療的決定，請另行諮詢專業人士。</p>
+<nav class="relhub" aria-label="相關入口">
+<div>接著看：<a href="/">免費問事起一卦</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/2027.html">2027 流年運勢</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027/key-months">關鍵 3 個月測驗</a></div>
+</nav>
 </main>
 
 <footer>
