@@ -1588,7 +1588,7 @@ initPush();
 })();
 /* ---------- 底部分類導航 ---------- */
 const TABMAP = {
-  ask: ["askCard", "decisionCard", "guaCard", "aiCard", "brand64Card", "theoryCard", "lifeTeaser", "faqCard"],
+  ask: ["askCard", "decisionCard", "guaCard", "aiCard", "brand64Card", "guayinVideoCard", "theoryCard", "lifeTeaser", "faqCard"],
   qian: ["qianCard", "faqCard"],
   daily: ["dailyCardSec", "gualiCard", "reviewCard", "qijuCard", "faqCard"],
   fate: ["lifeCard", "liunianCard", "faqCard"],
