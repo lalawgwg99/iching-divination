@@ -1,7 +1,7 @@
-/* 易問日夜雙主題：自動（跟隨系統，預設）/深色/淺色，localStorage yw-theme 存模式 */
+/* 易問日夜雙主題：深色（預設）/淺色/自動（跟隨系統），localStorage yw-theme 存模式；已選過尊重原選擇 */
 (function(){
   var mq=window.matchMedia('(prefers-color-scheme: light)');
-  function mode(){try{var m=localStorage.getItem('yw-theme');return (m==='dark'||m==='light'||m==='auto')?m:'auto';}catch(e){return 'auto';}}
+  function mode(){try{var m=localStorage.getItem('yw-theme');return (m==='dark'||m==='light'||m==='auto')?m:'dark';}catch(e){return 'dark';}}
   function resolved(m){return m==='auto'?(mq.matches?'light':'dark'):m;}
   function paint(m){
     var r=resolved(m);
@@ -19,16 +19,16 @@
     var gp=document.getElementById('gearPanel');
     if(gp){
       var row=document.createElement('div');row.className='gp-row';
-      var en=window.LANG==='en';row.innerHTML='<span>'+(en?'Appearance':'外觀')+'</span><span class="theme-seg"><button type="button" data-theme="auto">'+(en?'Auto':'自動')+'</button><button type="button" data-theme="dark">'+(en?'Dark':'深色')+'</button><button type="button" data-theme="light">'+(en?'Light':'淺色')+'</button></span>';
+      var en=window.LANG==='en';row.innerHTML='<span>'+(en?'Appearance':'外觀')+'</span><span class="theme-seg"><button type="button" data-theme="dark">'+(en?'Dark':'深色')+'</button><button type="button" data-theme="light">'+(en?'Light':'淺色')+'</button><button type="button" data-theme="auto">'+(en?'Auto':'自動')+'</button></span>';
       var rows=gp.querySelectorAll('.gp-row');
       if(rows.length)rows[0].after(row);else gp.appendChild(row);
       row.querySelectorAll('button').forEach(function(b){
         b.addEventListener('click',function(){apply(b.dataset.theme);});});
     }else{
       var fab=document.createElement('button');fab.id='themeFab';fab.type='button';
-      fab.setAttribute('aria-label',window.LANG==='en'?'Switch appearance: Auto, Dark, Light':'切換外觀：自動、深色、淺色');fab.textContent='◐';
+      fab.setAttribute('aria-label',window.LANG==='en'?'Switch appearance: Dark, Light, Auto':'切換外觀：深色、淺色、自動');fab.textContent='◐';
       fab.addEventListener('click',function(){
-        var m=mode();apply(m==='auto'?'dark':m==='dark'?'light':'auto');});
+        var m=mode();apply(m==='dark'?'light':m==='light'?'auto':'dark');});
       document.body.appendChild(fab);
     }
     paint(mode());

@@ -375,3 +375,24 @@ html[data-theme="light"] .tl-item.moving .tl-dot{background:#B63E2E}
   .jing-paper{animation:none}
   .jing-line{animation:none;opacity:1}
 }
+
+/* ── 淺色全站對比一次修（2026-12-18 程式化量測：靜態15頁＋動態問事/求籤/每日/運勢/記錄/命書預覽）
+   根因：頁面內嵌深色字色 rgba(243,236,220,*)／#f3ecdc／#e08a7d 在宣紙底 ~1:1。
+   淺色一律：正文深墨 #232625、次字 #565b56、古銅 #7a4d10、朱砂 #B63E2E，皆 ≥4.5:1。深色不動。 ── */
+html[data-theme="light"] .pv-sample{border-left-color:#B4A488}
+html[data-theme="light"] .pv-sample h3{color:#7a4d10!important}
+html[data-theme="light"] .pv-sample p,html[data-theme="light"] .pv-sample p strong,
+html[data-theme="light"] .pv-fit p,html[data-theme="light"] .pv-assure{color:#232625!important}
+html[data-theme="light"] .pv-sample .hint{color:#565b56!important}
+html[data-theme="light"] .pv-fit h4{color:#1e3a2f!important}
+html[data-theme="light"] .pv-fit .no h4{color:#B63E2E!important}
+html[data-theme="light"] .pv-label,html[data-theme="light"] .pv-hook-tag{color:#565b56!important}
+html[data-theme="light"] .mlock,html[data-theme="light"] .mrow-h .mgua{color:#565b56!important}
+html[data-theme="light"] svg text{fill:#565b56}
+html[data-theme="light"] .yao.ghost{opacity:.85}
+html[data-theme="light"] .yao.ghost .lbl{color:#565b56!important}
+html[data-theme="light"] .rm-row.locked{opacity:1}
+html[data-theme="light"] .rm-row.locked .hint{color:#565b56!important}
+html[data-theme="light"] .ref-card-foot,html[data-theme="light"] .ln-ref-meta{color:#a8b8a4}
+html[data-theme="light"] svg.gua-lines stop{stop-color:#3d3220}
+html[data-theme="light"] svg.gua-lines stop:first-child{stop-color:#5a4a2e}
