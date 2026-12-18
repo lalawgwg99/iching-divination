@@ -291,3 +291,18 @@ html[data-theme="light"] .ref-step.on b{color:#7a4d10}
 html[data-theme="light"] .code-display{background:#EBE4D6;color:#1e3a2f}
 html[data-theme="light"] .ref-ghost-btn{color:#7a4d10!important;border-color:#B4A488!important;background:#FBF8F0!important}
 html[data-theme="light"] .ref-bind{border-top-color:#D8CFBB}
+
+/* ── 2026-12-18 手機截圖修復：頁尾對齊/連結/免責＋頂部導覽簡化（全站共用） ── */
+footer{line-height:1.7}
+footer .disc{text-align:left;line-height:1.75;font-size:.8rem;max-width:680px;margin-left:auto;margin-right:auto}
+footer .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;max-width:680px;margin:4px auto 8px}
+footer .foot-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-size:.88rem}
+footer a{font-size:.88rem}
+.colophon .brand-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.colophon .brand-row .seal-foot{display:block;margin:0}
+.colophon .brand-row .yr{letter-spacing:.18em;line-height:1}
+.colophon .yr-line{margin-top:6px;letter-spacing:.18em;text-indent:.18em}
+/* 頂部導覽只留文字：圖標字與標籤重複（問/問事），隱藏圖標字，選中靠底色＋下線 */
+#tabbar .tag{display:none!important}
+#tabbar button{min-height:48px;justify-content:center}
+#tabbar .tl{font-size:.95rem;letter-spacing:.14em;text-indent:.14em}

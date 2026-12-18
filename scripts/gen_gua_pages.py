@@ -160,7 +160,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261217b"><script defer src="/theme.js?v=20261217b"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261218a"><script defer src="/theme.js?v=20261217b"></script></head>
 <body>
 <div class="wrap">
 {body}
