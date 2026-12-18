@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/38-640.webp" srcset="/img/gua/38-640.webp 640w, /img/gua/38.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="睽卦意象圖" loading="lazy" width="640" height="427">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="38" data-bits="110101">
 <div data-guayin data-bits="110101" data-name="睽" data-n="38"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看睽卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「睽：小事吉。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「上火下澤，睽；君子以同而異。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">睽：小事吉。</p>
 <p>白話：意見相左，如兩女同居而志異，宜求同存異，和而不同。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初九</span> <span class="jingwen">悔亡，喪馬勿逐，自復；見惡人无咎。</span></div>
 <p class="bh">本站白話：處於初步分離狀態，放棄追趕失去的東西，事情會自行恢復，遇到壞人也不會有罪責。</p>
 <p class="bh">這一爻提醒：初九：損失別死追，時日到自回，遇上討厭的人維持基本禮貌。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；陽爻坐在奇數位、位置對了；跟九四同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：見惡人，以辟咎也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">九二</span> <span class="jingwen">遇主于巷，无咎。</span></div>
 <p class="bh">本站白話：在小巷中遇到主人，沒有罪責，因為還沒有失去正道。</p>
 <p class="bh">這一爻提醒：九二：在非正式場合巧遇關鍵人，主動把握機會溝通。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；這一爻陰陽跟位置不太合，行事容易彆扭；跟六五陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：遇主于巷，未失道也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">六三</span> <span class="jingwen">見輿曳，其牛𧤊，其人天且劓，无初有終。</span></div>
 <p class="bh">本站白話：看到車輛被拉著走，牛崩潰，人被削鼻，從頭到尾都沒有好的結果，因為位置不當，遇到了強硬的對手。</p>
 <p class="bh">這一爻提醒：六三：上下夾擊最難熬，開頭很慘，咬牙撐過會有結局。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；這一爻陰陽跟位置不太合，行事容易彆扭；跟上九陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：見輿曳，位不當也。无初有終，遇剛也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">九四</span> <span class="jingwen">睽孤，遇元夫，交孚，厲无咎。</span></div>
 <p class="bh">本站白話：孤獨地處於睽隔狀態，遇到有德行的人，交往信任，嚴厲但沒有罪責，因為志同道合。</p>
 <p class="bh">這一爻提醒：九四：孤立時遇到同路人，以誠相待，謹慎同行可保無虞。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；這一爻陰陽跟位置不太合，行事容易彆扭；跟初九同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：交孚无咎，志行也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">六五</span> <span class="jingwen">悔亡，厥宗噬膚，往何咎。</span></div>
 <p class="bh">本站白話：悔恨消失，自己的宗族受到傷害，但往前走會有福氣。</p>
 <p class="bh">這一爻提醒：六五：身居領導仍要柔軟，主動親近夥伴，對立自然化解。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟九二陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：厥宗噬膚，往有慶也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上九</span> <span class="jingwen">睽孤，見豕負涂，載鬼一車，先張之弧，後說之弧，匪寇婚媾，往遇雨則吉。</span></div>
 <p class="bh">本站白話：孤獨地處於睽隔狀態，看到豬背負泥土，載著鬼魂的一車，先張弓後放弓，不是為了搶劫或婚姻，遇到雨水就會吉祥，因為眾多疑慮會消失。</p>
 <p class="bh">這一爻提醒：上九：滿腦疑心生暗鬼，先別攻擊，誤會解開才知是自己人。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟六三陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：遇雨之吉，群疑亡也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>特立獨行，跟別人不一樣，而這正是你的價值。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>跟家人或同事意見不合的那一刻，就是睽卦的日常場景：意見相左，如兩女同居而志異，宜求同存異，和而不同。先聽完對方那句話，再回應——「不合沒關係，各走各的也行。」不是口號，是今晚就能練習的一次停頓。</span></div>
 <div class="row"><b>事業</b><span>睽卦上離下兌，工作上的局面是「意見相左，如兩女同居而志異，宜求同存異，和而不同」。順著這個結構安排步驟，比硬碰硬更有效。</span></div><div class="row"><b>感情</b><span>感情問到睽卦：不合沒關係，各走各的也行。這句話就是你現在最需要的提醒，先做到，再看關係的變化。</span></div><div class="row"><b>抉擇</b><span>抉擇時看睽卦，先問自己：我現在的處境比較像卦裡的哪一爻？意見相左，如兩女同居而志異，宜求同存異，和而不同——對上爻位，答案通常就清楚了。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/39-jian2">蹇卦</a><br>

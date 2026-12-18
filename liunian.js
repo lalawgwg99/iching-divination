@@ -44,6 +44,7 @@ movingIdx.sort((a, b) => a - b);
 const zhiBits = lnBits(yearGua.name).map((b, i) => movingIdx.includes(i)? 1 - b: b);
 const zhiGua = movingCount? lnGuaByBits(zhiBits): yearGua;
 const yearScore = Math.round(lnYang(yearGua.name) / 6 * 100);
+const PHASE = m => m<=3 ? "元・開始" : m<=6 ? "亨・貫通" : m<=9 ? "利・收穫" : "貞・守成";
 const months = [];
 for (let mo = 1; mo <= 12; mo++) {
 const rr = mulberry32(seed * 1009 + 2027 * 12 + mo);
@@ -227,9 +228,9 @@ function renderPreview() {
     return `<div class="pv-dom"><div class="pv-dom-top"><span>${DOM_LBL[d.key]}${isLow ? ' <span class="trial-tag" style="margin-left:6px;">今年最需留意</span>' : ""}</span><b>${d.score}</b></div><div class="pv-dom-bar"><i class="${isLow ? "low" : ""}" style="width:${d.score}%"></i></div></div>`;
   }).join("");
   const rows = C.months.map((mo, i) => {
-    if (i === 0) return `<div class="mrow open"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${dispName(mo.g.name)} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div>
+    if (i === 0) return `<div class="mrow open"><div class="mrow-h"><span>${mo.month} 月・${PHASE(mo.month)}</span><span class="mgua">第${mo.g.n}卦・${dispName(mo.g.name)} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div>
       <p class="mtrial"><span class="trial-tag">試閱</span>${esc(mo.g.guaci)}<br>${esc(bhOf(mo.g.name))} ${esc(qsOf(mo.g.name))}<br>${scoreHint(mo.score)}完整命書會把這個月寫成一段專屬解讀，並給出「宜／忌」各一項。</p></div>`;
-    return `<div class="mrow"><div class="mrow-h"><span>${mo.month} 月</span><span class="mgua">第${mo.g.n}卦・${dispName(mo.g.name)} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="mlock">逐月解讀與宜忌，解鎖全文後揭曉。</p></div>`;
+    return `<div class="mrow"><div class="mrow-h"><span>${mo.month} 月・${PHASE(mo.month)}</span><span class="mgua">第${mo.g.n}卦・${dispName(mo.g.name)} ${esc(SYM[mo.g.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="mlock">逐月解讀與宜忌，解鎖全文後揭曉。</p></div>`;
   }).join("");
   const ctaLabel = TRIAL ? "免費生成我的 2027 完整命書 ↓" : "解鎖完整命書（NT$399・看 12 個月詳解與行動計劃）↓";
   $("previewBox").innerHTML = `
@@ -244,6 +245,7 @@ function renderPreview() {
       <div><div class="pv-hook-tag">全年防雷守成（低谷）</div><div class="pv-hook-val low">${loM.month} 月・${dispName(loM.g.name)}卦（${loM.score} 分）</div><div class="hint">完整命書詳解本月該避開什麼</div></div>
     </div>
     <div class="pv-label" style="margin-top:18px;">2027 十二個月運勢曲線</div>
+      <div class="hint">逐月節奏照元亨利貞四階段走：1–3 月元・開始，4–6 月亨・貫通，7–9 月利・收穫，10–12 月貞・守成。講的是節奏，不是吉凶。</div>
     ${curveSVG(C.months)}
     <div class="pv-doms"><div class="pv-label">2027 四面向指標預覽（專屬解讀於完整命書解鎖）</div>${domBars}</div>
     <div class="mrows">${rows}</div>
@@ -404,7 +406,7 @@ function lnCurrentMonth() {
 function renderReport(c, id) {
   const curM = lnCurrentMonth();
   const domRows = c.domains.map(x => `<div class="dom-row"><div class="dom-h"><span>${esc(x.label)}</span><span class="dom-score">${x.score}</span></div><p>${esc(x.text)}</p></div>`).join("");
-  const mRows = c.months.map(mo => `<div class="rm-row${mo.month === curM ? " cur" : ""}" id="month-${mo.month}"><div class="rm-h"><span>${mo.month} 月${mo.month === curM ? ' <span class="cur-tag">本月</span>' : ""}</span><span class="mgua">第${mo.n}卦・${mo.name} ${esc(SYM[mo.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="rm-gua">${esc(mo.guaci)}</p><p>${esc(mo.text)}</p><p class="rm-yiji">宜：${esc(mo.yi)}　忌：${esc(mo.ji)}</p></div>`).join("");
+  const mRows = c.months.map(mo => `<div class="rm-row${mo.month === curM ? " cur" : ""}" id="month-${mo.month}"><div class="rm-h"><span>${mo.month} 月・${PHASE(mo.month)}${mo.month === curM ? ' <span class="cur-tag">本月</span>' : ""}</span><span class="mgua">第${mo.n}卦・${mo.name} ${esc(SYM[mo.name] || "")}</span><span class="mscore">${mo.score}</span></div><p class="rm-gua">${esc(mo.guaci)}</p><p>${esc(mo.text)}</p><p class="rm-yiji">宜：${esc(mo.yi)}　忌：${esc(mo.ji)}</p></div>`).join("");
   const acts = (c.actions || []).map(a => `<div class="act-row"><div class="act-h">${a.month} 月・${esc(a.title)}</div><p>${esc(a.text)}</p></div>`).join("");
   const mv = c.moving && c.moving.length ? `<p class="hint">流年變爻：${c.moving.map(x => `${esc(x.label)}「${esc(x.text)}」`).join("；")}，之卦為第${c.zhi_gua.n}卦・${c.zhi_gua.name}。</p>` : `<p class="hint">2027 流年卦無變爻，格局偏向守成延續。</p>`;
   $("reportBox").innerHTML = `

@@ -117,6 +117,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -220,6 +224,31 @@ def full_name(g):
         return f"{up}為{TRI_XIANG[up]}"
     return f"{TRI_XIANG[up]}{TRI_XIANG[lo]}{name}"
 
+
+POS_TXT = ["事情剛起頭，位置最低、力量最弱","已經站穩一點，開始被看見","不上不下的中段，最磨人也最關鍵","跨進外在局面，開始跟人正面交手","位置最高、最有影響力的一爻","走到尾聲，盛極或收尾都在這一爻"]
+def yao_why(g, bits, i):
+    pair = i + 3 if i < 3 else i - 3
+    pair_label = g["yao"][pair]["label"]
+    yang = bits[i] == 1
+    dewei = yang == (i % 2 == 0)
+    ying = bits[i] != bits[pair]
+    parts = [f"這一爻在第{i+1}位：{POS_TXT[i]}"]
+    parts.append("陽爻坐在奇數位、位置對了" if (dewei and yang) else "陰爻坐在偶數位、位置對了" if dewei else "這一爻陰陽跟位置不太合，行事容易彆扭")
+    parts.append(f"跟{pair_label}陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力" if ying else f"跟{pair_label}同性、少了呼應，所以爻辭多提醒靠自己、別等外援")
+    return "為什麼這樣寫：" + "；".join(parts) + "。"
+
+def daily_scene(g, bh):
+    name = DISP_NAME.get(g["name"], g["name"])
+    core = bh["baihua"].rstrip("。")
+    qs = bh["qishi"]
+    scenes = [
+        f"想像你正卡在一件拖了很久的事上——{name}卦的日常版就是：{core}。今天先做最小的一步，把「{qs}」用在手邊那件小事上，節奏對了，大事自己會跟上。",
+        f"通勤路上想起一件放不下的事，{name}卦會這樣提醒你：{qs}放到日常裡，就是先分清哪部分是你能控制的（{core}），其餘的先放下，晚上睡個好覺再說。",
+        f"跟家人或同事意見不合的那一刻，就是{name}卦的日常場景：{core}。先聽完對方那句話，再回應——「{qs}」不是口號，是今晚就能練習的一次停頓。",
+        f"月底看著帳單或待辦清單發愁時，{name}卦的提醒很實際：{qs}因為這一卦的節奏是{core}，先把能收的收好、能停的停掉，日子就鬆一口氣。",
+    ]
+    return scenes[g["n"] % 4]
+
 def gua_page(g):
     name = g["name"]
     dname = DISP_NAME.get(name, name)
@@ -251,6 +280,7 @@ def gua_page(g):
 <div><span class="lab">{e(y['label'])}</span> <span class="jingwen">{e(y['text'])}</span></div>
 <p class="bh">本站白話：{e(yb.get(y['label'], ''))}</p>
 {f'<p class="bh">這一爻提醒：{e(tip)}</p>' if tip else ''}
+<p class="why">{e(yao_why(g, bits, i))}</p>
 {f'<p class="xx">象曰：{e(xx_txt)}</p>' if xx_txt else ''}
 </div>
 """
@@ -275,6 +305,7 @@ def gua_page(g):
 <img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="{e(dname)}卦意象圖" loading="lazy"{img_dim(f"/img/gua/{g['n']:02d}-640.webp")}>
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -286,6 +317,12 @@ def gua_page(g):
 <main data-gua-n="{g['n']}" data-bits="{''.join(map(str,bits))}">
 <div data-guayin data-bits="{''.join(map(str,bits))}" data-name="{e(dname)}" data-n="{g['n']}"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看{e(dname)}卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「{e(g['guaci'])}」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「{e(tx.get('daxiang',''))}」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">{e(g['guaci'])}</p>
 <p>白話：{e(bh['baihua'])}</p>
@@ -304,6 +341,7 @@ def gua_page(g):
 <p>{e(ming)}</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>{e(daily_scene(g, bh))}</span></div>
 {sit}
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="{url(cuo)}">{e(DISP_NAME.get(cuo['name'],cuo['name']))}卦</a><br>

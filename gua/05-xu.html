@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/05-640.webp" srcset="/img/gua/05-640.webp 640w, /img/gua/05.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="需卦意象圖" loading="lazy" width="640" height="427">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="5" data-bits="111010">
 <div data-guayin data-bits="111010" data-name="需" data-n="5"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看需卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「需：有孚，光亨。貞吉，利涉大川。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「雲上於天，需；君子以飲食宴樂。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">需：有孚，光亨。貞吉，利涉大川。</p>
 <p>白話：時機未到，如人待食，耐心等待，養精蓄銳，終將得遂。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初九</span> <span class="jingwen">需于郊，利用恆，无咎。</span></div>
 <p class="bh">本站白話：處境在郊外，堅持恆久的原則，沒有過失，能夠順利度過。</p>
 <p class="bh">這一爻提醒：離危險還遠，在郊外按部就班，保持恆心即可無礙。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；陽爻坐在奇數位、位置對了；跟六四陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：需于郊，不犯難行也。利用恆，无咎，未失常也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">九二</span> <span class="jingwen">需于沙，小有言，終吉。</span></div>
 <p class="bh">本站白話：處境在沙地上，雖然有小小的流言，但最終會有好的結果。</p>
 <p class="bh">這一爻提醒：已逼近岸邊，難免聽到閒言，把持得住最後仍吉。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；這一爻陰陽跟位置不太合，行事容易彆扭；跟九五同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：需于沙，衍在中也。雖小有言，以吉終也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">九三</span> <span class="jingwen">需于泥，致寇至。</span></div>
 <p class="bh">本站白話：處境在泥濘中，會引來外界的災難，需要謹慎小心。</p>
 <p class="bh">這一爻提醒：快踩進泥沼，別強出頭，太急躁只會引來麻煩。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；陽爻坐在奇數位、位置對了；跟上六陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：需于泥，災在外也。自我致寇，敬慎不敗也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">六四</span> <span class="jingwen">需于血，出自穴。</span></div>
 <p class="bh">本站白話：處境在血腥中，能夠順從並聽從他人，從困境中走出。</p>
 <p class="bh">這一爻提醒：陷入險境，當止則止，想辦法脫身比硬拚要緊。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；陰爻坐在偶數位、位置對了；跟初九陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：需于血，順以聽也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">九五</span> <span class="jingwen">需于酒食，貞吉。</span></div>
 <p class="bh">本站白話：處境在酒食享樂中，堅持正確的原則，能夠保住吉祥。</p>
 <p class="bh">這一爻提醒：情勢漸穩，可以從容養精蓄銳，但心念要守正。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；陽爻坐在奇數位、位置對了；跟九二同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：酒食，貞吉，以中正也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上六</span> <span class="jingwen">入于穴，有不速之客三人來，敬之終吉。</span></div>
 <p class="bh">本站白話：退入洞穴，突然有三位不速之客來到，能夠以敬意對待，最終會有好的結果。</p>
 <p class="bh">這一爻提醒：被逼到死角，有人不請自來，以禮相待反能化解。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；陰爻坐在偶數位、位置對了；跟九三陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：不速之客來，敬之終吉。雖不當位，未大失也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>等待的藝術家，時機未到不出手，一出手就到位。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>通勤路上想起一件放不下的事，需卦會這樣提醒你：該等的時候等，本身就是實力。放到日常裡，就是先分清哪部分是你能控制的（時機未到，如人待食，耐心等待，養精蓄銳，終將得遂），其餘的先放下，晚上睡個好覺再說。</span></div>
 <div class="row"><b>事業</b><span>需卦上坎下乾，工作上的局面是「時機未到，如人待食，耐心等待，養精蓄銳，終將得遂」。順著這個結構安排步驟，比硬碰硬更有效。</span></div><div class="row"><b>感情</b><span>感情問到需卦：該等的時候等，本身就是實力。這句話就是你現在最需要的提醒，先做到，再看關係的變化。</span></div><div class="row"><b>抉擇</b><span>抉擇時看需卦，先問自己：我現在的處境比較像卦裡的哪一爻？時機未到，如人待食，耐心等待，養精蓄銳，終將得遂——對上爻位，答案通常就清楚了。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/35-jin">晉卦</a><br>

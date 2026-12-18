@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/55-640.webp" srcset="/img/gua/55-640.webp 640w, /img/gua/55.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="豐卦意象圖" loading="lazy" width="640" height="853">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="55" data-bits="101100">
 <div data-guayin data-bits="101100" data-name="豐" data-n="55"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看豐卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「豐：亨。王假之，勿憂，宜日中。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「雷電皆至，豐；君子以折獄致刑。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">豐：亨。王假之，勿憂，宜日中。</p>
 <p>白話：豐盛之極，如日中天，宜防盛極而衰，居安思危。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初九</span> <span class="jingwen">遇其配主，雖旬无咎，往有尚。</span></div>
 <p class="bh">本站白話：遇到合適的對象，儘管隔了十天也沒有禍害，前途有望</p>
 <p class="bh">這一爻提醒：剛起步就找到盟友，實力相當也能合作，一起往前有前途。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；陽爻坐在奇數位、位置對了；跟九四同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：雖旬无咎，過旬災也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">六二</span> <span class="jingwen">豐其蔀，日中見斗，往得疑疾，有孚發若，吉。</span></div>
 <p class="bh">本站白話：豐富的田地，在日中時看到星斗，前途會有疑慮和疾病，但有信念發揮才智，吉利</p>
 <p class="bh">這一爻提醒：中間人被上下遮蔽，容易被誤會，此時硬衝不如守住誠信。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；陰爻坐在偶數位、位置對了；跟六五同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：有孚發若，信以發志也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">九三</span> <span class="jingwen">豐其沛，日中見沬，折其右肱，无咎。</span></div>
 <p class="bh">本站白話：豐富的水流，在日中時看到波浪，折斷右臂，沒有禍害</p>
 <p class="bh">這一爻提醒：位置太剛恐傷己傷人，學會柔軟，別把得力夥伴推開。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；陽爻坐在奇數位、位置對了；跟上六陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：豐其沛，不可大事也。折其右肱，終不可用也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">九四</span> <span class="jingwen">豐其蔀，日中見斗，遇其夷主，吉。</span></div>
 <p class="bh">本站白話：豐富的田地，在日中時看到星斗，遇到平易近人的主人，吉利</p>
 <p class="bh">這一爻提醒：身處高位卻光線不明，找到同路人互相扶持就能轉危為安。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；這一爻陰陽跟位置不太合，行事容易彆扭；跟初九同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：豐其蔀，位不當也。日中見斗，幽不明也。遇其夷主，吉；行也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">六五</span> <span class="jingwen">來章，有慶譽，吉。</span></div>
 <p class="bh">本站白話：前途光明，獲得讚譽，吉利</p>
 <p class="bh">這一爻提醒：當領導者別搶功，把光亮讓給賢才，自然會有慶賀與名聲。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟六二同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：六五之吉，有慶也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上六</span> <span class="jingwen">豐其屋，蔀其家，窺其戶，闃其无人，三歲不觌，凶。</span></div>
 <p class="bh">本站白話：豐富的屋舍，覆蓋整個家庭，偷窺門戶，卻空無一人，三年不相見，凶險</p>
 <p class="bh">這一爻提醒：豐盛到極點把自己關進豪宅，門都關了就孤立，趕快打開心房。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；陰爻坐在偶數位、位置對了；跟九三陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：豐其屋，天際翔也。窺其戶，闃其无人，自藏也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>豐盛飽滿，人生多采多姿，適合熱鬧的大舞台。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>月底看著帳單或待辦清單發愁時，豐卦的提醒很實際：最滿的時候，記得留白。因為這一卦的節奏是豐盛之極，如日中天，宜防盛極而衰，居安思危，先把能收的收好、能停的停掉，日子就鬆一口氣。</span></div>
 <div class="row"><b>事業</b><span>最滿的時候，記得留白。職場上抽到豐卦，多半是提醒你把力氣花在對的地方：豐盛之極，如日中天，宜防盛極而衰，居安思危。</span></div><div class="row"><b>感情</b><span>豐卦在感情裡的關鍵是離與震的互動——豐盛之極，如日中天，宜防盛極而衰，居安思危。先照顧好自己的狀態，再談對方的回應。</span></div><div class="row"><b>抉擇</b><span>做決定前先默念這一卦的啟示：最滿的時候，記得留白。如果你的選項與它相衝，先緩一緩，資訊補齊再出手。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/59-huan">渙卦</a><br>

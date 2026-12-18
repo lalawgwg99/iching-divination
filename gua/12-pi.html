@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/12-640.webp" srcset="/img/gua/12-640.webp 640w, /img/gua/12.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="否卦意象圖" loading="lazy" width="640" height="427">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="12" data-bits="000111">
 <div data-guayin data-bits="000111" data-name="否" data-n="12"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看否卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「否之匪人，不利君子貞，大往小來。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「天地不交，否；君子以儉德辟難，不可榮以祿。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">否之匪人，不利君子貞，大往小來。</p>
 <p>白話：閉塞不通，君子道消，宜守不宜動，靜待轉機。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初六</span> <span class="jingwen">拔茅茹以其彙，貞吉。亨。</span></div>
 <p class="bh">本站白話：面對否定，堅守正道，像拔除叢草一樣，根除不良，能夠安全順利</p>
 <p class="bh">這一爻提醒：處境剛開始閉塞，先低頭收斂，跟同伴守住原則最安全。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；這一爻陰陽跟位置不太合，行事容易彆扭；跟九四陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：拔茅貞吉，志在君也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">六二</span> <span class="jingwen">包承，小人吉，大人否。亨。</span></div>
 <p class="bh">本站白話：小人得到包容，能夠吉祥，但大人反而遭否定，還是能夠亨通，不會造成混亂</p>
 <p class="bh">這一爻提醒：被人包住承托，就算拍馬屁有用，你也別同流合污。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；陰爻坐在偶數位、位置對了；跟九五陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：大人否，亨。不亂羣也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">六三</span> <span class="jingwen">包羞。</span></div>
 <p class="bh">本站白話：被包圍而感到羞恥，主要是因為位置不恰當</p>
 <p class="bh">這一爻提醒：位置尷尬，做不了大事至少別做羞恥事，守住底線。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；這一爻陰陽跟位置不太合，行事容易彆扭；跟上九陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：包羞，位不當也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">九四</span> <span class="jingwen">有命，无咎，疇離祉。</span></div>
 <p class="bh">本站白話：有天命的引導，沒有罪咎，能夠遠離災難，獲得福祉</p>
 <p class="bh">這一爻提醒：大局開始有轉機，此時要能拿出擔當，把福氣接住。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；這一爻陰陽跟位置不太合，行事容易彆扭；跟初六陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：有命无咎，志行也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">九五</span> <span class="jingwen">休否，大人吉。其亡其亡，繫于包桑。</span></div>
 <p class="bh">本站白話：從否定中解脫，大人能夠吉祥，雖然失去了一些東西，但仍能繫於包桑，保持安全</p>
 <p class="bh">這一爻提醒：領導位置最難，隨時警惕崩盤，繫緊根基才能談轉機。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；陽爻坐在奇數位、位置對了；跟六二陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：大人之吉，位正當也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上九</span> <span class="jingwen">傾否，先否後喜。</span></div>
 <p class="bh">本站白話：否定終究會傾覆，先是遭否定，後來才會轉為喜悅</p>
 <p class="bh">這一爻提醒：否運走到盡頭，撐過最塞時候，後面自然有歡喜。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟六三陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：否終則傾，何可長也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>先閉塞後通達，熬過的低谷都會變成後來的養分。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>想像你正卡在一件拖了很久的事上——否卦的日常版就是：閉塞不通，君子道消，宜守不宜動，靜待轉機。今天先做最小的一步，把「低潮時不亂動，就是贏。」用在手邊那件小事上，節奏對了，大事自己會跟上。</span></div>
 <div class="row"><b>事業</b><span>放在工作上，否卦的節奏是「閉塞不通，君子道消，宜守不宜動，靜待轉機」。先看清乾卦帶來的外部局面，再用坤卦的姿態應對，不要一開始就用力過猛。</span></div><div class="row"><b>感情</b><span>感情裡遇到否卦，先想起這句：低潮時不亂動，就是贏。把話說清楚、把界線講明白，關係才有往下走的空間。</span></div><div class="row"><b>抉擇</b><span>卡在二選一的時候，否卦提醒你：閉塞不通，君子道消，宜守不宜動，靜待轉機。先分清哪個選項符合這個節奏，再決定，不要被一時的情緒推著走。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/11-tai">泰卦</a><br>

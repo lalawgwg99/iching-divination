@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/62-640.webp" srcset="/img/gua/62-640.webp 640w, /img/gua/62.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="小過卦意象圖" loading="lazy" width="640" height="427">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="62" data-bits="001100">
 <div data-guayin data-bits="001100" data-name="小過" data-n="62"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看小過卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「小過：亨。利貞。可小事，不可大事。飛鳥遺之音，不宜上宜下，大吉。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「山上有雷，小過；君子以行過乎恭，喪過乎哀，用過乎儉。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">小過：亨。利貞。可小事，不可大事。飛鳥遺之音，不宜上宜下，大吉。</p>
 <p>白話：小有過越，如鳥飛過高，宜謹小慎微，不宜大事。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初六</span> <span class="jingwen">飛鳥以凶。</span></div>
 <p class="bh">本站白話：飛鳥的警告是凶兆，表明行事不可輕率，應該謹慎小心，否則會有不利的結果。</p>
 <p class="bh">這一爻提醒：起步就想高飛，容易摔落；先腳踏實地。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；這一爻陰陽跟位置不太合，行事容易彆扭；跟九四陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：飛鳥以凶，不可如何也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">六二</span> <span class="jingwen">過其祖，遇其妣；不及其君，遇其臣；无咎。</span></div>
 <p class="bh">本站白話：遇到長輩或下屬，若能保持適當的距離和分寸，就不會有錯誤。</p>
 <p class="bh">這一爻提醒：稍微過度無妨，但別越級；守住臣道就沒事。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；陰爻坐在偶數位、位置對了；跟六五同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：不及其君，臣不可過也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">九三</span> <span class="jingwen">弗過防之，從或戕之，凶。</span></div>
 <p class="bh">本站白話：如果防範不及，可能會受到傷害，遇到危險時應該小心謹慎。</p>
 <p class="bh">這一爻提醒：別自負地想壓過別人，先防患未然，否則易惹禍。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；陽爻坐在奇數位、位置對了；跟上六陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：從或戕之，凶如何也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">九四</span> <span class="jingwen">无咎，弗過遇之。往厲必戒，勿用永貞。</span></div>
 <p class="bh">本站白話：雖然沒有錯誤，但仍需要小心謹慎，前方有危險，必須戒慎恐懼，不可長期僵持。</p>
 <p class="bh">這一爻提醒：此時宜謹慎靠近，別冒進；該停就停，別固執。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；這一爻陰陽跟位置不太合，行事容易彆扭；跟初六陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：弗過遇之，位不當也。往厲必戒，終不可長也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">六五</span> <span class="jingwen">密雲不雨，自我西郊，公弋取彼在穴。</span></div>
 <p class="bh">本站白話：雲層籠罩，雨水不下，可能是因為自身的局限，需要謹慎應對，才能取得成功。</p>
 <p class="bh">這一爻提醒：雲厚卻沒雨，與其強出頭，不如暗地準備、抓時機。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟六二同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：密云不雨，已上也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上六</span> <span class="jingwen">弗遇過之，飛鳥離之，凶，是謂災眚。</span></div>
 <p class="bh">本站白話：如果不能遇到有利的時機，飛鳥將會遠離，凶兆將至，災難將會降臨。</p>
 <p class="bh">這一爻提醒：已經過頭還往上飛，當然險；見好就收才是智慧。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；陰爻坐在偶數位、位置對了；跟九三陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：弗遇過之，已亢也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>細節控，在小事上用心，大事自然水到渠成。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>跟家人或同事意見不合的那一刻，就是小過卦的日常場景：小有過越，如鳥飛過高，宜謹小慎微，不宜大事。先聽完對方那句話，再回應——「小事做到位，大事自然來。」不是口號，是今晚就能練習的一次停頓。</span></div>
 <div class="row"><b>事業</b><span>小過卦上震下艮，工作上的局面是「小有過越，如鳥飛過高，宜謹小慎微，不宜大事」。順著這個結構安排步驟，比硬碰硬更有效。</span></div><div class="row"><b>感情</b><span>感情問到小過卦：小事做到位，大事自然來。這句話就是你現在最需要的提醒，先做到，再看關係的變化。</span></div><div class="row"><b>抉擇</b><span>抉擇時看小過卦，先問自己：我現在的處境比較像卦裡的哪一爻？小有過越，如鳥飛過高，宜謹小慎微，不宜大事——對上爻位，答案通常就清楚了。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/61-zhongfu">中孚卦</a><br>

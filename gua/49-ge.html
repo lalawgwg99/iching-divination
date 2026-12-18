@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/49-640.webp" srcset="/img/gua/49-640.webp 640w, /img/gua/49.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="革卦意象圖" loading="lazy" width="640" height="427">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="49" data-bits="101110">
 <div data-guayin data-bits="101110" data-name="革" data-n="49"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看革卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「革：已日乃孚，元亨。利貞。悔亡。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「澤中有火，革；君子以治歷明時。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">革：已日乃孚，元亨。利貞。悔亡。</p>
 <p>白話：變革維新，如澤中有火，除舊布新，時機已到就改。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初九</span> <span class="jingwen">鞏用黃牛之革。</span></div>
 <p class="bh">本站白話：處於革新的開始，需要像鞏固的黃牛皮革一樣堅韌不拔，才能應對變革。</p>
 <p class="bh">這一爻提醒：位置最低，變革剛開始，先守規矩鞏固基礎，別急著動。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；陽爻坐在奇數位、位置對了；跟九四同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：鞏用黃牛，不可以有為也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">六二</span> <span class="jingwen">已日乃革之，征吉，无咎。</span></div>
 <p class="bh">本站白話：在適當的時機進行革新，會得到吉祥的結果，不會有錯誤。</p>
 <p class="bh">這一爻提醒：時機成熟再出手，跟著大局走，不會有問題。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；陰爻坐在偶數位、位置對了；跟九五陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：已日革之，行有嘉也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">九三</span> <span class="jingwen">征凶，貞厲，革言三就，有孚。</span></div>
 <p class="bh">本站白話：如果時機不對，進行革新會有凶險，需要謹慎，說明三次都要有信譽。</p>
 <p class="bh">這一爻提醒：處境尷尬別硬衝，多溝通取得信任再談改變。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；陽爻坐在奇數位、位置對了；跟上六陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：革言三就，又何之矣。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">九四</span> <span class="jingwen">悔亡，有孚改命，吉。</span></div>
 <p class="bh">本站白話：能夠改變命運，放棄悔恨，有信譽，會有吉祥的結果。</p>
 <p class="bh">這一爻提醒：該改就改，拿出誠意調整做法，就能轉危為安。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；這一爻陰陽跟位置不太合，行事容易彆扭；跟初九同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：改命之吉，信志也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">九五</span> <span class="jingwen">大人虎變，未占有孚。</span></div>
 <p class="bh">本站白話：有力量的人能像老虎一樣變革，雖然尚未占卜，但已經有信譽。</p>
 <p class="bh">這一爻提醒：主導變革要果斷，以身作則自然有人願意跟隨。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；陽爻坐在奇數位、位置對了；跟六二陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：大人虎變，其文炳也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上六</span> <span class="jingwen">君子豹變，小人革面，征凶，居貞吉。</span></div>
 <p class="bh">本站白話：君子能像豹子一樣悄悄變革，小人只會改變面貌，前者居於正道會有吉祥。</p>
 <p class="bh">這一爻提醒：變革到最後別追殺，守住成果比繼續擴張重要。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；陰爻坐在偶數位、位置對了；跟九三陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：君子豹變，其文蔚也。小人革面，順以從君也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>變革者，不怕推翻重來，總能開出新局。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>通勤路上想起一件放不下的事，革卦會這樣提醒你：該換跑道時，別留戀舊地圖。放到日常裡，就是先分清哪部分是你能控制的（變革維新，如澤中有火，除舊布新，時機已到就改），其餘的先放下，晚上睡個好覺再說。</span></div>
 <div class="row"><b>事業</b><span>該換跑道時，別留戀舊地圖。職場上抽到革卦，多半是提醒你把力氣花在對的地方：變革維新，如澤中有火，除舊布新，時機已到就改。</span></div><div class="row"><b>感情</b><span>革卦在感情裡的關鍵是離與兌的互動——變革維新，如澤中有火，除舊布新，時機已到就改。先照顧好自己的狀態，再談對方的回應。</span></div><div class="row"><b>抉擇</b><span>做決定前先默念這一卦的啟示：該換跑道時，別留戀舊地圖。如果你的選項與它相衝，先緩一緩，資訊補齊再出手。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/04-meng">蒙卦</a><br>

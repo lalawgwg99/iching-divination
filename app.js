@@ -1481,6 +1481,10 @@ function renderDaily() {
   $("dailyReflect").innerHTML = `<span class="rq-tag">一問</span>${esc(REFLECT_Q[g.name] || "")}`;
   const yao = g.yao[yi];
   $("dailyYao").innerHTML = `今日之爻・<b>${yao.label}</b>「${esc(yao.text)}」`;
+  const RHYTHM = [["元・開始","事情在起頭，今天適合播種、起步，不求立刻有結果"],["元・開始","剛站穩一點，今天適合把起步的事做扎實"],["亨・貫通","走到中段，今天適合把卡住的地方打通、跟人把話說開"],["亨・貫通","跨進新局面，今天適合推進，但留一步看反應"],["利・收穫","位置正好，今天適合收成、把成果落袋為安"],["貞・守成","走到尾聲，今天適合收尾守成，為下一輪留力氣"]];
+  const rh = RHYTHM[yi];
+  const dr = $("dailyRhythm");
+  if (dr) dr.innerHTML = `今日節奏・<b>${rh[0]}</b>：${rh[1]}。（元亨利貞四階段：開始→貫通→收穫→守成）`;
 }
 function wrapLinesC(x, text, maxW, maxLines) {
   const lines = []; let line = "";

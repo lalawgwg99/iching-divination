@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/20-640.webp" srcset="/img/gua/20-640.webp 640w, /img/gua/20.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="觀卦意象圖" loading="lazy" width="640" height="427">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="20" data-bits="000011">
 <div data-guayin data-bits="000011" data-name="觀" data-n="20"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看觀卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「觀：盥而不薦，有孚顒若。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「風行地上，觀；先王以省方，觀民設教。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">觀：盥而不薦，有孚顒若。</p>
 <p>白話：觀察省思，如樓觀示人，以身作則，靜觀其變。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初六</span> <span class="jingwen">童觀，小人无咎，君子吝。</span></div>
 <p class="bh">本站白話：像小孩子一樣觀察事物，小人不會有錯，但君子可能會有不足的地方</p>
 <p class="bh">這一爻提醒：資歷淺就低調看，別急著發表幼稚意見。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；這一爻陰陽跟位置不太合，行事容易彆扭；跟六四同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：初六童觀，小人道也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">六二</span> <span class="jingwen">窺觀，利女貞。</span></div>
 <p class="bh">本站白話：從門縫偷看，對於女性來說，堅守貞節是有利的</p>
 <p class="bh">這一爻提醒：別只從單一角度猜，眼界放寬再看清楚。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；陰爻坐在偶數位、位置對了；跟九五陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：窺觀女貞，亦可醜也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">六三</span> <span class="jingwen">觀我生，進退。</span></div>
 <p class="bh">本站白話：觀察我的生存狀態，需要謹慎地前進和後退</p>
 <p class="bh">這一爻提醒：先檢視自己能力與處境，再決定進或退。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；這一爻陰陽跟位置不太合，行事容易彆扭；跟上九陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：觀我生，進退；未失道也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">六四</span> <span class="jingwen">觀國之光，利用賓于王。</span></div>
 <p class="bh">本站白話：觀察國家的光輝，應該以禮相待賓客，像對待國王一樣</p>
 <p class="bh">這一爻提醒：看清大環境走向，可找貴人或舞台發揮。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；陰爻坐在偶數位、位置對了；跟初六同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：觀國之光，尚賓也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">九五</span> <span class="jingwen">觀我生，君子无咎。</span></div>
 <p class="bh">本站白話：觀察我的生存狀態，君子沒有錯誤，因為我是在觀察人民</p>
 <p class="bh">這一爻提醒：站高位要反覆自省，以身作則才不出錯。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；陽爻坐在奇數位、位置對了；跟六二陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：觀我生，觀民也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上九</span> <span class="jingwen">觀其生，君子无咎。</span></div>
 <p class="bh">本站白話：觀察他人的生存狀態，君子沒有錯誤，但心中仍有未平的志向</p>
 <p class="bh">這一爻提醒：退下後觀察全局，別急著插手管閒事。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟六三陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：觀其生，志未平也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>洞察人心的觀察者，看懂局，才出手。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>想像你正卡在一件拖了很久的事上——觀卦的日常版就是：觀察省思，如樓觀示人，以身作則，靜觀其變。今天先做最小的一步，把「先看清楚，再出手。」用在手邊那件小事上，節奏對了，大事自己會跟上。</span></div>
 <div class="row"><b>事業</b><span>觀卦上巽下坤，工作上的局面是「觀察省思，如樓觀示人，以身作則，靜觀其變」。順著這個結構安排步驟，比硬碰硬更有效。</span></div><div class="row"><b>感情</b><span>感情問到觀卦：先看清楚，再出手。這句話就是你現在最需要的提醒，先做到，再看關係的變化。</span></div><div class="row"><b>抉擇</b><span>抉擇時看觀卦，先問自己：我現在的處境比較像卦裡的哪一爻？觀察省思，如樓觀示人，以身作則，靜觀其變——對上爻位，答案通常就清楚了。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/34-dazhuang">大壯卦</a><br>

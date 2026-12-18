@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/01-640.webp" srcset="/img/gua/01-640.webp 640w, /img/gua/01.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="乾卦意象圖" loading="lazy" width="640" height="853">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="1" data-bits="111111">
 <div data-guayin data-bits="111111" data-name="乾" data-n="1"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看乾卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「乾：元亨。利貞。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「天行健，君子以自強不息。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">乾：元亨。利貞。</p>
 <p>白話：剛健進取，元亨利貞，時機大好，利於積極行動。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初九</span> <span class="jingwen">潛龍勿用。</span></div>
 <p class="bh">本站白話：潛龍在底下，現在還不適合出手，應該保持低調，等待時機。</p>
 <p class="bh">這一爻提醒：時機未到，先沉住氣充實自己，別急著表現。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；陽爻坐在奇數位、位置對了；跟九四同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：潛龍勿用，陽在下也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">九二</span> <span class="jingwen">見龍在田，利見大人。</span></div>
 <p class="bh">本站白話：龍出現在田地上，見到大人是有利的，表明有德行就能得到賞識。</p>
 <p class="bh">這一爻提醒：稍微站出檯面了，找前輩或明師帶路最有利。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；這一爻陰陽跟位置不太合，行事容易彆扭；跟九五同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：見龍在田，德施普也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">九三</span> <span class="jingwen">君子終日乾乾，夕惕若；厲，无咎。</span></div>
 <p class="bh">本站白話：君子整天保持警惕和努力，晚上還是保持警戒，如此雖然艱難，但不會有錯。</p>
 <p class="bh">這一爻提醒：位置不上不下最磨人，勤懇做事還要時時反省。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；陽爻坐在奇數位、位置對了；跟上九同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：終日乾乾，反復道也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">九四</span> <span class="jingwen">或躍在淵，无咎。</span></div>
 <p class="bh">本站白話：或許能夠跳到淵中，前進而沒有錯，表明能夠順利度過難關。</p>
 <p class="bh">這一爻提醒：往前一步可能躍升，也可能摔落，先試探再決定。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；這一爻陰陽跟位置不太合，行事容易彆扭；跟初九同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：或躍在淵，進无咎也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">九五</span> <span class="jingwen">飛龍在天，利見大人。</span></div>
 <p class="bh">本站白話：龍飛到天上，見到大人是有利的，表明大人物能帶來好運。</p>
 <p class="bh">這一爻提醒：站上高位正是擔當的時候，但要記得倚重賢能。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；陽爻坐在奇數位、位置對了；跟九二同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：飛龍在天，大人造也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上九</span> <span class="jingwen">亢龍，有悔。</span></div>
 <p class="bh">本站白話：龍飛得太高，會有後悔，盛極必然會衰，不能永遠保持在巔峰狀態。</p>
 <p class="bh">這一爻提醒：已經到頂了還不肯退，接下來只會自己找麻煩。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟九三同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：亢龍有悔，盈不可久也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>天行健，你是停不下來的開創者，注定走在前面。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>通勤路上想起一件放不下的事，乾卦會這樣提醒你：天行健，君子以自強不息——該出手時就出手。放到日常裡，就是先分清哪部分是你能控制的（剛健進取，元亨利貞，時機大好，利於積極行動），其餘的先放下，晚上睡個好覺再說。</span></div>
 <div class="row"><b>事業</b><span>天行健，君子以自強不息——該出手時就出手。職場上抽到乾卦，多半是提醒你把力氣花在對的地方：剛健進取，元亨利貞，時機大好，利於積極行動。</span></div><div class="row"><b>感情</b><span>乾卦在感情裡的關鍵是乾與乾的互動——剛健進取，元亨利貞，時機大好，利於積極行動。先照顧好自己的狀態，再談對方的回應。</span></div><div class="row"><b>抉擇</b><span>做決定前先默念這一卦的啟示：天行健，君子以自強不息——該出手時就出手。如果你的選項與它相衝，先緩一緩，資訊補齊再出手。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/02-kun">坤卦</a><br>

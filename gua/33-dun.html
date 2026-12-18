@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/33-640.webp" srcset="/img/gua/33-640.webp 640w, /img/gua/33.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="遯卦意象圖" loading="lazy" width="640" height="427">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="33" data-bits="001111">
 <div data-guayin data-bits="001111" data-name="遯" data-n="33"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看遯卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「遯：亨。小利貞。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「天下有山，遯；君子以遠小人，不惡而嚴。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">遯：亨。小利貞。</p>
 <p>白話：退避藏鋒，時不利則退，如鹿遠遁，保存實力。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初六</span> <span class="jingwen">遯尾，厲，勿用有攸往。</span></div>
 <p class="bh">本站白話：面對遯退的結局，令人害怕，千萬不要再往前走，否則會有災禍。</p>
 <p class="bh">這一爻提醒：退得最慢容易有危險，此時不宜輕舉妄動。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；這一爻陰陽跟位置不太合，行事容易彆扭；跟九四陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：遯尾之厲，不往何災也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">六二</span> <span class="jingwen">執之用黃牛之革，莫之勝說。</span></div>
 <p class="bh">本站白話：用黃牛的皮革把一切綁住，什麼也不能把它打動，表明內心的決心很堅定。</p>
 <p class="bh">這一爻提醒：被諸多牽絆綁住動彈不得，只能穩住陣腳等待時機。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；陰爻坐在偶數位、位置對了；跟九五陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：執用黃牛，固志也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">九三</span> <span class="jingwen">係遯，有疾厲，畜臣妾吉。</span></div>
 <p class="bh">本站白話：被遯退所困擾，有疾病，令人害怕，但能夠保有臣妾是吉祥的，畢竟不宜進行大事。</p>
 <p class="bh">這一爻提醒：進退都受阻，勉強去衝只會受傷，守住本分比較安全。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；陽爻坐在奇數位、位置對了；跟上九同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：係遯之厲，有疾憊也。畜臣妾吉，不可大事也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">九四</span> <span class="jingwen">好遯君子吉，小人否。</span></div>
 <p class="bh">本站白話：君子喜愛遯退是吉祥的，小人則不這樣，反而會有壞的結果。</p>
 <p class="bh">這一爻提醒：有條件離開時別拖泥帶水，君子能捨，小人捨不得。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；這一爻陰陽跟位置不太合，行事容易彆扭；跟初六陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：君子好遯，小人否也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">九五</span> <span class="jingwen">嘉遯，貞吉。</span></div>
 <p class="bh">本站白話：美好的遯退，能夠堅守正確的志向，所謂的貞就是吉祥。</p>
 <p class="bh">這一爻提醒：身居高位也能從容下莊，堅持原則反而贏得尊重。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；陽爻坐在奇數位、位置對了；跟六二陰陽相應、彼此有呼應，所以爻辭常提到貴人或助力。</p>
 <p class="xx">象曰：嘉遯貞吉，以正志也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上九</span> <span class="jingwen">肥遯，无不利。</span></div>
 <p class="bh">本站白話：富足的遯退，一切都沒有不利的，根本不需要有任何疑慮。</p>
 <p class="bh">這一爻提醒：徹底放下、全然退出，反而沒有牽掛與阻礙。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟九三同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：肥遯，无不利；无所疑也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>懂得急流勇退，退一步，是為了走更遠的路。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>通勤路上想起一件放不下的事，遯卦會這樣提醒你：退一步不是輸，是為了走更遠。放到日常裡，就是先分清哪部分是你能控制的（退避藏鋒，時不利則退，如鹿遠遁，保存實力），其餘的先放下，晚上睡個好覺再說。</span></div>
 <div class="row"><b>事業</b><span>放在工作上，遯卦的節奏是「退避藏鋒，時不利則退，如鹿遠遁，保存實力」。先看清乾卦帶來的外部局面，再用艮卦的姿態應對，不要一開始就用力過猛。</span></div><div class="row"><b>感情</b><span>感情裡遇到遯卦，先想起這句：退一步不是輸，是為了走更遠。把話說清楚、把界線講明白，關係才有往下走的空間。</span></div><div class="row"><b>抉擇</b><span>卡在二選一的時候，遯卦提醒你：退避藏鋒，時不利則退，如鹿遠遁，保存實力。先分清哪個選項符合這個節奏，再決定，不要被一時的情緒推著走。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/19-lin">臨卦</a><br>

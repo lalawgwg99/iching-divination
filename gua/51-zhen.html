@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/51-640.webp" srcset="/img/gua/51-640.webp 640w, /img/gua/51.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="震卦意象圖" loading="lazy" width="640" height="960">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="51" data-bits="100100">
 <div data-guayin data-bits="100100" data-name="震" data-n="51"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看震卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「震：亨。震來虩虩，笑言啞啞。震驚百里，不喪匕鬯。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「洊雷，震；君子以恐懼修省。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">震：亨。震來虩虩，笑言啞啞。震驚百里，不喪匕鬯。</p>
 <p>白話：震動驚醒，如雷洊至，臨危不亂，恐致福也。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初九</span> <span class="jingwen">震來虩虩，後笑言啞啞，吉。</span></div>
 <p class="bh">本站白話：面臨震驚，初時害怕得發抖，後來卻是笑逐顏開，如此轉變，吉祥</p>
 <p class="bh">這一爻提醒：震動初來最危險，保持警覺不亂跑，撐過就能談笑。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；陽爻坐在奇數位、位置對了；跟九四同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：震來虩虩，恐致福也。笑言啞啞，後有則也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">六二</span> <span class="jingwen">震來厲，億喪貝，躋于九陵，勿逐，七日得。</span></div>
 <p class="bh">本站白話：受到震驚，遭遇危險，失去財物，逃到九陵山上，別追趕，七天後會得到</p>
 <p class="bh">這一爻提醒：損失已經造成，別再冒險追回，退到高地等時機。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；陰爻坐在偶數位、位置對了；跟六五同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：震來厲，乘剛也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">六三</span> <span class="jingwen">震蘇蘇，震行无眚。</span></div>
 <p class="bh">本站白話：震驚接連不斷，但能夠順利前行，沒有錯誤</p>
 <p class="bh">這一爻提醒：恐懼到行動不了，先動起來做小事，反而不會出事。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；這一爻陰陽跟位置不太合，行事容易彆扭；跟上六同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：震蘇蘇，位不當也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">九四</span> <span class="jingwen">震遂泥。</span></div>
 <p class="bh">本站白話：受到震驚，陷入泥濘中，尚未光明</p>
 <p class="bh">這一爻提醒：震動中陷進泥坑，別再猛衝，先求站穩再談其他。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；這一爻陰陽跟位置不太合，行事容易彆扭；跟初九同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：震遂泥，未光也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">六五</span> <span class="jingwen">震往來厲，億无喪，有事。</span></div>
 <p class="bh">本站白話：震驚來回不斷，雖然危險，但不會有損失，有事情要處理</p>
 <p class="bh">這一爻提醒：震盪反覆最耗人，守住本分不硬拼，該辦事時仍辦事。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟六二同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：震往來厲，危行也。其事在中，大无喪也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上六</span> <span class="jingwen">震索索，視矍矍，征凶。震不于其躬，于其鄰，无咎。婚媾有言。</span></div>
 <p class="bh">本站白話：震驚得緊張兮兮，警覺萬分，出征可能凶險，但如果不在自己身上，而是在鄰近地方，則無罪，婚姻方面有所顧慮</p>
 <p class="bh">這一爻提醒：被嚇到縮起來看，別主動出擊，管好自己範圍少議論。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；陰爻坐在偶數位、位置對了；跟六三同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：震索索，中未得也。雖凶无咎，畏鄰戒也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>一鳴驚人，爆發力強，適合關鍵時刻挺身而出。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>月底看著帳單或待辦清單發愁時，震卦的提醒很實際：被嚇醒之後，記得往前走。因為這一卦的節奏是震動驚醒，如雷洊至，臨危不亂，恐致福也，先把能收的收好、能停的停掉，日子就鬆一口氣。</span></div>
 <div class="row"><b>事業</b><span>放在工作上，震卦的節奏是「震動驚醒，如雷洊至，臨危不亂，恐致福也」。先看清震卦帶來的外部局面，再用震卦的姿態應對，不要一開始就用力過猛。</span></div><div class="row"><b>感情</b><span>感情裡遇到震卦，先想起這句：被嚇醒之後，記得往前走。把話說清楚、把界線講明白，關係才有往下走的空間。</span></div><div class="row"><b>抉擇</b><span>卡在二選一的時候，震卦提醒你：震動驚醒，如雷洊至，臨危不亂，恐致福也。先分清哪個選項符合這個節奏，再決定，不要被一時的情緒推著走。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/57-xun">巽卦</a><br>

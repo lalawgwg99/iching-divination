@@ -84,6 +84,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -113,6 +117,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <img class="gua-img" src="/img/gua/57-640.webp" srcset="/img/gua/57-640.webp 640w, /img/gua/57.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="巽卦意象圖" loading="lazy" width="640" height="427">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
+<a href="#sec-guide">怎麼讀</a>
 <a href="#sec-guaci">卦辭</a>
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
@@ -124,6 +129,12 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <main data-gua-n="57" data-bits="011011">
 <div data-guayin data-bits="011011" data-name="巽" data-n="57"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
+<h2 id="sec-guide">怎麼讀這一卦</h2>
+<p class="hint">第一次看巽卦，照這個順序讀就不會亂：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「巽：小亨。利有攸往。利見大人。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
+<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「隨風，巽；君子以申命行事。」，小象傳逐爻解釋每一爻。</span></div>
+<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">巽：小亨。利有攸往。利見大人。</p>
 <p>白話：巽順入微，如風無孔不入，以柔克剛，循循善誘。</p>
@@ -144,36 +155,42 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div><span class="lab">初六</span> <span class="jingwen">進退，利武人之貞。</span></div>
 <p class="bh">本站白話：在進退兩難的處境中，能夠堅持正確的原則，對於武人來說是有益的，能夠讓他們保持正確的方向。</p>
 <p class="bh">這一爻提醒：位卑無援，前路茫茫，先沉住氣，別急著表態或硬衝。</p>
+<p class="why">為什麼這樣寫：這一爻在第1位：事情剛起頭，位置最低、力量最弱；這一爻陰陽跟位置不太合，行事容易彆扭；跟六四同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：進退，志疑也。利武人之貞，志治也。</p>
 </div>
 <div class="yao" id="yao-2">
 <div><span class="lab">九二</span> <span class="jingwen">巽在牀下，用史巫紛若，吉无咎。</span></div>
 <p class="bh">本站白話：巽伏在牀下：處境過於卑順，求助於史巫紛紛祝禱，誠心求正則吉祥無咎。</p>
 <p class="bh">這一爻提醒：過度謙卑反顯心虛，但保持誠懇、按規矩做事，能得庇護。</p>
+<p class="why">為什麼這樣寫：這一爻在第2位：已經站穩一點，開始被看見；這一爻陰陽跟位置不太合，行事容易彆扭；跟九五同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：紛若之吉，得中也。</p>
 </div>
 <div class="yao" id="yao-3">
 <div><span class="lab">九三</span> <span class="jingwen">頻巽，吝。</span></div>
 <p class="bh">本站白話：反覆的柔和，會導致困窮和損失。</p>
 <p class="bh">這一爻提醒：柔順過頭變成卑躬屈膝，反覆退讓失去分寸，招人輕視。</p>
+<p class="why">為什麼這樣寫：這一爻在第3位：不上不下的中段，最磨人也最關鍵；陽爻坐在奇數位、位置對了；跟上九同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：頻巽之吝，志窮也。</p>
 </div>
 <div class="yao" id="yao-4">
 <div><span class="lab">六四</span> <span class="jingwen">悔亡，田獲三品。</span></div>
 <p class="bh">本站白話：以前的悔恨消失了，田地上獲得了三種豐收，表示有所成就。</p>
 <p class="bh">這一爻提醒：柔順得位，斟酌進退，腳踏實地累積，會有實質收穫。</p>
+<p class="why">為什麼這樣寫：這一爻在第4位：跨進外在局面，開始跟人正面交手；陰爻坐在偶數位、位置對了；跟初六同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：田獲三品，有功也。</p>
 </div>
 <div class="yao" id="yao-5">
 <div><span class="lab">九五</span> <span class="jingwen">貞吉悔亡，无不利。无初有終，先庚三日，後庚三日，吉。</span></div>
 <p class="bh">本站白話：堅持正確的原則，吉祥而沒有悔恨，沒有開始但有結束，先前三天和後後三天，都很吉祥。</p>
 <p class="bh">這一爻提醒：居中守正，大事前充分溝通、反覆確認，堅持到底能成。</p>
+<p class="why">為什麼這樣寫：這一爻在第5位：位置最高、最有影響力的一爻；陽爻坐在奇數位、位置對了；跟九二同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：九五之吉，位正中也。</p>
 </div>
 <div class="yao" id="yao-6">
 <div><span class="lab">上九</span> <span class="jingwen">巽在牀下，喪其資斧，貞凶。</span></div>
 <p class="bh">本站白話：柔和的風吹在床下，失去了重要的資源和工具，堅持正確的原則會導致凶險。</p>
 <p class="bh">這一爻提醒：謙卑到失去憑藉與立場，毫無底線，表面吃虧實則招凶。</p>
+<p class="why">為什麼這樣寫：這一爻在第6位：走到尾聲，盛極或收尾都在這一爻；這一爻陰陽跟位置不太合，行事容易彆扭；跟九三同性、少了呼應，所以爻辭多提醒靠自己、別等外援。</p>
 <p class="xx">象曰：巽在牀下，上窮也。喪其資斧，正乎凶也。</p>
 </div>
 
@@ -182,6 +199,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p>如風入境，柔軟而無孔不入，影響力在無形中擴散。</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
+<div class="row"><b>日常場景</b><span>通勤路上想起一件放不下的事，巽卦會這樣提醒你：柔軟的身段，走得進人心。放到日常裡，就是先分清哪部分是你能控制的（巽順入微，如風無孔不入，以柔克剛，循循善誘），其餘的先放下，晚上睡個好覺再說。</span></div>
 <div class="row"><b>事業</b><span>放在工作上，巽卦的節奏是「巽順入微，如風無孔不入，以柔克剛，循循善誘」。先看清巽卦帶來的外部局面，再用巽卦的姿態應對，不要一開始就用力過猛。</span></div><div class="row"><b>感情</b><span>感情裡遇到巽卦，先想起這句：柔軟的身段，走得進人心。把話說清楚、把界線講明白，關係才有往下走的空間。</span></div><div class="row"><b>抉擇</b><span>卡在二選一的時候，巽卦提醒你：巽順入微，如風無孔不入，以柔克剛，循循善誘。先分清哪個選項符合這個節奏，再決定，不要被一時的情緒推著走。</span></div>
 <h2 id="sec-rel">相關卦</h2>
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="/gua/51-zhen">震卦</a><br>
