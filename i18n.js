@@ -22,6 +22,30 @@ Object.assign(I18N_EN, {"運":"Fate","記":"Log"});
 Object.assign(I18N_EN, {"錢":"錢","時":"時","數":"數","字":"字","物":"物","典":"典",
 "創業":"Business","人際":"People","商戰":"Rivalry","抉擇":"Decision"});
 Object.assign(I18N_EN, {"語言":"Language"});
+
+Object.assign(I18N_EN, {
+"不知道怎麼問？一步一步來 →":"Not sure how to ask? Step by step →",
+"先選一個領域":"First, pick an area",
+"工作":"Work","財運":"Money","其他":"Other",
+"想做又怕":"Want to, but afraid","想停又捨不得":"Want to stop, can't let go",
+"兩個都想要":"Want both","不知道下一步":"Don't know the next step",
+"你現在最卡的是哪一種感覺？":"Which feeling is blocking you most right now?",
+"幫你整理成一句話，改成你的狀況就能起卦：":"Here is your question in one sentence — edit it to fit, then cast:",
+"整理好的問句，可修改":"Your question, editable",
+"用這句問":"Ask this","不用了，我自己打":"No thanks, I'll type it myself",
+"先跳過，直接打字也可以":"Skip — typing directly is fine too",
+"先靜卦 30 秒":"Sit with it for 30 seconds first",
+"先聽再讀：看著六爻浮現、聽完卦音，再進解讀。可以隨時離開。":"Listen before you read: watch the six lines appear and hear the hexagram's voice, then read. Leave anytime.",
+"靜卦":"Sit with the hexagram",
+"先不讀。看著這一卦，聽它唱完。":"Don't read yet. Watch this hexagram and let it finish singing.",
+"複製這句話":"Copy this line","開始解讀":"Start reading",
+"先離開，不用等完":"Leave now — no need to wait",
+"先起一卦，再來靜卦":"Cast a hexagram first, then sit with it",
+"複製好了，貼到備忘錄吧":"Copied — paste it into your notes",
+"複製不了，長按這句話手動複製":"Copy failed — long-press the line to copy it manually",
+"你的卦歷":"Your hexagram calendar",
+"存成一張長圖":"Save as one long image",
+"深墨的點，是那一卦有變爻——事情正在動。卦歷只存在這台裝置。":"A dark dot means that hexagram had a changing line — something is moving. Your calendar stays on this device only."});
 const I18N_KEYS = Object.keys(I18N_EN).filter(k => k.length >= 3).sort((a, b) => b.length - a.length);
 function i18nText(t) {
   const trimmed = t.trim();

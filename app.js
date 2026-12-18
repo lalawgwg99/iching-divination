@@ -2785,6 +2785,29 @@ $("dcGo").addEventListener("click", dcGo);
       "兩個都想要": "我在＿＿和＿＿之間拉扯。哪一邊比較適合現在的我？",
       "不知道下一步": "我目前卡在＿＿，不知道下一步該怎麼做。請給我一個方向。" }
   };
+
+  const ASK_TPL_EN = {
+    "感情": { "想做又怕": "I want to take a step forward with __, but I'm afraid of __. Is now the time to act, or should I wait?",
+      "想停又捨不得": "My relationship with __ is wearing me out. I want to let go but can't. How should I see where this is heading?",
+      "兩個都想要": "I'm torn between __ and __ and can't let either go. Which one fits who I am right now?",
+      "不知道下一步": "Things with __ are currently __, and I don't know what to do next. Please point me in a direction." },
+    "工作": { "想做又怕": "I want to __ (change jobs / take a new project / speak up), but I'm afraid of __. Is now the right time to act?",
+      "想停又捨不得": "My current work is draining me. I want to leave but can't let go of __. Should I stay and adjust, or prepare to leave?",
+      "兩個都想要": "I'm torn between two work options, __ and __. Which one fits my next year better?",
+      "不知道下一步": "My work is stuck on __ and I don't know where to push next. Please point me in a direction." },
+    "抉擇": { "想做又怕": "I want to do __, but I'm afraid the result will be __. Is now the time to move?",
+      "想停又捨不得": "I want to stop __, but I can't let go of what I've already put into __. Stop, or keep going?",
+      "兩個都想要": "I can't choose between __ and __. What are the rhythm and the cost of each side?",
+      "不知道下一步": "Facing __, I don't know what to do next. Please point me in a direction." },
+    "財運": { "想做又怕": "I want to put money into __, but I'm afraid of __. Enter now, or watch and wait?",
+      "想停又捨不得": "My investment in __ is currently __. I want to cut losses but can't let go. Stop, or wait?",
+      "兩個都想要": "I want my money in __, and also saved for __. Which comes first for me right now?",
+      "不知道下一步": "My finances are currently __ and I don't know how to arrange the next step. Please point me in a direction." },
+    "其他": { "想做又怕": "I want to do __, but I'm afraid of __. Is now the time to act?",
+      "想停又捨不得": "I want to stop __, but I can't let go of __. Stop, or keep going?",
+      "兩個都想要": "I'm torn between __ and __. Which one fits who I am right now?",
+      "不知道下一步": "I'm stuck on __ and don't know what to do next. Please point me in a direction." }
+  };
   const guideBox = $("askGuide");
   if (guideBox) {
     let domain = "", stuck = "";
@@ -2806,7 +2829,7 @@ $("dcGo").addEventListener("click", dcGo);
     const compose = () => {
       if (!domain || !stuck) return;
       $("guideOut").hidden = false;
-      $("guideText").value = ASK_TPL[domain][stuck];
+      $("guideText").value = (EN() ? ASK_TPL_EN : ASK_TPL)[domain][stuck];
     };
     $("guideDomains").addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
@@ -2850,7 +2873,7 @@ $("dcGo").addEventListener("click", dcGo);
     closeJing();
     const mv = cur.yaos.map((y, i) => y.moving ? i : -1).filter(i => i >= 0);
     const sentence = mv.length
-      ? cur.yaos[mv[0]].label + "「" + cur.ben.yao[mv[0]].text + "」"
+      ? (EN() ? "Line " + (mv[0] + 1) + " " : cur.yaos[mv[0]].label) + "「" + cur.ben.yao[mv[0]].text + "」"
       : "「" + cur.ben.guaci + "」";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ov = document.createElement("div");
@@ -2865,7 +2888,7 @@ $("dcGo").addEventListener("click", dcGo);
       '<div class="jing-title">靜卦</div>' +
       '<div class="jing-sub">先不讀。看著這一卦，聽它唱完。</div>' +
       '<div class="jing-lines">' + lines + "</div>" +
-      '<div class="jing-name">第' + cur.ben.n + "卦・" + esc(cur.ben.name) + "</div>" +
+      '<div class="jing-name">' + esc(typeof guaLabel === "function" ? guaLabel(cur.ben.n, cur.ben.name) : "第" + cur.ben.n + "卦・" + cur.ben.name) + "</div>" +
       '<div class="jing-guayin"></div>' +
       '<div class="jing-progress"><i id="jingBar"></i></div>' +
       '<div class="jing-end" id="jingEnd" hidden><div class="jing-sentence">' + esc(sentence) + "</div>" +
@@ -2906,7 +2929,7 @@ $("dcGo").addEventListener("click", dcGo);
       const a = $("aiCard"); if (a) a.scrollIntoView({ behavior: "smooth" });
     };
     ov.querySelector("#jingCopy").onclick = async () => {
-      try { await navigator.clipboard.writeText("第" + cur.ben.n + "卦・" + cur.ben.name + " " + sentence + " — 易問 YIWEN64"); toast("複製好了，貼到備忘錄吧"); }
+      try { await navigator.clipboard.writeText((typeof guaLabel === "function" ? guaLabel(cur.ben.n, cur.ben.name) : "第" + cur.ben.n + "卦・" + cur.ben.name) + " " + sentence + " — 易問 YIWEN64"); toast("複製好了，貼到備忘錄吧"); }
       catch (e) { toast("複製不了，長按這句話手動複製"); }
     };
   }
@@ -2939,21 +2962,27 @@ $("dcGo").addEventListener("click", dcGo);
     const d = new Date(ts), now = new Date();
     const same = d.toDateString() === now.toDateString();
     const yest = new Date(now.getTime() - 86400000).toDateString() === d.toDateString();
+    if (EN()) return (same ? "Today" : yest ? "Yesterday" : (d.getMonth() + 1) + "/" + d.getDate()) +
+      " · " + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()];
     return (same ? "今天" : yest ? "昨天" : (d.getMonth() + 1) + "/" + d.getDate()) +
       "・" + ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
   };
+  const tlLabel = i => EN() ? (i.kind === "daily" ? "Daily hexagram" : (i.label === "問事" ? "Asked" : i.label)) : i.label;
+  const tlGua = i => (EN() && i.benN && typeof guaLabel === "function")
+    ? guaLabel(i.benN, i.ben) : ((i.benN ? "第" + i.benN + "卦・" : "") + i.ben.replace("无","無").replace("恒","恆"));
   window.renderTimeline = function () {
     const box = $("gualiTimeline"); if (!box) return;
     const items = timelineItems();
     const askCount = items.filter(i => i.kind === "ask").length;
     box.innerHTML =
-      '<div class="tl-head"><span>你的卦歷</span><span class="tl-count">近 14 天每日一卦' +
-      (askCount ? "・問過 " + askCount + " 卦" : "") + "</span></div>" +
+      '<div class="tl-head"><span>你的卦歷</span><span class="tl-count">' +
+      (EN() ? "Daily hexagrams, last 14 days" + (askCount ? " · " + askCount + " asked" : "")
+            : "近 14 天每日一卦" + (askCount ? "・問過 " + askCount + " 卦" : "")) + "</span></div>" +
       '<div class="tl-list">' + items.map(i =>
         '<div class="tl-item' + (i.moving ? " moving" : "") + '">' +
         '<span class="tl-dot"></span><div class="tl-body">' +
-        '<div class="tl-meta">' + fmtDay(i.at) + "・" + esc(i.label) + "</div>" +
-        '<div class="tl-gua">' + (i.benN ? "第" + i.benN + "卦・" : "") + esc(i.ben.replace("无","無").replace("恒","恆")) +
+        '<div class="tl-meta">' + fmtDay(i.at) + (EN() ? " · " : "・") + esc(tlLabel(i)) + "</div>" +
+        '<div class="tl-gua">' + esc(tlGua(i)) +
         (i.zhi && i.zhi !== i.ben ? " → " + esc(i.zhi) : "") + "</div>" +
         (i.q ? '<div class="tl-q">' + esc(i.q.slice(0, 46)) + "</div>" : "") +
         "</div></div>").join("") + "</div>" +
@@ -2969,10 +2998,10 @@ $("dcGo").addEventListener("click", dcGo);
     const light = document.documentElement.getAttribute("data-theme") === "light";
     x.fillStyle = light ? "#F4EFE6" : "#0D1915"; x.fillRect(0, 0, W, H);
     x.fillStyle = light ? "#232625" : "#F2ECE0";
-    x.font = "600 40px 'Noto Serif TC',serif"; x.fillText("卦歷", 56, 84);
+    x.font = "600 40px 'Noto Serif TC',serif"; x.fillText(EN() ? "Hexagram Calendar" : "卦歷", 56, 84);
     x.font = "24px 'Noto Sans TC',sans-serif";
     x.fillStyle = light ? "#6E726E" : "#B9B2A0";
-    x.fillText("這段時間，我看過的卦", 56, 126);
+    x.fillText(EN() ? "The hexagrams I have seen lately" : "這段時間，我看過的卦", 56, 126);
     x.strokeStyle = light ? "#D8CFBB" : "rgba(216,209,190,.35)"; x.lineWidth = 2;
     x.beginPath(); x.moveTo(76, 160); x.lineTo(76, H - 60); x.stroke();
     items.forEach((i, idx) => {
@@ -2980,9 +3009,9 @@ $("dcGo").addEventListener("click", dcGo);
       x.beginPath(); x.arc(76, y + 8, i.moving ? 9 : 6, 0, 7);
       x.fillStyle = i.moving ? "#B63E2E" : (light ? "#B4A488" : "#8A8474"); x.fill();
       x.fillStyle = light ? "#6E726E" : "#B9B2A0"; x.font = "22px 'Noto Sans TC',sans-serif";
-      x.fillText(fmtDay(i.at) + "・" + i.label, 112, y);
+      x.fillText(fmtDay(i.at) + (EN() ? " · " : "・") + tlLabel(i), 112, y);
       x.fillStyle = light ? "#232625" : "#F2ECE0"; x.font = "600 30px 'Noto Serif TC',serif";
-      x.fillText((i.benN ? "第" + i.benN + "卦・" : "") + i.ben.replace("无","無").replace("恒","恆") + (i.zhi && i.zhi !== i.ben ? " → " + i.zhi : ""), 112, y + 40);
+      x.fillText(tlGua(i) + (i.zhi && i.zhi !== i.ben ? " → " + i.zhi : ""), 112, y + 40);
       if (i.q) { x.fillStyle = light ? "#6E726E" : "#B9B2A0"; x.font = "22px 'Noto Sans TC',sans-serif";
         x.fillText(i.q.slice(0, 30), 112, y + 70); }
     });
@@ -2992,7 +3021,7 @@ $("dcGo").addEventListener("click", dcGo);
       if (!blob) return;
       const file = new File([blob], "yiwen-guali.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: "我的卦歷" }); ga("guali_export", { via: "share" }); return; } catch (e) {}
+        try { await navigator.share({ files: [file], title: EN() ? "My hexagram calendar" : "我的卦歷" }); ga("guali_export", { via: "share" }); return; } catch (e) {}
       }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = "yiwen-guali.png"; a.click();
