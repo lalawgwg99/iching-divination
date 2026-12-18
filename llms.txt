@@ -1,0 +1,104 @@
+# 易問 YIWEN64
+
+> 易經六十四卦白話解讀網站：免費問事起卦、求籤、每日一卦、2027 流年運勢與流年命書。經文（卦辭、爻辭、彖傳、象傳）為《周易》原文，白話解說為本站撰寫。卦象解讀僅供思考角度之用，非醫療、法律或投資專業建議，不保證結果。
+
+## 主要入口
+
+- [首頁・免費問事起卦](https://yiwen64.com/): 帶著問題起一卦，看卦辭、變爻與白話解讀；含求籤、每日一卦、運勢與記錄
+- [六十四卦總覽](https://yiwen64.com/gua/): 64 卦依上卦八組排列，每卦含卦辭、彖象傳、六爻白話與常見問題
+- [問事題庫](https://yiwen64.com/ask/): 感情、工作、買房、創業等常見問題的問法與相關卦象
+- [2027 流年運勢](https://yiwen64.com/2027): 丁未年流年卦與 12 個月流月節奏
+- [2027 流年命書](https://yiwen64.com/liunian): 以生日起命卦、流年卦與流月卦，免費預覽
+- [命書樣張](https://yiwen64.com/sample): 流年命書範例節錄
+- [English: 64 Hexagrams](https://yiwen64.com/en/gua/): English pages for all 64 hexagrams
+
+## 搜尋入口（常見問題）
+
+- [感情易經占卜](https://yiwen64.com/ask/love)
+- [工作要不要換](https://yiwen64.com/ask/work-choice)
+- [二選一決策](https://yiwen64.com/ask/decision)
+- [財運節奏](https://yiwen64.com/ask/wealth)
+- [每日一卦](https://yiwen64.com/ask/daily)
+- [換工作](https://yiwen64.com/ask/change-job)・[買房](https://yiwen64.com/ask/buy-house)・[分手](https://yiwen64.com/ask/break-up)・[創業](https://yiwen64.com/ask/start-business)・[結婚](https://yiwen64.com/ask/marriage)・[搬家](https://yiwen64.com/ask/move-house)・[考試](https://yiwen64.com/ask/exam)・[復合](https://yiwen64.com/ask/get-back)・[退休](https://yiwen64.com/ask/retirement)
+
+## 2027 專頁
+
+- [2027 犯太歲生肖](https://yiwen64.com/2027/taisui): 羊、牛、鼠、狗安太歲前先看
+- [2027 值年卦](https://yiwen64.com/2027/year-hexagram): 地澤臨
+- [2027 關鍵 3 個月測驗](https://yiwen64.com/2027/key-months)
+- [2027 天赦日](https://yiwen64.com/2027/tianshe): 六個天赦日日期
+- [線上點心燈](https://yiwen64.com/2027/lamp)
+- [命書紅包送禮卡](https://yiwen64.com/2027/gift-card)
+
+## 六十四卦（每卦：卦辭原文＋白話＋彖象傳＋六爻白話＋常見問題）
+
+- [第1卦・乾卦](https://yiwen64.com/gua/01-qian): 剛健進取
+- [第2卦・坤卦](https://yiwen64.com/gua/02-kun): 柔順包容
+- [第3卦・屯卦](https://yiwen64.com/gua/03-zhun): 萬事起頭難
+- [第4卦・蒙卦](https://yiwen64.com/gua/04-meng): 蒙昧待啟
+- [第5卦・需卦](https://yiwen64.com/gua/05-xu): 時機未到
+- [第6卦・訟卦](https://yiwen64.com/gua/06-song): 爭執難免
+- [第7卦・師卦](https://yiwen64.com/gua/07-shi): 如軍出征
+- [第8卦・比卦](https://yiwen64.com/gua/08-bi): 親附合作
+- [第9卦・小畜卦](https://yiwen64.com/gua/09-xiaoxu): 小有積蓄
+- [第10卦・履卦](https://yiwen64.com/gua/10-lu): 如履虎尾
+- [第11卦・泰卦](https://yiwen64.com/gua/11-tai): 天地交泰
+- [第12卦・否卦](https://yiwen64.com/gua/12-pi): 閉塞不通
+- [第13卦・同人卦](https://yiwen64.com/gua/13-tongren): 與人和同
+- [第14卦・大有卦](https://yiwen64.com/gua/14-dayou): 大有所獲
+- [第15卦・謙卦](https://yiwen64.com/gua/15-qian2): 謙虛受益
+- [第16卦・豫卦](https://yiwen64.com/gua/16-yu): 歡愉和樂
+- [第17卦・隨卦](https://yiwen64.com/gua/17-sui): 隨順時勢
+- [第18卦・蠱卦](https://yiwen64.com/gua/18-gu): 積弊待革
+- [第19卦・臨卦](https://yiwen64.com/gua/19-lin): 居上臨下
+- [第20卦・觀卦](https://yiwen64.com/gua/20-guan): 觀察省思
+- [第21卦・噬嗑卦](https://yiwen64.com/gua/21-shike): 排除障礙
+- [第22卦・賁卦](https://yiwen64.com/gua/22-bi2): 文飾外表
+- [第23卦・剝卦](https://yiwen64.com/gua/23-bo): 剝落衰敗
+- [第24卦・復卦](https://yiwen64.com/gua/24-fu): 復甦轉機
+- [第25卦・無妄卦](https://yiwen64.com/gua/25-wuwang): 順其自然
+- [第26卦・大畜卦](https://yiwen64.com/gua/26-daxu): 大有積蓄
+- [第27卦・頤卦](https://yiwen64.com/gua/27-yi2): 頤養之道
+- [第28卦・大過卦](https://yiwen64.com/gua/28-daguo): 非常之時行非常之事
+- [第29卦・坎卦](https://yiwen64.com/gua/29-kan): 重重險阻
+- [第30卦・離卦](https://yiwen64.com/gua/30-li): 光明附麗
+- [第31卦・咸卦](https://yiwen64.com/gua/31-xian): 感應相通
+- [第32卦・恆卦](https://yiwen64.com/gua/32-heng): 恆久不變
+- [第33卦・遯卦](https://yiwen64.com/gua/33-dun): 退避藏鋒
+- [第34卦・大壯卦](https://yiwen64.com/gua/34-dazhuang): 壯大強盛
+- [第35卦・晉卦](https://yiwen64.com/gua/35-jin): 前進光明
+- [第36卦・明夷卦](https://yiwen64.com/gua/36-mingyi): 光明受傷
+- [第37卦・家人卦](https://yiwen64.com/gua/37-jiaren): 齊家之道
+- [第38卦・睽卦](https://yiwen64.com/gua/38-kui): 意見相左
+- [第39卦・蹇卦](https://yiwen64.com/gua/39-jian2): 進退維谷
+- [第40卦・解卦](https://yiwen64.com/gua/40-jie): 困境得解
+- [第41卦・損卦](https://yiwen64.com/gua/41-sun): 減損奉獻
+- [第42卦・益卦](https://yiwen64.com/gua/42-yi3): 增益助人
+- [第43卦・夬卦](https://yiwen64.com/gua/43-guai): 果斷決裂
+- [第44卦・姤卦](https://yiwen64.com/gua/44-gou): 不期而遇
+- [第45卦・萃卦](https://yiwen64.com/gua/45-cui): 聚集精華
+- [第46卦・升卦](https://yiwen64.com/gua/46-sheng): 步步高升
+- [第47卦・困卦](https://yiwen64.com/gua/47-kun2): 困頓受限
+- [第48卦・井卦](https://yiwen64.com/gua/48-jing): 井養不窮
+- [第49卦・革卦](https://yiwen64.com/gua/49-ge): 變革維新
+- [第50卦・鼎卦](https://yiwen64.com/gua/50-ding): 鼎新革故
+- [第51卦・震卦](https://yiwen64.com/gua/51-zhen): 震動驚醒
+- [第52卦・艮卦](https://yiwen64.com/gua/52-gen): 止於當止
+- [第53卦・漸卦](https://yiwen64.com/gua/53-jian3): 循序漸進
+- [第54卦・歸妹卦](https://yiwen64.com/gua/54-guimei): 如妹出嫁
+- [第55卦・豐卦](https://yiwen64.com/gua/55-feng): 豐盛之極
+- [第56卦・旅卦](https://yiwen64.com/gua/56-lu2): 羈旅在外
+- [第57卦・巽卦](https://yiwen64.com/gua/57-xun): 巽順入微
+- [第58卦・兌卦](https://yiwen64.com/gua/58-dui): 喜悅和合
+- [第59卦・渙卦](https://yiwen64.com/gua/59-huan): 渙散待聚
+- [第60卦・節卦](https://yiwen64.com/gua/60-jie2): 節制有度
+- [第61卦・中孚卦](https://yiwen64.com/gua/61-zhongfu): 誠信為本
+- [第62卦・小過卦](https://yiwen64.com/gua/62-xiaoguo): 小有過越
+- [第63卦・既濟卦](https://yiwen64.com/gua/63-jiji): 大功告成
+- [第64卦・未濟卦](https://yiwen64.com/gua/64-weiji): 未竟之業
+
+## 說明
+
+- 經文原文與本站白話在頁面上分開標示；引用時請區分。
+- 本站不提供醫療、法律、投資買賣建議，不承諾儀式或占卜結果。
+- 完整頁面清單見 https://yiwen64.com/sitemap.xml

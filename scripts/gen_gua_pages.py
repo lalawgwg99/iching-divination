@@ -40,6 +40,18 @@ def slug(g):
 def url(g):
     return f"/gua/{slug(g)}"
 
+_DIM = {}
+def img_dim(path):
+    """回傳 ' width="W" height="H"'（讀實際圖檔，避免重產洗掉尺寸）。"""
+    if path not in _DIM:
+        try:
+            from PIL import Image
+            w, h = Image.open(path.lstrip("/")).size
+            _DIM[path] = f' width="{w}" height="{h}"'
+        except Exception:
+            _DIM[path] = ""
+    return _DIM[path]
+
 def e(s):
     return html.escape(str(s or ""), quote=True)
 
@@ -160,7 +172,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261218a"><script defer src="/theme.js?v=20261218g"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261218f"><script defer src="/theme.js?v=20261218g"></script></head>
 <body>
 <div class="wrap">
 {body}
@@ -243,7 +255,16 @@ def gua_page(g):
 </div>
 """
     yong = f'<div class="yao"><div><span class="lab">用九/用六</span> <span class="jingwen">{e(g["yong"])}</span></div></div>' if g.get("yong") else ""
-    sit = "".join(f'<div class="row"><b>{k}</b><span>{e(v)}</span></div>' for k, v in situations(g))
+    sit_list = situations(g)
+    sit = "".join(f'<div class="row"><b>{k}</b><span>{e(v)}</span></div>' for k, v in sit_list)
+    sit_d = dict(sit_list)
+    faqs = [
+        (f"{dname}卦是什麼意思？", f"第{g['n']}卦{full_name(g)}，上{g['upper_trigram']}下{g['lower_trigram']}。卦辭「{g['guaci']}」白話是：{bh['baihua']}一句啟示：{bh['qishi']}"),
+        (f"問到{dname}卦，事業上怎麼看？", sit_d["事業"]),
+        (f"問到{dname}卦，感情上怎麼看？", sit_d["感情"]),
+        (f"{dname}卦的錯卦、綜卦、互卦是什麼？", f"錯卦是{DISP_NAME.get(cuo['name'],cuo['name'])}卦（陰陽全反，看對立面）；綜卦是{DISP_NAME.get(zong['name'],zong['name'])}卦（上下顛倒，換立場看）；互卦是{DISP_NAME.get(hu['name'],hu['name'])}卦（中間四爻，看內在過程）。"),
+    ]
+    faq_html = "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)
     ming = MING.get(name, "")
     body = f"""
 <header class="top">
@@ -251,7 +272,7 @@ def gua_page(g):
 <h1>第{g['n']}卦・{e(dname)}卦</h1>
 <p class="hint">{e(g['upper_trigram'])}{TRI_SYM[g['upper_trigram']]}上・{e(g['lower_trigram'])}{TRI_SYM[g['lower_trigram']]}下</p>
 {lines_svg(bits)}
-<img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="{e(dname)}卦意象圖" loading="lazy">
+<img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="{e(dname)}卦意象圖" loading="lazy"{img_dim(f"/img/gua/{g['n']:02d}-640.webp")}>
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
 <a href="#sec-guaci">卦辭</a>
@@ -260,6 +281,7 @@ def gua_page(g):
 <a href="#sec-yao">六爻白話</a>
 <a href="#sec-sit">現代情境</a>
 <a href="#sec-rel">相關卦</a>
+<a href="#sec-faq">常見問題</a>
 </nav>
 <main data-gua-n="{g['n']}" data-bits="{''.join(map(str,bits))}">
 <div data-guayin data-bits="{''.join(map(str,bits))}" data-name="{e(dname)}" data-n="{g['n']}"></div>
@@ -287,14 +309,22 @@ def gua_page(g):
 <p class="rel">錯卦（陰陽全反，看對立面）：<a href="{url(cuo)}">{e(DISP_NAME.get(cuo['name'],cuo['name']))}卦</a><br>
 綜卦（上下顛倒，換立場看）：<a href="{url(zong)}">{e(DISP_NAME.get(zong['name'],zong['name']))}卦</a><br>
 互卦（中間四爻，看內在過程）：<a href="{url(hu)}">{e(DISP_NAME.get(hu['name'],hu['name']))}卦</a></p>
+<h2 id="sec-faq">常見問題</h2>
+{faq_html}
+<nav class="relhub" aria-label="搜尋入口">
+<div>帶著問題來，可以先看：<a href="/ask/love">感情易經占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/ask/decision">二選一決策</a>・<a href="/ask/wealth">財運節奏</a>・<a href="/ask/daily">每日一卦</a>・<a href="/ask/">問事題庫總覽</a></div>
+</nav>
 <a class="cta" href="/?gua={g['n']}">用{e(dname)}卦問事</a>
 <div class="navrow"><a href="{url(prev_g)}">← 第{prev_g['n']}卦・{e(DISP_NAME.get(prev_g['name'],prev_g['name']))}</a><a href="{url(next_g)}">第{next_g['n']}卦・{e(DISP_NAME.get(next_g['name'],next_g['name']))} →</a></div>
 </main>
 """
-    jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"},
-        {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen64.com/gua/"},
-        {"@type": "ListItem", "position": 3, "name": f"{dname}卦", "item": f"https://yiwen64.com{url(g)}"}]}
+    jsonld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"},
+            {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen64.com/gua/"},
+            {"@type": "ListItem", "position": 3, "name": f"{dname}卦", "item": f"https://yiwen64.com{url(g)}"}]},
+        {"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}]}
     return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen64.com/img/gua-og/{g['n']:02d}.jpg", hreflang_en=f"/en/gua/{slug(g)}")
 
 def hub_page():
@@ -321,7 +351,7 @@ def hub_page():
         for g in groups[tri]:
             dn = DISP_NAME.get(g["name"], g["name"])
             kw = re.split(r"[，。：；]", BAIHUA[g["name"]]["baihua"])[0]
-            body += (f'<a class="hub-card" href="{url(g)}"><img src="/img/gua/{g["n"]:02d}-640.webp" alt="{e(dn)}卦意象圖" loading="lazy">'
+            body += (f'<a class="hub-card" href="{url(g)}"><img src="/img/gua/{g["n"]:02d}-640.webp" alt="{e(dn)}卦意象圖" loading="lazy"{img_dim(f'/img/gua/{g["n"]:02d}-640.webp')}>'
                      f'<span class="hc-name">第{g["n"]}卦・{e(dn)}</span><span class="hc-kw">{e(kw)}</span></a>\n')
         body += "</div>\n"
     body += """<nav class="relhub" aria-label="相關入口">
@@ -360,7 +390,7 @@ def page_2027():
     body = f"""
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
-<img class="hero-img" src="/img/home-hero-800.webp" srcset="/img/home-hero-800.webp 800w, /img/home-hero.webp 1920w" sizes="100vw" alt="觀星台夜色：雲海、滿月與宮燈">
+<img class="hero-img" src="/img/home-hero-800.webp" srcset="/img/home-hero-800.webp 800w, /img/home-hero.webp 1920w" sizes="100vw" alt="觀星台夜色：雲海、滿月與宮燈"{img_dim("/img/home-hero-800.webp")}>
 <h1>2027 流年運勢</h1>
 <p class="hint">2027 丁未年・易經流年卦與逐月運勢</p>
 </header>
