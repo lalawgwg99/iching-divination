@@ -396,3 +396,13 @@ html[data-theme="light"] .rm-row.locked .hint{color:#565b56!important}
 html[data-theme="light"] .ref-card-foot,html[data-theme="light"] .ln-ref-meta{color:#a8b8a4}
 html[data-theme="light"] svg.gua-lines stop{stop-color:#3d3220}
 html[data-theme="light"] svg.gua-lines stop:first-child{stop-color:#5a4a2e}
+/* 手機折疊列 */
+.yw-fold{border-top:1px solid rgba(201,162,39,.28);margin:18px 0}
+.yw-fold>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;font-size:20px;font-weight:700;padding:10px 2px}
+.yw-fold>summary::-webkit-details-marker{display:none}
+.yw-fold-hint{flex:none;font-size:13px;font-weight:600;opacity:.85}
+.yw-fold-hint::after{content:"展開 ▾"}
+.yw-fold[open] .yw-fold-hint::after{content:"收起 ▴"}
+html[data-theme="light"] .yw-fold{border-top-color:rgba(122,77,16,.35)}
+html[data-theme="light"] .yw-fold>summary{color:#232625}
+html[data-theme="light"] .yw-fold-hint{color:#7a4d10}

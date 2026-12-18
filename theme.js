@@ -93,3 +93,35 @@
     }
   });
 })();
+/* 手機折疊：次要段落收起，結論與CTA先看；桌機全開 */
+(function(){
+  var FOLD_IDS={ 'sec-guide':1,'sec-tuan':1,'sec-yao':1,'sec-sit':1,'sec-faq':1,'sec-guas':1,'sec-how':1,'sec-months':1,'sec-domains':1 };
+  function shouldFold(h){
+    if(FOLD_IDS[h.id])return true;
+    var t=(h.textContent||'').trim();
+    return t==='大象傳'||t.indexOf('命卦是')===0;
+  }
+  function run(){
+    var mobile=window.matchMedia('(max-width:760px)').matches;
+    document.querySelectorAll('h2').forEach(function(h){
+      if(!shouldFold(h)||h.closest('details'))return;
+      var nodes=[],n=h.nextSibling;
+      while(n&&!(n.nodeType===1&&(n.tagName==='H2'||n.tagName==='FOOTER'||n.tagName==='NAV'))){var nx=n.nextSibling;nodes.push(n);n=nx;}
+      if(!nodes.length)return;
+      var d=document.createElement('details');d.className='yw-fold';
+      if(!mobile)d.open=true;
+      var s=document.createElement('summary');
+      s.innerHTML='<span>'+h.innerHTML+'</span><span class="yw-fold-hint" aria-hidden="true"></span>';
+      if(h.id){s.id=h.id;d.dataset.sec=h.id;}
+      d.appendChild(s);
+      h.parentNode.insertBefore(d,h);
+      nodes.forEach(function(x){d.appendChild(x);});
+      h.remove();
+    });
+    if(location.hash){
+      var t=document.querySelector(location.hash);
+      if(t){var d=t.closest('details');if(d)d.open=true;}
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+})();
