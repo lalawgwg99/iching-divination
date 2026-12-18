@@ -236,7 +236,9 @@ h1{word-break:keep-all}
 html[data-theme="light"] header.top .core64,html[data-theme="light"] header.top .motto{
   color:#232625!important;font-weight:700;text-shadow:0 1px 0 rgba(244,239,230,.9)}
 html[data-theme="light"] header.top::after{
-  background:linear-gradient(180deg,rgba(244,239,230,.72),rgba(244,239,230,.55) 42%,rgba(244,239,230,.96) 92%,#F4EFE6)!important}
+  background:linear-gradient(180deg,rgba(244,239,230,.88),rgba(244,239,230,.88) 42%,rgba(244,239,230,.97) 92%,#F4EFE6)!important}
+html[data-theme="light"] .entry2027 a{color:#7a4d10!important;background:rgba(251,248,240,.92)!important;border:1px solid #B4A488!important;font-weight:700}
+.entry2027 a{color:#e8d5a8;background:rgba(18,36,27,.72);font-weight:700}
 @media(min-width:1024px){
   #goDivine,#qianBtn,#previewBtn,#genBtn,#pvGotoBuy,.ln-main{max-width:480px;margin-left:auto;margin-right:auto;display:flex;justify-content:center}
   header.top{padding-top:34px!important;padding-bottom:34px!important}
@@ -306,3 +308,7 @@ footer a{font-size:.88rem}
 #tabbar .tag{display:none!important}
 #tabbar button{min-height:48px;justify-content:center}
 #tabbar .tl{font-size:.95rem;letter-spacing:.14em;text-indent:.14em}
+
+/* 導覽選中一致：設定鈕中性，不冒充選中態 */
+#gearBtn,#gearBtn.secnav-gear,.secnav #gearBtn{background:transparent!important;color:inherit!important;border:1px solid rgba(217,201,163,.35)!important;box-shadow:none!important}
+html[data-theme="light"] #gearBtn,html[data-theme="light"] #gearBtn.secnav-gear{background:transparent!important;color:#4c4f4c!important;border:1px solid #D8CFBB!important;box-shadow:none!important}
