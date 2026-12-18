@@ -95,3 +95,15 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label"] });
 });
+
+Object.assign(I18N_EN, {
+"2027 犯太歲：羊牛鼠狗":"2027 Tai Sui: Goat, Ox, Rat, Dog",
+"2027 天赦日六天":"2027 Heavenly Pardon Days",
+"線上點心燈":"Light a Heart Lamp",
+"2027 流年命書免費預覽":"Free 2027 Year Reading",
+"問完易經，再抽一張塔羅看情緒 →":"After the I Ching, draw a tarot card for your feelings →",
+"姊妹站 Arcana 秘錄：易經看時機與變化，塔羅看你現在的心情與直覺。同一件事，兩個角度對照著想。":"Sister site Arcana: the I Ching reads timing and change, tarot reads your feelings and intuition. One matter, two angles.",
+"每天早上 7 點，把今日一卦送到你手機。出門前看一眼，今天適合快還是慢。":"Every morning at 7, today's hexagram arrives on your phone — fast day or slow day, know before you leave.",
+"喜歡每日一卦？開啟推播，每天早上 7 點自動送到，不用自己記得來。只推一則，隨時可關。":"Like the daily hexagram? Turn on notifications and it arrives at 7am daily. One message, turn off anytime.",
+"開啟推播":"Turn on","開啟每日推播":"Turn on daily notifications",
+"感情占卜":"Love reading","工作要不要換":"Change jobs?","二選一決策":"Two-option decision","財運節奏":"Money rhythm"});

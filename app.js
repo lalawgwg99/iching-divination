@@ -357,6 +357,7 @@ const ben = findGua(yaos);
 const zhiYaos = yaos.map(y => y.moving? {...y, yang:!y.yang, moving: false}: y);
 const zhi = findGua(zhiYaos);
 cur = { ben, zhi, yaos, zhiYaos, question: q, method: mode, at: Date.now(), formula: castFormula };
+  try { const ax = $("arcanaXlink"); if (ax && q) ax.href = "https://nighttable78.pages.dev/?utm_source=yiwen&utm_medium=sister&utm_campaign=result_card&q=" + encodeURIComponent(q.slice(0,200)); } catch(e){}
 const btn = $("goDivine"); const btnTxt = btn.textContent;
 btn.disabled = true; btn.textContent = "觀變中…";
 showEl($("guaCard")); showEl($("aiCard"));
@@ -1537,8 +1538,35 @@ function b64ToU8(s) {
   return b;
 }
 function renderPushBtn(on) {
-  const b = $("pushToggle"); if (!b) return;
-  b.classList.toggle("on", !!on);
+  const b = $("pushToggle"); if (b) b.classList.toggle("on", !!on);
+  document.querySelectorAll("[data-push-invite]").forEach(el => { if (on) el.style.display = "none"; });
+}
+async function subscribePush(reg) {
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") { toast("需要允許通知才能推播喔"); return false; }
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUB) });
+  const j = sub.toJSON();
+  const r = await fetchTimeout(API_BASE + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }) });
+  if (!r.ok) throw new Error("srv");
+  renderPushBtn(true); toast("已開啟！每天早上 7 點推播今日一卦");
+  if (window.gaEvent) gaEvent("push_subscribe", { source: "invite" });
+  return true;
+}
+function initPushInvites(reg, subscribed) {
+  if (subscribed || Notification.permission === "denied") return;
+  let dismissed = 0;
+  try { dismissed = +localStorage.getItem("yw-push-dismiss") || 0; } catch(e){}
+  if (Date.now() - dismissed < 14 * 86400000) return;
+  document.querySelectorAll("[data-push-invite]").forEach(el => { el.style.display = "flex"; });
+  document.querySelectorAll("[data-push-on]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await subscribePush(reg); } catch(e) { toast("推播設定失敗，請再試一次"); }
+    b.disabled = false;
+  });
+  document.querySelectorAll("[data-push-dismiss]").forEach(b => b.onclick = () => {
+    try { localStorage.setItem("yw-push-dismiss", String(Date.now())); } catch(e){}
+    document.querySelectorAll("[data-push-invite]").forEach(el => el.style.display = "none");
+  });
 }
 async function initPush() {
   const gear = $("gearBtn"), panel = $("gearPanel");
@@ -1557,6 +1585,7 @@ async function initPush() {
   let sub = null;
   try { sub = await reg.pushManager.getSubscription(); } catch (e) {}
   renderPushBtn(!!sub);
+  initPushInvites(reg, !!sub);
   btn.onclick = async () => {
     try {
       const cur = await reg.pushManager.getSubscription();
@@ -1565,13 +1594,7 @@ async function initPush() {
         await cur.unsubscribe();
         renderPushBtn(false); toast("已關閉每日推播"); return;
       }
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") { toast("需要允許通知才能推播喔"); return; }
-      const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUB) });
-      const j = s.toJSON();
-      const r = await fetchTimeout(API_BASE + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }) });
-      if (!r.ok) throw new Error("srv");
-      renderPushBtn(true); toast("已開啟！每天早上 7 點推播今日一卦");
+      await subscribePush(reg);
     } catch (e) { toast("推播設定失敗，請再試一次"); }
   };
 }

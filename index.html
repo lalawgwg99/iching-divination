@@ -153,6 +153,12 @@ textarea::placeholder{font-size:.88rem; color:#a09a89; line-height:30px;}
   background:#fffdf8; transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.25);}
 .switch.on{background:var(--brand);}
 .switch.on i{left:22px;}
+.push-invite{display:none;align-items:center;gap:10px;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;text-align:left}
+.push-invite .pi-txt{flex:1;font-size:.9rem;line-height:1.6}
+.push-invite .pi-btn{min-height:44px;padding:10px 16px;border:none;border-radius:6px;background:#c0392b;color:#fff;font-size:.92rem;cursor:pointer;flex:none}
+.push-invite .pi-x{min-width:44px;min-height:44px;border:none;background:none;color:var(--ink2);font-size:1.05rem;cursor:pointer;flex:none}
+.entry2027{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:560px;margin:14px auto 4px;padding:0 16px}
+.entry2027 a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;text-decoration:none;font-size:.92rem}
 .xlink{display:inline-flex; align-items:center; justify-content:center; min-height:44px; text-align:center; margin:14px auto 4px; font-size:.88rem; color:var(--ink2);
   letter-spacing:.08em; text-decoration:none; border:1px solid var(--line); border-radius:999px;
   padding:10px 18px; width:fit-content; background:#fffdf8;}
@@ -1165,6 +1171,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <div class="brand64">YIWEN<span>64</span></div>
   <p class="core64">六十四卦，就是六十四種人生處境。你帶著問題來，我們陪你看清自己站在哪裡、下一步往哪走。</p>
   <p class="motto">看懂變化，就知道方向</p>
+<nav class="entry2027" aria-label="2027 入口"><a href="/2027/taisui">2027 犯太歲：羊牛鼠狗</a><a href="/2027/tianshe">2027 天赦日六天</a><a href="/2027/lamp">線上點心燈</a><a href="/liunian.html">2027 流年命書免費預覽</a></nav>
   <div id="authBox" class="authbox"></div>
 </header>
 
@@ -1209,7 +1216,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
     <a href="https://taicalc.com/tools/retirement-combined-calculator" target="_blank" rel="noopener">退休金試算</a>
     <a href="https://taicalc.com/tools/rent-subsidy-calculator" target="_blank" rel="noopener">租屋補助</a>
   </div>
-  <p class="hint" style="margin:0 0 12px;">不知道怎麼問？先看<a href="/ask/">問事題庫</a>：<a href="/ask/buy-house">該不該買房</a>・<a href="/ask/change-job">該不該轉職</a>・<a href="/ask/break-up">該不該分手</a>・<a href="/ask/start-business">該不該創業</a></p>
+  <p class="hint" style="margin:0 0 12px;">不知道怎麼問？先看<a href="/ask/">問事題庫</a>：<a href="/ask/buy-house">該不該買房</a>・<a href="/ask/change-job">該不該轉職</a>・<a href="/ask/break-up">該不該分手</a>・<a href="/ask/start-business">該不該創業</a>・<a href="/ask/love">感情占卜</a>・<a href="/ask/decision">二選一決策</a>・<a href="/ask/wealth">財運節奏</a>・<a href="/ask/daily">每日一卦</a></p>
   <textarea id="dcQ" placeholder="你要抉擇的事是什麼？例如：要不要買這間房？" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;background:#fffdf8;color:var(--ink);min-height:52px;"></textarea>
   <div class="dc-opts">
     <div class="dc-opt"><label for="dcA">選項 A</label><input id="dcA" placeholder="例如：買下這間房"></div>
@@ -1260,8 +1267,9 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <div style="display:flex; gap:10px; margin-top:14px;">
     <button class="btn ghost" id="shareBtn" style="margin-top:0;" disabled>生成分享圖卡</button><div class="hint" id="shareHint" style="align-self:center;">解卦完成後就能分享圖卡，分享還可 +1 次今日額度</div>
   </div>
-  <a class="xlink" href="https://nighttable78.pages.dev/?utm_source=yiwen&utm_medium=sister&utm_campaign=result_card" target="_blank" rel="noopener" onclick="window.gaEvent&&gaEvent('crosslink_arcana_click',{source:'result_card'})">同一件事，換塔羅看看 →</a>
-  <div class="hint" style="text-align:center;">姊妹站 Arcana 秘錄：易經看時機與變化，塔羅看眼前的牌面，兩個角度對照著想。</div>
+  <a class="xlink" id="arcanaXlink" href="https://nighttable78.pages.dev/?utm_source=yiwen&utm_medium=sister&utm_campaign=result_card" target="_blank" rel="noopener" onclick="window.gaEvent&&gaEvent('crosslink_arcana_click',{source:'result_card'})">問完易經，再抽一張塔羅看情緒 →</a>
+  <div class="hint" style="text-align:center;">姊妹站 Arcana 秘錄：易經看時機與變化，塔羅看你現在的心情與直覺。同一件事，兩個角度對照著想。</div>
+  <div class="push-invite" data-push-invite><div class="pi-txt">每天早上 7 點，把今日一卦送到你手機。出門前看一眼，今天適合快還是慢。</div><button class="pi-btn" data-push-on>開啟推播</button><button class="pi-x" data-push-dismiss aria-label="不用了，關閉邀請">✕</button></div>
   <button class="btn ghost" id="askAgain" style="display:none;">再問一卦</button>
 </div>
 
@@ -1330,6 +1338,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <div class="daily-reflect" id="dailyReflect"></div>
   <div class="daily-yao" id="dailyYao"></div>
   <button id="dailyShare" class="btn ghost" style="margin-top:14px;">分享今日圖卡</button>
+  <div class="push-invite" data-push-invite><div class="pi-txt">喜歡每日一卦？開啟推播，每天早上 7 點自動送到，不用自己記得來。只推一則，隨時可關。</div><button class="pi-btn" data-push-on>開啟每日推播</button><button class="pi-x" data-push-dismiss aria-label="不用了，關閉邀請">✕</button></div>
 </section>
 
 <section class="card plain" id="reviewCard" style="display:none;">
@@ -1447,7 +1456,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="i18n.js?v=20261217f"></script>
+<script src="i18n.js?v=20261218b"></script>
 <script src="guayin.js?v=20261217e"></script>
 <script>
 (function(){var v=document.getElementById("guayinVideo");if(!v)return;
@@ -1464,7 +1473,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261217e"></script>
+<script src="app.js?v=20261218b"></script>
 
 </body>
 </html>
