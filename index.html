@@ -1101,26 +1101,34 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 <style id="anim-v2">
 /* ===== 動畫高品質重做 2026-12-16（AI素材+物理曲線） ===== */
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.4,.64,1)}
-/* 求籤：真籤筒圖＋搖晃物理＋落籤 */
-#qianStage{min-height:340px;align-items:flex-end;overflow:visible}
-.qian-scene{position:relative;width:min(300px,78vw);margin:0 auto}
-.qian-scene img{width:100%;display:block;border-radius:14px;box-shadow:0 24px 50px rgba(0,0,0,.45);transform-origin:50% 92%}
-.qian-scene::after{content:"";position:absolute;inset:auto 6% -14px;height:26px;background:radial-gradient(ellipse at center,rgba(0,0,0,.5),transparent 70%);filter:blur(4px);z-index:-1}
-#qianStage.shaking .qian-scene img{animation:qshake2 1.5s cubic-bezier(.36,.07,.19,.97)}
-@keyframes qshake2{0%,100%{transform:rotate(0) translateY(0)}8%{transform:rotate(-4.5deg) translateY(-7px)}18%{transform:rotate(3.8deg) translateY(-3px)}30%{transform:rotate(-5.5deg) translateY(-9px)}42%{transform:rotate(4.6deg) translateY(-4px)}54%{transform:rotate(-3.6deg) translateY(-8px)}66%{transform:rotate(2.6deg) translateY(-3px)}78%{transform:rotate(-1.6deg) translateY(-2px)}90%{transform:rotate(.7deg)}}
-.qian-fall{position:absolute;left:50%;top:6%;width:26px;height:150px;margin-left:-13px;border-radius:6px 6px 3px 3px;opacity:0;pointer-events:none;
+/* 求籤：分層 SVG 籤筒（籤支各自晃、筒身小幅搖、一支跳出）2026-12-18 */
+#qianStage{min-height:318px;align-items:flex-end;overflow:visible;margin:2px 0 0}
+.qian-scene{position:relative;width:min(262px,74vw);margin:0 auto}
+.qian-scene svg{width:100%;height:auto;display:block;overflow:visible}
+.qian-scene::after{content:"";position:absolute;inset:auto 8% -8px;height:22px;background:radial-gradient(ellipse at center,rgba(0,0,0,.42),transparent 70%);filter:blur(4px);z-index:-1}
+.qs{transform-box:fill-box;transform-origin:50% 100%;transform:rotate(var(--r,0deg))}
+#qianStage.shaking .qs{animation:qstick .34s ease-in-out var(--d,0s) infinite alternate}
+@keyframes qstick{from{transform:rotate(calc(var(--r,0deg) - var(--a,4deg))) translateY(0)}to{transform:rotate(calc(var(--r,0deg) + var(--a,4deg))) translateY(calc(var(--y,7px) * -1))}}
+.qtube{transform-box:fill-box;transform-origin:50% 96%}
+#qianStage.shaking .qtube{animation:qtube .42s ease-in-out infinite alternate}
+@keyframes qtube{from{transform:rotate(-1.7deg) translateY(0)}to{transform:rotate(1.7deg) translateY(-3px)}}
+.qhero{transition:transform .9s cubic-bezier(.22,1.2,.36,1)}
+#qianStage.rising .qhero{transform:rotate(9deg) translateY(-64px)}
+#qianStage.rising .qs:not(.qhero){animation:qsettle .7s ease-out}
+@keyframes qsettle{0%{transform:rotate(calc(var(--r,0deg) + 3deg)) translateY(-5px)}55%{transform:rotate(calc(var(--r,0deg) - 1.5deg))}100%{transform:rotate(var(--r,0deg))}}
+.qian-fall{position:absolute;left:50%;top:0;width:25px;height:132px;margin-left:-12px;border-radius:6px 6px 3px 3px;opacity:0;pointer-events:none;
  background:linear-gradient(90deg,#8c2a20,#c0452f 45%,#8c2a20);color:#f7ead2;display:flex;align-items:center;justify-content:center;
- writing-mode:vertical-rl;font-size:.8rem;letter-spacing:.3em;box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(247,234,210,.35)}
-#qianStage.rising .qian-fall{animation:qfall 1.15s var(--ease-out) forwards}
-@keyframes qfall{0%{opacity:0;transform:translateY(-30px) rotate(-14deg)}18%{opacity:1}55%{transform:translateY(96px) rotate(9deg)}72%{transform:translateY(84px) rotate(-4deg)}86%{transform:translateY(92px) rotate(2deg)}100%{opacity:1;transform:translateY(90px) rotate(0)}}
-.qian-glow{position:absolute;inset:-8% -12%;background:radial-gradient(ellipse at 50% 38%,rgba(223,192,130,.28),transparent 62%);opacity:0;pointer-events:none}
+ writing-mode:vertical-rl;font-size:.78rem;letter-spacing:.28em;box-shadow:0 10px 24px rgba(0,0,0,.4),inset 0 0 0 1px rgba(247,234,210,.35)}
+#qianStage.rising .qian-fall{animation:qfall 1.15s var(--ease-out) .18s forwards}
+@keyframes qfall{0%{opacity:0;transform:translateY(-26px) rotate(-13deg)}18%{opacity:1}55%{transform:translateY(74px) rotate(8deg)}72%{transform:translateY(63px) rotate(-4deg)}86%{transform:translateY(70px) rotate(2deg)}100%{opacity:1;transform:translateY(68px) rotate(0)}}
+.qian-glow{position:absolute;inset:-6% -10%;background:radial-gradient(ellipse at 50% 36%,rgba(223,192,130,.26),transparent 62%);opacity:0;pointer-events:none}
 #qianStage.shaking .qian-glow,#qianStage.rising .qian-glow{animation:qglow 2.4s ease-in-out}
 @keyframes qglow{0%,100%{opacity:0}35%,70%{opacity:1}}
 .qian-dust i{position:absolute;width:4px;height:4px;border-radius:50%;background:#dfc082;opacity:0;pointer-events:none}
 #qianStage.rising .qian-dust i{animation:qdust 1.2s ease-out forwards}
-.qian-dust i:nth-child(1){left:38%;top:44%}.qian-dust i:nth-child(2){left:58%;top:40%;animation-delay:.1s!important}
-.qian-dust i:nth-child(3){left:47%;top:36%;animation-delay:.2s!important}.qian-dust i:nth-child(4){left:64%;top:48%;animation-delay:.05s!important}
-@keyframes qdust{0%{opacity:0;transform:translateY(0) scale(.6)}30%{opacity:.95}100%{opacity:0;transform:translateY(-72px) scale(1.25)}}
+.qian-dust i:nth-child(1){left:38%;top:42%}.qian-dust i:nth-child(2){left:58%;top:38%;animation-delay:.1s!important}
+.qian-dust i:nth-child(3){left:47%;top:34%;animation-delay:.2s!important}.qian-dust i:nth-child(4){left:64%;top:46%;animation-delay:.05s!important}
+@keyframes qdust{0%{opacity:0;transform:translateY(0) scale(.6)}30%{opacity:.95}100%{opacity:0;transform:translateY(-60px) scale(1.25)}}
 .qian-seal{animation:sealStamp .6s var(--ease-spring) both}
 .qian-yao{animation:reveal .9s var(--ease-out) .15s both}
 /* 擲幣：真銅錢圖＋拋物線落桌 */
@@ -1148,8 +1156,8 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 .btn:active{transform:scale(.965)}
 .chip,.secnav a{transition:all .22s var(--ease-out)}
 @media (prefers-reduced-motion:reduce){
- #qianStage.shaking .qian-scene img,#qianStage.rising .qian-fall,.coin.toss-zi,.coin.toss-hua,.cardmodal-box,.qian-seal{animation:none!important}
- #qianStage.rising .qian-fall{opacity:1;transform:translateY(90px)}
+ #qianStage.shaking .qs,#qianStage.shaking .qtube,#qianStage.rising .qian-fall,.coin.toss-zi,.coin.toss-hua,.cardmodal-box,.qian-seal{animation:none!important}
+ #qianStage.rising .qian-fall{opacity:1;transform:translateY(68px)}#qianStage.rising .qhero{transition:none}
 }
 </style>
 </head>
@@ -1358,7 +1366,22 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <div class="hint" style="margin-bottom:10px;">心裡有個小問題，不想大費周章？<br>靜心一秒，抽一支籤，一爻一句話。</div>
   <div class="hint" id="qianEmptyDemo">示範籤：第 1 籤・乾卦初九「潛龍勿用」——時機未到，先蓄力。按下求籤，抽你今天的那一爻。</div>
   <div id="qianStage" style="display:none;">
-    <div class="qian-scene"><div class="qian-glow"></div><img src="img/qian-tube.webp" alt="籤筒" loading="lazy" width="560" height="808"><div class="qian-fall" id="qianRising">籤</div><div class="qian-dust"><i></i><i></i><i></i><i></i></div></div>
+    <div class="qian-scene"><div class="qian-glow"></div><svg viewBox="0 0 300 340" role="img" aria-label="籤筒">
+<defs>
+<linearGradient id="bamboo" x1="0" x2="1"><stop offset="0" stop-color="#B98A4E"/><stop offset=".38" stop-color="#E3BE7E"/><stop offset=".62" stop-color="#D3A65F"/><stop offset="1" stop-color="#9C6E38"/></linearGradient>
+<linearGradient id="tubeBody" x1="0" x2="1"><stop offset="0" stop-color="#0E241C"/><stop offset=".22" stop-color="#1E4234"/><stop offset=".5" stop-color="#2A5745"/><stop offset=".78" stop-color="#17382C"/><stop offset="1" stop-color="#0A1D16"/></linearGradient>
+<linearGradient id="copper" x1="0" x2="1"><stop offset="0" stop-color="#7A4D10"/><stop offset=".3" stop-color="#C99A4A"/><stop offset=".55" stop-color="#E8C87E"/><stop offset=".8" stop-color="#B4832F"/><stop offset="1" stop-color="#6E4510"/></linearGradient>
+</defs>
+<g class="qtube">
+<ellipse cx="150" cy="188" rx="58" ry="15" fill="#08150F"/>
+<g class="qs" style="--r:-13deg;--a:5deg;--d:0.0s;--y:6px"><rect x="88" y="62" width="9" height="134" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="89.6" y="66" width="2" height="124" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:-9deg;--a:6deg;--d:0.07s;--y:9px"><rect x="100" y="48" width="9" height="148" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="101.6" y="52" width="2" height="138" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:-6deg;--a:4deg;--d:0.13s;--y:5px"><rect x="112" y="70" width="9" height="126" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="113.6" y="74" width="2" height="116" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:-4deg;--a:7deg;--d:0.03s;--y:10px"><rect x="123" y="40" width="9" height="156" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="124.6" y="44" width="2" height="146" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:-2deg;--a:5deg;--d:0.16s;--y:7px"><rect x="134" y="58" width="9" height="138" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="135.6" y="62" width="2" height="128" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:0deg;--a:6deg;--d:0.09s;--y:11px"><rect x="144" y="34" width="9" height="162" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="145.6" y="38" width="2" height="152" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs qhero" style="--r:1deg;--a:8deg;--d:.06s;--y:12px"><rect x="146" y="26" width="10" height="172" rx="5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="146" y="26" width="10" height="26" rx="5" fill="#B63E2E"/><rect x="148" y="56" width="2.2" height="132" rx="1" fill="#fff3d6" opacity=".6"/></g><g class="qs" style="--r:2deg;--a:5deg;--d:0.19s;--y:6px"><rect x="155" y="52" width="9" height="144" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="156.6" y="56" width="2" height="134" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:4deg;--a:7deg;--d:0.05s;--y:9px"><rect x="165" y="42" width="9" height="154" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="166.6" y="46" width="2" height="144" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:6deg;--a:4deg;--d:0.14s;--y:5px"><rect x="176" y="64" width="9" height="132" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="177.6" y="68" width="2" height="122" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:9deg;--a:6deg;--d:0.01s;--y:8px"><rect x="187" y="50" width="9" height="146" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="188.6" y="54" width="2" height="136" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:12deg;--a:5deg;--d:0.11s;--y:6px"><rect x="198" y="68" width="9" height="128" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="199.6" y="72" width="2" height="118" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:-11deg;--a:3deg;--d:0.21s;--y:4px"><rect x="108" y="84" width="9" height="112" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="109.6" y="88" width="2" height="102" rx="1" fill="#fff3d6" opacity=".55"/></g><g class="qs" style="--r:11deg;--a:3deg;--d:0.17s;--y:4px"><rect x="192" y="86" width="9" height="110" rx="4.5" fill="url(#bamboo)" stroke="#8A5E2A" stroke-width=".7"/><rect x="193.6" y="90" width="2" height="100" rx="1" fill="#fff3d6" opacity=".55"/></g>
+<path d="M92 188 L98 308 Q100 328 118 328 L182 328 Q200 328 202 308 L208 188 Q180 204 150 204 Q120 204 92 188 Z" fill="url(#tubeBody)"/>
+<path d="M92 188 Q120 204 150 204 Q180 204 208 188 L206 203 Q179 218 150 218 Q121 218 94 203 Z" fill="url(#copper)"/>
+<path d="M99 240 Q150 252 201 240" fill="none" stroke="#C99A4A" stroke-width="1.4" opacity=".55"/>
+<path d="M101 302 Q150 313 199 302" fill="none" stroke="#C99A4A" stroke-width="1.2" opacity=".4"/>
+<rect x="132" y="254" width="36" height="36" rx="4" fill="#B63E2E" transform="rotate(-3 150 272)"/>
+<text x="150" y="281" text-anchor="middle" font-size="24" fill="#F7EAD2" font-family="'Noto Serif TC',serif" transform="rotate(-3 150 272)">易</text>
+</g></svg><div class="qian-fall" id="qianRising">籤</div><div class="qian-dust"><i></i><i></i><i></i><i></i></div></div>
   </div>
   <div id="qianResult" style="display:none; text-align:center;">
     <div class="qian-seal" id="qianSeal"></div>
@@ -1476,7 +1499,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261218d"></script>
+<script src="app.js?v=20261218e"></script>
 
 </body>
 </html>
