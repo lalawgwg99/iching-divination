@@ -406,3 +406,14 @@ html[data-theme="light"] svg.gua-lines stop:first-child{stop-color:#5a4a2e}
 html[data-theme="light"] .yw-fold{border-top-color:rgba(122,77,16,.35)}
 html[data-theme="light"] .yw-fold>summary{color:#232625}
 html[data-theme="light"] .yw-fold-hint{color:#7a4d10}
+/* 手機折疊第二波：卡片/局部折疊列沿用第一波樣式 */
+.yw-fold-card{border-top:none;margin:0}
+.yw-fold-card>summary{padding:2px}
+.yw-fold-card>summary h2{flex:1;margin:0;padding-bottom:0;border-bottom:none}
+.yw-fold-card[open]>summary h2{padding-bottom:10px}
+.yw-fold-part{margin:6px 0}
+.yw-fold-part>summary{font-size:17px;min-height:48px}
+.price-line .yw-fold{flex:1;margin:0;border-top:none;min-width:0}
+.price-line .yw-fold>summary{font-size:16px;padding:6px 2px}
+html[lang="en"] .yw-fold-hint::after{content:"Show ▾"}
+html[lang="en"] .yw-fold[open] .yw-fold-hint::after{content:"Hide ▴"}
