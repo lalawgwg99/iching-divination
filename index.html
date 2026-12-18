@@ -1097,7 +1097,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 .xlink,.wx-grid button,.lang-seg,#tabbar button{border-radius:6px!important}
 </style>
 <style>.typing::after{content:"▍";color:#dfc082;animation:yaoBreath 1s ease-in-out infinite}</style>
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261218b"><script defer src="/theme.js?v=20261217b"></script>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||((!m||m==="auto")&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261218c"><script defer src="/theme.js?v=20261217b"></script>
 <style id="anim-v2">
 /* ===== 動畫高品質重做 2026-12-16（AI素材+物理曲線） ===== */
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.4,.64,1)}
@@ -1192,6 +1192,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <h2><span class="vol">卷一</span><span class="t">問事</span></h2>
   <div class="paper"><textarea id="q" placeholder="把你心裡的事寫下來，越具體越好。例如：我該不該接下這個新專案？"></textarea></div>
   <div class="topics" id="topics"><span class="topics-label">不知道怎麼問？</span><button data-t="求職">求職</button><button data-t="感情">感情</button><button data-t="創業">創業</button><button data-t="考試">考試</button><button data-t="人際">人際</button><button data-t="抉擇">抉擇</button><button data-t="商戰">商戰</button></div>
+  <div id="askGuide"></div>
   <div class="modes" id="modes">
     <button data-m="coin" class="on"><span class="sq">錢</span><span class="lb">擲錢幣</span></button>
     <button data-m="time"><span class="sq">時</span><span class="lb">時間</span></button>
@@ -1257,6 +1258,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <h2><span class="vol">卷三</span><span class="t">解卦</span></h2>
   <div id="guayinResult"></div>
   <div class="quota" id="quotaBox"></div>
+  <div class="jing-entry"><button class="btn ghost" id="jingBtn" type="button">先靜卦 30 秒</button><span class="hint">先聽再讀：看著六爻浮現、聽完卦音，再進解讀。可以隨時離開。</span></div>
   <button class="btn cinnabar" id="goAI">請 AI 白話解卦</button>
   <div class="ai-sec" id="aiOut" style="margin-top:6px;"></div>
   <div id="followWrap" style="display:none;margin-top:14px;">
@@ -1380,6 +1382,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
   <h2><span class="vol">餘卷</span><span class="t">占問記錄</span></h2>
   <div class="hist-tools"><button id="histClear" class="mini-btn">清除全部</button></div>
   <div id="histList"></div>
+  <div id="gualiTimeline"></div>
 </div>
 
 <section class="card lifecard" id="lifeCard">
@@ -1456,7 +1459,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="i18n.js?v=20261218b"></script>
+<script src="i18n.js?v=20261218c"></script>
 <script src="guayin.js?v=20261217e"></script>
 <script>
 (function(){var v=document.getElementById("guayinVideo");if(!v)return;
@@ -1473,7 +1476,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261218b"></script>
+<script src="app.js?v=20261218c"></script>
 
 </body>
 </html>

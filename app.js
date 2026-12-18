@@ -2754,3 +2754,255 @@ $("dcGo").addEventListener("click", dcGo);
   if (!/(^|\.)yiwen64\.com$/.test(location.hostname)) return;
   document.querySelectorAll(".yw-newdomain-note").forEach(el => { el.style.display = ""; });
 })();
+
+/* ---------- 問法引導／靜卦／卦歷時間軸（2026-12-18） ---------- */
+(function () {
+  const EN = () => (typeof LANG !== "undefined" && LANG === "en");
+  const ga = (n, p) => { try { if (window.gtag) gtag("event", n, p || {}); } catch (e) {} };
+
+  /* ===== 1. 問法引導：選領域→選卡點→組成一句可編輯的問句 ===== */
+  const DOMAINS = ["感情", "工作", "抉擇", "財運", "其他"];
+  const STUCKS = ["想做又怕", "想停又捨不得", "兩個都想要", "不知道下一步"];
+  const ASK_TPL = {
+    "感情": { "想做又怕": "我和＿＿的關係，我想往前一步，又怕＿＿。現在適合主動嗎？還是先等一等？",
+      "想停又捨不得": "我和＿＿的關係讓我很累，想放手又捨不得。我該怎麼看這段關係接下來的走向？",
+      "兩個都想要": "我在＿＿和＿＿之間拉扯，兩個都放不下。哪一邊比較適合現在的我？",
+      "不知道下一步": "我和＿＿目前的狀態是＿＿，我不知道下一步該怎麼做。請給我一個方向。" },
+    "工作": { "想做又怕": "我想＿＿（換工作／接新案子／開口談），又怕＿＿。現在是適合行動的時候嗎？",
+      "想停又捨不得": "現在的工作讓我很消耗，想離開又捨不得＿＿。我該留下調整，還是準備離開？",
+      "兩個都想要": "我在＿＿和＿＿兩個工作選項之間猶豫。哪一個比較適合我接下來一年的狀態？",
+      "不知道下一步": "我的工作目前卡在＿＿，不知道下一步該往哪裡使力。請給我一個方向。" },
+    "抉擇": { "想做又怕": "我想做＿＿，又怕後果是＿＿。這件事現在適合出手嗎？",
+      "想停又捨不得": "＿＿這件事我想停下來，又捨不得已經投入的＿＿。該停還是該繼續？",
+      "兩個都想要": "我在「＿＿」和「＿＿」之間選不出來。兩邊各自的節奏和代價是什麼？",
+      "不知道下一步": "面對＿＿，我不知道下一步該怎麼做。請給我一個方向。" },
+    "財運": { "想做又怕": "我想把錢投入＿＿，又怕＿＿。現在適合進場，還是先觀望？",
+      "想停又捨不得": "＿＿這筆投入目前＿＿，想停損又捨不得。該停還是該等？",
+      "兩個都想要": "我的錢想放在＿＿，也想留給＿＿。哪一邊先，比較適合現在的我？",
+      "不知道下一步": "我目前的財務狀況是＿＿，不知道下一步該怎麼安排。請給我一個方向。" },
+    "其他": { "想做又怕": "我想做＿＿，又怕＿＿。現在適合行動嗎？",
+      "想停又捨不得": "＿＿我想停下來，又捨不得＿＿。該停還是該繼續？",
+      "兩個都想要": "我在＿＿和＿＿之間拉扯。哪一邊比較適合現在的我？",
+      "不知道下一步": "我目前卡在＿＿，不知道下一步該怎麼做。請給我一個方向。" }
+  };
+  const guideBox = $("askGuide");
+  if (guideBox) {
+    let domain = "", stuck = "";
+    guideBox.innerHTML =
+      '<button type="button" class="guide-open" id="guideOpen">不知道怎麼問？一步一步來 →</button>' +
+      '<div class="guide-panel" id="guidePanel" hidden>' +
+      '<div class="guide-step">先選一個領域</div><div class="guide-row" id="guideDomains">' +
+      DOMAINS.map(d => '<button type="button" data-d="' + d + '">' + d + "</button>").join("") + "</div>" +
+      '<div class="guide-step">你現在最卡的是哪一種感覺？</div><div class="guide-row" id="guideStucks">' +
+      STUCKS.map(s => '<button type="button" data-s="' + s + '">' + s + "</button>").join("") + "</div>" +
+      '<div class="guide-out" id="guideOut" hidden><div class="guide-step">幫你整理成一句話，改成你的狀況就能起卦：</div>' +
+      '<textarea id="guideText" rows="3" aria-label="整理好的問句，可修改"></textarea>' +
+      '<div class="guide-actions"><button type="button" class="btn" id="guideUse">用這句問</button>' +
+      '<button type="button" class="guide-skip" id="guideSkip">不用了，我自己打</button></div></div>' +
+      '<button type="button" class="guide-skip" id="guideClose">先跳過，直接打字也可以</button></div>';
+    const panel = $("guidePanel");
+    $("guideOpen").onclick = () => { panel.hidden = !panel.hidden; if (!panel.hidden) ga("ask_guide_open"); };
+    $("guideClose").onclick = () => { panel.hidden = true; $("q").focus(); };
+    const compose = () => {
+      if (!domain || !stuck) return;
+      $("guideOut").hidden = false;
+      $("guideText").value = ASK_TPL[domain][stuck];
+    };
+    $("guideDomains").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      domain = b.dataset.d;
+      guideBox.querySelectorAll("#guideDomains button").forEach(x => x.classList.toggle("on", x === b));
+      compose();
+    });
+    $("guideStucks").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      stuck = b.dataset.s;
+      guideBox.querySelectorAll("#guideStucks button").forEach(x => x.classList.toggle("on", x === b));
+      compose();
+    });
+    $("guideSkip").onclick = () => { panel.hidden = true; $("q").focus(); };
+    $("guideUse").onclick = () => {
+      const v = $("guideText").value.trim(); if (!v) return;
+      $("q").value = v;
+      try { curTopic = domain === "其他" ? "" : domain; } catch (e) {}
+      panel.hidden = true;
+      ga("ask_guide_use", { domain: domain, stuck: stuck });
+      $("q").focus();
+      $("modes").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+  }
+
+  /* ===== 2. 靜卦：起卦後、解讀前，先靜 30 秒 ===== */
+  const jingBtn = $("jingBtn");
+  let jingTimer = null;
+  function closeJing() {
+    const ov = $("jingOverlay");
+    if (jingTimer) { clearInterval(jingTimer); jingTimer = null; }
+    if (ov) {
+      const gy = ov.querySelector(".jing-guayin");
+      if (gy && gy._guayin) { try { gy._guayin.stop(); } catch (e) {} }
+      ov.remove();
+    }
+    document.body.style.overflow = "";
+  }
+  function openJing() {
+    if (!cur || !cur.ben) { toast("先起一卦，再來靜卦"); return; }
+    closeJing();
+    const mv = cur.yaos.map((y, i) => y.moving ? i : -1).filter(i => i >= 0);
+    const sentence = mv.length
+      ? cur.yaos[mv[0]].label + "「" + cur.ben.yao[mv[0]].text + "」"
+      : "「" + cur.ben.guaci + "」";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ov = document.createElement("div");
+    ov.id = "jingOverlay"; ov.className = "jing-overlay";
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "靜卦");
+    const lines = cur.yaos.map((y, i) =>
+      '<div class="jing-line' + (y.moving ? " moving" : "") + '" style="animation-delay:' +
+      (reduced ? 0 : (i * 2.2)) + 's">' +
+      (y.yang ? "<i></i>" : '<i class="l"></i><i class="r"></i>') + "</div>").reverse().join("");
+    ov.innerHTML =
+      '<div class="jing-paper"></div><div class="jing-inner">' +
+      '<div class="jing-title">靜卦</div>' +
+      '<div class="jing-sub">先不讀。看著這一卦，聽它唱完。</div>' +
+      '<div class="jing-lines">' + lines + "</div>" +
+      '<div class="jing-name">第' + cur.ben.n + "卦・" + esc(cur.ben.name) + "</div>" +
+      '<div class="jing-guayin"></div>' +
+      '<div class="jing-progress"><i id="jingBar"></i></div>' +
+      '<div class="jing-end" id="jingEnd" hidden><div class="jing-sentence">' + esc(sentence) + "</div>" +
+      '<div class="jing-actions"><button type="button" class="btn ghost" id="jingCopy">複製這句話</button>' +
+      '<button type="button" class="btn" id="jingRead">開始解讀</button></div></div>' +
+      '<button type="button" class="jing-leave" id="jingLeave">先離開，不用等完</button>' +
+      "</div>";
+    document.body.appendChild(ov);
+    document.body.style.overflow = "hidden";
+    ga("jinggua_open", { gua_n: cur.ben.n });
+    if (window.GuaYin) {
+      const gy = ov.querySelector(".jing-guayin");
+      GuaYin.mount(gy, { bits: cur.yaos.map(y => y.yang ? 1 : 0),
+        moving: cur.yaos.map(y => !!y.moving), name: cur.ben.name, n: cur.ben.n, variant: "jinggua" });
+      const play = gy.querySelector("button");
+      if (play) setTimeout(() => play.click(), 350);
+    }
+    const total = 30, t0 = Date.now();
+    const bar = ov.querySelector("#jingBar");
+    const finish = () => {
+      if (jingTimer) { clearInterval(jingTimer); jingTimer = null; }
+      if (bar) bar.style.width = "100%";
+      const end = ov.querySelector("#jingEnd"); if (end) end.hidden = false;
+      const leave = ov.querySelector("#jingLeave"); if (leave) leave.hidden = true;
+      ga("jinggua_complete", { gua_n: cur.ben.n });
+    };
+    if (reduced) { finish(); }
+    else {
+      jingTimer = setInterval(() => {
+        const el = (Date.now() - t0) / 1000;
+        if (bar) bar.style.width = Math.min(100, el / total * 100) + "%";
+        if (el >= total) finish();
+      }, 250);
+    }
+    ov.querySelector("#jingLeave").onclick = () => { ga("jinggua_leave"); closeJing(); };
+    ov.querySelector("#jingRead").onclick = () => {
+      closeJing();
+      const a = $("aiCard"); if (a) a.scrollIntoView({ behavior: "smooth" });
+    };
+    ov.querySelector("#jingCopy").onclick = async () => {
+      try { await navigator.clipboard.writeText("第" + cur.ben.n + "卦・" + cur.ben.name + " " + sentence + " — 易問 YIWEN64"); toast("複製好了，貼到備忘錄吧"); }
+      catch (e) { toast("複製不了，長按這句話手動複製"); }
+    };
+  }
+  if (jingBtn) jingBtn.onclick = openJing;
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("jingOverlay")) closeJing(); });
+
+  /* ===== 3. 卦歷時間軸：每日一卦＋問事紀錄，一條墨線慢慢長 ===== */
+  function dailyGuaOf(d) {
+    if (!GUA.length) return null;
+    const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    const rnd = mulberry32(seed);
+    const g = GUA[Math.floor(rnd() * 64)];
+    const yi = Math.floor(rnd() * 6);
+    return { g: g, yi: yi };
+  }
+  function timelineItems() {
+    const items = [];
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(today.getTime() - i * 86400000);
+      const dg = dailyGuaOf(d); if (!dg) continue;
+      items.push({ at: d.getTime() + 7 * 3600000, kind: "daily", ben: dg.g.name, benN: dg.g.n,
+        moving: false, label: "每日一卦", q: dg.g.yao[dg.yi].label + "「" + dg.g.yao[dg.yi].text + "」" });
+    }
+    getHist().forEach(x => items.push({ at: x.at, kind: "ask", ben: x.ben, benN: x.benN,
+      zhi: x.zhi, moving: x.zhi && x.zhi !== x.ben, label: x.topic || "問事", q: x.q || "" }));
+    return items.sort((a, b) => b.at - a.at);
+  }
+  const fmtDay = ts => {
+    const d = new Date(ts), now = new Date();
+    const same = d.toDateString() === now.toDateString();
+    const yest = new Date(now.getTime() - 86400000).toDateString() === d.toDateString();
+    return (same ? "今天" : yest ? "昨天" : (d.getMonth() + 1) + "/" + d.getDate()) +
+      "・" + ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+  };
+  window.renderTimeline = function () {
+    const box = $("gualiTimeline"); if (!box) return;
+    const items = timelineItems();
+    const askCount = items.filter(i => i.kind === "ask").length;
+    box.innerHTML =
+      '<div class="tl-head"><span>你的卦歷</span><span class="tl-count">近 14 天每日一卦' +
+      (askCount ? "・問過 " + askCount + " 卦" : "") + "</span></div>" +
+      '<div class="tl-list">' + items.map(i =>
+        '<div class="tl-item' + (i.moving ? " moving" : "") + '">' +
+        '<span class="tl-dot"></span><div class="tl-body">' +
+        '<div class="tl-meta">' + fmtDay(i.at) + "・" + esc(i.label) + "</div>" +
+        '<div class="tl-gua">' + (i.benN ? "第" + i.benN + "卦・" : "") + esc(i.ben.replace("无","無").replace("恒","恆")) +
+        (i.zhi && i.zhi !== i.ben ? " → " + esc(i.zhi) : "") + "</div>" +
+        (i.q ? '<div class="tl-q">' + esc(i.q.slice(0, 46)) + "</div>" : "") +
+        "</div></div>").join("") + "</div>" +
+      '<button type="button" class="btn ghost tl-export" id="tlExport">存成一張長圖</button>' +
+      '<div class="hint">深墨的點，是那一卦有變爻——事情正在動。卦歷只存在這台裝置。</div>';
+    const ex = $("tlExport");
+    if (ex) ex.onclick = () => exportTimeline(items);
+  };
+  function exportTimeline(items) {
+    const W = 750, rowH = 92, H = 190 + items.length * rowH + 70;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    const light = document.documentElement.getAttribute("data-theme") === "light";
+    x.fillStyle = light ? "#F4EFE6" : "#0D1915"; x.fillRect(0, 0, W, H);
+    x.fillStyle = light ? "#232625" : "#F2ECE0";
+    x.font = "600 40px 'Noto Serif TC',serif"; x.fillText("卦歷", 56, 84);
+    x.font = "24px 'Noto Sans TC',sans-serif";
+    x.fillStyle = light ? "#6E726E" : "#B9B2A0";
+    x.fillText("這段時間，我看過的卦", 56, 126);
+    x.strokeStyle = light ? "#D8CFBB" : "rgba(216,209,190,.35)"; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(76, 160); x.lineTo(76, H - 60); x.stroke();
+    items.forEach((i, idx) => {
+      const y = 190 + idx * rowH;
+      x.beginPath(); x.arc(76, y + 8, i.moving ? 9 : 6, 0, 7);
+      x.fillStyle = i.moving ? "#B63E2E" : (light ? "#B4A488" : "#8A8474"); x.fill();
+      x.fillStyle = light ? "#6E726E" : "#B9B2A0"; x.font = "22px 'Noto Sans TC',sans-serif";
+      x.fillText(fmtDay(i.at) + "・" + i.label, 112, y);
+      x.fillStyle = light ? "#232625" : "#F2ECE0"; x.font = "600 30px 'Noto Serif TC',serif";
+      x.fillText((i.benN ? "第" + i.benN + "卦・" : "") + i.ben.replace("无","無").replace("恒","恆") + (i.zhi && i.zhi !== i.ben ? " → " + i.zhi : ""), 112, y + 40);
+      if (i.q) { x.fillStyle = light ? "#6E726E" : "#B9B2A0"; x.font = "22px 'Noto Sans TC',sans-serif";
+        x.fillText(i.q.slice(0, 30), 112, y + 70); }
+    });
+    x.fillStyle = light ? "#6E726E" : "#B9B2A0"; x.font = "22px 'Noto Sans TC',sans-serif";
+    x.fillText("易問 YIWEN64・yiwen64.com", 56, H - 28);
+    c.toBlob(async blob => {
+      if (!blob) return;
+      const file = new File([blob], "yiwen-guali.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: "我的卦歷" }); ga("guali_export", { via: "share" }); return; } catch (e) {}
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "yiwen-guali.png"; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      ga("guali_export", { via: "download" });
+    }, "image/png");
+  }
+  /* 記錄頁切入時刷新卦歷（renderHist 之後） */
+  const _renderHist = renderHist;
+  renderHist = function () { _renderHist(); window.renderTimeline(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => window.renderTimeline());
+  else window.renderTimeline();
+})();
