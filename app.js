@@ -189,6 +189,7 @@ return STROKES;
 }
 $("modes").addEventListener("click", e => {
 const b = e.target.closest("button"); if (!b) return;
+if (b.id === "modeBird") { switchTab("qian"); return; }
 mode = b.dataset.m;
 document.querySelectorAll("#modes button").forEach(x => x.classList.toggle("on", x === b));
 renderModeExtra();
@@ -1765,6 +1766,7 @@ function switchTab(name) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll("#tabbar button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => switchTab(b.dataset.goto));
 /* 動效層：捲動浮現（JS 加 class，無 JS 時內容照常顯示） */
 (function initReveal() {
   if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;

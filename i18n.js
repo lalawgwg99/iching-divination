@@ -131,3 +131,4 @@ Object.assign(I18N_EN, {
 "喜歡每日一卦？開啟推播，每天早上 7 點自動送到，不用自己記得來。只推一則，隨時可關。":"Like the daily hexagram? Turn on notifications and it arrives at 7am daily. One message, turn off anytime.",
 "開啟推播":"Turn on","開啟每日推播":"Turn on daily notifications",
 "感情占卜":"Love reading","工作要不要換":"Change jobs?","二選一決策":"Two-option decision","財運節奏":"Money rhythm"});
+Object.assign(I18N_EN, {"鳥":"鳥","鳥卦":"Bird Oracle","點心燈":"Heart Lamp","流年命書":"Year Book","2027 命書":"2027 Year Book","每日一卦":"Daily Hexagram"});

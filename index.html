@@ -1281,6 +1281,34 @@ html[data-theme="light"] .cast-chip b{color:#7a4d10}
 html[data-theme="light"] .cast-count{color:#7a4d10}
 @media (prefers-reduced-motion:reduce){.cast-chip{transition:none}.cast-num.settled,.cast-half.pop{animation:none}}
 </style>
+<style>
+/* 首頁層級整理 2026-12-19：問事主角、次要安靜、2027收斂一行、少框 */
+.entry2027-label{text-align:center;font-size:12px;letter-spacing:.42em;text-indent:.42em;color:rgba(217,201,163,.75);margin:16px 0 0}
+.entry2027{display:flex;flex-wrap:nowrap;white-space:nowrap;justify-content:center;gap:2px 4px;max-width:560px;margin:2px auto 0;padding:0 8px}
+.entry2027 a{display:inline-flex;align-items:center;min-height:44px;padding:4px 6px;border:none;background:none;
+  color:#e8d5a8;text-decoration:none;font-size:15px;letter-spacing:.08em}
+.entry2027 a+a::before{content:"・";margin-right:8px;color:rgba(243,236,220,.4)}
+html[data-theme="light"] .entry2027 a{color:#7a4d10}
+html[data-theme="light"] .entry2027-label{color:#8a6d3b}
+.sub-entry{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:2px;margin-top:10px;font-size:15px;white-space:nowrap}
+.sub-entry button,.sub-entry a{min-height:44px;padding:4px 8px;border:none;background:none;cursor:pointer;
+  font-family:inherit;font-size:15px;letter-spacing:.1em;color:#e8d5a8;text-decoration:none;display:inline-flex;align-items:center}
+.sub-entry span{color:rgba(243,236,220,.4)}
+html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a{color:#7a4d10}
+@media(max-width:640px){
+ #askCard .modes{grid-template-columns:repeat(7,1fr);gap:4px}
+ #askCard .modes .sq{width:40px;height:40px}
+ #askCard .modes .lb{font-size:13px}
+ #askCard .topics button{border:none;background:none;text-decoration:underline;text-underline-offset:5px;
+   text-decoration-color:rgba(217,201,163,.45);padding:8px 0}
+ html[data-theme="light"] #askCard .topics button{text-decoration-color:rgba(122,77,16,.4)}
+ .secnav a,html:not([data-theme="light"]) .secnav a.on,.secnav #gearBtn{border:none!important;background:none!important;box-shadow:none!important}
+ .secnav #gearBtn{color:rgba(243,236,220,.75)!important}
+ .secnav a.on{color:#e8d5a8!important;box-shadow:inset 0 -2px 0 #c0452f;border-radius:0}
+ html[data-theme="light"] .secnav a.on{color:#7a4d10!important}
+}
+@media(min-width:1024px){#askCard .modes{grid-template-columns:repeat(7,1fr)}}
+</style>
 </head>
 <body>
 <div id="gearPanel" style="display:none;">
@@ -1296,11 +1324,11 @@ html[data-theme="light"] .cast-count{color:#7a4d10}
 <div class="wrap">
 <header class="top">
   <img class="hero-img" src="img/home-hero.webp" srcset="img/home-hero-800.webp 800w, img/home-hero.webp 1920w" sizes="100vw" width="1920" height="823" alt="觀星台夜色：雲海山巒、滿月與宮燈" fetchpriority="high">
-  <h1>易問<img class="seal-img" src="img/seal.webp" alt="易" width="42" height="42"></h1>
+  <h1>易問<img class="seal-img" src="/favicon.svg?v=20261219l" alt="卦音" width="42" height="42"></h1>
   <div class="brand64">YIWEN<span>64</span></div>
   <p class="core64">六十四卦，就是六十四種人生處境。你帶著問題來，我們陪你看清自己站在哪裡、下一步往哪走。</p>
   <p class="motto">看懂變化，就知道方向</p>
-<nav class="entry2027" aria-label="2027 入口"><a href="/2027/taisui">2027 犯太歲：羊牛鼠狗</a><a href="/2027/tianshe">2027 天赦日六天</a><a href="/2027/lamp">線上點心燈</a><a href="/liunian.html">2027 流年命書免費預覽</a></nav>
+<div class="entry2027-label">2027</div><nav class="entry2027" aria-label="2027 入口"><a href="/2027/taisui">犯太歲</a><a href="/2027/tianshe">天赦日</a><a href="/2027/lamp">點心燈</a><a href="/liunian.html">流年命書</a></nav>
   <div id="authBox" class="authbox"></div>
 </header>
 
@@ -1324,6 +1352,7 @@ html[data-theme="light"] .cast-count{color:#7a4d10}
   <div id="askGuide"></div>
   <div class="modes" id="modes">
     <button data-m="coin" class="on"><span class="sq">錢</span><span class="lb">擲錢幣</span></button>
+    <button type="button" id="modeBird"><span class="sq">鳥</span><span class="lb">鳥卦</span></button>
     <button data-m="time"><span class="sq">時</span><span class="lb">時間</span></button>
     <button data-m="number"><span class="sq">數</span><span class="lb">數字</span></button>
     <button data-m="cezi"><span class="sq">字</span><span class="lb">測字</span></button>
@@ -1332,6 +1361,7 @@ html[data-theme="light"] .cast-count{color:#7a4d10}
   </div>
   <div id="modeExtra" style="margin-top:12px;"></div>
   <button class="btn" id="goDivine">起 卦</button>
+  <nav class="sub-entry" aria-label="其他入口"><button type="button" data-goto="qian">鳥卦</button><span>・</span><button type="button" data-goto="daily">每日一卦</button><span>・</span><a href="/liunian.html">2027 命書</a></nav>
   </div>
   <div class="rod" aria-hidden="true"></div>
 </div>
@@ -1692,7 +1722,7 @@ html[data-theme="light"] .cast-count{color:#7a4d10}
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="i18n.js?v=20261218d"></script>
+<script src="i18n.js?v=20261219m"></script>
 <script src="guayin.js?v=20261217e"></script>
 <script>
 (function(){var v=document.getElementById("guayinVideo");if(!v)return;
@@ -1709,7 +1739,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261219k"></script>
+<script src="app.js?v=20261219m"></script>
 
 </body>
 </html>
