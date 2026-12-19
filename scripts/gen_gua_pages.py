@@ -160,9 +160,9 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#14291f">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg?v=20261219l" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261219l">
+<link rel="manifest" href="/manifest.webmanifest?v=20261219l">
 {ld}
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>

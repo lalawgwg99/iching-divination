@@ -43,9 +43,9 @@ def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/img/og-he
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#14291f">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg?v=20261219l" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261219l">
+<link rel="manifest" href="/manifest.webmanifest?v=20261219l">
 {ld}
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
 <script>
@@ -186,9 +186,9 @@ def landing_page():
 <meta name="twitter:title" content="YIWEN64 — Ask the I Ching">
 <meta name="twitter:image" content="https://yiwen64.com/img/og-hero.jpg">
 <meta name="theme-color" content="#14291f">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg?v=20261219l" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261219l">
+<link rel="manifest" href="/manifest.webmanifest?v=20261219l">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "YIWEN64", "url": "https://yiwen64.com/en/", "inLanguage": "en", "description": "Ask the I Ching a real question and cast a hexagram free, with an AI interpretation grounded in the original Book of Changes text."}</script>
 <script>try{localStorage.setItem("yw-lang","en")}catch(e){}location.replace("/");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

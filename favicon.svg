@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1e3a2f"/>
-  <rect x="13" y="12" width="38" height="4.5" rx="1" fill="#fffdf7"/>
-  <rect x="13" y="19.5" width="38" height="4.5" rx="1" fill="#b03a2e"/>
-  <rect x="13" y="27" width="38" height="4.5" rx="1" fill="#fffdf7"/>
-  <rect x="13" y="34.5" width="38" height="4.5" rx="1" fill="#fffdf7"/>
-  <rect x="13" y="42" width="38" height="4.5" rx="1" fill="#fffdf7"/>
-  <rect x="13" y="49.5" width="38" height="4.5" rx="1" fill="#fffdf7"/>
+  <rect width="64" height="64" rx="12" fill="#123528"/>
+  <circle cx="31" cy="32" r="22.5" fill="none" stroke="#d9c69a" stroke-width="1.6"/>
+  <rect x="24" y="15.5" width="14" height="3.4" rx="1.7" fill="#d9c69a"/>
+  <rect x="20" y="21.5" width="9.5" height="3.4" rx="1.7" fill="#d9c69a"/>
+  <rect x="33.5" y="21.5" width="9.5" height="3.4" rx="1.7" fill="#d9c69a"/>
+  <rect x="16" y="27.5" width="31" height="3.6" rx="1.8" fill="#f4efe4"/>
+  <rect x="16" y="33.5" width="31" height="3.6" rx="1.8" fill="#c9a45c"/>
+  <rect x="20" y="39.5" width="23" height="3.4" rx="1.7" fill="#d9c69a"/>
+  <rect x="24" y="45.5" width="6" height="3.4" rx="1.7" fill="#d9c69a"/>
+  <rect x="33" y="45.5" width="6" height="3.4" rx="1.7" fill="#d9c69a"/>
+  <circle cx="52" cy="13.5" r="2.6" fill="#b03a2e"/>
 </svg>
