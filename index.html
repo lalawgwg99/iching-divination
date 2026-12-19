@@ -1218,6 +1218,38 @@ html[data-theme="light"] .q-tube{background:repeating-linear-gradient(91deg,rgba
 html[data-theme="light"] .coin-shadow{background:radial-gradient(ellipse at center,rgba(60,45,20,.4),transparent 70%)}
 @media (prefers-reduced-motion:reduce){.qian-scene{cursor:default}}
 
+
+/* ===== 鳥卦 2026-12-19：水墨靈鳥銜籤 ===== */
+.bird-scene{width:min(340px,92vw);height:382px;cursor:pointer}
+#birdSvg{width:100%;height:100%;display:block;overflow:visible}
+html[data-theme="light"] .b-moon{opacity:.85}
+html[data-theme="light"] .b-clouds path{stroke:#5a7a68}
+.bird-fall{top:auto;bottom:118px;left:50%;width:auto;height:auto;min-width:46px;padding:13px 8px;
+ writing-mode:vertical-rl;letter-spacing:.22em;font-family:'Noto Serif TC',serif;font-size:17px;
+ color:#3a2a10;background:linear-gradient(90deg,#c8a15e,#f2e2b8 45%,#e6cf9c 70%,#b98a4e);
+ border-top:14px solid #b03a2a;border-radius:7px;box-shadow:0 14px 28px rgba(0,0,0,.45),inset 0 0 0 1px rgba(122,77,16,.4);
+ opacity:0;transform:translate(-50%,-168px)}
+#qianStage.rising .bird-fall{animation:none}
+@media (prefers-reduced-motion:reduce){.bird-scene{cursor:pointer}}
+
+
+.bird-banner{position:absolute;top:6px;left:50%;transform:translate(-50%,-8px);opacity:0;pointer-events:none;
+ font-family:'Noto Serif TC',serif;letter-spacing:.3em;font-size:15px;color:#e8d5a8;transition:all .5s;z-index:5;white-space:nowrap}
+.bird-banner.show{opacity:1;transform:translate(-50%,0)}
+.bird-banner.rare{color:#8fdcf2}.bird-banner.legend{color:#f0b95e;font-size:19px;text-shadow:0 0 22px rgba(240,185,94,.8)}
+.bird-dex{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.bird-slot{font-size:12px;letter-spacing:.14em;color:var(--ink2);border:1px solid rgba(223,192,130,.25);
+ border-radius:6px;padding:4px 8px;text-align:center}
+.bird-slot small{display:block;font-size:10px;opacity:.75;letter-spacing:.05em}
+.bird-slot.got{color:#e8d5a8;border-color:rgba(223,192,130,.65)}
+.bird-slot.got.legend{color:#f0b95e;box-shadow:0 0 14px rgba(240,185,94,.35)}
+html[data-theme="light"] .bird-slot.got{color:#7a4d10}
+html[data-theme="light"] .bird-banner{color:#7a4d10}
+html[data-theme="light"] .bird-banner.rare{color:#0e6d8c}
+html[data-theme="light"] .bird-banner.legend{color:#b03a2a}
+.bird-scene.bird-legend .qian-glow{opacity:1;animation:qglow 2.8s ease-in-out infinite}
+.bird-scene.bird-rare .qian-glow{opacity:.7}
+
 /* ===== 各測法起卦動畫 2026-12-19：報數滾動／測字描繪拆解／時間／物象 ===== */
 #castStage{min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;margin:6px 0;padding:10px 0}
 .cast-main{display:flex;align-items:center;justify-content:center;gap:22px;min-height:104px}
@@ -1458,28 +1490,116 @@ html[data-theme="light"] .cast-count{color:#7a4d10}
 </section>
 
 <section class="card plain" id="qianCard">
-  <h2><span class="vol">小卷</span><span class="t">求籤</span></h2>
-  <div class="hint" style="margin-bottom:10px;">心裡有個小問題，不想大費周章？<br>靜心一秒，抽一支籤，一爻一句話。</div>
-  <div class="hint" id="qianEmptyDemo">示範籤：第 1 籤・乾卦初九「潛龍勿用」——時機未到，先蓄力。按下求籤，抽你今天的那一爻。</div>
+  <h2><span class="vol">靈鳥</span><span class="t">鳥卦</span></h2>
+  <div class="hint" style="margin-bottom:10px;">靜心想一件事，靈鳥銜一籤給你。</div>
   <div id="qianStage">
-    <div class="qian-scene" id="qianScene" role="img" aria-label="籤筒，可長按拖曳搖籤">
+    <div class="qian-scene bird-scene" id="qianScene" role="img" aria-label="靈鳥銜籤，點一下請靈鳥取籤">
       <div class="qian-glow"></div>
-      <div class="q-tube-wrap" id="qTubeWrap">
-        <div class="q-sticks" id="qSticks"></div>
-        <div class="q-tube"><div class="q-seal2">易</div></div>
-      </div>
-      <div class="qian-fall" id="qianRising">籤</div>
+      <svg id="birdSvg" viewBox="0 0 320 360" aria-hidden="true">
+        <defs>
+          <radialGradient id="bMoon" cx="42%" cy="38%" r="72%">
+            <stop offset="0%" stop-color="#f6e7c3"/><stop offset="70%" stop-color="#e3c98d"/><stop offset="100%" stop-color="#c9a45c"/>
+          </radialGradient>
+          <linearGradient id="bBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2e6b57"/><stop offset="45%" stop-color="#1c4a3c"/><stop offset="100%" stop-color="#0e2c23"/>
+          </linearGradient>
+          <linearGradient id="bBelly" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f3e6c8"/><stop offset="100%" stop-color="#d9bd8a"/>
+          </linearGradient>
+          <linearGradient id="bWing" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#3d8266"/><stop offset="55%" stop-color="#1e5040"/><stop offset="100%" stop-color="#0c2a20"/>
+          </linearGradient>
+          <linearGradient id="bTail" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2a6350"/><stop offset="100%" stop-color="#0a241c"/>
+          </linearGradient>
+          <linearGradient id="bBamboo" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#8a5e2a"/><stop offset="35%" stop-color="#eed9a4"/><stop offset="65%" stop-color="#d3a65f"/><stop offset="100%" stop-color="#7d5222"/>
+          </linearGradient>
+          <linearGradient id="bBranch" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4a3826"/><stop offset="100%" stop-color="#1d140c"/>
+          </linearGradient>
+        </defs>
+        <circle class="b-moon" cx="246" cy="62" r="36" fill="url(#bMoon)"/>
+        <circle class="b-moon-ring" cx="246" cy="62" r="45" fill="none" stroke="#dfc082" stroke-width="1" stroke-dasharray="2 7" opacity=".55"/>
+        <g class="b-clouds" fill="none" stroke-linecap="round">
+          <path d="M18 74 q26-13 52-4 q20-11 38-2" stroke="#9db8a8" stroke-width="3" opacity=".35"/>
+          <path d="M196 128 q22-10 44-3 q16-8 30-1" stroke="#9db8a8" stroke-width="2.5" opacity=".28"/>
+          <path d="M30 150 q18-9 38-3" stroke="#9db8a8" stroke-width="2.5" opacity=".22"/>
+        </g>
+        <g id="bPetals"></g>
+        <!-- 籤扇：籤支插在枝頭小座，靈鳥來啄 -->
+        <g id="bFan"></g>
+        <!-- 樹枝 -->
+        <g class="b-branch-g">
+          <path d="M-6 318 C70 296 150 292 226 300 C268 304 300 312 326 324 L326 340 C260 322 150 314 60 326 C34 329 10 334 -6 340 Z" fill="url(#bBranch)"/>
+          <path d="M96 304 C84 282 66 268 44 262" fill="none" stroke="#33261a" stroke-width="7" stroke-linecap="round"/>
+          <path d="M238 302 C250 284 266 274 284 270" fill="none" stroke="#33261a" stroke-width="6" stroke-linecap="round"/>
+          <g class="b-leaves" fill="#2e6b57">
+            <ellipse cx="40" cy="258" rx="13" ry="5" transform="rotate(-32 40 258)"/>
+            <ellipse cx="58" cy="270" rx="11" ry="4.5" transform="rotate(-8 58 270)" opacity=".8"/>
+            <ellipse cx="288" cy="266" rx="12" ry="5" transform="rotate(24 288 266)"/>
+            <ellipse cx="272" cy="278" rx="10" ry="4" transform="rotate(48 272 278)" opacity=".8"/>
+            <ellipse cx="70" cy="312" rx="11" ry="4.5" transform="rotate(18 70 312)" opacity=".65"/>
+          </g>
+          <g class="b-blossom" fill="#c0452f">
+            <circle cx="48" cy="252" r="4.5"/><circle cx="60" cy="262" r="3.5" opacity=".85"/>
+            <circle cx="296" cy="258" r="4.5"/><circle cx="284" cy="250" r="3.2" opacity=".85"/>
+            <circle cx="120" cy="300" r="3.4" opacity=".8"/>
+          </g>
+          <g fill="#f3e6c8"><circle cx="48" cy="252" r="1.4"/><circle cx="296" cy="258" r="1.4"/></g>
+        </g>
+        <ellipse id="bShadow" cx="150" cy="322" rx="52" ry="8" fill="#000" opacity=".35"/>
+        <!-- 靈鳥 -->
+        <g id="bird">
+          <g id="bTail">
+            <path d="M-24 22 C-58 34 -86 58 -102 96 C-88 62 -58 40 -28 32 Z" fill="url(#bTail)"/>
+            <path d="M-18 30 C-46 50 -66 80 -74 116 C-60 82 -40 56 -16 40 Z" fill="url(#bTail)" opacity=".88"/>
+            <path d="M-28 14 C-62 18 -94 34 -114 62 C-92 38 -60 26 -30 24 Z" fill="url(#bTail)" opacity=".75"/>
+            <circle cx="-101" cy="94" r="4" fill="#c9a45c"/><circle cx="-73" cy="114" r="3.4" fill="#c9a45c"/>
+          </g>
+          <g id="bLegs" stroke="#8a6a34" stroke-width="3" stroke-linecap="round">
+            <path d="M-4 38 L-6 58 M-6 58 l-8 4 M-6 58 l2 6 M-6 58 l9 3" fill="none"/>
+            <path d="M14 38 L16 58 M16 58 l-8 4 M16 58 l2 6 M16 58 l9 3" fill="none"/>
+          </g>
+          <path d="M-32 24 C-40 -8 -16 -36 14 -40 C38 -43 54 -27 53 -6 C52 18 34 38 4 41 C-14 43 -28 37 -32 24 Z" fill="url(#bBody)"/>
+          <path d="M-16 34 C-20 12 -6 -8 16 -12 C36 -15 50 -4 50 10 C49 28 32 40 8 41 C-4 41 -13 39 -16 34 Z" fill="url(#bBelly)" opacity=".96"/>
+          <g id="bWing">
+            <path d="M6 -24 C-24 -30 -48 -10 -50 18 C-38 12 -34 22 -42 34 C-28 30 -24 40 -30 50 C-12 44 6 30 12 8 C16 -6 14 -18 6 -24 Z" fill="url(#bWing)"/>
+            <path d="M2 -16 C-18 -20 -36 -6 -40 12" fill="none" stroke="#7fb89c" stroke-width="2" opacity=".55" stroke-linecap="round"/>
+            <path d="M4 -4 C-14 -6 -30 4 -34 20" fill="none" stroke="#7fb89c" stroke-width="2" opacity=".4" stroke-linecap="round"/>
+            <path d="M6 8 C-8 8 -20 16 -24 30" fill="none" stroke="#dfc082" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
+          </g>
+          <g id="bHead">
+            <path d="M34 -52 C26 -68 12 -76 -4 -78 C10 -70 22 -60 28 -46 Z" fill="#1c4a3c"/>
+            <path d="M40 -55 C36 -72 26 -84 12 -90 C24 -78 32 -66 34 -50 Z" fill="#2e6b57"/>
+            <circle cx="42" cy="-38" r="20" fill="url(#bBody)"/>
+            <path d="M30 -24 C38 -16 52 -15 59 -23 C54 -31 38 -32 30 -24 Z" fill="#dfc082" opacity=".9"/>
+            <circle cx="40" cy="-30" r="5" fill="#c0452f" opacity=".75"/>
+            <path d="M60 -42 L86 -35 L60 -28 C63 -33 63 -38 60 -42 Z" fill="#c99a4a"/>
+            <path d="M60 -35 L86 -35" stroke="#7a4d10" stroke-width="1.4"/>
+            <g id="bEye"><circle cx="49" cy="-42" r="4.6" fill="#0a1410"/><circle cx="50.6" cy="-43.6" r="1.5" fill="#fff"/></g>
+            <g id="bBeakStick" opacity="0">
+              <rect x="78" y="-96" width="9" height="92" rx="4" fill="url(#bBamboo)" transform="rotate(14 82 -35)"/>
+              <rect x="78" y="-96" width="9" height="20" rx="4" fill="#b03a2a" transform="rotate(14 82 -35)"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <div class="qian-fall bird-fall" id="qianRising">籤</div>
       <div class="qian-dust"><i></i><i></i><i></i><i></i></div>
     </div>
-    <div class="qian-drag-hint" id="qianDragHint">長按籤筒左右搖，或按「求一籤」</div>
+    <div class="bird-banner" id="birdBanner"></div>
+    <div class="qian-drag-hint" id="qianDragHint">點靈鳥，或按「請靈鳥取籤」</div>
+    <div class="bird-dex" id="birdDex" aria-label="鳥圖鑑"></div>
   </div>
   <div id="qianResult" style="display:none; text-align:center;">
     <div class="qian-seal" id="qianSeal"></div>
     <div class="qian-meta" id="qianMeta"></div>
     <div class="qian-yao" id="qianYao"></div>
     <div class="qian-ai" id="qianAi" style="text-align:justify;"></div>
+    <button class="btn ghost" id="qianShareBtn" style="margin-top:12px;display:none;">分享這籤</button>
   </div>
-  <button class="btn" id="qianBtn" style="margin-top:14px;">求一籤</button>
+  <button class="btn" id="qianBtn" style="margin-top:14px;">請靈鳥取籤</button>
 </section>
 
 <section class="card plain" id="qijuCard">
@@ -1565,7 +1685,7 @@ html[data-theme="light"] .cast-count{color:#7a4d10}
 <canvas id="gualiCanvas" width="1080" height="1920" style="display:none;"></canvas>
 <nav id="tabbar">
   <button data-tab="ask" class="on"><span class="tag"><i>問</i></span><span class="tl">問事</span></button>
-  <button data-tab="qian"><span class="tag"><i>籤</i></span><span class="tl">求籤</span></button>
+  <button data-tab="qian"><span class="tag"><i>籤</i></span><span class="tl">鳥卦</span></button>
   <button data-tab="daily"><span class="tag"><i>日</i></span><span class="tl">每日</span></button>
   <button data-tab="fate"><span class="tag"><i>運</i></span><span class="tl">運勢</span></button>
   <button data-tab="hist"><span class="tag"><i>記</i></span><span class="tl">記錄</span></button>
@@ -1589,7 +1709,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261219c"></script>
+<script src="app.js?v=20261219d"></script>
 
 </body>
 </html>

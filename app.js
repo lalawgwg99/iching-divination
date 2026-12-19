@@ -1819,149 +1819,275 @@ $("lifeTeaser").style.display = "";
 $("lifeTeaser").onclick = () => { switchTab("fate"); setTimeout(() => document.getElementById("lifeCard").scrollIntoView({ behavior: "smooth" }), 80); };
 
 
-/* 求籤 Neon 版：17 支竹籤 rAF 彈簧物理、2750ms 六段節奏、碰撞聲速度過零觸發、長按拖曳搖籤 */
-const QIAN_WORDS=["乾","坤","屯","蒙","需","訟","師","比","小畜","履","泰","否","同人","大有","謙","豫","隨"];
-let qianSticks=null, qianDrawing=false, qianManual={drive:0,vel:0,energy:0,active:false};
-function qianBuild(){
-  const box=$("qSticks"); if(!box||qianSticks) return;
-  qianSticks=[];
-  for(let i=0;i<17;i++){
-    const hero=i===8, el=document.createElement("div");
-    el.className="q-stick"+(hero?" hero":"");
-    const spread=(i-8)/8;                       /* -1..1 */
-    const h=hero?212:168+Math.round(34*(1-Math.abs(spread)))+((i*37)%13)-6;
-    el.style.height=h+"px";
-    el.style.left=(69.5+(i-8)*7.6-(hero?6.5:5.5))+"px";
-    el.style.zIndex=hero?5:((i%2)?3:2);
-    el.innerHTML=`<span>${QIAN_WORDS[i]}</span>`;
-    box.appendChild(el);
-    qianSticks.push({el,hero,base:spread*13.5,off:0,vel:0,prevVel:0,lift:0,lvel:0,
-      k:120+((i*53)%70), phase:i*1.37, hf:h/190});
-  }
-}
-function qianClink(v){ /* 竹籤碰撞聲：音高/音量隨撞擊速度 */
+/* 鳥卦：水墨靈鳥銜籤（取代籤筒）2026-12-19
+   待機棲枝呼吸擺尾眨眼 → 蓄勢 → 起飛盤旋 → 俯衝啄籤 → 銜籤升空放落 → 籤牌落定 → 回枝 */
+let qianDrawing=false;
+function qianClink(v){ /* 啄籤/竹籤碰撞聲 */
   if (window.__ywMuted) return;
   try{ _AC=_AC||new (window.AudioContext||window.webkitAudioContext)();
     if(_AC.state==="suspended")_AC.resume();
     const t=_AC.currentTime, o=_AC.createOscillator(), g=_AC.createGain(), f=_AC.createBiquadFilter();
-    o.type="triangle"; o.frequency.value=1750+Math.min(1600,v*9)+Math.random()*420;
+    o.type="triangle"; o.frequency.value=1750+Math.min(1600,(v||40)*9)+Math.random()*420;
     f.type="bandpass"; f.frequency.value=2600; f.Q.value=2.2;
-    const vol=Math.min(.20,.025+v*.0016);
+    const vol=Math.min(.20,.025+(v||40)*.0016);
     g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.008);
     g.gain.exponentialRampToValueAtTime(.0001,t+.13);
     o.connect(f); f.connect(g); g.connect(_AC.destination); o.start(t); o.stop(t+.16);
   }catch(e){}
 }
-/* 六段包絡：蓄勢→慢搖→快搖→收勢→跳籤→落定（總 2750ms） */
-function qianEnvelope(ms){
-  const seg=[[0,0,2.2],[350,.8,2.2],[900,2.6,2.9],[1600,5.2,4.1],[2050,1.4,2.6],[2400,0,2.0],[2750,0,2.0]];
-  for(let i=0;i<seg.length-1;i++){ const a=seg[i],b=seg[i+1];
-    if(ms<=b[0]){ const k=(ms-a[0])/(b[0]-a[0]), e=k*k*(3-2*k);
-      return {amp:a[1]+(b[1]-a[1])*e, freq:a[2]+(b[2]-a[2])*e}; } }
-  return {amp:0,freq:2};
+function birdChirp(n){ /* 鳥鳴：正弦滑音兩三聲 */
+  if (window.__ywMuted) return;
+  try{ _AC=_AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(_AC.state==="suspended")_AC.resume();
+    for(let i=0;i<(n||2);i++){ const t=_AC.currentTime+i*.17;
+      const o=_AC.createOscillator(), g=_AC.createGain();
+      o.type="sine"; o.frequency.setValueAtTime(2900+Math.random()*500,t);
+      o.frequency.exponentialRampToValueAtTime(3900,t+.06);
+      o.frequency.exponentialRampToValueAtTime(2600,t+.13);
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.055,t+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.15);
+      o.connect(g); g.connect(_AC.destination); o.start(t); o.stop(t+.17); }
+  }catch(e){}
 }
-function qianPhysics(st, boost){
-  qianBuild();
+function birdFlutter(){ /* 振翅：濾波噪聲脈衝 */
+  if (window.__ywMuted) return;
+  try{ _AC=_AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(_AC.state==="suspended")_AC.resume();
+    const t=_AC.currentTime, len=_AC.sampleRate*.5, buf=_AC.createBuffer(1,len,_AC.sampleRate),
+      d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+    const s=_AC.createBufferSource(); s.buffer=buf;
+    const f=_AC.createBiquadFilter(); f.type="bandpass"; f.frequency.value=620; f.Q.value=.8;
+    const g=_AC.createGain(); g.gain.setValueAtTime(.0001,t);
+    for(let i=0;i<5;i++){ g.gain.exponentialRampToValueAtTime(.09,t+i*.09+.02);
+      g.gain.exponentialRampToValueAtTime(.012,t+i*.09+.08); }
+    s.connect(f); f.connect(g); g.connect(_AC.destination); s.start(t);
+  }catch(e){}
+}
+/* 鳥種稀有度：機率明示，集圖鑑存本機 */
+const BIRD_SPECIES=[
+ {id:"sparrow",name:"麻雀",tier:"常見",rate:45,scale:.92,body:["#a97c50","#7d5836","#4e351d"],belly:["#f0e2cc","#d8bf98"],wing:["#8a653e","#5f4226","#3a2812"],tail:["#6e4f2e","#3a2812"],cheek:"#e8dcc2",crest:"#5f4226"},
+ {id:"magpie",name:"喜鵲",tier:"常見",rate:35,scale:1,body:["#2e4a52","#16282e","#081418"],belly:["#ffffff","#e4e0d2"],wing:["#1e5a66","#123a44","#081e26"],tail:["#1e6b74","#0a2e36"],cheek:"#ffffff",crest:"#16282e"},
+ {id:"egret",name:"白鷺",tier:"稀有",rate:10,scale:1.04,body:["#ffffff","#eef0ea","#cfd6cc"],belly:["#ffffff","#e8eae2"],wing:["#f4f6f0","#dde2d8","#b9c2b4"],tail:["#eef0ea","#c2cabd"],cheek:"#f2d492",crest:"#e8eae2"},
+ {id:"kingfisher",name:"翠鳥",tier:"稀有",rate:7,scale:.94,body:["#22b8cf","#0e7d99","#074a63"],belly:["#f59a3c","#d96f1e"],wing:["#2fd4e8","#1299b5","#075a73"],tail:["#1299b5","#064a63"],cheek:"#f59a3c",crest:"#0e7d99"},
+ {id:"qingniao",name:"青鳥",tier:"傳說",rate:2,scale:1.08,body:["#5ec8e8","#2a86c4","#144a7d"],belly:["#fdf3d8","#f0d492"],wing:["#8fdcf2","#3a9ad4","#1a5a94"],tail:["#3a9ad4","#144a7d"],cheek:"#f0d492",crest:"#2a86c4"},
+ {id:"phoenix",name:"鳳凰",tier:"傳說",rate:1,scale:1.16,body:["#e86a3c","#c03a24","#7d1e12"],belly:["#fbe3ae","#f0b95e"],wing:["#f59a3c","#d95f1e","#94300f"],tail:["#d95f1e","#7d1e12"],cheek:"#f0b95e",crest:"#c03a24"}
+];
+let birdSpecies=BIRD_SPECIES[1];
+function birdRoll(){ let r=Math.random()*100;
+  for(const s of BIRD_SPECIES){ if(r<s.rate) return s; r-=s.rate; }
+  return BIRD_SPECIES[0]; }
+function birdApplySpecies(s){
+  birdSpecies=s;
+  const setStops=(id,cols)=>{ const g=document.getElementById(id);
+    if(g)[...g.querySelectorAll("stop")].forEach((st,i)=>st.setAttribute("stop-color",cols[Math.min(i,cols.length-1)])); };
+  setStops("bBody",s.body); setStops("bBelly",s.belly);
+  setStops("bWing",s.wing); setStops("bTail",s.tail);
+  const head=$("bHead");
+  if(head){ const paths=head.querySelectorAll("path");
+    if(paths[0])paths[0].setAttribute("fill",s.crest);
+    if(paths[1])paths[1].setAttribute("fill",s.crest);
+    const cheek=head.querySelector("circle[r='5']");
+    if(cheek)cheek.setAttribute("fill",s.cheek); }
+  const scene=$("qianScene");
+  scene.classList.toggle("bird-legend",s.tier==="傳說");
+  scene.classList.toggle("bird-rare",s.tier==="稀有");
+  const banner=$("birdBanner");
+  if(banner){ banner.textContent=s.tier==="常見"?`${s.name}來了`:`${s.tier}・${s.name}來了`;
+    banner.className="bird-banner show"+(s.tier==="傳說"?" legend":s.tier==="稀有"?" rare":"");
+    setTimeout(()=>banner.classList.remove("show"),2600); }
+  if(s.tier==="傳說") birdLegendChime();
+  else if(s.tier==="稀有") birdChirp(4);
+}
+function birdLegendChime(){
+  if(window.__ywMuted) return;
+  try{ _AC=_AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(_AC.state==="suspended")_AC.resume();
+    [523.25,659.25,783.99,1046.5].forEach((f,i)=>{ const t=_AC.currentTime+i*.14;
+      const o=_AC.createOscillator(),g=_AC.createGain();
+      o.type="sine"; o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.09,t+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.9);
+      o.connect(g); g.connect(_AC.destination); o.start(t); o.stop(t+1); });
+  }catch(e){}
+}
+function birdDexRender(){
+  const box=$("birdDex"); if(!box) return;
+  let got={}; try{ got=JSON.parse(localStorage.getItem("yw-birds")||"{}"); }catch(e){}
+  box.innerHTML=BIRD_SPECIES.map(s=>{
+    const n=got[s.id]||0;
+    return `<span class="bird-slot${n?" got":""}${s.tier==="傳說"?" legend":""}">${n?s.name:"？"}<small>${s.rate}%${n?"・"+n:""}</small></span>`;
+  }).join("");
+}
+function birdCollect(s){
+  let got={}; try{ got=JSON.parse(localStorage.getItem("yw-birds")||"{}"); }catch(e){}
+  const first=!got[s.id]; got[s.id]=(got[s.id]||0)+1;
+  try{ localStorage.setItem("yw-birds",JSON.stringify(got)); }catch(e){}
+  birdDexRender(); return first;
+}
+const BIRD_HOME={x:138,y:232};
+function birdBuild(){
+  const fan=$("bFan"); if(!fan||fan.dataset.done) return; fan.dataset.done="1";
+  const NS="http://www.w3.org/2000/svg";
+  for(let i=0;i<9;i++){ const a=-44+i*11, hero=i===4;
+    const g=document.createElementNS(NS,"g");
+    g.setAttribute("transform",`translate(246 300) rotate(${a})`);
+    if(hero) g.id="bFanHero";
+    const r=document.createElementNS(NS,"rect");
+    r.setAttribute("x",-3.6); r.setAttribute("y",-78); r.setAttribute("width",7.2);
+    r.setAttribute("height",78); r.setAttribute("rx",3.4); r.setAttribute("fill","url(#bBamboo)");
+    const tip=document.createElementNS(NS,"rect");
+    tip.setAttribute("x",-3.6); tip.setAttribute("y",-78); tip.setAttribute("width",7.2);
+    tip.setAttribute("height",15); tip.setAttribute("rx",3.4);
+    tip.setAttribute("fill",hero?"#b03a2a":"#8a5e2a"); tip.setAttribute("opacity",hero?"1":".55");
+    g.appendChild(r); g.appendChild(tip); fan.appendChild(g); }
+  const cup=document.createElementNS(NS,"path");
+  cup.setAttribute("d","M222 296 L270 296 L262 320 L230 320 Z"); cup.setAttribute("fill","#17382c");
+  cup.setAttribute("stroke","#c99a4a"); cup.setAttribute("stroke-width","1.6");
+  fan.appendChild(cup);
+  const seal=document.createElementNS(NS,"rect");
+  seal.setAttribute("x",238); seal.setAttribute("y",302); seal.setAttribute("width",16);
+  seal.setAttribute("height",16); seal.setAttribute("rx",3); seal.setAttribute("fill","#b03a2a");
+  fan.appendChild(seal);
+  const st=document.createElementNS(NS,"text");
+  st.setAttribute("x",246); st.setAttribute("y",314.5); st.setAttribute("text-anchor","middle");
+  st.setAttribute("font-size","11"); st.setAttribute("fill","#f7ead2"); st.textContent="易";
+  fan.appendChild(st);
+  const petals=$("bPetals");
+  for(let i=0;i<7;i++){ const c=document.createElementNS(NS,"ellipse");
+    c.setAttribute("class","b-petal"); c.setAttribute("rx",4.6); c.setAttribute("ry",2.6);
+    c.setAttribute("fill","#c0452f"); c.setAttribute("opacity",".5");
+    c.dataset.seed=(i*47+13); petals.appendChild(c); }
+}
+function birdSet(x,y,rot,flip,wing,head,tail,legs){
+  const b=$("bird"); if(!b) return;
+  const sc=birdSpecies?birdSpecies.scale:1;
+  b.setAttribute("transform",`translate(${x} ${y}) rotate(${rot}) scale(${(flip||1)*sc} ${sc})`);
+  const w=$("bWing"); if(w) w.setAttribute("transform",`rotate(${wing||0} 4 -14)`);
+  const h=$("bHead"); if(h) h.setAttribute("transform",`rotate(${head||0} 40 -34)`);
+  const tl=$("bTail"); if(tl) tl.setAttribute("transform",`rotate(${tail||0} -24 24)`);
+  const lg=$("bLegs"); if(lg) lg.setAttribute("opacity",legs==null?1:legs);
+  const sh=$("bShadow"); if(sh){ const k=Math.max(.35,1-(300-y)/340);
+    sh.setAttribute("cx",x); sh.setAttribute("rx",52*k); sh.setAttribute("opacity",(.36*k).toFixed(2)); }
+}
+/* 待機：呼吸、擺尾、眨眼、歪頭、花瓣飄 */
+(function birdIdle(){
+  const scene=$("qianScene"); if(!scene) return; birdBuild();
+  birdSet(BIRD_HOME.x,BIRD_HOME.y,0,1,0,0,0,1); birdDexRender();
+  scene.addEventListener("click",()=>{ if(!qianDrawing) drawQian(0); });
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const petals=[...document.querySelectorAll(".b-petal")];
+  const loop=now=>{ if(!qianDrawing && scene.offsetParent!==null){
+      const t=now/1000;
+      const breathe=Math.sin(t*1.7)*1.6, tail=Math.sin(t*1.15)*4.5;
+      const tilt=(Math.sin(t*.43)>.86)?Math.sin(t*9)*7:Math.sin(t*.8)*2.5;
+      birdSet(BIRD_HOME.x,BIRD_HOME.y+breathe,Math.sin(t*.9)*1.1,1,Math.sin(t*1.7)*2.2,tilt,tail,1);
+      const eye=$("bEye"); if(eye){ const blink=(t%3.7)>.12?1:.12;
+        eye.setAttribute("transform",`translate(49 -42) scale(1 ${blink}) translate(-49 42)`); }
+      petals.forEach((p,i)=>{ const s=+p.dataset.seed;
+        const px=((s*7+t*(9+i*2))%340)-10, py=((s*3+t*(13+i*3))%330)+6;
+        p.setAttribute("transform",`translate(${px} ${py}) rotate(${(t*40+s)%360})`); });
+    } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+})();
+/* 飛行路徑關鍵幀：[ms,x,y,rot,flip] */
+const BIRD_PATH=[
+  [0,138,232,0,1],[420,138,240,4,1],            /* 蓄勢下蹲 */
+  [760,196,168,-16,1],[1150,252,96,-8,1],       /* 起飛上衝 */
+  [1500,196,58,10,-1],[1850,96,84,16,-1],       /* 盤旋迴轉 */
+  [2200,168,150,24,1],[2520,206,196,30,1],      /* 俯衝向籤扇 */
+  [2780,196,208,14,1],[3050,196,204,20,1],      /* 啄籤（頭部另動） */
+  [3400,168,128,-12,1],[3750,160,92,-4,1],      /* 銜籤升空 */
+  [4100,160,92,0,1],                              /* 放籤定格 */
+  [4500,138,232,0,1]                              /* 回枝 */
+];
+function birdPos(ms){
+  const P=BIRD_PATH;
+  if(ms<=P[0][0]) return P[0].slice(1);
+  for(let i=0;i<P.length-1;i++){ const a=P[i],b=P[i+1];
+    if(ms<=b[0]){ let k=(ms-a[0])/(b[0]-a[0]); k=k*k*(3-2*k);
+      return [a[1]+(b[1]-a[1])*k, a[2]+(b[2]-a[2])*k, a[3]+(b[3]-a[3])*k, k<.5?a[4]:b[4]]; } }
+  return P[P.length-1].slice(1);
+}
+function qianPhysics(st){
+  birdBuild();
   const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const scene=st.querySelector(".qian-scene"), wrap=$("qTubeWrap"), S=qianSticks;
-  const reset=()=>{ S.forEach(s=>{s.el.style.transform=`rotate(${s.base}deg)`;s.off=0;s.vel=0;s.lift=0;s.lvel=0;});
-    wrap.style.transform=""; scene.style.removeProperty("--qsh"); scene.style.removeProperty("--qsho"); };
-  if (RM){ st.classList.remove("shaking"); st.classList.add("rising");
-    S.forEach(s=>{ if(s.hero)s.el.style.transform=`rotate(${s.base+13}deg) translate(30px,-104px)`; });
-    return new Promise(r=>setTimeout(()=>{reset();r();},460)); }
+  const fall=$("qianRising"), beak=$("bBeakStick"), hero=$("bFanHero");
+  fall.style.opacity="0";
+  if(RM){ birdSet(BIRD_HOME.x,BIRD_HOME.y,0,1,0,0,0,1);
+    st.classList.remove("shaking"); st.classList.add("rising");
+    fall.style.transition="opacity .45s"; fall.style.opacity="1";
+    fall.style.transform="translate(-50%,0) rotate(0deg)";
+    return new Promise(r=>setTimeout(r,520)); }
   return new Promise(done=>{
-    const T0=performance.now(); let last=T0, phase=0, tubeA=0, tubeV=(boost||0)*.6,
-        prevDrive=0, lastClink=0, risen=false, wooded=false;
-    const TOTAL=2750, RISE_AT=2050;
+    const T0=performance.now(); let chirped=false,flut1=false,peck1=false,peck2=false,
+      grabbed=false,released=false,landed=false,flut2=false;
+    const TOTAL=4600;
     function frame(now){
       const ms=now-T0, t=ms/1000;
-      let dt=Math.min(.033,(now-last)/1000); last=now;
-      if (ms>=RISE_AT && !risen){ risen=true;
-        st.classList.remove("shaking"); st.classList.add("rising"); }
-      if (ms>=2620 && !wooded){ wooded=true; if(window.ywSound)ywSound.wood(); }
-      const env=qianEnvelope(ms);
-      phase+=env.freq*6.283*dt;
-      const drive=risen?0:env.amp*Math.sin(phase);
-      const driveV=(drive-prevDrive)/Math.max(dt,.001); prevDrive=drive;
-      /* 筒身彈簧慣性＋手搖外力 */
-      tubeV+=((drive-tubeA)*110-tubeV*8.5)*dt + qianManual.vel*dt*2.4;
-      tubeA+=tubeV*dt;
-      const bob=risen?Math.max(0,2.4-(ms-RISE_AT)/1000*8):Math.abs(Math.sin(phase))*env.amp*.8;
-      wrap.style.transform=`rotate(${tubeA.toFixed(2)}deg) translateY(${(-bob).toFixed(2)}px)`;
-      scene.style.setProperty("--qsh",(1-bob*.02).toFixed(3));
-      scene.style.setProperty("--qsho",(1-bob*.045).toFixed(3));
-      /* 17 支籤各自彈簧，被筒身角速度甩動 */
-      S.forEach(s=>{
-        const target=-tubeV*.34*s.hf + Math.sin(t*7.3+s.phase)*env.amp*.5;
-        s.prevVel=s.vel;
-        s.vel+=((target-s.off)*s.k-s.vel*6.8)*dt; s.off+=s.vel*dt;
-        const hop=Math.max(0,-driveV)*.010*s.hf + Math.abs(qianManual.vel)*.05*s.hf;
-        s.lvel+=((hop-s.lift)*170-s.lvel*10)*dt; s.lift+=s.lvel*dt;
-        /* 碰撞聲：角速度過零（撞到鄰籤反彈）且力道夠，限流防吵 */
-        if(!risen && ms>300 && ms<2050 && s.prevVel!==0 &&
-           Math.sign(s.vel)!==Math.sign(s.prevVel) && Math.abs(s.prevVel)>46 &&
-           now-lastClink>64){ lastClink=now; qianClink(Math.abs(s.prevVel)); }
-      });
-      /* 相鄰籤互斥彈開 */
-      const sorted=[...S].sort((x,y)=>(x.base+x.off)-(y.base+y.off));
-      for(let i=0;i<sorted.length-1;i++){ const A=sorted[i],B=sorted[i+1];
-        const gap=(B.base+B.off)-(A.base+A.off);
-        if(gap<1.05 && !risen){ const push=(1.05-gap)*30*dt*8; A.vel-=push; B.vel+=push; } }
-      const rt=risen?(ms-RISE_AT)/1000:0;
-      S.forEach(s=>{
-        if(s.hero && risen){
-          const k=Math.min(1,rt/.5), e=1-Math.pow(1-k,3);
-          const over=rt>.5?Math.sin(Math.min(1,(rt-.5)/.2)*Math.PI)*6*(1-(rt-.5)/.2):0;
-          s.el.style.transform=`rotate(${(s.base+s.off*(1-e)+15*e).toFixed(2)}deg) translate(${(34*e).toFixed(1)}px,${(-118*e+over).toFixed(1)}px)`;
-        }else{
-          const settle=risen?Math.max(0,1-rt*2.4):1;
-          s.el.style.transform=`rotate(${(s.base+s.off*settle).toFixed(2)}deg) translateY(${(-Math.max(0,s.lift)*settle).toFixed(2)}px)`;
-        }});
-      if (ms<TOTAL) requestAnimationFrame(frame);
-      else { reset(); done(); }
+      const [x,y,rot,flip]=birdPos(ms);
+      /* 翅膀：飛行快扇、啄籤時收翅、放籤時展翅煞車 */
+      let wing;
+      if(ms<420) wing=Math.sin(t*3)*3;
+      else if(ms<2520) wing=Math.sin(t*26)*38-8;
+      else if(ms<3400) wing=-6+Math.sin(t*6)*4;
+      else if(ms<4100) wing=Math.sin(t*20)*30-6;
+      else wing=Math.sin(t*16)*24*(1-(ms-4100)/500);
+      /* 頭：啄兩下 */
+      let head=Math.sin(t*2.2)*3;
+      if(ms>2520&&ms<3050){ const k=(ms-2520)/530;
+        head=Math.abs(Math.sin(k*Math.PI*2))*26; }
+      const tail=Math.sin(t*5.2)*6+(ms>420&&ms<4100?-8:0);
+      const legs=(ms>500&&ms<4350)?0:1;
+      birdSet(x,y,rot,flip,wing,head,tail,legs);
+      if(ms>300&&!chirped){chirped=true;birdChirp(2);}
+      if(ms>500&&!flut1){flut1=true;birdFlutter();}
+      if(ms>2620&&!peck1){peck1=true;qianClink(46);}
+      if(ms>2890&&!peck2){peck2=true;qianClink(58);}
+      if(ms>3050&&!grabbed){grabbed=true;
+        if(hero)hero.setAttribute("opacity","0");
+        if(beak)beak.setAttribute("opacity","1"); birdChirp(1);}
+      if(ms>3450&&!flut2){flut2=true;birdFlutter();}
+      /* 放籤：籤牌自鳥喙落下，旋轉彈跳落定 */
+      if(ms>=3950&&!released){released=true;
+        if(beak)beak.setAttribute("opacity","0");
+        st.classList.remove("shaking"); st.classList.add("rising");}
+      if(released){ const k=Math.min(1,(ms-3950)/620);
+        const drop=k*k, bounce=k>.82?Math.sin((k-.82)/.18*Math.PI)*-9*(1-k):0;
+        fall.style.opacity=String(Math.min(1,k*3));
+        fall.style.transform=`translate(-50%,${(-168+drop*168+bounce).toFixed(1)}px) rotate(${(-16*(1-k)+Math.sin(k*9)*3*(1-k)).toFixed(1)}deg)`;
+        if(k>=1&&!landed){landed=true; if(window.ywSound)ywSound.wood(); birdChirp(2);} }
+      if(ms<TOTAL) requestAnimationFrame(frame);
+      else { if(hero)hero.setAttribute("opacity","1");
+        birdSet(BIRD_HOME.x,BIRD_HOME.y,0,1,0,0,0,1); done(); }
     }
     requestAnimationFrame(frame);
   });
 }
-/* 待機微晃＋長按拖曳搖籤：拖夠力道放開即抽 */
-(function qianIdleDrag(){
-  const scene=$("qianScene"); if(!scene) return;
-  qianBuild();
-  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(!RM){ const idle=now=>{ if(!qianDrawing && scene.offsetParent!==null){
-      const t=now/1000;
-      qianSticks.forEach(s=>{ if(!qianManual.active)
-        s.el.style.transform=`rotate(${(s.base+Math.sin(t*.9+s.phase)*.55).toFixed(2)}deg)`; });
-    } requestAnimationFrame(idle); }; requestAnimationFrame(idle); }
-  let down=false,lastX=0,lastT=0,holdT=null;
-  scene.addEventListener("pointerdown",e=>{ if(qianDrawing)return;
-    down=true; lastX=e.clientX; lastT=performance.now(); qianManual.energy=0;
-    holdT=setTimeout(()=>{ qianManual.active=true; scene.setPointerCapture&&scene.setPointerCapture(e.pointerId); },160);
-  });
-  scene.addEventListener("pointermove",e=>{ if(!down||qianDrawing)return;
-    const now=performance.now(), dx=e.clientX-lastX, dt=Math.max(8,now-lastT);
-    lastX=e.clientX; lastT=now;
-    if(Math.abs(dx)>2){ qianManual.active=true; clearTimeout(holdT); }
-    if(qianManual.active){ qianManual.vel=dx/dt*16; qianManual.energy+=Math.abs(dx);
-      const wrap=$("qTubeWrap");
-      wrap.style.transform=`rotate(${Math.max(-7,Math.min(7,qianManual.vel*.55)).toFixed(2)}deg)`;
-      qianSticks.forEach(s=>{ s.off+=qianManual.vel*.012*s.hf;
-        s.el.style.transform=`rotate(${(s.base+s.off).toFixed(2)}deg) translateY(${(-Math.min(14,Math.abs(qianManual.vel)*1.1*s.hf)).toFixed(1)}px)`; });
-      if(Math.abs(qianManual.vel)>7 && Math.random()<.3) qianClink(Math.abs(qianManual.vel)*7);
-    }
-  });
-  const release=()=>{ if(!down)return; down=false; clearTimeout(holdT);
-    const was=qianManual.active, energy=qianManual.energy, vel=qianManual.vel;
-    qianManual.active=false; qianManual.vel=0; qianManual.energy=0;
-    if(was && energy>240 && !qianDrawing) drawQian(vel);
-    else { const wrap=$("qTubeWrap"); if(wrap&&!qianDrawing)wrap.style.transform="";
-      qianSticks.forEach(s=>{s.off=0;}); }
-  };
-  scene.addEventListener("pointerup",release);
-  scene.addEventListener("pointercancel",release);
-})();
 
-/* ---------- 求籤（單爻占筮） ---------- */
+
+function birdShareCard(num,g,yao,species){
+  const c=document.createElement("canvas"); c.width=1080; c.height=1350;
+  const x=c.getContext("2d");
+  x.fillStyle="#0e241d"; x.fillRect(0,0,1080,1350);
+  x.fillStyle="#e3c98d"; x.beginPath(); x.arc(850,220,110,0,7); x.fill();
+  x.fillStyle="#f3ecdc"; x.textAlign="center";
+  x.font="600 54px 'Noto Serif TC',serif"; x.fillText("易問・鳥卦",540,180);
+  x.font="700 120px 'Noto Serif TC',serif"; x.fillText(`第${num}籤`,540,430);
+  x.font="600 72px 'Noto Serif TC',serif"; x.fillStyle="#e8d5a8";
+  x.fillText(`${g.name}卦・${yao.label}`,540,560);
+  x.font="48px 'Noto Serif TC',serif"; x.fillStyle="#f3ecdc";
+  const txt=yao.text; x.fillText(txt.length>16?txt.slice(0,16):txt,540,690);
+  if(txt.length>16)x.fillText(txt.slice(16,32),540,765);
+  x.fillStyle=species.tier==="傳說"?"#f0b95e":species.tier==="稀有"?"#8fdcf2":"#c0452f";
+  x.font="700 58px 'Noto Serif TC',serif";
+  x.fillText(`${species.tier}・${species.name}銜籤`,540,950);
+  x.fillStyle="#9db8a8"; x.font="40px 'Noto Serif TC',serif";
+  x.fillText("yiwen64.com",540,1220);
+  if(window.showCardPreview) showCardPreview(c.toDataURL("image/png"),`易問_鳥卦_第${num}籤.png`,
+    `靈鳥給我第${num}籤・${g.name}卦（${species.tier}・${species.name}銜籤）。你也來請一隻：https://yiwen64.com/`,"qian");
+}
+/* ---------- 鳥卦（單爻占筮） ---------- */
 async function drawQian(boost){
   if(qianDrawing) return; qianDrawing=true;
   const btn=$("qianBtn"); btn.disabled=true;
@@ -1974,21 +2100,25 @@ async function drawQian(boost){
   const yi=Math.floor(Math.random()*6);
   const yao=g.yao[yi];
   const num=(g.n-1)*6+yi+1;
-  $("qianRising").textContent=LANG==="en"?`Stick ${num}`:`第${num}籤`;
+  const species=birdRoll(); birdApplySpecies(species);
+  $("qianRising").textContent=LANG==="en"?`Stick ${num}`:`第${num}籤・${g.name}`;
   await qianPhysics(st, boost||0);
   st.classList.remove("rising","phys","shaking");
   qianDrawing=false;
   const rs = $("qianResult"); rs.style.display = ""; showEl(rs);
-  $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
+  const firstBird=birdCollect(species);
+  $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤・${species.name}${firstBird?"・新鳥":""}`;
+  const _sb=$("qianShareBtn"); if(_sb){ _sb.style.display=""; _sb.onclick=()=>birdShareCard(num,g,yao,species); }
   $("qianMeta").textContent = `${guaLabel(g.n, g.name)}・${yao.label}`;
   $("qianYao").textContent = yao.text;
-  $("qianAi").innerHTML = `<div class="loading">解籤中…</div>`;
+  $("qianAi").innerHTML = `<div class="loading">靈鳥傳話中…</div>`;
   rs.scrollIntoView({ behavior: "smooth", block: "nearest" });
   try {
     const r = await fetchTimeout(API_BASE + "/divine/yao", { method: "POST",
       headers: authHeaders(),
       body: JSON.stringify({ lang: LANG, client_id: clientId(), guaN: g.n, guaName: g.name, yaoLabel: yao.label, yaoText: yao.text }) }, 15000);
-    if (r.status === 402 || r.status === 429) { let _m="",_c=""; try{const _j=await r.json();_m=_j.message||"";_c=_j.error||"";}catch(e){} $("qianAi").innerHTML = r.status === 429 ? `<div class="hint">${esc(_m || "現在人多，稍等一下再求籤。")}</div>` : refUnlockCardHTML(_c || "daily_quota_exhausted", _m); refInit(); btn.disabled = false; btn.textContent = "再求一籤"; return; }
+    if (r.status === 429) throw new Error("busy"); /* 忙線靜默 fallback，不寫給客人看 */
+    if (r.status === 402) { let _m="",_c=""; try{const _j=await r.json();_m=_j.message||"";_c=_j.error||"";}catch(e){} $("qianAi").innerHTML = refUnlockCardHTML(_c || "daily_quota_exhausted", _m); refInit(); btn.disabled = false; btn.textContent = "再請一籤"; return; }
     if (!r.ok) throw new Error("busy");
     const d = await r.json();
     if (!d.answer) throw new Error("empty");
@@ -1996,7 +2126,7 @@ async function drawQian(boost){
     if (window.ywType) ywType($("qianAi"), d.answer); else $("qianAi").textContent = d.answer; if (window.ywSound) ywSound.chime();
     if (d.action) {
       $("qianAi").insertAdjacentHTML("afterend",
-        `<div class="qian-action" id="qianActionBox"><label class="rv-check"><input type="checkbox" id="qianActionChk">這週就做這件小事：${esc(d.action)}</label><div class="hint">勾選後，7 天後易問會回訪你做了沒、事情如何。</div></div>`);
+        `<div class="qian-action" id="qianActionBox"><label class="rv-check"><input type="checkbox" id="qianActionChk">這週做這件：${esc(d.action)}</label><div class="hint">勾選，7 天後回訪。</div></div>`);
       $("qianActionChk").addEventListener("change", e => {
         if (!e.target.checked) return;
         const entry = { id: (crypto.randomUUID ? crypto.randomUUID() : "h" + Date.now()), type: "qian", q: `求籤・第${num}籤`, topic: "", ben: g.name, benN: g.n, zhi: g.name, zhiN: g.n, at: Date.now(), ai: null, action: d.action, actionDone: false };
@@ -2009,8 +2139,8 @@ async function drawQian(boost){
     /* AI 逾時/失敗 fallback：內建該爻白話先給客人看，不卡死 */
     let bh = "";
     try { const yb = await (await fetchTimeout("data/yao_baihua.json")).json(); bh = (yb[g.name] || {})[yao.label] || ""; } catch (e2) {}
-    $("qianAi").textContent = (bh ? bh + "\n" : "") + "（AI 解籤暫時忙線，這是本爻白話；可再求一籤，或稍後再來。）";
-  } finally { btn.disabled = false; btn.textContent = "再求一籤"; }
+    $("qianAi").textContent = bh || "先照爻辭這句做。";
+  } finally { btn.disabled = false; btn.textContent = "再請一籤"; }
 }
 $("qianBtn").addEventListener("click", () => drawQian(0));
 
