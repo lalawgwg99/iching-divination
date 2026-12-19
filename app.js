@@ -1984,7 +1984,7 @@ function birdArtShow(s,first){
   const fig=$("birdArt"),img=$("birdArtImg"),cap=$("birdArtCap");
   if(!fig||!img) return;
   img.src=s.art; img.alt=`${s.tier}・${s.name}`;
-  cap.textContent=`${s.tier}・${s.name}${first?"・新鳥入圖鑑":""}`;
+  cap.textContent=`${s.tier}・${s.name}${first?"・新鳥":""}`;
   fig.className="bird-art"+(s.tier==="傳說"?" legend":s.tier==="稀有"?" rare":"");
   fig.hidden=false;
   fig.classList.remove("reveal"); void fig.offsetWidth; fig.classList.add("reveal");
