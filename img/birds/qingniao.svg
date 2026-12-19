@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-label="月夜星空與雲海遠山上展翅翱翔的立體感青鳥插畫">
+  <title>易問鳥卦－青鳥</title>
+  <desc>一隻飄逸流線的青鳥在月夜星空下展翅飛翔，具備青藍漸層羽翼、波浪狀長尾羽與飄逸頭羽，背景為明月、繁星、遠山與翻湧雲海。</desc>
+  <defs>
+    <clipPath id="bluebird-frame-clip">
+      <rect x="0" y="0" width="480" height="480" />
+    </clipPath>
+    <linearGradient id="bluebird-night-sky" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#07112B" />
+      <stop offset="48%" stop-color="#112A58" />
+      <stop offset="100%" stop-color="#1E4B7E" />
+    </linearGradient>
+    <radialGradient id="bluebird-moon-halo" cx="0.24" cy="0.22" r="0.46">
+      <stop offset="0%" stop-color="#FFFCE8" stop-opacity="0.92" />
+      <stop offset="22%" stop-color="#BFE8FF" stop-opacity="0.45" />
+      <stop offset="62%" stop-color="#5AA5E6" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#112A58" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bluebird-moon-disk" cx="0.38" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#F6F0D4" />
+      <stop offset="100%" stop-color="#C8DCF0" />
+    </radialGradient>
+    <linearGradient id="bluebird-mountain-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#224578" />
+      <stop offset="100%" stop-color="#112548" />
+    </linearGradient>
+    <linearGradient id="bluebird-cloud-grad" x1="0.3" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#CFE9FF" stop-opacity="0.92" />
+      <stop offset="48%" stop-color="#699FD1" stop-opacity="0.76" />
+      <stop offset="100%" stop-color="#214678" stop-opacity="0.92" />
+    </linearGradient>
+    <linearGradient id="bluebird-body-grad" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#1759A8" />
+      <stop offset="45%" stop-color="#29A8D8" />
+      <stop offset="82%" stop-color="#8AF0F2" />
+      <stop offset="100%" stop-color="#DFFDFC" />
+    </linearGradient>
+    <linearGradient id="bluebird-wing-front" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#A6FAF8" />
+      <stop offset="32%" stop-color="#35B8E6" />
+      <stop offset="72%" stop-color="#1A64B8" />
+      <stop offset="100%" stop-color="#0E2E6E" />
+    </linearGradient>
+    <linearGradient id="bluebird-wing-back" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#76E4F0" />
+      <stop offset="45%" stop-color="#1E7AC2" />
+      <stop offset="100%" stop-color="#0C2A62" />
+    </linearGradient>
+    <linearGradient id="bluebird-tail-ribbon" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A65B8" />
+      <stop offset="42%" stop-color="#2DBAE3" />
+      <stop offset="78%" stop-color="#8BF5F2" />
+      <stop offset="100%" stop-color="#E8FFFF" />
+    </linearGradient>
+    <filter id="bluebird-bg-blur" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="3.2" />
+    </filter>
+    <filter id="bluebird-ethereal-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="0" stdDeviation="7.5" flood-color="#6CE8F5" flood-opacity="0.45" />
+    </filter>
+    <filter id="bluebird-star-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.6" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#bluebird-frame-clip)">
+    
+    <rect x="0" y="0" width="480" height="480" fill="url(#bluebird-night-sky)" />
+    <rect x="0" y="0" width="480" height="480" fill="url(#bluebird-moon-halo)" />
+
+    
+    <g id="bluebird-moon">
+      <circle cx="114" cy="104" r="42" fill="url(#bluebird-moon-disk)" />
+      <circle cx="104" cy="96" r="11" fill="#D9E6F2" opacity="0.45" />
+      <circle cx="128" cy="116" r="8" fill="#D9E6F2" opacity="0.38" />
+      <circle cx="118" cy="84" r="5" fill="#D9E6F2" opacity="0.35" />
+    </g>
+
+    
+    <g fill="#F0FAFF">
+      <circle cx="242" cy="48" r="1.8" opacity="0.9" />
+      <circle cx="318" cy="64" r="2.2" opacity="0.88" />
+      <circle cx="394" cy="44" r="1.6" opacity="0.82" />
+      <circle cx="436" cy="108" r="2.1" opacity="0.9" />
+      <circle cx="418" cy="214" r="1.7" opacity="0.78" />
+      <circle cx="48" cy="218" r="1.8" opacity="0.84" />
+      <circle cx="62" cy="46" r="1.5" opacity="0.75" />
+      <circle cx="284" cy="108" r="1.4" opacity="0.7" />
+      <circle cx="362" cy="112" r="1.5" opacity="0.76" />
+      
+      <path d="M388 76 L390 82 L396 84 L390 86 L388 92 L386 86 L380 84 L386 82 Z" fill="#FFFFFF" />
+      <path d="M58 176 L59.5 180.5 L64 182 L59.5 183.5 L58 188 L56.5 183.5 L52 182 L56.5 180.5 Z" fill="#D8F6FF" />
+    </g>
+
+    
+    <g filter="url(#bluebird-bg-blur)" opacity="0.72">
+      <path d="M-10 388 L68 318 L152 356 L246 296 L338 346 L422 302 L492 354 L492 485 L-10 485 Z" fill="url(#bluebird-mountain-far)" />
+      <path d="M-10 412 L94 352 L198 386 L306 334 L414 378 L492 344 L492 485 L-10 485 Z" fill="#173463" />
+    </g>
+
+    
+    <g id="bluebird-clouds">
+      <path d="M-20 418 C22 384 78 386 118 408 C154 378 214 382 252 406 C292 372 356 376 396 402 C432 384 468 388 498 412 L498 490 L-20 490 Z" fill="url(#bluebird-cloud-grad)" opacity="0.75" />
+      <path d="M-15 446 C36 414 96 418 144 438 C186 412 246 414 294 436 C338 408 402 414 452 438 C472 428 486 428 496 436 L496 490 L-15 490 Z" fill="url(#bluebird-cloud-grad)" />
+      
+      <path d="M12 406 C48 386 88 390 116 406 M152 394 C188 378 224 384 250 402 M296 390 C334 374 372 380 396 398" fill="none" stroke="#E6F6FF" stroke-width="2.2" stroke-linecap="round" opacity="0.62" />
+    </g>
+
+    
+    <g id="bluebird-bird" filter="url(#bluebird-ethereal-glow)">
+      
+      <g id="bluebird-wing-far">
+        <path d="M274 198 C242 148 198 100 144 74 C156 104 176 134 204 162 C188 154 166 144 150 136 C168 164 196 188 232 206 C250 214 268 212 274 198 Z" fill="url(#bluebird-wing-back)" />
+        
+        <path d="M156 86 C188 118 224 156 260 198" fill="none" stroke="#9DF6FA" stroke-width="2" stroke-linecap="round" opacity="0.72" />
+        <path d="M168 122 C196 146 226 174 254 202" fill="none" stroke="#0C2A62" stroke-width="2" opacity="0.6" />
+        <path d="M162 146 C192 168 222 188 250 206" fill="none" stroke="#5ED5EE" stroke-width="1.6" opacity="0.62" />
+      </g>
+
+      
+      <g id="bluebird-tail">
+        
+        <path d="M206 246 C164 260 138 296 106 318 C82 334 62 346 48 368 C78 364 106 346 134 322 C164 296 184 272 216 258 Z" fill="url(#bluebird-tail-ribbon)" />
+        
+        <path d="M214 256 C182 288 158 326 132 356 C112 378 96 392 84 414 C112 404 136 382 158 352 C182 320 202 286 226 262 Z" fill="url(#bluebird-tail-ribbon)" opacity="0.92" />
+        
+        <path d="M204 240 C166 248 134 264 102 276 C128 282 164 274 208 252 Z" fill="#2A9AD4" opacity="0.86" />
+        
+        <path d="M208 250 C162 274 122 322 64 360" fill="none" stroke="#EFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.78" />
+        <path d="M216 260 C178 302 142 356 98 402" fill="none" stroke="#D2FAFF" stroke-width="1.5" stroke-linecap="round" opacity="0.72" />
+      </g>
+
+      
+      <path id="bluebird-body" d="M196 246 C224 212 268 184 316 172 C338 166 352 178 346 196 C334 226 296 254 248 264 C224 268 204 262 196 246 Z" fill="url(#bluebird-body-grad)" />
+      
+      <path d="M228 256 C272 252 316 226 338 196 C318 232 276 260 228 262 Z" fill="#E8FFFF" opacity="0.65" />
+      <path d="M206 242 C240 218 284 194 320 182" fill="none" stroke="#0F3D85" stroke-width="4" stroke-linecap="round" opacity="0.28" />
+
+      
+      <g id="bluebird-wing-near">
+        <path d="M276 212 C230 180 162 156 90 158 C108 178 132 194 162 204 C136 206 112 206 96 204 C122 222 158 234 196 238 C178 242 158 244 142 244 C174 256 218 258 256 246 C276 240 286 226 276 212 Z" fill="url(#bluebird-wing-front)" />
+        
+        <path d="M268 214 C232 194 186 182 142 184 C168 202 208 216 252 222 Z" fill="#6AE8F2" opacity="0.72" />
+        
+        <path d="M104 166 C158 176 214 194 266 218" fill="none" stroke="#E4FFFF" stroke-width="2" stroke-linecap="round" opacity="0.82" />
+        <path d="M112 206 C162 216 214 224 262 228" fill="none" stroke="#0C2E6E" stroke-width="2" opacity="0.58" />
+        <path d="M154 242 C194 244 230 242 258 234" fill="none" stroke="#9DF7FA" stroke-width="1.6" opacity="0.68" />
+      </g>
+
+      
+      <g id="bluebird-head">
+        
+        <path d="M328 156 C302 132 268 122 226 124 C252 134 282 146 314 166 Z" fill="url(#bluebird-tail-ribbon)" />
+        <path d="M322 162 C294 144 262 142 232 148 C258 154 286 162 312 172 Z" fill="#46C7EC" opacity="0.88" />
+        
+        <path d="M312 174 C318 152 342 144 362 154 C374 162 374 178 360 188 C344 198 322 194 312 174 Z" fill="url(#bluebird-body-grad)" />
+        
+        <path d="M366 158 C382 156 394 156 404 160 C392 166 378 168 365 168 Z" fill="#BCE8FA" />
+        <path d="M366 166 C380 166 392 164 402 160 C390 172 376 174 364 172 Z" fill="#5D9CC9" />
+        
+        <circle cx="352" cy="164" r="6.2" fill="#07132B" />
+        <circle cx="352" cy="164" r="4.4" fill="#163E7A" />
+        <circle cx="352" cy="164" r="2.6" fill="#040917" />
+        <circle cx="350.2" cy="162" r="1.8" fill="#FFFFFF" />
+      </g>
+
+      
+      <path d="M242 260 L226 276 L216 278 M252 258 L236 276 L228 282" fill="none" stroke="#85C6E8" stroke-width="2.6" stroke-linecap="round" />
+
+      
+      <path d="M148 78 C192 104 236 146 270 194" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
+      <path d="M94 160 C158 158 222 180 272 212" fill="none" stroke="#E8FFFF" stroke-width="2.8" stroke-linecap="round" opacity="0.88" />
+      <path d="M322 156 C338 144 356 146 368 156" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.9" />
+    </g>
+
+    
+    <g fill="#B8FAFF" filter="url(#bluebird-star-glow)">
+      <circle cx="132" cy="294" r="3" opacity="0.88" />
+      <circle cx="176" cy="316" r="2.2" opacity="0.8" />
+      <circle cx="84" cy="336" r="2.8" opacity="0.85" />
+      <circle cx="298" cy="126" r="2.4" opacity="0.82" />
+      <circle cx="394" cy="186" r="2.6" opacity="0.85" />
+      <circle cx="222" cy="108" r="2" opacity="0.75" />
+    </g>
+  </g>
+<defs><radialGradient id="qingniao-yw-vig" cx="50%" cy="44%" r="72%">
+<stop offset="58%" stop-color="#0a2018" stop-opacity="0"/>
+<stop offset="86%" stop-color="#0a2018" stop-opacity=".28"/>
+<stop offset="100%" stop-color="#071a13" stop-opacity=".62"/></radialGradient>
+<linearGradient id="qingniao-yw-fade" x1="0" y1="0" x2="0" y2="1">
+<stop offset="78%" stop-color="#0e2c23" stop-opacity="0"/>
+<stop offset="100%" stop-color="#0e2c23" stop-opacity=".55"/></linearGradient></defs>
+<rect width="480" height="480" fill="url(#qingniao-yw-vig)"/>
+<rect width="480" height="480" fill="url(#qingniao-yw-fade)"/>
+<g fill="#f0d492" opacity=".55"><circle cx="58" cy="118" r="2.2"/><circle cx="422" cy="150" r="1.8"/><circle cx="392" cy="402" r="2"/><circle cx="84" cy="392" r="1.6"/></g>
+</svg>

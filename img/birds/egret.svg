@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-label="月下荷塘中佇立的立體感白鷺插畫">
+  <title>易問鳥卦－白鷺</title>
+  <desc>一隻純白白鷺佇立月下荷塘，S形長頸、長直尖喙、細長黑腿，水面倒影與荷葉蘆葦，深青綠夜色。</desc>
+  <defs>
+    <linearGradient id="egret-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#123a30"/><stop offset="55%" stop-color="#0e2c23"/><stop offset="100%" stop-color="#081d16"/>
+    </linearGradient>
+    <radialGradient id="egret-moon" cx="42%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#f8ecc9"/><stop offset="70%" stop-color="#e3c98d"/><stop offset="100%" stop-color="#c9a45c"/>
+    </radialGradient>
+    <linearGradient id="egret-body" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#eef0ea"/><stop offset="100%" stop-color="#c3ccc0"/>
+    </linearGradient>
+    <linearGradient id="egret-wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#dde2d8"/><stop offset="100%" stop-color="#a9b6a4"/>
+    </linearGradient>
+    <linearGradient id="egret-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#17453a"/><stop offset="100%" stop-color="#071a13"/>
+    </linearGradient>
+    <filter id="egret-soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="5" dy="12" stdDeviation="9" flood-color="#04120d" flood-opacity="0.45"/>
+    </filter>
+    <filter id="egret-blur"><feGaussianBlur stdDeviation="2.6"/></filter>
+  </defs>
+  <rect width="480" height="480" fill="url(#egret-sky)"/>
+  <circle cx="372" cy="96" r="52" fill="url(#egret-moon)"/>
+  <circle cx="372" cy="96" r="66" fill="none" stroke="#dfc082" stroke-width="1.2" stroke-dasharray="2 8" opacity=".55"/>
+  <g fill="#f3e6c8" opacity=".8"><circle cx="70" cy="70" r="2"/><circle cx="140" cy="44" r="1.6"/><circle cx="220" cy="86" r="1.8"/><circle cx="96" cy="140" r="1.4"/><circle cx="300" cy="40" r="1.5"/></g>
+  <g stroke="#2e6b57" stroke-width="5" stroke-linecap="round" opacity=".75" filter="url(#egret-blur)">
+    <path d="M36 340 C34 270 30 210 20 160" fill="none"/><path d="M62 344 C62 280 66 226 76 182" fill="none"/>
+    <path d="M438 344 C440 276 446 222 456 178" fill="none"/>
+  </g>
+  <g fill="#2e6b57" opacity=".8">
+    <path d="M20 160 q-16-26-6-52 q14 22 12 50 Z"/><path d="M76 182 q18-24 40-28 q-12 24-34 34 Z"/>
+    <path d="M456 178 q16-24 8-50 q-16 20-14 48 Z"/>
+  </g>
+  <rect y="338" width="480" height="142" fill="url(#egret-water)"/>
+  <g stroke="#9db8a8" stroke-linecap="round" fill="none" opacity=".4">
+    <path d="M40 372 q40-8 84 0" stroke-width="2.4"/><path d="M300 396 q52-9 104 0" stroke-width="2.4"/>
+    <path d="M120 428 q44-8 92 0" stroke-width="2"/><path d="M330 446 q40-7 80 0" stroke-width="2"/>
+  </g>
+  <ellipse cx="372" cy="392" rx="46" ry="7" fill="#e3c98d" opacity=".35" filter="url(#egret-blur)"/>
+  <g fill="#1e5040">
+    <path d="M52 392 a58 20 0 1 1 116 0 a58 20 0 1 1-116 0 M110 392 L168 384 L110 400 Z" fill-rule="evenodd"/>
+    <path d="M318 430 a66 22 0 1 1 132 0 a66 22 0 1 1-132 0 M384 430 L450 420 L384 440 Z" fill-rule="evenodd" opacity=".9"/>
+  </g>
+  <g>
+    <circle cx="128" cy="378" r="10" fill="#d98aa6"/><circle cx="118" cy="384" r="8" fill="#c96f92"/><circle cx="138" cy="384" r="8" fill="#e5a3ba"/>
+    <circle cx="128" cy="382" r="4" fill="#f0d492"/>
+  </g>
+  <!-- 倒影 -->
+  <g opacity=".22" transform="translate(0 742) scale(1 -1)" filter="url(#egret-blur)">
+    <path d="M196 268 C186 224 214 196 258 198 C300 200 326 226 320 258 C314 288 282 304 244 300 C216 297 200 288 196 268 Z" fill="#ffffff"/>
+    <path d="M292 214 C316 188 314 150 296 124 C284 106 288 88 306 80 L322 94 C306 104 304 118 314 136 C330 164 328 200 306 224 Z" fill="#ffffff"/>
+  </g>
+  <!-- 白鷺 -->
+  <g filter="url(#egret-soft)">
+    <g stroke="#1a2420" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M238 296 L232 368 M232 368 l-16 8 M232 368 l2 12 M232 368 l18 6"/>
+      <path d="M272 298 L282 360 M282 360 l-14 10 M282 360 l4 12 M282 360 l18 4"/>
+    </g>
+    <path d="M196 268 C186 224 214 196 258 198 C300 200 326 226 320 258 C314 288 282 304 244 300 C216 297 200 288 196 268 Z" fill="url(#egret-body)"/>
+    <path d="M204 250 C172 262 146 288 134 320 C162 300 192 286 216 282 Z" fill="url(#egret-wing)" opacity=".95"/>
+    <path d="M212 268 C188 284 168 306 160 332 C184 312 208 298 226 292 Z" fill="url(#egret-wing)" opacity=".8"/>
+    <g id="egret-wing-main">
+      <path d="M216 222 C246 204 292 210 308 236 C296 268 262 286 228 280 C206 264 202 240 216 222 Z" fill="url(#egret-wing)"/>
+      <path d="M224 238 q34-16 68-6" fill="none" stroke="#b9c2b4" stroke-width="3" stroke-linecap="round"/>
+      <path d="M228 256 q32-12 62-2" fill="none" stroke="#c9d2c4" stroke-width="3" stroke-linecap="round"/>
+      <path d="M238 272 q26-8 48 0" fill="none" stroke="#d5dccf" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path d="M292 214 C316 188 314 150 296 124 C284 106 288 88 306 80 L322 94 C306 104 304 118 314 136 C330 164 328 200 306 224 Z" fill="url(#egret-body)"/>
+    <path d="M306 92 C300 74 286 62 268 58 C284 70 294 84 298 100 Z" fill="#ffffff"/>
+    <path d="M314 88 C312 68 302 52 286 44 C298 60 304 76 305 94 Z" fill="#eef0ea"/>
+    <ellipse cx="316" cy="92" rx="17" ry="13" transform="rotate(-14 316 92)" fill="url(#egret-body)"/>
+    <path d="M330 86 L402 100 L330 104 C334 98 334 92 330 86 Z" fill="#e8a33c"/>
+    <path d="M330 95 L402 100" stroke="#9a6414" stroke-width="1.8"/>
+    <circle cx="320" cy="90" r="4.6" fill="#10160f"/><circle cx="321.6" cy="88.4" r="1.6" fill="#fff"/>
+    <path d="M300 214 C310 190 308 158 296 132" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <ellipse cx="254" cy="378" rx="66" ry="8" fill="#000" opacity=".35" filter="url(#egret-blur)"/>
+<defs><radialGradient id="egret-yw-vig" cx="50%" cy="44%" r="72%">
+<stop offset="58%" stop-color="#0a2018" stop-opacity="0"/>
+<stop offset="86%" stop-color="#0a2018" stop-opacity=".28"/>
+<stop offset="100%" stop-color="#071a13" stop-opacity=".62"/></radialGradient>
+<linearGradient id="egret-yw-fade" x1="0" y1="0" x2="0" y2="1">
+<stop offset="78%" stop-color="#0e2c23" stop-opacity="0"/>
+<stop offset="100%" stop-color="#0e2c23" stop-opacity=".55"/></linearGradient></defs>
+<rect width="480" height="480" fill="url(#egret-yw-vig)"/>
+<rect width="480" height="480" fill="url(#egret-yw-fade)"/>
+<g fill="#f0d492" opacity=".55"><circle cx="58" cy="118" r="2.2"/><circle cx="422" cy="150" r="1.8"/><circle cx="392" cy="402" r="2"/><circle cx="84" cy="392" r="1.6"/></g>
+</svg>
