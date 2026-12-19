@@ -1224,11 +1224,12 @@ html[data-theme="light"] .coin-shadow{background:radial-gradient(ellipse at cent
 #birdSvg{width:100%;height:100%;display:block;overflow:visible}
 html[data-theme="light"] .b-moon{opacity:.85}
 html[data-theme="light"] .b-clouds path{stroke:#5a7a68}
-.bird-fall{top:auto;bottom:118px;left:50%;width:auto;height:auto;min-width:46px;padding:13px 8px;
- writing-mode:vertical-rl;letter-spacing:.22em;font-family:'Noto Serif TC',serif;font-size:17px;
+/* 籤牌落定在鳥右側空位（月下籤扇上），不擋鳥身 2026-12-19 */
+.bird-fall{top:auto;bottom:126px;left:calc(100% - 30px);width:auto;height:auto;min-width:42px;padding:11px 7px;z-index:4;
+ writing-mode:vertical-rl;letter-spacing:.22em;font-family:'Noto Serif TC',serif;font-size:15px;
  color:#3a2a10;background:linear-gradient(90deg,#c8a15e,#f2e2b8 45%,#e6cf9c 70%,#b98a4e);
  border-top:14px solid #b03a2a;border-radius:7px;box-shadow:0 14px 28px rgba(0,0,0,.45),inset 0 0 0 1px rgba(122,77,16,.4);
- opacity:0;transform:translate(-50%,-168px)}
+ opacity:0;transform:translate(calc(-50% - 140px),-88px)}
 #qianStage.rising .bird-fall{animation:none}
 @media (prefers-reduced-motion:reduce){.bird-scene{cursor:pointer}}
 
@@ -1709,7 +1710,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261219d"></script>
+<script src="app.js?v=20261219e"></script>
 
 </body>
 </html>

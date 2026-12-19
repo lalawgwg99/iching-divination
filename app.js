@@ -2048,14 +2048,16 @@ function qianPhysics(st){
         if(hero)hero.setAttribute("opacity","0");
         if(beak)beak.setAttribute("opacity","1"); birdChirp(1);}
       if(ms>3450&&!flut2){flut2=true;birdFlutter();}
-      /* 放籤：籤牌自鳥喙落下，旋轉彈跳落定 */
+      /* 放籤：籤牌自鳥喙弧線落到鳥右側空位，不擋鳥身，旋轉彈跳落定 */
       if(ms>=3950&&!released){released=true;
         if(beak)beak.setAttribute("opacity","0");
         st.classList.remove("shaking"); st.classList.add("rising");}
       if(released){ const k=Math.min(1,(ms-3950)/620);
         const drop=k*k, bounce=k>.82?Math.sin((k-.82)/.18*Math.PI)*-9*(1-k):0;
+        const sceneW=fall.parentElement?fall.parentElement.clientWidth:340;
+        const xOff=-(sceneW/2-30)*(1-(1-Math.pow(1-k,2)));
         fall.style.opacity=String(Math.min(1,k*3));
-        fall.style.transform=`translate(-50%,${(-168+drop*168+bounce).toFixed(1)}px) rotate(${(-16*(1-k)+Math.sin(k*9)*3*(1-k)).toFixed(1)}deg)`;
+        fall.style.transform=`translate(calc(-50% + ${xOff.toFixed(1)}px),${(-88+drop*88+bounce).toFixed(1)}px) rotate(${(-16*(1-k)+Math.sin(k*9)*3*(1-k)).toFixed(1)}deg)`;
         if(k>=1&&!landed){landed=true; if(window.ywSound)ywSound.wood(); birdChirp(2);} }
       if(ms<TOTAL) requestAnimationFrame(frame);
       else { if(hero)hero.setAttribute("opacity","1");
