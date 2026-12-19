@@ -1864,7 +1864,7 @@ function birdFlutter(){ /* 振翅：濾波噪聲脈衝 */
     s.connect(f); f.connect(g); g.connect(_AC.destination); s.start(t);
   }catch(e){}
 }
-/* 鳥種稀有度：機率明示，集圖鑑存本機 */
+/* 鳥種：抽到揭曉用 */
 const BIRD_SPECIES=[
  {id:"sparrow",art:"img/birds/sparrow.svg",name:"麻雀",tier:"常見",rate:45,scale:.92,body:["#a97c50","#7d5836","#4e351d"],belly:["#f0e2cc","#d8bf98"],wing:["#8a653e","#5f4226","#3a2812"],tail:["#6e4f2e","#3a2812"],cheek:"#e8dcc2",crest:"#5f4226"},
  {id:"magpie",art:"img/birds/magpie.svg",name:"喜鵲",tier:"常見",rate:35,scale:1,body:["#2e4a52","#16282e","#081418"],belly:["#ffffff","#e4e0d2"],wing:["#1e5a66","#123a44","#081e26"],tail:["#1e6b74","#0a2e36"],cheek:"#ffffff",crest:"#16282e"},
@@ -1962,21 +1962,11 @@ function birdLegendChime(){
       o.connect(g); g.connect(_AC.destination); o.start(t); o.stop(t+1); });
   }catch(e){}
 }
-function birdDexRender(){
-  const box=$("birdDex"); if(!box) return;
-  let got={}; try{ got=JSON.parse(localStorage.getItem("yw-birds")||"{}"); }catch(e){}
-  box.innerHTML=BIRD_SPECIES.map(s=>{
-    const n=got[s.id]||0;
-    return `<button type="button" class="bird-slot${n?" got":""}${s.tier==="傳說"?" legend":""}" data-bird="${s.id}" ${n?"":'aria-label="尚未集到"'}><span class="bs-img"><img src="${s.art}" alt="${n?s.name:""}" loading="lazy">${n?"":'<i>？</i>'}</span><span class="bs-name">${n?s.name:"？"}</span><small>${s.tier}</small></button>`;
-  }).join("");
-  box.querySelectorAll(".bird-slot.got").forEach(el=>el.addEventListener("click",()=>{
-    const s=BIRD_SPECIES.find(x=>x.id===el.dataset.bird); if(s)birdArtShow(s,false); }));
-}
 function birdCollect(s){
   let got={}; try{ got=JSON.parse(localStorage.getItem("yw-birds")||"{}"); }catch(e){}
   const first=!got[s.id]; got[s.id]=(got[s.id]||0)+1;
   try{ localStorage.setItem("yw-birds",JSON.stringify(got)); }catch(e){}
-  birdDexRender(); return first;
+  return first;
 }
 function birdArtShow(s,first){
   const fig=$("birdArt"),img=$("birdArtImg"),cap=$("birdArtCap");
@@ -2037,7 +2027,7 @@ function birdSet(x,y,rot,flip,wing,head,tail,legs){
 /* 待機：呼吸、擺尾、眨眼、歪頭、花瓣飄 */
 (function birdIdle(){
   const scene=$("qianScene"); if(!scene) return; birdBuild(); birdApplySpecies(birdSpecies,true);
-  birdSet(BIRD_HOME.x,BIRD_HOME.y,0,1,0,0,0,1); birdDexRender();
+  birdSet(BIRD_HOME.x,BIRD_HOME.y,0,1,0,0,0,1);
   scene.addEventListener("click",()=>{ if(!qianDrawing) drawQian(0); });
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const petals=[...document.querySelectorAll(".b-petal")];
