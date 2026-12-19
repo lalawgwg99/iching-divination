@@ -322,7 +322,7 @@ def hub_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 <nav class="relhub" aria-label="相關入口">
-<div>熱門入口：<a href="/ask/love">感情占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/ask/decision">二選一決策</a>・<a href="/ask/wealth">財運節奏</a>・<a href="/ask/daily">每日一卦</a></div>
+<div>熱門入口：<a href="/ask/love">感情占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/ask/decision">二選一決策</a>・<a href="/ask/wealth">財運節奏</a>・<a href="/ask/daily">每日一卦</a>・<a href="/column/">易問專欄</a></div>
 <div>接著看：<a href="/">免費問事起一卦</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/2027.html">2027 流年運勢</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027/key-months">關鍵 3 個月測驗</a></div>
 </nav>
 </main>

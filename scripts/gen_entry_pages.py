@@ -113,7 +113,7 @@ def page(p):
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q,a in p["faqs"])}
 <p class="hint">提醒：本站解讀僅供思考角度之用，非專業建議。涉及金錢、法律、醫療的決定，請另行諮詢專業人士；決定永遠在你手上。</p>
-<nav class="relhub" aria-label="相關入口"><div>接著看：{others}・<a href="/ask/">問事題庫</a>・<a href="/gua/">六十四卦</a></div></nav>
+<nav class="relhub" aria-label="相關入口"><div>接著看：{others}・<a href="/column/">易問專欄</a>・<a href="/ask/">問事題庫</a>・<a href="/gua/">六十四卦</a></div></nav>
 <div class="navrow"><a href="/ask/">← 回問事題庫</a><a href="/">回首頁問事 →</a></div>
 </main>
 """
