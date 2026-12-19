@@ -109,6 +109,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 
 <style>
 /* 點心燈：真宮燈圖主角＋動畫 */
+.lamp-back{position:absolute;z-index:5;top:14px;left:16px;color:#f3ecdc!important;background:rgba(14,31,23,.6);backdrop-filter:blur(6px);padding:0 16px;border-radius:6px}
 .lamp-hero{position:relative;width:100vw;margin-left:calc(50% - 50vw);min-height:92svh;overflow:hidden;background:#0b1a13}
 .lantern-stage{position:absolute;inset:0;transform-origin:50% 0;animation:sway 9s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(.45deg)}50%{transform:rotate(-.45deg)}}
@@ -203,6 +204,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 </style>
 
 <header class="lamp-hero" id="lampHero">
+<a class="back lamp-back" href="/">← 返回問事</a>
 <div class="lantern-stage"><img class="lamp-img" src="/img/lamp.webp" alt="深青綠夜色裡的一盞中式宮燈，宣紙燈面透著暖金燭光，朱紅流蘇垂下" fetchpriority="high" width="1000" height="1500"></div>
 <div class="lamp-glow"></div>
 <div class="lamp-shade"></div>
