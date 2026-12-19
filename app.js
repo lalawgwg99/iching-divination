@@ -297,6 +297,7 @@ else { toast("請先寫下你想問的事"); $("q").focus(); return;}
 }
 let yaos;
 let castFormula = "";
+let castAnim = null;
 const triBitsAll = { 乾: [1,1,1], 兌: [1,1,0], 離: [1,0,1], 震: [1,0,0], 巽: [0,1,1], 坎: [0,1,0], 艮: [0,0,1], 坤: [0,0,0]};
 const yaosFromTri = (upN, loN, mvIdx) => [...triBitsAll[loN], ...triBitsAll[upN]].map((b, i) => ({ yang: !!b, moving: i === mvIdx, label: labelOf(!!b, i) }));
 if (mode === "coin") {
@@ -310,6 +311,7 @@ const mv = (d.getFullYear() + d.getMonth() + 1 + d.getDate() + d.getHours()) % 6
 const names = ["坤", "乾", "兌", "離", "震", "巽", "坎", "艮"]; // 餘數對應
 const upN = names[up], loN = names[lo];
 yaos = yaosFromTri(upN, loN, mvIdx);
+castAnim = {type:"time", main:`${d.getMonth()+1}月${d.getDate()}日`, sub:`${d.getHours()}時`, chips:[`上卦餘 ${up} → <b>${upN} ${TRI_SYM[upN]}</b>`,`下卦餘 ${lo} → <b>${loN} ${TRI_SYM[loN]}</b>`,`動爻 → <b>第 ${mvIdx+1} 爻</b>`]};
 castFormula = `時間起卦（本站簡化法，以西曆年月日與時數計）：上卦 (${d.getFullYear()}+${d.getMonth() + 1}+${d.getDate()})÷8 餘 ${up}→${upN}；下卦再加 ${d.getHours()} 時 ÷8 餘 ${lo}→${loN}；動爻 ÷6 餘 ${mv}→第 ${mvIdx + 1} 爻。`;
 } else if (mode === "number") {
 const a = parseInt(($("numA").value || "").replace(/\D/g, ""), 10);
@@ -318,6 +320,7 @@ if (!a || !b) { toast("請報兩個數（正整數）"); return; }
 const upN = DC_XIAN[a % 8 || 8], loN = DC_XIAN[b % 8 || 8];
 const mv = (a + b) % 6 || 6;
 yaos = yaosFromTri(upN, loN, mv - 1);
+castAnim = {type:"number", a, b, chips:[`${a}÷8 餘 ${a%8||8} → 上卦 <b>${upN} ${TRI_SYM[upN]}</b>`,`${b}÷8 餘 ${b%8||8} → 下卦 <b>${loN} ${TRI_SYM[loN]}</b>`,`(${a}+${b})÷6 餘 ${mv} → <b>第 ${mv} 爻</b>`]};
 castFormula = `數字起卦（梅花易數）：上卦 ${a}÷8 餘 ${a % 8 || 8}→${upN}；下卦 ${b}÷8 餘 ${b % 8 || 8}→${loN}；動爻 (${a}+${b})÷6 餘 ${mv}→第 ${mv} 爻。先天數：乾1 兌2 離3 震4 巽5 坎6 艮7 坤8。`;
 } else if (mode === "cezi") {
 const chars = [...($("ceziChar").value || "").trim()].filter(c => c.trim());
@@ -336,6 +339,7 @@ upN = DC_XIAN[Math.ceil(s / 2) % 8 || 8]; loN = DC_XIAN[Math.floor(s / 2) % 8 ||
 fdesc = `「${chars[0]}」${s} 畫：上卦 ${Math.ceil(s / 2)}÷8 餘 ${Math.ceil(s / 2) % 8 || 8}→${upN}；下卦 ${Math.floor(s / 2)}÷8 餘 ${Math.floor(s / 2) % 8 || 8}→${loN}；動爻 ${s}÷6 餘 ${mv}`;
 }
 yaos = yaosFromTri(upN, loN, mv - 1);
+castAnim = {type:"cezi", chars, strokes:chars.map(c=>st[c]), upN, loN, mv, chips:[`上卦 <b>${upN} ${TRI_SYM[upN]}</b>`,`下卦 <b>${loN} ${TRI_SYM[loN]}</b>`,`動爻 → <b>第 ${mv} 爻</b>`]};
 castFormula = `測字起卦（梅花易數，筆畫依 Unicode Unihan 資料庫 kTotalStrokes）：${fdesc}→第 ${mv} 爻。先天數：乾1 兌2 離3 震4 巽5 坎6 艮7 坤8。`;
 } else if (mode === "wuxiang") {
 if (!wxPick || !wxDir) { toast("請先選物象與方位"); return; }
@@ -344,6 +348,7 @@ const dz = Math.floor(((hour + 1) % 24) / 2) + 1; // 地支序：子1…亥12
 const DZ = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
 const mv = dz % 6 || 6;
 yaos = yaosFromTri(wxPick.tri, wxDir.tri, mv - 1);
+castAnim = {type:"wuxiang", item:wxPick.label, dir:wxDir.label, chips:[`物象 → 上卦 <b>${wxPick.tri} ${TRI_SYM[wxPick.tri]}</b>`,`方位 → 下卦 <b>${wxDir.tri} ${TRI_SYM[wxDir.tri]}</b>`,`${DZ[dz-1]}時 → <b>第 ${mv} 爻</b>`]};
 castFormula = `物象起卦（本站融合算法）：物象「${wxPick.label}」依《說卦傳》屬${wxPick.tri}→上卦；方位「${wxDir.label}」依後天八卦方位屬${wxDir.tri}→下卦；動爻以${DZ[dz - 1]}時（地支序 ${dz}）÷6 餘 ${mv}→第 ${mv} 爻。`;
 } else {
 const g = pickedGua();
@@ -383,25 +388,144 @@ renderGuaRest();
 btn.disabled = false; btn.textContent = btnTxt;
 }
 };
-/* 擲錢幣儀式：每爻三枚銅錢翻落，逐爻成卦 */
+
+/* 各測法起卦動畫：報數滾動定格／測字逐畫描繪拆解／時間浮現／物象羅盤 */
+function castStageAnim(anim){
+  const st=$("castStage"); if(!st||!anim) return Promise.resolve();
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  st.style.display="";
+  const chipsHTML=`<div class="cast-chips">${anim.chips.map(c=>`<span class="cast-chip">${c}</span>`).join("")}</div>`;
+  const showChips=(gap)=>{ const cs=[...st.querySelectorAll(".cast-chip")];
+    cs.forEach((c,i)=>setTimeout(()=>{ c.classList.add("in"); if(window.ywSound&&i===cs.length-1)ywSound.wood(); }, i*gap)); };
+  if (RM){ st.innerHTML=`<div class="cast-chips">${anim.chips.map(c=>`<span class="cast-chip in">${c}</span>`).join("")}</div>`;
+    return new Promise(r=>setTimeout(()=>{st.style.display="none";st.innerHTML="";r();},700)); }
+  return new Promise(done=>{
+    const finish=(ms)=>setTimeout(()=>{ st.style.display="none"; st.innerHTML=""; done(); },ms);
+    if (anim.type==="number"){
+      st.innerHTML=`<div class="cast-main"><div class="cast-num" id="cnA">·<small>第一數・上卦</small></div><div class="cast-plus">＋</div><div class="cast-num" id="cnB">·<small>第二數・下卦</small></div></div>${chipsHTML}`;
+      const roll=(el,target,dur)=>new Promise(res=>{ const T0=performance.now();
+        const step=now=>{ const k=Math.min(1,(now-T0)/dur);
+          if(k<1){ el.firstChild.textContent=Math.floor(Math.random()*90)+1;
+            setTimeout(()=>requestAnimationFrame(step), 34+k*k*130); }
+          else { el.firstChild.textContent=target; el.classList.add("settled"); qianClink(60); res(); } };
+        requestAnimationFrame(step); });
+      roll($("cnA"),anim.a,780).then(()=>roll($("cnB"),anim.b,780))
+        .then(()=>{ showChips(340); finish(1500); });
+    } else if (anim.type==="cezi"){
+      const two=anim.chars.length>=2;
+      st.innerHTML=`<div class="cast-main">${anim.chars.slice(0,2).map((c,i)=>
+        `<div><div class="cast-char"><span class="ghost">${c}</span><span class="ink" id="ci${i}">${c}</span></div>
+         <div class="cast-count" id="cc${i}">筆畫 0</div></div>`).join("")}</div>
+        <div class="cast-split" id="castSplit"></div>${chipsHTML}`;
+      const draw=(i)=>new Promise(res=>{ const n=anim.strokes[i], ink=$("ci"+i), cnt=$("cc"+i);
+        let k=0; const iv=setInterval(()=>{ k++;
+          ink.style.clipPath=`inset(0 0 ${Math.max(0,100-k/n*100)}% 0)`;
+          cnt.textContent=`筆畫 ${k} / ${n}`; if(k%3===0)qianClink(34);
+          if(k>=n){ clearInterval(iv); res(); } }, Math.max(46,Math.min(120,1050/n))); });
+      (async()=>{ await draw(0); if(two)await draw(1);
+        const sp=$("castSplit");
+        if(two){ sp.innerHTML=`<div class="cast-half pop"><b>${anim.strokes[0]}</b><small>前字・上卦</small></div><div class="cast-half pop"><b>${anim.strokes[1]}</b><small>後字・下卦</small></div>`; }
+        else { const n=anim.strokes[0];
+          sp.innerHTML=`<div class="cast-half pop"><b>${Math.ceil(n/2)}</b><small>上半・上卦</small></div><div class="cast-half pop"><b>${Math.floor(n/2)}</b><small>下半・下卦</small></div>`; }
+        if(window.ywSound)ywSound.wood();
+        setTimeout(()=>{ showChips(340); finish(1600); },520);
+      })();
+    } else if (anim.type==="wuxiang"){
+      const deg={"北":180,"東北":225,"東":270,"東南":315,"南":0,"西南":45,"西":90,"西北":135}[anim.dir]||0;
+      st.innerHTML=`<div class="cast-main"><div class="cast-num" style="font-size:40px">${anim.item}<small>物象</small></div>
+        <div class="cast-compass"><span style="left:50%;top:5px;transform:translateX(-50%)">北</span><span style="left:50%;bottom:5px;transform:translateX(-50%)">南</span><span style="left:7px;top:50%;transform:translateY(-50%)">西</span><span style="right:7px;top:50%;transform:translateY(-50%)">東</span><i id="castNeedle"></i></div>
+        <div class="cast-num" style="font-size:40px">${anim.dir}<small>方位</small></div></div>${chipsHTML}`;
+      requestAnimationFrame(()=>{ const nd=$("castNeedle");
+        nd.style.transform=`rotate(${deg+360}deg)`; });
+      setTimeout(()=>qianClink(70),1050);
+      setTimeout(()=>{ showChips(340); finish(1600); },1150);
+    } else { /* time */
+      st.innerHTML=`<div class="cast-main"><div class="cast-num" style="font-size:46px">${anim.main}<small>${anim.sub}・以時起卦</small></div></div>${chipsHTML}`;
+      st.querySelector(".cast-num").classList.add("settled"); qianClink(55);
+      setTimeout(()=>{ showChips(380); finish(1700); },650);
+    }
+  });
+}
+
+/* 擲錢幣儀式：每爻三枚銅錢物理拋落（拋物線＋自旋衰減＋落定彈跳＋影子），逐爻成卦 */
 const NUM = ["一", "二", "三", "四", "五", "六"];
+function coinLandClink(v){ /* 落地聲：力道隨撞擊速度 */
+  if (window.__ywMuted) return;
+  try{ _AC=_AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(_AC.state==="suspended")_AC.resume();
+    const t=_AC.currentTime, o=_AC.createOscillator(), g=_AC.createGain();
+    o.type="triangle"; o.frequency.value=2400+Math.random()*1100;
+    const vol=Math.min(.30,.06+v*.00045);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.24);
+    o.connect(g); g.connect(_AC.destination); o.start(t); o.stop(t+.27);
+  }catch(e){}
+}
+function coinPhysics(st, faces){
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wraps=[...st.querySelectorAll(".coin-wrap")];
+  const C=wraps.map((w,i)=>{ const f=faces[i];
+    const turns=3+Math.floor(Math.random()*2);           /* 3-4 圈 */
+    return { el:w.querySelector(".coin"), sh:w.querySelector(".coin-shadow"),
+      delay:i*95, h:0, vy:0, landed:0, final:(f===3?0:180)+turns*360,
+      x:(Math.random()*10-5), rz:(Math.random()*14-7), rzv:0, spin0:0 }; });
+  if (RM){ C.forEach(c=>{ c.el.style.transform=`rotateY(${c.final}deg)`; });
+    return new Promise(r=>setTimeout(r,380)); }
+  return new Promise(done=>{
+    const T0=performance.now(); let last=T0;
+    const G=2600; /* px/s^2 重力 */
+    function frame(now){
+      const t=now-T0; let dt=Math.min(.033,(now-last)/1000); last=now;
+      let allDone=true;
+      C.forEach(c=>{
+        const lt=(t-c.delay)/1000;
+        if (lt<0){ allDone=false; return; }
+        if (!c.launched){ c.launched=true; c.vy=-(740+Math.random()*110); c.h=0; }
+        if (c.landed<3){
+          c.vy+=G*dt; c.h-=c.vy*dt;
+          if (c.h<=0 && c.vy>0){ /* 落地：彈跳衰減＋聲同步 */
+            c.h=0; coinLandClink(c.vy);
+            c.vy=-c.vy*(c.landed===0?.34:.22); c.landed++;
+            c.rzv+=(Math.random()*160-80);
+            if (Math.abs(c.vy)<130){ c.vy=0; c.landed=3; }
+          }
+          allDone=false;
+        }
+        /* 自旋：起飛快、落地前衰減到正好停在結果面 */
+        const airT=Math.min(1,Math.max(0,lt/0.86));
+        const ease=1-Math.pow(1-airT,2.2);
+        const rot=c.final*ease + (c.landed>=3?0:Math.sin(lt*22)*3*(1-airT));
+        /* 落定搖擺彈簧 */
+        c.rzv+=((0-c.rz)*120-c.rzv*11)*dt; c.rz+=c.rzv*dt;
+        const drift=c.x*Math.min(1,lt*1.6);
+        c.el.style.transform=`translate(${drift.toFixed(1)}px,${(-c.h).toFixed(1)}px) rotateY(${rot.toFixed(1)}deg) rotateZ(${(c.rz*(c.landed?1:.3)).toFixed(2)}deg)`;
+        const shK=Math.max(.35,1-c.h/340);
+        c.sh.style.transform=`scaleX(${shK.toFixed(3)})`;
+        c.sh.style.opacity=(0.35+0.65*shK).toFixed(2);
+        if (c.landed<3 || Math.abs(c.rz)>0.6) allDone=false;
+      });
+      if (!allDone && t<1550) requestAnimationFrame(frame); else done();
+    }
+    requestAnimationFrame(frame);
+  });
+}
 function ritualTick(i) {
 if (i >= 6) { renderGuaRest(); btn.disabled = false; btn.textContent = btnTxt; return; }
 const y = cur.yaos[i];
 const st = $("coinStage");
 st.style.display = "";
 st.innerHTML = `<div class="round-lbl">${LANG === "en" ? `Line ${i + 1} · cast with a quiet mind` : `第${NUM[i]}爻・靜心擲`}</div><div class="coins">` +
-y.faces.map(f => `<div class="coin ${f === 3 ? "toss-zi" : "toss-hua"}"><div class="face front">字</div><div class="face back">花</div></div>`).join("") + `</div>`;
-clink(0); clink(0.13); clink(0.26);
-setTimeout(() => {
+y.faces.map(f => `<div class="coin-wrap"><div class="coin-shadow"></div><div class="coin"><div class="face front">字</div><div class="face back">花</div></div></div>`).join("") + `</div>`;
+coinPhysics(st, y.faces).then(() => {
 const gh = $("yaoLines").querySelector(".yao.ghost");
 if (gh) gh.remove();
 $("yaoLines").insertAdjacentHTML("beforeend", yaoHTML(y, i));
 st.style.display = "none"; st.innerHTML = "";
-setTimeout(() => ritualTick(i + 1), 200);
-}, 1000);
+setTimeout(() => ritualTick(i + 1), 220);
+});
 }
 if (mode === "coin") { $("coinStage").style.display = ""; ritualTick(0); }
+else if (castAnim) { $("coinStage").style.display = "none"; castStageAnim(castAnim).then(()=>tick()); }
 else { $("coinStage").style.display = "none"; tick(); }
 }
 
@@ -1695,86 +1819,165 @@ $("lifeTeaser").style.display = "";
 $("lifeTeaser").onclick = () => { switchTab("fate"); setTimeout(() => document.getElementById("lifeCard").scrollIntoView({ behavior: "smooth" }), 80); };
 
 
-/* 求籤物理動畫：筒身慣性、籤支彈簧落後、相鄰碰撞、慢-快-停、跳籤弧線 */
-function qianPhysics(st){
-  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const scene = st.querySelector(".qian-scene"), tube = st.querySelector(".qtube");
-  const els = [...st.querySelectorAll(".qs")];
-  const S = els.map(el=>{ const cs=getComputedStyle(el);
-    return { el, hero: el.classList.contains("qhero"),
-      base: parseFloat(cs.getPropertyValue("--r"))||0,
-      amp: parseFloat(cs.getPropertyValue("--a"))||5,
-      off:0, vel:0, lift:0, lvel:0, phase:Math.random()*6.28 }; });
-  const reset=()=>{ S.forEach(s=>s.el.style.transform=""); tube.style.transform="";
-    scene.style.removeProperty("--qsh"); scene.style.removeProperty("--qsho"); };
+/* 求籤 Neon 版：17 支竹籤 rAF 彈簧物理、2750ms 六段節奏、碰撞聲速度過零觸發、長按拖曳搖籤 */
+const QIAN_WORDS=["乾","坤","屯","蒙","需","訟","師","比","小畜","履","泰","否","同人","大有","謙","豫","隨"];
+let qianSticks=null, qianDrawing=false, qianManual={drive:0,vel:0,energy:0,active:false};
+function qianBuild(){
+  const box=$("qSticks"); if(!box||qianSticks) return;
+  qianSticks=[];
+  for(let i=0;i<17;i++){
+    const hero=i===8, el=document.createElement("div");
+    el.className="q-stick"+(hero?" hero":"");
+    const spread=(i-8)/8;                       /* -1..1 */
+    const h=hero?212:168+Math.round(34*(1-Math.abs(spread)))+((i*37)%13)-6;
+    el.style.height=h+"px";
+    el.style.left=(69.5+(i-8)*7.6-(hero?6.5:5.5))+"px";
+    el.style.zIndex=hero?5:((i%2)?3:2);
+    el.innerHTML=`<span>${QIAN_WORDS[i]}</span>`;
+    box.appendChild(el);
+    qianSticks.push({el,hero,base:spread*13.5,off:0,vel:0,prevVel:0,lift:0,lvel:0,
+      k:120+((i*53)%70), phase:i*1.37, hf:h/190});
+  }
+}
+function qianClink(v){ /* 竹籤碰撞聲：音高/音量隨撞擊速度 */
+  if (window.__ywMuted) return;
+  try{ _AC=_AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(_AC.state==="suspended")_AC.resume();
+    const t=_AC.currentTime, o=_AC.createOscillator(), g=_AC.createGain(), f=_AC.createBiquadFilter();
+    o.type="triangle"; o.frequency.value=1750+Math.min(1600,v*9)+Math.random()*420;
+    f.type="bandpass"; f.frequency.value=2600; f.Q.value=2.2;
+    const vol=Math.min(.20,.025+v*.0016);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.008);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.13);
+    o.connect(f); f.connect(g); g.connect(_AC.destination); o.start(t); o.stop(t+.16);
+  }catch(e){}
+}
+/* 六段包絡：蓄勢→慢搖→快搖→收勢→跳籤→落定（總 2750ms） */
+function qianEnvelope(ms){
+  const seg=[[0,0,2.2],[350,.8,2.2],[900,2.6,2.9],[1600,5.2,4.1],[2050,1.4,2.6],[2400,0,2.0],[2750,0,2.0]];
+  for(let i=0;i<seg.length-1;i++){ const a=seg[i],b=seg[i+1];
+    if(ms<=b[0]){ const k=(ms-a[0])/(b[0]-a[0]), e=k*k*(3-2*k);
+      return {amp:a[1]+(b[1]-a[1])*e, freq:a[2]+(b[2]-a[2])*e}; } }
+  return {amp:0,freq:2};
+}
+function qianPhysics(st, boost){
+  qianBuild();
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scene=st.querySelector(".qian-scene"), wrap=$("qTubeWrap"), S=qianSticks;
+  const reset=()=>{ S.forEach(s=>{s.el.style.transform=`rotate(${s.base}deg)`;s.off=0;s.vel=0;s.lift=0;s.lvel=0;});
+    wrap.style.transform=""; scene.style.removeProperty("--qsh"); scene.style.removeProperty("--qsho"); };
   if (RM){ st.classList.remove("shaking"); st.classList.add("rising");
-    return new Promise(r=>setTimeout(()=>{reset();r();},420)); }
+    S.forEach(s=>{ if(s.hero)s.el.style.transform=`rotate(${s.base+13}deg) translate(30px,-104px)`; });
+    return new Promise(r=>setTimeout(()=>{reset();r();},460)); }
   return new Promise(done=>{
-    const T0=performance.now(); let last=T0, tubeA=0, tubeV=0, prevDriveV=0, lastClink=0, risen=false;
-    const SHAKE=2050, RISE=1250;
+    const T0=performance.now(); let last=T0, phase=0, tubeA=0, tubeV=(boost||0)*.6,
+        prevDrive=0, lastClink=0, risen=false, wooded=false;
+    const TOTAL=2750, RISE_AT=2050;
     function frame(now){
-      const t=(now-T0)/1000; let dt=Math.min(.033,(now-last)/1000); last=now;
-      if (t*1000>=SHAKE && !risen){ risen=true;
-        st.classList.remove("shaking"); st.classList.add("rising");
-        if (window.ywSound) setTimeout(()=>ywSound.wood(),780);
-        clink(0.02); }
-      const rt = risen ? (t*1000-SHAKE)/1000 : 0;
-      // 驅動包絡：慢起 -> 加速 -> 收勢
-      let amp, freq;
-      if (t<.45){ const k=t/.45; amp=1.1*k; freq=1.5; }
-      else if (t<1.45){ const k=(t-.45)/1; amp=1.2+3.4*Math.sin(k*Math.PI*.62); freq=1.5+2.1*k; }
-      else { const k=Math.min(1,(t-1.45)/.6); amp=4.4*(1-k)*(1-k); freq=3.6-1.6*k; }
-      const drive = risen?0:amp*Math.sin(t*freq*6.283);
-      const driveV = (drive-prevDriveV)/Math.max(dt,.001); prevDriveV=drive;
-      // 筒身彈簧慣性（落後驅動、過衝回彈）
-      tubeV += ((drive-tubeA)*90 - tubeV*9)*dt; tubeA += tubeV*dt;
-      const bob = risen? Math.max(0,2.2-rt*7) : Math.abs(Math.sin(t*freq*6.283))*amp*.85;
-      tube.style.transform=`rotate(${tubeA.toFixed(2)}deg) translateY(${(-bob).toFixed(2)}px)`;
-      scene.style.setProperty("--qsh",(1-bob*.022).toFixed(3));
-      scene.style.setProperty("--qsho",(1-bob*.05).toFixed(3));
-      // 籤支：被筒身加速度甩動，各自彈簧回正，錯落相位
+      const ms=now-T0, t=ms/1000;
+      let dt=Math.min(.033,(now-last)/1000); last=now;
+      if (ms>=RISE_AT && !risen){ risen=true;
+        st.classList.remove("shaking"); st.classList.add("rising"); }
+      if (ms>=2620 && !wooded){ wooded=true; if(window.ywSound)ywSound.wood(); }
+      const env=qianEnvelope(ms);
+      phase+=env.freq*6.283*dt;
+      const drive=risen?0:env.amp*Math.sin(phase);
+      const driveV=(drive-prevDrive)/Math.max(dt,.001); prevDrive=drive;
+      /* 筒身彈簧慣性＋手搖外力 */
+      tubeV+=((drive-tubeA)*110-tubeV*8.5)*dt + qianManual.vel*dt*2.4;
+      tubeA+=tubeV*dt;
+      const bob=risen?Math.max(0,2.4-(ms-RISE_AT)/1000*8):Math.abs(Math.sin(phase))*env.amp*.8;
+      wrap.style.transform=`rotate(${tubeA.toFixed(2)}deg) translateY(${(-bob).toFixed(2)}px)`;
+      scene.style.setProperty("--qsh",(1-bob*.02).toFixed(3));
+      scene.style.setProperty("--qsho",(1-bob*.045).toFixed(3));
+      /* 17 支籤各自彈簧，被筒身角速度甩動 */
       S.forEach(s=>{
-        const target = -tubeV*.30*(s.amp/6) + Math.sin(t*7+s.phase)*amp*.55;
-        s.vel += ((target-s.off)*130 - s.vel*7.5)*dt; s.off += s.vel*dt;
-        const hop = Math.max(0,-driveV)*.009*(s.amp/6);
-        s.lvel += ((hop-s.lift)*160 - s.lvel*10)*dt; s.lift += s.lvel*dt;
+        const target=-tubeV*.34*s.hf + Math.sin(t*7.3+s.phase)*env.amp*.5;
+        s.prevVel=s.vel;
+        s.vel+=((target-s.off)*s.k-s.vel*6.8)*dt; s.off+=s.vel*dt;
+        const hop=Math.max(0,-driveV)*.010*s.hf + Math.abs(qianManual.vel)*.05*s.hf;
+        s.lvel+=((hop-s.lift)*170-s.lvel*10)*dt; s.lift+=s.lvel*dt;
+        /* 碰撞聲：角速度過零（撞到鄰籤反彈）且力道夠，限流防吵 */
+        if(!risen && ms>300 && ms<2050 && s.prevVel!==0 &&
+           Math.sign(s.vel)!==Math.sign(s.prevVel) && Math.abs(s.prevVel)>46 &&
+           now-lastClink>64){ lastClink=now; qianClink(Math.abs(s.prevVel)); }
       });
-      // 相鄰碰撞：角度太近就互相彈開，撞擊聲同步（限流）
+      /* 相鄰籤互斥彈開 */
       const sorted=[...S].sort((x,y)=>(x.base+x.off)-(y.base+y.off));
       for(let i=0;i<sorted.length-1;i++){ const A=sorted[i],B=sorted[i+1];
         const gap=(B.base+B.off)-(A.base+A.off);
-        if(gap<1.15 && !risen){ const push=(1.15-gap)*26*dt*8;
-          A.vel-=push; B.vel+=push;
-          if(now-lastClink>110 && Math.abs(A.vel-B.vel)>14){ lastClink=now; clink(0); } } }
+        if(gap<1.05 && !risen){ const push=(1.05-gap)*30*dt*8; A.vel-=push; B.vel+=push; } }
+      const rt=risen?(ms-RISE_AT)/1000:0;
       S.forEach(s=>{
-        if (s.hero && risen){
-          const k=Math.min(1,rt/.62), e=1-Math.pow(1-k,3);
-          const over = rt>.62? Math.sin(Math.min(1,(rt-.62)/.5)*Math.PI)*5*(1-(rt-.62)/.5):0;
-          s.el.style.transform=`rotate(${(s.base+s.off*(1-e)+13*e).toFixed(2)}deg) translate(${ (16*e).toFixed(1)}px,${(-92*e+over).toFixed(1)}px)`;
-        } else {
-          const settle = risen? Math.max(0,1-rt*2.2):1;
+        if(s.hero && risen){
+          const k=Math.min(1,rt/.5), e=1-Math.pow(1-k,3);
+          const over=rt>.5?Math.sin(Math.min(1,(rt-.5)/.2)*Math.PI)*6*(1-(rt-.5)/.2):0;
+          s.el.style.transform=`rotate(${(s.base+s.off*(1-e)+15*e).toFixed(2)}deg) translate(${(34*e).toFixed(1)}px,${(-118*e+over).toFixed(1)}px)`;
+        }else{
+          const settle=risen?Math.max(0,1-rt*2.4):1;
           s.el.style.transform=`rotate(${(s.base+s.off*settle).toFixed(2)}deg) translateY(${(-Math.max(0,s.lift)*settle).toFixed(2)}px)`;
         }});
-      if (t*1000 < SHAKE+RISE) requestAnimationFrame(frame);
+      if (ms<TOTAL) requestAnimationFrame(frame);
       else { reset(); done(); }
     }
     requestAnimationFrame(frame);
   });
 }
+/* 待機微晃＋長按拖曳搖籤：拖夠力道放開即抽 */
+(function qianIdleDrag(){
+  const scene=$("qianScene"); if(!scene) return;
+  qianBuild();
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!RM){ const idle=now=>{ if(!qianDrawing && scene.offsetParent!==null){
+      const t=now/1000;
+      qianSticks.forEach(s=>{ if(!qianManual.active)
+        s.el.style.transform=`rotate(${(s.base+Math.sin(t*.9+s.phase)*.55).toFixed(2)}deg)`; });
+    } requestAnimationFrame(idle); }; requestAnimationFrame(idle); }
+  let down=false,lastX=0,lastT=0,holdT=null;
+  scene.addEventListener("pointerdown",e=>{ if(qianDrawing)return;
+    down=true; lastX=e.clientX; lastT=performance.now(); qianManual.energy=0;
+    holdT=setTimeout(()=>{ qianManual.active=true; scene.setPointerCapture&&scene.setPointerCapture(e.pointerId); },160);
+  });
+  scene.addEventListener("pointermove",e=>{ if(!down||qianDrawing)return;
+    const now=performance.now(), dx=e.clientX-lastX, dt=Math.max(8,now-lastT);
+    lastX=e.clientX; lastT=now;
+    if(Math.abs(dx)>2){ qianManual.active=true; clearTimeout(holdT); }
+    if(qianManual.active){ qianManual.vel=dx/dt*16; qianManual.energy+=Math.abs(dx);
+      const wrap=$("qTubeWrap");
+      wrap.style.transform=`rotate(${Math.max(-7,Math.min(7,qianManual.vel*.55)).toFixed(2)}deg)`;
+      qianSticks.forEach(s=>{ s.off+=qianManual.vel*.012*s.hf;
+        s.el.style.transform=`rotate(${(s.base+s.off).toFixed(2)}deg) translateY(${(-Math.min(14,Math.abs(qianManual.vel)*1.1*s.hf)).toFixed(1)}px)`; });
+      if(Math.abs(qianManual.vel)>7 && Math.random()<.3) qianClink(Math.abs(qianManual.vel)*7);
+    }
+  });
+  const release=()=>{ if(!down)return; down=false; clearTimeout(holdT);
+    const was=qianManual.active, energy=qianManual.energy, vel=qianManual.vel;
+    qianManual.active=false; qianManual.vel=0; qianManual.energy=0;
+    if(was && energy>240 && !qianDrawing) drawQian(vel);
+    else { const wrap=$("qTubeWrap"); if(wrap&&!qianDrawing)wrap.style.transform="";
+      qianSticks.forEach(s=>{s.off=0;}); }
+  };
+  scene.addEventListener("pointerup",release);
+  scene.addEventListener("pointercancel",release);
+})();
 
 /* ---------- 求籤（單爻占筮） ---------- */
-$("qianBtn").addEventListener("click", async () => {
-  const btn = $("qianBtn"); btn.disabled = true;
-  $("qianResult").style.display = "none";
-  const st = $("qianStage"); st.style.display = "";
+async function drawQian(boost){
+  if(qianDrawing) return; qianDrawing=true;
+  const btn=$("qianBtn"); btn.disabled=true;
+  $("qianResult").style.display="none";
+  const demo=$("qianEmptyDemo"); if(demo)demo.style.display="none";
+  const st=$("qianStage"); st.style.display="";
+  st.scrollIntoView({behavior:"smooth",block:"center"});
   st.classList.remove("rising"); st.classList.add("shaking","phys");
-  const g = GUA[Math.floor(Math.random() * 64)];
-  const yi = Math.floor(Math.random() * 6);
-  const yao = g.yao[yi];
-  const num = (g.n - 1) * 6 + yi + 1;
-  $("qianRising").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
-  await qianPhysics(st);
-  st.style.display = "none"; st.classList.remove("rising","phys");
+  const g=GUA[Math.floor(Math.random()*64)];
+  const yi=Math.floor(Math.random()*6);
+  const yao=g.yao[yi];
+  const num=(g.n-1)*6+yi+1;
+  $("qianRising").textContent=LANG==="en"?`Stick ${num}`:`第${num}籤`;
+  await qianPhysics(st, boost||0);
+  st.classList.remove("rising","phys","shaking");
+  qianDrawing=false;
   const rs = $("qianResult"); rs.style.display = ""; showEl(rs);
   $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
   $("qianMeta").textContent = `${guaLabel(g.n, g.name)}・${yao.label}`;
@@ -1808,7 +2011,8 @@ $("qianBtn").addEventListener("click", async () => {
     try { const yb = await (await fetchTimeout("data/yao_baihua.json")).json(); bh = (yb[g.name] || {})[yao.label] || ""; } catch (e2) {}
     $("qianAi").textContent = (bh ? bh + "\n" : "") + "（AI 解籤暫時忙線，這是本爻白話；可再求一籤，或稍後再來。）";
   } finally { btn.disabled = false; btn.textContent = "再求一籤"; }
-});
+}
+$("qianBtn").addEventListener("click", () => drawQian(0));
 
 
 
