@@ -532,8 +532,12 @@ LAMP_CSS = """
  .press-stage{max-width:620px}
  .press-stage img{height:540px}
 }
+@keyframes flameSwaySlow{0%,100%{transform:rotate(-.8deg) scaleY(1)}50%{transform:rotate(.8deg) scaleY(1.025)}}
+@keyframes haloSwaySlow{0%,100%{opacity:.82}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){
- .lantern-stage,.lamp-img,.lamp-glow,.result-lamp img,.lamp-flame,.lamp-flame::before{animation:none}
+ .lantern-stage,.lamp-img,.lamp-glow,.result-lamp img{animation:none}
+ .lamp-flame{animation:flameSwaySlow 6s ease-in-out infinite}
+ .lamp-flame::before{animation:haloSwaySlow 7s ease-in-out infinite}
  .fade-line,.rv{opacity:1;transform:none;animation:none;transition:none}
  .tie-seal.stamped{transition:none}
  .dust{display:none}
