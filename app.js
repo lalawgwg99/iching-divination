@@ -606,26 +606,57 @@ fw.innerHTML = cur.formula ? `<div class="formula-box"><b>起卦算式</b><br>${
 const { ben, yaos } = cur;
 const mv = yaos.map((y, i) => y.moving ? i : -1).filter(i => i >= 0);
 const ty = dcTiyong(ben, mv);
-let h = `<div class="tiyong-box"><div class="ty-title">體用雙層</div>
-<p><b>第一層・梅花體用</b>：${esc(ty.txt)}。</p>
-<p>${esc(TY_DUAN[ty.rel] || "")}</p>`;
+/* 白話版（2026-12-20）：結論先行一句，術語第一次給白話，古書與算法折疊 */
+const TY_PLAIN = {
+"用生體": "外在條件在幫你，順勢推進、接受助力就好。",
+"體克用": "主動權在你手上，事情在你掌控範圍內，可以主動出手。",
+"體用比和": "內外同氣、節奏合拍，照原計畫穩步走就好。",
+"體生用": "你會一直向外付出、耗損自己，先算好成本、留點力。",
+"用克體": "外在壓力壓著你，先守、先避開鋒芒，等壓力過去再動。",
+};
+const TY_DIR = { "用生體": 1, "體克用": 1, "體用比和": 1, "體生用": -1, "用克體": -1 };
+const TY_VERDICT = {
+"用生體": "合拍，而且這件事在幫你——順勢推進就好。",
+"體克用": "合拍，主動權在你——由你來帶節奏。",
+"體用比和": "合拍，節奏對得上——照原計畫穩步走。",
+"體生用": "不太合拍，這件事會耗你——先算成本，留點力。",
+"用克體": "不太合拍，阻力壓著你——先守，別硬碰。",
+};
 const birth = (() => { try { return localStorage.getItem("yiwen_birth") || ""; } catch (e) { return ""; } })();
 const ming = mingGuaOf(birth);
+let mingPlain = "", mingDetail = "", verdict = TY_VERDICT[ty.rel] || "";
 if (ming) {
 const meW = DC_WUXING[ming.lower_trigram], askW = DC_WUXING[ben.lower_trigram];
 const rel = wxRelation(meW, askW);
 const relTxt = {
-shengwo: `此事的卦氣在生你——這件事有助力、有貴人或時機相助，值得投入。`,
-woke: `你克得住此事——主動權在你手上，適合由你主導節奏。`,
-bihe: `此事與你同氣——節奏合拍，不必勉強，順著做即可。`,
-wosheng: `此事在耗你——你要付出時間心力才有進展，先算好成本與停損。`,
-kewo: `此事克你——阻力與壓力偏大，適合先守、先做準備，不宜硬碰。`,
+shengwo: `這件事有助力、有貴人或時機相助，值得投入。`,
+woke: `你克得住這件事，主動權在你手上，適合由你主導節奏。`,
+bihe: `這件事跟你同氣，節奏合拍，不必勉強，順著做即可。`,
+wosheng: `這件事會耗你，要付出時間心力才有進展，先算好成本與停損。`,
+kewo: `這件事對你阻力偏大，適合先守、先做準備，不宜硬碰。`,
 }[rel.k];
-h += `<p><b>第二層・命卦對照（本站融合算法）</b>：你的命卦「${ming.name}」五行屬${meW}（取下卦${ming.lower_trigram}），本卦「${ben.name}」屬${askW}（取下卦${ben.lower_trigram}），兩者${rel.label}。${relTxt}</p>`;
+mingPlain = `再對照你的命卦（用生日算出的本命卦）：${relTxt}`;
+mingDetail = `<p><b>第二層・命卦對照（本站融合算法）</b>：你的命卦「${ming.name}」五行屬${meW}（取下卦${ming.lower_trigram}），本卦「${ben.name}」屬${askW}（取下卦${ben.lower_trigram}），兩者${rel.label}。${relTxt}</p>`;
+const mingDir = (rel.k === "wosheng" || rel.k === "kewo") ? -1 : 1;
+if (TY_DIR[ty.rel] > 0 && mingDir > 0) verdict = "合拍。這件事的節奏跟你對得上，順著做，不必硬撐。";
+else if (TY_DIR[ty.rel] < 0 && mingDir < 0) verdict = "不太合拍。這件事現在壓著你，先守、先準備，別硬碰。";
+else if (TY_DIR[ty.rel] > 0 && mingDir < 0) verdict = "一半合拍、一半費力。事情本身推得動，但會耗到你，先留力再進。";
+else verdict = "一半合拍、一半費力。你這邊有底氣，但外在阻力不小，慢一點推。";
 } else {
-h += `<p><b>第二層・命卦對照</b>：填了生日（下方「人生命運山水」或卦歷卡）之後，這裡會多一層：你的命卦五行與本卦的生剋對照。</p>`;
+mingPlain = "填了生日之後，還能再對照你的命卦（用生日算出的本命卦），看這件事跟你本人合不合。";
+mingDetail = `<p><b>第二層・命卦對照</b>：填了生日（下方「人生命運山水」或卦歷卡）之後，這裡會多一層：你的命卦五行與本卦的生剋對照。</p>`;
 }
-h += `<p class="ty-note">體用總訣是古書講法，本站只當節奏參考。體用定法歷來有分歧：有以動爻所在之卦為用卦、另一卦為體卦（梅花易數通行定法，本站第一層採此；多動爻時以最下動爻定用卦）；亦有論者主張「體卦為主、用卦為事」與體用生剋是兩回事。第二層命卦五行對照為本站融合算法，非古法原文，卦五行取下卦（內卦）五行。兩層都只是節奏參考，不是吉凶斷言。</p></div>`;
+let h = `<div class="tiyong-box"><div class="ty-title">你和這件事，合不合拍？</div>
+<p class="ty-verdict">${esc(verdict)}</p>
+<p class="ty-plain">白話講：「體卦」代表你，「用卦」代表這件事。看兩邊五行（金、木、水、火、土）誰幫誰、誰壓誰，就知道節奏合不合。</p>
+<p><b>這件事本身</b>：${esc(TY_PLAIN[ty.rel] || "")}</p>
+<p><b>你這個人</b>：${esc(mingPlain)}</p>
+<details class="ty-more"><summary>看古書怎麼說、怎麼算<span class="yw-fold-hint"></span></summary>
+<p><b>第一層・梅花體用</b>：${esc(ty.txt)}。</p>
+<p>${esc(TY_DUAN[ty.rel] || "")}</p>
+${mingDetail}
+<p class="ty-note">體用總訣是古書講法，本站只當節奏參考。體用定法歷來有分歧：有以動爻所在之卦為用卦、另一卦為體卦（梅花易數通行定法，本站第一層採此；多動爻時以最下動爻定用卦）；亦有論者主張「體卦為主、用卦為事」與體用生剋是兩回事。第二層命卦五行對照為本站融合算法，非古法原文，卦五行取下卦（內卦）五行。兩層都只是節奏參考，不是吉凶斷言。</p>
+</details></div>`;
 tw.innerHTML = h;
 showEl(tw);
 }

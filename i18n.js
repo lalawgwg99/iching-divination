@@ -46,6 +46,33 @@ Object.assign(I18N_EN, {
 "你的卦歷":"Your hexagram calendar",
 "存成一張長圖":"Save as one long image",
 "深墨的點，是那一卦有變爻——事情正在動。卦歷只存在這台裝置。":"A dark dot means that hexagram had a changing line — something is moving. Your calendar stays on this device only."});
+Object.assign(I18N_EN, {
+"你和這件事，合不合拍？":"Do you and this matter fit?",
+"合拍，而且這件事在幫你——順勢推進就好。":"A good fit — and this matter is helping you. Ride the momentum.",
+"合拍，主動權在你——由你來帶節奏。":"A good fit, and the initiative is yours — you set the pace.",
+"合拍，節奏對得上——照原計畫穩步走。":"A good fit — the rhythm matches. Keep to your plan and move steadily.",
+"不太合拍，這件事會耗你——先算成本，留點力。":"Not a great fit — this matter will drain you. Count the cost and keep some strength in reserve.",
+"不太合拍，阻力壓著你——先守，別硬碰。":"Not a great fit — resistance is pressing on you. Hold your ground; do not force it.",
+"合拍。這件事的節奏跟你對得上，順著做，不必硬撐。":"A good fit. This matter moves at your rhythm — go with it, no need to force anything.",
+"不太合拍。這件事現在壓著你，先守、先準備，別硬碰。":"Not a great fit. This matter is pressing on you right now — hold, prepare, and do not force it.",
+"一半合拍、一半費力。事情本身推得動，但會耗到你，先留力再進。":"Half fit, half effort. The matter itself can move, but it will drain you — keep strength in reserve before pushing.",
+"一半合拍、一半費力。你這邊有底氣，但外在阻力不小，慢一點推。":"Half fit, half effort. You have solid footing, but outside resistance is real — push slowly.",
+"白話講：「體卦」代表你，「用卦」代表這件事。看兩邊五行（金、木、水、火、土）誰幫誰、誰壓誰，就知道節奏合不合。":"In plain words: the Body trigram is you, the Function trigram is the matter. See which of the five elements (metal, wood, water, fire, earth) helps or presses the other, and you know whether the rhythm fits.",
+"這件事本身":"The matter itself",
+"你這個人":"You, personally",
+"外在條件在幫你，順勢推進、接受助力就好。":"Outside conditions are helping you — ride the momentum and accept support.",
+"主動權在你手上，事情在你掌控範圍內，可以主動出手。":"You hold the initiative and the matter is within your control — a good time to act.",
+"內外同氣、節奏合拍，照原計畫穩步走就好。":"Inside and outside are in tune — keep to your plan and move steadily.",
+"你會一直向外付出、耗損自己，先算好成本、留點力。":"You will keep spending yourself outward — count the cost and keep some strength in reserve.",
+"外在壓力壓著你，先守、先避開鋒芒，等壓力過去再動。":"Outside pressure is bearing down — defend, avoid the sharp edge, and wait for it to pass.",
+"再對照你的命卦（用生日算出的本命卦）：":"Against your birth hexagram (cast from your birthday): ",
+"這件事有助力、有貴人或時機相助，值得投入。":"This matter comes with help — a benefactor or good timing. Worth investing in.",
+"你克得住這件事，主動權在你手上，適合由你主導節奏。":"You can master this matter; the initiative is yours, so lead the pace.",
+"這件事跟你同氣，節奏合拍，不必勉強，順著做即可。":"This matter is in tune with you — no forcing needed, just go with it.",
+"這件事會耗你，要付出時間心力才有進展，先算好成本與停損。":"This matter will drain you; progress costs time and energy — count the cost and set a stop-loss.",
+"這件事對你阻力偏大，適合先守、先做準備，不宜硬碰。":"Resistance here runs high for you — hold and prepare first; do not force it.",
+"填了生日之後，還能再對照你的命卦（用生日算出的本命卦），看這件事跟你本人合不合。":"Add your birthday and this can also be checked against your birth hexagram, to see how the matter fits you personally.",
+"看古書怎麼說、怎麼算":"What the classic says, and how it is calculated"});
 const I18N_KEYS = Object.keys(I18N_EN).filter(k => k.length >= 3).sort((a, b) => b.length - a.length);
 function i18nText(t) {
   const trimmed = t.trim();
