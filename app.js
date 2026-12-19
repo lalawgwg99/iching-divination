@@ -1866,12 +1866,12 @@ function birdFlutter(){ /* 振翅：濾波噪聲脈衝 */
 }
 /* 鳥種：抽到揭曉用 */
 const BIRD_SPECIES=[
- {id:"sparrow",art:"img/birds/sparrow.svg",name:"麻雀",tier:"常見",rate:45,scale:.92,body:["#a97c50","#7d5836","#4e351d"],belly:["#f0e2cc","#d8bf98"],wing:["#8a653e","#5f4226","#3a2812"],tail:["#6e4f2e","#3a2812"],cheek:"#e8dcc2",crest:"#5f4226"},
- {id:"magpie",art:"img/birds/magpie.svg",name:"喜鵲",tier:"常見",rate:35,scale:1,body:["#2e4a52","#16282e","#081418"],belly:["#ffffff","#e4e0d2"],wing:["#1e5a66","#123a44","#081e26"],tail:["#1e6b74","#0a2e36"],cheek:"#ffffff",crest:"#16282e"},
- {id:"egret",art:"img/birds/egret.svg",name:"白鷺",tier:"稀有",rate:10,scale:1.04,body:["#ffffff","#eef0ea","#cfd6cc"],belly:["#ffffff","#e8eae2"],wing:["#f4f6f0","#dde2d8","#b9c2b4"],tail:["#eef0ea","#c2cabd"],cheek:"#f2d492",crest:"#e8eae2"},
- {id:"kingfisher",art:"img/birds/kingfisher.svg",name:"翠鳥",tier:"稀有",rate:7,scale:.94,body:["#22b8cf","#0e7d99","#074a63"],belly:["#f59a3c","#d96f1e"],wing:["#2fd4e8","#1299b5","#075a73"],tail:["#1299b5","#064a63"],cheek:"#f59a3c",crest:"#0e7d99"},
- {id:"qingniao",art:"img/birds/qingniao.svg",name:"青鳥",tier:"傳說",rate:2,scale:1.08,body:["#5ec8e8","#2a86c4","#144a7d"],belly:["#fdf3d8","#f0d492"],wing:["#8fdcf2","#3a9ad4","#1a5a94"],tail:["#3a9ad4","#144a7d"],cheek:"#f0d492",crest:"#2a86c4"},
- {id:"phoenix",art:"img/birds/phoenix.svg",name:"鳳凰",tier:"傳說",rate:1,scale:1.16,body:["#e86a3c","#c03a24","#7d1e12"],belly:["#fbe3ae","#f0b95e"],wing:["#f59a3c","#d95f1e","#94300f"],tail:["#d95f1e","#7d1e12"],cheek:"#f0b95e",crest:"#c03a24"}
+ {id:"sparrow",name:"麻雀",tier:"常見",rate:45,scale:.92,body:["#a97c50","#7d5836","#4e351d"],belly:["#f0e2cc","#d8bf98"],wing:["#8a653e","#5f4226","#3a2812"],tail:["#6e4f2e","#3a2812"],cheek:"#e8dcc2",crest:"#5f4226"},
+ {id:"magpie",name:"喜鵲",tier:"常見",rate:35,scale:1,body:["#2e4a52","#16282e","#081418"],belly:["#ffffff","#e4e0d2"],wing:["#1e5a66","#123a44","#081e26"],tail:["#1e6b74","#0a2e36"],cheek:"#ffffff",crest:"#16282e"},
+ {id:"egret",name:"白鷺",tier:"稀有",rate:10,scale:1.04,body:["#ffffff","#eef0ea","#cfd6cc"],belly:["#ffffff","#e8eae2"],wing:["#f4f6f0","#dde2d8","#b9c2b4"],tail:["#eef0ea","#c2cabd"],cheek:"#f2d492",crest:"#e8eae2"},
+ {id:"kingfisher",name:"翠鳥",tier:"稀有",rate:7,scale:.94,body:["#22b8cf","#0e7d99","#074a63"],belly:["#f59a3c","#d96f1e"],wing:["#2fd4e8","#1299b5","#075a73"],tail:["#1299b5","#064a63"],cheek:"#f59a3c",crest:"#0e7d99"},
+ {id:"qingniao",name:"青鳥",tier:"傳說",rate:2,scale:1.08,body:["#5ec8e8","#2a86c4","#144a7d"],belly:["#fdf3d8","#f0d492"],wing:["#8fdcf2","#3a9ad4","#1a5a94"],tail:["#3a9ad4","#144a7d"],cheek:"#f0d492",crest:"#2a86c4"},
+ {id:"phoenix",name:"鳳凰",tier:"傳說",rate:1,scale:1.16,body:["#e86a3c","#c03a24","#7d1e12"],belly:["#fbe3ae","#f0b95e"],wing:["#f59a3c","#d95f1e","#94300f"],tail:["#d95f1e","#7d1e12"],cheek:"#f0b95e",crest:"#c03a24"}
 ];
 /* 每種鳥型態不同：尾羽/冠羽/喙/頸/腿/頭大小，非只換色 */
 function birdMorph(s){
@@ -1924,7 +1924,7 @@ function birdRoll(){ let r=Math.random()*100;
   for(const s of BIRD_SPECIES){ if(r<s.rate) return s; r-=s.rate; }
   return BIRD_SPECIES[0]; }
 function birdApplySpecies(s,quiet){
-  birdSpecies=s; if(s.art){const im=new Image(); im.src=s.art;}
+  birdSpecies=s;
   const setStops=(id,cols)=>{ const g=document.getElementById(id);
     if(g)[...g.querySelectorAll("stop")].forEach((st,i)=>st.setAttribute("stop-color",cols[Math.min(i,cols.length-1)])); };
   setStops("bBody",s.body); setStops("bBelly",s.belly);
@@ -1961,21 +1961,6 @@ function birdLegendChime(){
       g.gain.exponentialRampToValueAtTime(.0001,t+.9);
       o.connect(g); g.connect(_AC.destination); o.start(t); o.stop(t+1); });
   }catch(e){}
-}
-function birdCollect(s){
-  let got={}; try{ got=JSON.parse(localStorage.getItem("yw-birds")||"{}"); }catch(e){}
-  const first=!got[s.id]; got[s.id]=(got[s.id]||0)+1;
-  try{ localStorage.setItem("yw-birds",JSON.stringify(got)); }catch(e){}
-  return first;
-}
-function birdArtShow(s,first){
-  const fig=$("birdArt"),img=$("birdArtImg"),cap=$("birdArtCap");
-  if(!fig||!img) return;
-  img.src=s.art; img.alt="靈鳥";
-  if(cap)cap.textContent="";
-  fig.className="bird-art"+(s.tier==="傳說"?" legend":s.tier==="稀有"?" rare":"");
-  fig.hidden=false;
-  fig.classList.remove("reveal"); void fig.offsetWidth; fig.classList.add("reveal");
 }
 const BIRD_HOME={x:138,y:232};
 function birdBuild(){
@@ -2162,7 +2147,6 @@ async function drawQian(boost){
   st.classList.remove("rising","phys","shaking");
   qianDrawing=false;
   const rs = $("qianResult"); rs.style.display = ""; showEl(rs);
-  const firstBird=birdCollect(species); birdArtShow(species,firstBird);
   $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
   const _sb=$("qianShareBtn"); if(_sb){ _sb.style.display=""; _sb.onclick=()=>birdShareCard(num,g,yao,species); }
   $("qianMeta").textContent = `${guaLabel(g.n, g.name)}・${yao.label}`;

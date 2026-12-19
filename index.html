@@ -1097,7 +1097,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 .xlink,.wx-grid button,.lang-seg,#tabbar button{border-radius:6px!important}
 </style>
 <style>.typing::after{content:"▍";color:#dfc082;animation:yaoBreath 1s ease-in-out infinite}</style>
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219j"><script defer src="/theme.js?v=20261219j"></script>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219k"><script defer src="/theme.js?v=20261219k"></script>
 <style id="anim-v2">
 /* ===== 動畫高品質重做 2026-12-16（AI素材+物理曲線） ===== */
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.4,.64,1)}
@@ -1243,32 +1243,6 @@ html[data-theme="light"] .bird-banner.rare{color:#0e6d8c}
 html[data-theme="light"] .bird-banner.legend{color:#b03a2a}
 .bird-scene.bird-legend .qian-glow{opacity:1;animation:qglow 2.8s ease-in-out infinite}
 .bird-scene.bird-rare .qian-glow{opacity:.7}
-/* 鳥卦抽到揭曉 2026-12-19 */
-
- .bird-art{margin:16px auto 2px;max-width:400px;text-align:center}
-.bird-art .ba-frame{position:relative;border-radius:18px;overflow:hidden;
- box-shadow:0 24px 54px rgba(0,0,0,.5),0 0 0 1px rgba(223,192,130,.45),inset 0 0 60px rgba(10,32,24,.55)}
-.bird-art .ba-frame::after{content:"";position:absolute;inset:0;pointer-events:none;
- background:radial-gradient(ellipse 88% 84% at 50% 44%,transparent 62%,rgba(10,32,24,.5) 100%),
- linear-gradient(180deg,transparent 72%,rgba(14,44,35,.55))}
-.bird-art img{width:100%;aspect-ratio:1;object-fit:cover;display:block;transform:scale(1.06);
- filter:saturate(1.1) contrast(1.05)}
-.bird-art figcaption{margin-top:10px;font-family:'Noto Serif TC',serif;letter-spacing:.34em;
- font-size:16px;color:#e8d5a8;text-indent:.34em}
-.bird-art.rare figcaption{color:#8fdcf2}
-.bird-art.legend .ba-frame{box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 34px rgba(240,185,94,.5),0 0 0 1px rgba(240,185,94,.8)}
-.bird-art.legend figcaption{color:#f0b95e;text-shadow:0 0 18px rgba(240,185,94,.7)}
-html[data-theme="light"] .bird-art figcaption{color:#7a4d10}
-html[data-theme="light"] .bird-art.rare figcaption{color:#0e6d8c}
-html[data-theme="light"] .bird-art.legend figcaption{color:#b03a2a}
-.bird-art.reveal .ba-frame{animation:birdArtIn .95s cubic-bezier(.22,1,.36,1) backwards}
-.bird-art.reveal img{animation:birdArtZoom 2.6s ease-out backwards}
-.bird-art.reveal figcaption{animation:birdArtCap .8s .35s ease-out backwards}
-@keyframes birdArtIn{from{clip-path:circle(8% at 50% 46%);opacity:.2}to{clip-path:circle(118% at 50% 46%);opacity:1}}
-@keyframes birdArtZoom{from{transform:scale(1.22)}to{transform:scale(1.06)}}
-@keyframes birdArtCap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (max-width:560px){.bird-art{max-width:320px}}
-@media (prefers-reduced-motion:reduce){.bird-art.reveal .ba-frame,.bird-art.reveal img,.bird-art.reveal figcaption{animation:none}}
 
 
 /* ===== 各測法起卦動畫 2026-12-19：報數滾動／測字描繪拆解／時間／物象 ===== */
@@ -1617,7 +1591,6 @@ html[data-theme="light"] .cast-count{color:#7a4d10}
     </div>
     <div class="bird-banner" id="birdBanner"></div>
     <div class="qian-drag-hint" id="qianDragHint">點靈鳥，或按「請靈鳥取籤」</div>
-    <figure class="bird-art" id="birdArt" hidden><div class="ba-frame"><img id="birdArtImg" alt=""></div><figcaption id="birdArtCap"></figcaption></figure>
   </div>
   <div id="qianResult" style="display:none; text-align:center;">
     <div class="qian-seal" id="qianSeal"></div>
@@ -1736,7 +1709,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261219j"></script>
+<script src="app.js?v=20261219k"></script>
 
 </body>
 </html>
