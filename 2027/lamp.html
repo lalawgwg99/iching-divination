@@ -85,6 +85,10 @@ p{margin:8px 0;font-size:.98rem}
 .yao .lab{color:#e08a7d;font-weight:700;letter-spacing:.1em}
 .yao .bh{color:var(--ink2)}
 .yao .xx{color:var(--ink2);font-size:.92rem}
+.yao .why{color:var(--ink2);font-size:.92rem}
+.guide-row{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.guide-row b{flex:none;min-width:4.5em;color:var(--brand)}
+.guide-row span{flex:1}
 .cta{display:flex;max-width:480px;align-items:center;justify-content:center;text-align:center;background:linear-gradient(180deg,#1d3a2c,#12241b);color:#e8d5a8;border:1px solid #d9c9a3;box-shadow:inset 0 0 0 3px #14291f,inset 0 0 0 4px rgba(217,201,163,.45);text-decoration:none;padding:13px 30px;border-radius:6px;margin:16px auto;min-height:48px;letter-spacing:.22em}
 .cta-hero{margin:14px auto 10px}
 .relhub{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);font-size:.95rem;line-height:2}
@@ -119,10 +123,19 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 .lamp-glow{position:absolute;left:50%;top:30%;width:78vmin;height:78vmin;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,196,96,.38),rgba(255,170,60,.12) 52%,transparent 72%);opacity:.35;pointer-events:none;animation:breathe 5.2s ease-in-out infinite;will-change:opacity,transform}
 @keyframes breathe{0%,100%{opacity:.30;transform:translate(-50%,-50%) scale(1)}50%{opacity:.48;transform:translate(-50%,-50%) scale(1.05)}}
 .lamp-hero.lit .lamp-glow{animation:breatheLit 4.6s ease-in-out infinite}
-@keyframes breatheLit{0%,100%{opacity:.72;transform:translate(-50%,-50%) scale(1)}50%{opacity:.95;transform:translate(-50%,-50%) scale(1.06)}}
+@keyframes breatheLit{0%,100%{opacity:.74;transform:translate(-50%,-50%) scale(1)}13%{opacity:.92;transform:translate(-50.4%,-50.3%) scale(1.05)}26%{opacity:.68;transform:translate(-49.7%,-50%) scale(.98)}41%{opacity:.97;transform:translate(-50.3%,-50.5%) scale(1.07)}57%{opacity:.78;transform:translate(-50%,-49.8%) scale(1.02)}72%{opacity:.9;transform:translate(-49.6%,-50.4%) scale(1.05)}86%{opacity:.7;transform:translate(-50.2%,-50%) scale(.99)}}
 .lamp-shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(11,26,19,.55),transparent 26%,transparent 52%,rgba(11,26,19,.88) 88%,#14291f)}
-.lamp-inscription{position:absolute;left:50%;top:32.5%;transform:translate(-50%,-50%);writing-mode:vertical-rl;font-size:clamp(16px,4vw,24px);letter-spacing:.24em;line-height:1.15;white-space:nowrap;color:rgba(42,32,18,.82);opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 12px rgba(255,214,140,.65);pointer-events:none}
+.lamp-inscription{position:absolute;left:50%;top:32.5%;transform:translate(-50%,-50%) rotate(-.6deg);writing-mode:vertical-rl;font-family:"Kaiti TC","DFKai-SB","標楷體","KaiTi","STKaiti",serif;font-size:clamp(19px,4.8vw,29px);font-weight:600;letter-spacing:.2em;line-height:1.2;white-space:nowrap;color:rgba(38,26,14,.88);opacity:0;transition:opacity 1.4s ease;text-shadow:0 0 3px rgba(60,40,16,.45),0 0 14px rgba(255,214,140,.7);pointer-events:none}
 .lamp-hero.lit .lamp-inscription,.result-lamp .lamp-inscription{opacity:1}
+/* 燭火：焰心搖曳＋光暈閃爍，screen 疊在燈圖上 */
+.lamp-flame{position:absolute;left:50%;top:35.8%;width:38px;height:82px;margin:-74px 0 0 -19px;border-radius:50% 50% 50% 50%/64% 64% 36% 36%;background:radial-gradient(ellipse 60% 56% at 50% 74%,rgba(255,255,238,.98),rgba(255,220,130,.95) 30%,rgba(255,158,40,.88) 54%,rgba(226,96,18,.55) 72%,rgba(190,64,10,.18) 86%,transparent 94%);filter:blur(2.5px) saturate(1.25);opacity:.16;pointer-events:none;transform-origin:50% 96%;animation:flameDance 2.35s ease-in-out infinite;transition:opacity 1.4s ease;will-change:transform,opacity}
+.lamp-flame::before{content:"";position:absolute;left:50%;bottom:-16px;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,96,.5),rgba(255,160,60,.16) 52%,transparent 72%);filter:blur(10px);animation:haloFlicker 1.7s ease-in-out infinite}
+.lamp-flame::after{content:"";position:absolute;left:50%;bottom:3px;width:11px;height:30px;margin-left:-5.5px;border-radius:50% 50% 50% 50%/66% 66% 34% 34%;background:radial-gradient(ellipse at 50% 78%,rgba(255,255,244,1),rgba(255,226,150,.85) 55%,transparent 82%);filter:blur(2px)}
+@keyframes flameDance{0%,100%{transform:rotate(-2.2deg) scaleY(1) scaleX(1)}9%{transform:rotate(1.6deg) scaleY(1.09) scaleX(.94)}18%{transform:rotate(-3.4deg) scaleY(.93) scaleX(1.05)}27%{transform:rotate(.8deg) scaleY(1.13) scaleX(.92)}38%{transform:rotate(3.1deg) scaleY(.96) scaleX(1.03)}47%{transform:rotate(-1.4deg) scaleY(1.07) scaleX(.96)}58%{transform:rotate(-3.8deg) scaleY(.9) scaleX(1.07)}66%{transform:rotate(2deg) scaleY(1.11) scaleX(.93)}76%{transform:rotate(-.6deg) scaleY(.98) scaleX(1.01)}87%{transform:rotate(2.8deg) scaleY(1.05) scaleX(.95)}}
+@keyframes haloFlicker{0%,100%{opacity:.78;transform:scale(1)}14%{opacity:.96;transform:scale(1.07)}29%{opacity:.66;transform:scale(.94)}43%{opacity:.9;transform:scale(1.04)}61%{opacity:.72;transform:scale(.97)}78%{opacity:1;transform:scale(1.09)}90%{opacity:.82;transform:scale(1.01)}}
+.lamp-hero.lit .lamp-flame{opacity:1}
+.press-stage .lamp-flame{top:45%;opacity:calc(var(--p,0)*1)}
+.result-lamp .lamp-flame{top:39%;opacity:.96}
 .lamp-hero-txt{position:absolute;left:0;right:0;bottom:0;padding:64px 22px 34px;text-align:center;background:linear-gradient(to bottom,transparent,rgba(11,26,19,.72) 42%,rgba(11,26,19,.94))}
 .lamp-eyebrow{color:#e8d9b0;text-shadow:0 1px 14px rgba(0,0,0,.85);letter-spacing:.5em;font-size:.82rem;margin:0 0 10px}
 .lamp-hero h1{font-size:clamp(30px,7.4vw,46px);line-height:1.5;letter-spacing:.14em;margin:0;text-shadow:0 2px 24px rgba(0,0,0,.7)}
@@ -196,7 +209,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
  .press-stage img{height:540px}
 }
 @media (prefers-reduced-motion:reduce){
- .lantern-stage,.lamp-img,.lamp-glow,.result-lamp img{animation:none}
+ .lantern-stage,.lamp-img,.lamp-glow,.result-lamp img,.lamp-flame,.lamp-flame::before{animation:none}
  .fade-line,.rv{opacity:1;transform:none;animation:none;transition:none}
  .tie-seal.stamped{transition:none}
  .dust{display:none}
@@ -207,6 +220,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <a class="back lamp-back" href="/">← 返回問事</a>
 <div class="lantern-stage"><img class="lamp-img" src="/img/lamp.webp" alt="深青綠夜色裡的一盞中式宮燈，宣紙燈面透著暖金燭光，朱紅流蘇垂下" fetchpriority="high" width="1000" height="1500"></div>
 <div class="lamp-glow"></div>
+<div class="lamp-flame" aria-hidden="true"></div>
 <div class="lamp-shade"></div>
 <div class="lamp-inscription" id="heroInsc"></div>
 <div class="lamp-hero-txt">
@@ -275,7 +289,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <p class="hint" id="pressHint">按住圓鈕約 2 秒（1.8 秒）不要放。燈亮之前，先把心放下來。</p>
 <div class="press-stage" id="pressStage">
 <img src="/img/lamp.webp" alt="未點亮的宮燈" loading="lazy" width="1000" height="1500">
-<div class="lamp-glow"></div><div class="lamp-shade"></div>
+<div class="lamp-glow"></div><div class="lamp-flame" aria-hidden="true"></div><div class="lamp-shade"></div>
 <button class="press-btn" id="pressBtn" aria-label="按住啟燈">
 <svg viewBox="0 0 172 172"><circle class="ring-bg" cx="86" cy="86" r="80"/><circle class="ring-fg" id="ringFg" cx="86" cy="86" r="80"/></svg>
 啟 燈</button>
@@ -285,7 +299,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div id="resultZone" style="display:none;">
 <div class="result-lamp" id="resultLamp">
 <img src="/img/lamp.webp" alt="點亮的宮燈，暖金燭光透出宣紙燈面" loading="lazy" width="1000" height="1500">
-<div class="lamp-glow" style="opacity:.85"></div><div class="lamp-shade"></div>
+<div class="lamp-glow" style="opacity:.85"></div><div class="lamp-flame" aria-hidden="true"></div><div class="lamp-shade"></div>
 <div class="lamp-inscription" id="resultInsc"></div>
 </div>
 <h2 id="sec-read" style="text-align:center;">落燈讀卦</h2>
