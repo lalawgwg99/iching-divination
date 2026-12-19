@@ -355,7 +355,7 @@ html[data-theme="light"] .jing-progress i{background:#7a4d10}
 .jing-sentence{font-size:1.3rem;line-height:1.9;margin:30px 0 8px}
 .jing-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .jing-actions .btn{width:auto;min-height:50px;padding:12px 26px;margin:0}
-.jing-leave{background:rgba(243,236,220,.08);border:1px solid rgba(217,201,163,.55);border-radius:6px;color:inherit;min-height:52px;padding:10px 26px;margin-top:26px;cursor:pointer;font-family:inherit;font-size:1rem;letter-spacing:.08em}
+.jing-leave{background:none;border:none;color:inherit;opacity:.85;min-height:44px;margin-top:26px;cursor:pointer;font-family:inherit;font-size:.95rem;text-decoration:underline;text-underline-offset:3px}
 .tl-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:26px 0 6px;flex-wrap:wrap}
 .tl-head span:first-child{font-size:1.15rem;letter-spacing:.14em;font-weight:600}
 .tl-count{font-size:.9rem;opacity:.82}

@@ -1097,7 +1097,7 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 .xlink,.wx-grid button,.lang-seg,#tabbar button{border-radius:6px!important}
 </style>
 <style>.typing::after{content:"▍";color:#dfc082;animation:yaoBreath 1s ease-in-out infinite}</style>
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219o"><script defer src="/theme.js?v=20261219o"></script>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219p"><script defer src="/theme.js?v=20261219p"></script>
 <style id="anim-v2">
 /* ===== 動畫高品質重做 2026-12-16（AI素材+物理曲線） ===== */
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.4,.64,1)}
@@ -1243,12 +1243,9 @@ html[data-theme="light"] .bird-banner.rare{color:#0e6d8c}
 html[data-theme="light"] .bird-banner.legend{color:#b03a2a}
 .bird-scene.bird-legend .qian-glow{opacity:1;animation:qglow 2.8s ease-in-out infinite}
 .bird-scene.bird-rare .qian-glow{opacity:.7}
-/* 鳥卦結果返回鈕 2026-12-19：抽完找不到返回，結果區上下各一顆明顯大鈕 */
-#qianResult .qian-back{max-width:480px;margin:6px auto 18px;min-height:52px;font-size:17px;cursor:pointer}
-#qianResult .qian-back-bottom{margin:18px auto 6px}
-/* 全工具統一返回鈕 2026-12-19：每個分頁上下各一顆，同位置同樣式 */
-.yw-back{max-width:480px;margin:6px auto 18px;min-height:52px;font-size:17px;cursor:pointer;display:block;width:100%}
-.yw-back-bottom{margin:18px auto 6px}
+/* 返回鈕 2026-12-19：每工具只留下方一顆小字，不搶主角 */
+.yw-back{display:inline-flex;align-items:center;min-height:44px;margin:10px 0 -6px -4px;padding:0 8px 0 4px;background:none;border:none;color:inherit;opacity:.78;font-family:inherit;font-size:14px;letter-spacing:.06em;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.yw-back:hover,.yw-back:focus-visible{opacity:1}
 
 
 /* ===== 各測法起卦動畫 2026-12-19：報數滾動／測字描繪拆解／時間／物象 ===== */
@@ -1401,7 +1398,7 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
   <button class="btn" id="dcGo" style="width:100%;min-height:52px;">起卦對照</button>
   <div id="dcOut"></div>
   <div id="dcList"></div>
-  <button type="button" class="btn yw-back yw-back-bottom" data-goto="ask">← 返回問事</button>
+  <button type="button" class="yw-back" data-goto="ask">← 返回問事</button>
 </section>
 
 <div class="card plain" id="guaCard" style="display:none;">
@@ -1444,7 +1441,7 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
   <div class="hint" style="text-align:center;">姊妹站 Arcana 秘錄：易經看時機，塔羅看心情。</div>
   <div class="push-invite" data-push-invite><div class="pi-txt">每天早上 7 點，把今日一卦送到你手機。出門前看一眼，今天適合快還是慢。</div><button class="pi-btn" data-push-on>開啟推播</button><button class="pi-x" data-push-dismiss aria-label="不用了，關閉邀請">✕</button></div>
   <button class="btn ghost" id="askAgain" style="display:none;">再問一卦</button>
-  <button type="button" class="btn yw-back yw-back-bottom" data-goto="ask">← 返回問事</button>
+  <button type="button" class="yw-back" data-goto="ask">← 返回問事</button>
 </div>
 
 <section class="card plain" id="brand64Card">
@@ -1500,7 +1497,6 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
 </div>
 <section class="card dailycard" id="dailyCardSec">
   <h2><span class="vol">今日</span><span class="t">每日一卦</span></h2>
-  <button type="button" class="btn yw-back" data-goto="ask">← 返回問事</button>
   <div class="daily-date" id="dailyDate"></div>
   <div id="dailyHex"></div>
   <div class="daily-name" id="dailyName"></div>
@@ -1515,6 +1511,7 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
   <div class="daily-yao" id="dailyRhythm"></div>
   <button id="dailyShare" class="btn ghost" style="margin-top:14px;">分享今日圖卡</button>
   <div class="push-invite" data-push-invite><div class="pi-txt">喜歡每日一卦？開啟推播，每天早上 7 點自動送到，不用自己記得來。只推一則，隨時可關。</div><button class="pi-btn" data-push-on>開啟每日推播</button><button class="pi-x" data-push-dismiss aria-label="不用了，關閉邀請">✕</button></div>
+  <button type="button" class="yw-back" data-goto="ask">← 返回問事</button>
 </section>
 
 <section class="card plain" id="reviewCard" style="display:none;">
@@ -1529,7 +1526,6 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
 
 <section class="card plain" id="qianCard">
   <h2><span class="vol">靈鳥</span><span class="t">鳥卦</span></h2>
-  <button type="button" class="btn yw-back" data-goto="ask">← 返回問事</button>
   <div class="hint" style="margin-bottom:10px;">靜心想一件事，靈鳥銜一籤給你。</div>
   <div id="qianStage">
     <div class="qian-scene bird-scene" id="qianScene" role="img" aria-label="靈鳥銜籤，點一下請靈鳥取籤">
@@ -1637,16 +1633,14 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
     <div class="qian-drag-hint" id="qianDragHint">點靈鳥，或按「請靈鳥取籤」</div>
   </div>
   <div id="qianResult" style="display:none; text-align:center;">
-    <button type="button" class="btn qian-back" data-goto="ask">← 返回問事</button>
     <div class="qian-seal" id="qianSeal"></div>
     <div class="qian-meta" id="qianMeta"></div>
     <div class="qian-yao" id="qianYao"></div>
     <div class="qian-ai" id="qianAi" style="text-align:justify;"></div>
     <button class="btn ghost" id="qianShareBtn" style="margin-top:12px;display:none;">分享這籤</button>
-    <button type="button" class="btn qian-back qian-back-bottom" data-goto="ask">← 返回問事</button>
   </div>
   <button class="btn" id="qianBtn" style="margin-top:14px;">請靈鳥取籤</button>
-  <button type="button" class="btn yw-back yw-back-bottom" data-goto="ask">← 返回問事</button>
+  <button type="button" class="yw-back" data-goto="ask">← 返回問事</button>
 </section>
 
 <section class="card plain" id="qijuCard">
@@ -1657,20 +1651,18 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
   <div class="qj-msg" id="qjMsg"></div>
   <div class="qj-actions"><button id="qjHintBtn" class="mini-btn">提示</button><button id="qjResetBtn" class="mini-btn">重來</button></div>
   <div class="qj-gua" id="qjGua" style="display:none;"></div>
-  <button type="button" class="btn yw-back yw-back-bottom" data-goto="ask">← 返回問事</button>
+  <button type="button" class="yw-back" data-goto="ask">← 返回問事</button>
 </section>
 <div class="card plain" id="histCard" style="display:none;">
   <h2><span class="vol">餘卷</span><span class="t">占問記錄</span></h2>
-  <button type="button" class="btn yw-back" data-goto="ask">← 返回問事</button>
   <div class="hist-tools"><button id="histClear" class="mini-btn">清除全部</button></div>
   <div id="histList"></div>
   <div id="gualiTimeline"></div>
-  <button type="button" class="btn yw-back yw-back-bottom" data-goto="ask">← 返回問事</button>
+  <button type="button" class="yw-back" data-goto="ask">← 返回問事</button>
 </div>
 
 <section class="card lifecard" id="lifeCard">
   <h2><span class="vol">卷五</span><span class="t">人生運勢圖</span></h2>
-  <button type="button" class="btn yw-back" data-goto="ask">← 返回問事</button>
   <div class="hint">輸入生日，算命卦、畫人生曲線。</div>
   <div class="life-input">
     <input type="date" id="birthDate">
@@ -1693,6 +1685,7 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
   <div id="lifeInfo" class="life-info" style="display:none;"></div>
   <button id="lifeShare" class="btn ghost" style="display:none;margin:0 0 12px;width:auto;padding:8px 18px;font-size:.85rem;">分享命運圖</button>
 
+  <button type="button" class="yw-back" data-goto="ask">← 返回問事</button>
 </section>
 
 <section class="card plain" id="liunianCard">
@@ -1701,7 +1694,7 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
   <p style="margin-top:12px;"><a class="btn" href="/liunian.html" style="display:inline-block;text-decoration:none;">看我的 2027 預覽</a></p>
   <p class="hint" style="margin-top:10px;"><a href="/2027/lamp.html">2027 點心燈</a>・<a href="/2027/gift-card.html">送朋友一張命書禮物卡</a></p>
   <p class="hint" style="margin-top:10px;">退休的數字面先算清楚：<a href="https://taicalc.com/tools/retirement-combined-calculator" target="_blank" rel="noopener">TaiCalc 退休金試算 →</a></p>
-  <button type="button" class="btn yw-back yw-back-bottom" data-goto="ask">← 返回問事</button>
+  <button type="button" class="yw-back" data-goto="ask">← 返回問事</button>
 </section>
 
 <section class="card plain" id="faqCard">
@@ -1744,7 +1737,7 @@ html[data-theme="light"] .sub-entry button,html[data-theme="light"] .sub-entry a
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="i18n.js?v=20261219o"></script>
+<script src="i18n.js?v=20261219p"></script>
 <script src="guayin.js?v=20261217e"></script>
 <script>
 (function(){var v=document.getElementById("guayinVideo");if(!v)return;
@@ -1761,7 +1754,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261219o"></script>
+<script src="app.js?v=20261219p"></script>
 
 </body>
 </html>
