@@ -53,11 +53,12 @@ p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
 .gua-sym{font-size:64px;line-height:1;color:var(--brand)}
 .gua-lines{color:var(--ink);display:block;margin:8px 0}
-.gua-img{width:100vw;max-width:none;margin:18px calc(50% - 50vw) 10px;height:min(52vh,460px);object-fit:cover;object-position:50% 36%;display:block;border:none;filter:saturate(.92) brightness(.94)}
+.gua-img{width:auto;max-width:min(100%,760px);margin:18px auto 10px;height:auto;max-height:440px;object-fit:contain;background:#f4efe6;display:block;border:1px solid rgba(201,162,39,.4);border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+@media (max-width:640px){.gua-img{max-height:300px}}
 .hub-thumb{width:76px;height:57px;object-fit:cover;display:block;flex:none}
 .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin:6px 0 10px}
 .hub-card{display:block;text-decoration:none;color:var(--ink);min-height:44px}
-.hub-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.hub-card img{width:100%;height:clamp(118px,17vw,198px);object-fit:cover;object-position:50% 62%;display:block;border-radius:4px}
 .hub-card .hc-name{display:block;font-size:19px;letter-spacing:.08em;margin-top:8px;color:var(--ink)}
 .hub-card .hc-kw{display:block;color:var(--ink2);font-size:.92rem;line-height:1.55}
 @media (min-width:1024px){.hub-grid{grid-template-columns:repeat(4,1fr);gap:28px 22px}}
@@ -105,7 +106,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261218j"><script defer src="/theme.js?v=20261218j"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261219a"></script></head>
 <body>
 <div class="wrap">
 

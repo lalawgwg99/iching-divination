@@ -52,11 +52,12 @@ p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
 .gua-sym{font-size:64px;line-height:1;color:var(--brand)}
 .gua-lines{color:var(--ink);display:block;margin:8px 0}
-.gua-img{width:100vw;max-width:none;margin:18px calc(50% - 50vw) 10px;height:min(52vh,460px);object-fit:cover;object-position:50% 36%;display:block;border:none;filter:saturate(.92) brightness(.94)}
+.gua-img{width:auto;max-width:min(100%,760px);margin:18px auto 10px;height:auto;max-height:440px;object-fit:contain;background:#f4efe6;display:block;border:1px solid rgba(201,162,39,.4);border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+@media (max-width:640px){.gua-img{max-height:300px}}
 .hub-thumb{width:76px;height:57px;object-fit:cover;display:block;flex:none}
 .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin:6px 0 10px}
 .hub-card{display:block;text-decoration:none;color:var(--ink);min-height:44px}
-.hub-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.hub-card img{width:100%;height:clamp(118px,17vw,198px);object-fit:cover;object-position:50% 62%;display:block;border-radius:4px}
 .hub-card .hc-name{display:block;font-size:19px;letter-spacing:.08em;margin-top:8px;color:var(--ink)}
 .hub-card .hc-kw{display:block;color:var(--ink2);font-size:.92rem;line-height:1.55}
 @media (min-width:1024px){.hub-grid{grid-template-columns:repeat(4,1fr);gap:28px 22px}}
@@ -100,7 +101,7 @@ h1{letter-spacing:.02em}h2{letter-spacing:.02em}.back{letter-spacing:.05em}</sty
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261218j"><script defer src="/theme.js?v=20261218j"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261219a"></script></head>
 <body>
 <div class="wrap">
 
@@ -113,7 +114,7 @@ h1{letter-spacing:.02em}h2{letter-spacing:.02em}.back{letter-spacing:.05em}</sty
 <a href="#meaning">Meaning</a><a href="#judgment">The Judgment</a><a href="#image">The Image</a><a href="#trigrams">Trigrams</a><a href="#ask">Ask with this hexagram</a>
 </nav>
 <main>
-<img class="gua-img" src="/img/gua/06-640.webp" srcset="/img/gua/06-640.webp 640w, /img/gua/06.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="Ink painting for I Ching Hexagram 6 Song Conflict" loading="lazy" width="640" height="853">
+<img class="gua-img" src="/img/gua/06-640.webp" srcset="/img/gua/06-640.webp 640w, /img/gua/06.webp 1200w" sizes="(max-width:760px) 100vw, 760px" alt="Ink painting for I Ching Hexagram 6 Song Conflict" loading="lazy" width="640" height="853">
 <svg class="gua-lines" width="120" height="102" viewBox="0 0 120 102" role="img" aria-label="卦象爻線"><defs><linearGradient id="yaoGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dfae"/><stop offset=".45" stop-color="#d9c9a3"/><stop offset="1" stop-color="#8f7a48"/></linearGradient></defs><rect x="6" y="6" width="108" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="22" width="108" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="38" width="108" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="54" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="66" y="54" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="70" width="108" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="86" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="66" y="86" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/></svg>
 <div data-guayin data-lang="en" data-bits="010111" data-name="Song" data-n="6"></div>
 <script defer src="/guayin.js?v=20261217e"></script>

@@ -59,7 +59,7 @@ def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/img/og-he
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261218j"><script defer src="/theme.js?v=20261218j"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261219a"></script></head>
 <body>
 <div class="wrap">
 {body}
@@ -95,7 +95,7 @@ def gua_en_page(g):
 <a href="#meaning">Meaning</a><a href="#judgment">The Judgment</a><a href="#image">The Image</a><a href="#trigrams">Trigrams</a><a href="#ask">Ask with this hexagram</a>
 </nav>
 <main>
-<img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="Ink painting for I Ching Hexagram {g['n']} {e(en['pinyin'])} {e(en['name_en'])}" loading="lazy">
+<img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:760px) 100vw, 760px" alt="Ink painting for I Ching Hexagram {g['n']} {e(en['pinyin'])} {e(en['name_en'])}" loading="lazy">
 {lines_svg(bits_of(g))}
 <div data-guayin data-lang="en" data-bits="{''.join(map(str,bits_of(g)))}" data-name="{e(en['pinyin'])}" data-n="{g['n']}"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
@@ -194,7 +194,7 @@ def landing_page():
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261218j"><script defer src="/theme.js?v=20261218j"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261219a"></script></head>
 <body>
 <header>
 <h1>YIWEN64 — Ask the I Ching</h1>

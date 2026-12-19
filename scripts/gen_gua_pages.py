@@ -86,11 +86,12 @@ p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
 .gua-sym{font-size:64px;line-height:1;color:var(--brand)}
 .gua-lines{color:var(--ink);display:block;margin:8px 0}
-.gua-img{width:100vw;max-width:none;margin:18px calc(50% - 50vw) 10px;height:min(52vh,460px);object-fit:cover;object-position:50% 36%;display:block;border:none;filter:saturate(.92) brightness(.94)}
+.gua-img{width:auto;max-width:min(100%,760px);margin:18px auto 10px;height:auto;max-height:440px;object-fit:contain;background:#f4efe6;display:block;border:1px solid rgba(201,162,39,.4);border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+@media (max-width:640px){.gua-img{max-height:300px}}
 .hub-thumb{width:76px;height:57px;object-fit:cover;display:block;flex:none}
 .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin:6px 0 10px}
 .hub-card{display:block;text-decoration:none;color:var(--ink);min-height:44px}
-.hub-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.hub-card img{width:100%;height:clamp(118px,17vw,198px);object-fit:cover;object-position:50% 62%;display:block;border-radius:4px}
 .hub-card .hc-name{display:block;font-size:19px;letter-spacing:.08em;margin-top:8px;color:var(--ink)}
 .hub-card .hc-kw{display:block;color:var(--ink2);font-size:.92rem;line-height:1.55}
 @media (min-width:1024px){.hub-grid{grid-template-columns:repeat(4,1fr);gap:28px 22px}}
@@ -176,7 +177,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261218j"><script defer src="/theme.js?v=20261218j"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261219a"></script></head>
 <body>
 <div class="wrap">
 {body}
@@ -302,7 +303,7 @@ def gua_page(g):
 <h1>第{g['n']}卦・{e(dname)}卦</h1>
 <p class="hint">{e(g['upper_trigram'])}{TRI_SYM[g['upper_trigram']]}上・{e(g['lower_trigram'])}{TRI_SYM[g['lower_trigram']]}下</p>
 {lines_svg(bits)}
-<img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="{e(dname)}卦意象圖" loading="lazy"{img_dim(f"/img/gua/{g['n']:02d}-640.webp")}>
+<img class="gua-img" src="/img/gua/{g['n']:02d}-640.webp" srcset="/img/gua/{g['n']:02d}-640.webp 640w, /img/gua/{g['n']:02d}.webp 1200w" sizes="(max-width:760px) 100vw, 760px" alt="{e(dname)}卦意象圖" loading="lazy"{img_dim(f"/img/gua/{g['n']:02d}-640.webp")}>
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
 <a href="#sec-guide">怎麼讀</a>
@@ -318,11 +319,11 @@ def gua_page(g):
 <div data-guayin data-bits="{''.join(map(str,bits))}" data-name="{e(dname)}" data-n="{g['n']}"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
 <h2 id="sec-guide">怎麼讀這一卦</h2>
-<p class="hint">第一次看{e(dname)}卦，照這個順序讀就不會亂：</p>
-<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「{e(g['guaci'])}」</span></div>
-<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
-<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「{e(tx.get('daxiang',''))}」，小象傳逐爻解釋每一爻。</span></div>
-<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
+<p class="hint">照這個順序讀：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦總綱：「{e(g['guaci'])}」</span></div>
+<div class="guide-row"><b>彖傳</b><span>為什麼這樣判斷。</span></div>
+<div class="guide-row"><b>象傳</b><span>做人姿態：大象傳說「{e(tx.get('daxiang',''))}」。</span></div>
+<div class="guide-row"><b>爻辭</b><span>六個階段，你走到哪一階看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">{e(g['guaci'])}</p>
 <p>白話：{e(bh['baihua'])}</p>
@@ -381,8 +382,7 @@ def hub_page():
 </nav>
 <main class="hub-main">
 <h2>六十四卦是什麼？怎麼看這一頁</h2>
-<p>《易經》（《周易》）用六十四卦描寫六十四種處境。每一卦由上下兩個三爻的「八卦」疊起來：下卦是你自己的內在狀態，上卦是你遇到的外在局面，兩邊怎麼互動，就是這一卦在講的事。卦辭是整卦的總綱，六爻爻辭則是同一個處境從開始到收尾的六個階段；彖傳、象傳是後人替卦辭寫的註解，幫你看懂古人為什麼這樣判斷。</p>
-<p>這一頁依上卦分成八組，方便你對照：上卦是乾，局面偏主動、向上；是坤，偏承載、守成；震是啟動，巽是順勢滲透，坎是險阻中找路，離是看清與依附，艮是停下來守界線，兌是交流與喜悅。不知道從哪一卦看起，可以先想自己現在的處境比較像哪一種，或直接回首頁免費起一卦，讓卦來對你的問題。點進任一卦，都有卦辭、彖象傳、六爻白話與事業、感情情境，讀完也能用該卦問事。</p>
+<p>六十四卦，六十四種處境。下卦是你，上卦是局面。依上卦分八組，點一卦看卦辭與白話；不知道看哪卦，回首頁免費起一卦。</p>
 """
     for tri in ["乾", "兌", "離", "震", "巽", "坎", "艮", "坤"]:
         body += f'<h2 id="tri-{tri}">上卦・{tri}</h2>\n<div class="hub-grid">\n'

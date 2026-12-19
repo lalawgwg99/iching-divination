@@ -151,7 +151,7 @@ def year_hexagram_page():
 <p>這套排法出自北宋邵雍的《皇極經世》。簡單說，他把時間切成大段落，每一段配一卦，後人再細分到每一年。照這套算法，2027 丁未年配到地澤臨。先說清楚：這是術數推演的一種說法，各家排法不完全一樣。我們照實交代來源，把它當看年份氣候的一個角度，不是預言。</p>
 <p>臨卦的樣子是：下面是澤、上面是地，兩條陽爻在底部慢慢長起來。不是一下子衝出來，是慢慢回升——像冬天快結束，地底下的暖氣一點一點往上冒，慢，但方向定了。合起來看，2027 年的底色是：事情要親自到場看、好好談、逐項核對，不適合坐在上面發號施令。</p>
 <h2 id="sec-gua">臨卦原文</h2>
-<img class="hero-img" src="/img/gua/19-640.webp" srcset="/img/gua/19-640.webp 640w, /img/gua/19.webp 1200w" sizes="100vw" alt="臨卦水墨圖" loading="lazy">
+<img class="hero-img" style="width:min(100%,760px);margin:16px auto 8px;height:auto;max-height:400px;object-fit:contain;background:#f4efe6;border:1px solid rgba(201,162,39,.4);border-radius:6px" src="/img/gua/19-640.webp" srcset="/img/gua/19-640.webp 640w, /img/gua/19.webp 1200w" sizes="100vw" alt="臨卦水墨圖" loading="lazy">
 {gua_ref("臨")}
 <p>卦辭前半「元亨。利貞」，意思是大勢可成、走正道有利。緊接著「至于八月有凶」，是整卦最重要的一句煞車：好到一個程度，要防轉折。傳統解讀認為，到了農曆八月前後，順境裡鬆懈埋下的問題會開始浮出來。放到一年節奏上很簡單：上半年往前推進，下半年守成收口——機會在前面，風險在後面。</p>
 <h2 id="sec-you">值年卦是氣候，你的流年卦是走法</h2>
@@ -290,7 +290,7 @@ def quiz_page():
 <h1>2027 關鍵 3 個月</h1>
 <p class="hint">輸入生日，免費看你哪幾個月最該動</p>
 <p class="hint">不用註冊、不用付費。選你的生日，我們先算你的「命卦」（依生日起出、代表你性格底色的那一卦）和 2027 年的「流年卦」（你今年這一年的卦），再逐月算節奏，先給你最關鍵的三個月：兩個適合往前衝、一個適合守。</p>
-<img class="hero-img" src="/img/gua/19-640.webp" srcset="/img/gua/19-640.webp 640w, /img/gua/19.webp 1200w" sizes="100vw" alt="2027 值年卦臨卦水墨圖" loading="lazy">
+<img class="hero-img" style="width:min(100%,760px);margin:16px auto 8px;height:auto;max-height:400px;object-fit:contain;background:#f4efe6;border:1px solid rgba(201,162,39,.4);border-radius:6px" src="/img/gua/19-640.webp" srcset="/img/gua/19-640.webp 640w, /img/gua/19.webp 1200w" sizes="100vw" alt="2027 值年卦臨卦水墨圖" loading="lazy">
 </header>
 <main>
 <div class="field"><p style="margin:0 0 6px;">你的生日</p>

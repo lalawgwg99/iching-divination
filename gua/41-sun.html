@@ -53,11 +53,12 @@ p{margin:8px 0;font-size:.98rem}
 .hint{color:var(--ink2);font-size:.92rem}
 .gua-sym{font-size:64px;line-height:1;color:var(--brand)}
 .gua-lines{color:var(--ink);display:block;margin:8px 0}
-.gua-img{width:100vw;max-width:none;margin:18px calc(50% - 50vw) 10px;height:min(52vh,460px);object-fit:cover;object-position:50% 36%;display:block;border:none;filter:saturate(.92) brightness(.94)}
+.gua-img{width:auto;max-width:min(100%,760px);margin:18px auto 10px;height:auto;max-height:440px;object-fit:contain;background:#f4efe6;display:block;border:1px solid rgba(201,162,39,.4);border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+@media (max-width:640px){.gua-img{max-height:300px}}
 .hub-thumb{width:76px;height:57px;object-fit:cover;display:block;flex:none}
 .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin:6px 0 10px}
 .hub-card{display:block;text-decoration:none;color:var(--ink);min-height:44px}
-.hub-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.hub-card img{width:100%;height:clamp(118px,17vw,198px);object-fit:cover;object-position:50% 62%;display:block;border-radius:4px}
 .hub-card .hc-name{display:block;font-size:19px;letter-spacing:.08em;margin-top:8px;color:var(--ink)}
 .hub-card .hc-kw{display:block;color:var(--ink2);font-size:.92rem;line-height:1.55}
 @media (min-width:1024px){.hub-grid{grid-template-columns:repeat(4,1fr);gap:28px 22px}}
@@ -105,7 +106,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261218j"><script defer src="/theme.js?v=20261218j"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261219a"></script></head>
 <body>
 <div class="wrap">
 
@@ -114,7 +115,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <h1>第41卦・損卦</h1>
 <p class="hint">艮☶上・兌☱下</p>
 <svg class="gua-lines" width="120" height="102" viewBox="0 0 120 102" role="img" aria-label="卦象爻線"><defs><linearGradient id="yaoGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0dfae"/><stop offset=".45" stop-color="#d9c9a3"/><stop offset="1" stop-color="#8f7a48"/></linearGradient></defs><rect x="6" y="6" width="108" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="22" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="66" y="22" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="38" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="66" y="38" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="54" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="66" y="54" width="48" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="70" width="108" height="9" rx="4.5" fill="url(#yaoGold)"/><rect x="6" y="86" width="108" height="9" rx="4.5" fill="url(#yaoGold)"/></svg>
-<img class="gua-img" src="/img/gua/41-640.webp" srcset="/img/gua/41-640.webp 640w, /img/gua/41.webp 1200w" sizes="(max-width:1100px) 100vw, 1100px" alt="損卦意象圖" loading="lazy" width="640" height="427">
+<img class="gua-img" src="/img/gua/41-640.webp" srcset="/img/gua/41-640.webp 640w, /img/gua/41.webp 1200w" sizes="(max-width:760px) 100vw, 760px" alt="損卦意象圖" loading="lazy" width="640" height="427">
 </header>
 <nav class="secnav" aria-label="本卦分段導覽">
 <a href="#sec-guide">怎麼讀</a>
@@ -130,11 +131,11 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <div data-guayin data-bits="110001" data-name="損" data-n="41"></div>
 <script defer src="/guayin.js?v=20261217e"></script>
 <h2 id="sec-guide">怎麼讀這一卦</h2>
-<p class="hint">第一次看損卦，照這個順序讀就不會亂：</p>
-<div class="guide-row"><b>卦辭</b><span>整卦的總綱，先看它給這一卦的基本判斷：「損：有孚，元吉。无咎，可貞，利有攸往。曷之用？二簋可用享。」</span></div>
-<div class="guide-row"><b>彖傳</b><span>後人替卦辭寫的說明，告訴你古人為什麼這樣判斷這一卦的吉凶節奏。</span></div>
-<div class="guide-row"><b>象傳</b><span>從卦象學一個做人姿態：大象傳說「山下有澤，損；君子以懲忿窒欲。」，小象傳逐爻解釋每一爻。</span></div>
-<div class="guide-row"><b>爻辭</b><span>同一個處境的六個階段，從初爻的起頭到上爻的收尾；你問的事走到哪一階段，就看哪一爻。</span></div>
+<p class="hint">照這個順序讀：</p>
+<div class="guide-row"><b>卦辭</b><span>整卦總綱：「損：有孚，元吉。无咎，可貞，利有攸往。曷之用？二簋可用享。」</span></div>
+<div class="guide-row"><b>彖傳</b><span>為什麼這樣判斷。</span></div>
+<div class="guide-row"><b>象傳</b><span>做人姿態：大象傳說「山下有澤，損；君子以懲忿窒欲。」。</span></div>
+<div class="guide-row"><b>爻辭</b><span>六個階段，你走到哪一階看哪一爻。</span></div>
 <h2 id="sec-guaci">卦辭</h2>
 <p class="jingwen">損：有孚，元吉。无咎，可貞，利有攸往。曷之用？二簋可用享。</p>
 <p>白話：減損奉獻，捨小取大，損下益上，損己利人終有益。</p>
