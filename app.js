@@ -1873,31 +1873,84 @@ const BIRD_SPECIES=[
  {id:"qingniao",name:"青鳥",tier:"傳說",rate:2,scale:1.08,body:["#5ec8e8","#2a86c4","#144a7d"],belly:["#fdf3d8","#f0d492"],wing:["#8fdcf2","#3a9ad4","#1a5a94"],tail:["#3a9ad4","#144a7d"],cheek:"#f0d492",crest:"#2a86c4"},
  {id:"phoenix",name:"鳳凰",tier:"傳說",rate:1,scale:1.16,body:["#e86a3c","#c03a24","#7d1e12"],belly:["#fbe3ae","#f0b95e"],wing:["#f59a3c","#d95f1e","#94300f"],tail:["#d95f1e","#7d1e12"],cheek:"#f0b95e",crest:"#c03a24"}
 ];
+/* 每種鳥型態不同：尾羽/冠羽/喙/頸/腿/頭大小，非只換色 */
+function birdMorph(s){
+ const T="url(#bTailGrad)",W="url(#bWing)",A=s.cheek,C=s.crest;
+ const legs=(y)=>`<path d="M-4 38 L-6 ${y} M-6 ${y} l-8 4 M-6 ${y} l2 6 M-6 ${y} l9 3" fill="none"/><path d="M14 38 L16 ${y} M16 ${y} l-8 4 M16 ${y} l2 6 M16 ${y} l9 3" fill="none"/>`;
+ const M={
+ sparrow:{neck:[0,2],head:1.02,beak:"M59 -43 L74 -36 L59 -29 C62 -34 62 -39 59 -43 Z",beakLine:"M59 -36 L74 -36",
+  crest:["M36 -54 C32 -62 24 -66 16 -66 C24 -60 30 -54 33 -46 Z","M42 -56 C40 -64 34 -70 26 -72 C32 -65 37 -58 38 -50 Z"],
+  tail:`<path d="M-26 18 C-46 26 -60 42 -66 62 C-52 44 -38 34 -24 30 Z" fill="${T}"/><path d="M-20 28 C-36 40 -46 56 -48 74 C-38 56 -28 44 -16 38 Z" fill="${T}" opacity=".85"/>`,
+  extra:"",headExtra:"",front:`<path d="M-30 6 C-18 -2 -4 -4 8 -1" fill="none" stroke="${A}" stroke-width="3" opacity=".5" stroke-linecap="round"/>`,legs:legs(56)},
+ magpie:{neck:[2,0],head:.98,beak:"M59 -43 L80 -36 L59 -29 C62 -34 62 -39 59 -43 Z",beakLine:"M59 -36 L80 -36",
+  crest:["M34 -54 C28 -60 20 -62 13 -60 C21 -56 28 -50 31 -44 Z","M40 -56 C36 -63 29 -67 21 -67 C28 -61 34 -55 36 -48 Z"],
+  tail:`<path d="M-24 16 C-52 34 -78 66 -92 108 C-72 72 -46 42 -20 28 Z" fill="${T}"/><path d="M-16 28 C-38 52 -54 84 -60 118 C-46 84 -30 56 -10 40 Z" fill="${T}" opacity=".9"/><path d="M-30 8 C-60 18 -90 40 -108 70 C-84 44 -56 28 -28 22 Z" fill="${T}" opacity=".7"/>`,
+  extra:"",headExtra:"",front:`<ellipse cx="2" cy="-14" rx="20" ry="10" fill="#ffffff" opacity=".92" transform="rotate(-18 2 -14)"/>`,legs:legs(58)},
+ egret:{neck:[14,-20],head:.9,beak:"M58 -41 L96 -34 L58 -30 C61 -34 61 -38 58 -41 Z",beakLine:"M58 -35 L96 -34",
+  crest:["M36 -52 C22 -62 4 -64 -12 -58 C4 -54 20 -47 30 -40 Z","M40 -55 C30 -68 14 -74 -2 -72 C12 -64 26 -55 33 -45 Z"],
+  tail:`<path d="M-26 16 C-50 20 -72 34 -86 54 C-64 40 -42 32 -24 30 Z" fill="${T}"/><path d="M-20 28 C-42 38 -58 54 -66 74 C-50 54 -34 43 -16 39 Z" fill="${T}" opacity=".85"/>`,
+  extra:`<path d="M28 -18 C34 -34 42 -46 52 -54 L62 -46 C52 -36 46 -24 44 -10 Z" fill="url(#bBody)"/>`,headExtra:"",front:"",legs:legs(74)},
+ kingfisher:{neck:[0,0],head:1.22,beak:"M58 -42 L98 -33 L58 -27 C62 -32 62 -37 58 -42 Z",beakLine:"M58 -34 L98 -33",
+  crest:["M30 -54 L18 -72 L34 -62 L28 -80 L42 -64 L44 -82 L50 -62 C44 -54 36 -50 30 -54 Z","M38 -56 L34 -74 L46 -62 L48 -78 L54 -58 C49 -52 42 -51 38 -56 Z"],
+  tail:`<path d="M-26 18 C-42 28 -52 44 -56 62 C-44 44 -32 34 -22 30 Z" fill="${T}"/>`,
+  extra:"",headExtra:`<circle cx="34" cy="-26" r="6" fill="${A}"/>`,front:`<path d="M-24 14 C-10 4 8 2 22 8" fill="none" stroke="#ffffff" stroke-width="3.4" opacity=".55" stroke-linecap="round"/>`,legs:legs(54)},
+ qingniao:{neck:[4,-4],head:.96,beak:"M59 -42 L82 -35 L59 -29 C62 -33 62 -38 59 -42 Z",beakLine:"M59 -35 L82 -35",
+  crest:["M38 -54 C30 -76 12 -90 -10 -94 C8 -82 24 -66 31 -46 Z","M44 -56 C40 -80 28 -98 8 -108 C24 -92 34 -74 37 -50 Z"],
+  tail:`<path d="M-24 14 C-58 6 -92 14 -118 40 C-90 26 -56 24 -26 28 Z" fill="${T}" opacity=".8"/>
+        <path d="M-26 24 C-64 30 -96 52 -112 86 C-88 58 -56 42 -24 36 Z" fill="${T}"/>
+        <path d="M-18 34 C-48 52 -68 80 -74 112 C-58 82 -38 60 -12 46 Z" fill="${W}" opacity=".92"/>
+        <path d="M-30 8 C-62 -6 -94 -4 -116 12 C-90 6 -58 10 -30 20 Z" fill="${W}" opacity=".65"/>
+        <circle cx="-116" cy="41" r="4.6" fill="${A}"/><circle cx="-111" cy="87" r="4.2" fill="${A}"/><circle cx="-73" cy="113" r="3.8" fill="${A}"/>`,
+  extra:`<ellipse cx="-6" cy="-2" rx="86" ry="66" fill="url(#bGlow)" opacity=".55"/>`,
+  headExtra:`<path d="M34 -56 C24 -72 8 -80 -8 -80" fill="none" stroke="${A}" stroke-width="2.6" stroke-linecap="round"/><circle cx="-9" cy="-80" r="3.4" fill="${A}"/>`,
+  front:`<path d="M-28 2 C-12 -8 10 -10 26 -3" fill="none" stroke="${A}" stroke-width="2.6" opacity=".8" stroke-linecap="round"/>`,legs:legs(58)},
+ phoenix:{neck:[2,-4],head:1,beak:"M59 -43 L84 -35 L59 -28 C63 -33 63 -38 59 -43 Z",beakLine:"M59 -35 L84 -35",
+  crest:["M34 -54 C24 -72 8 -82 -8 -82 C8 -72 22 -60 29 -44 Z","M42 -56 C38 -76 26 -90 10 -96 C24 -82 33 -66 36 -48 Z"],
+  tail:`<path d="M-24 10 C-62 -8 -96 -6 -118 16 C-90 8 -56 12 -26 24 Z" fill="${T}" opacity=".75"/>
+        <path d="M-26 20 C-66 16 -100 32 -116 60 C-88 42 -54 34 -24 34 Z" fill="${T}"/>
+        <path d="M-22 32 C-56 40 -84 64 -94 96 C-72 68 -44 52 -16 44 Z" fill="${W}"/>
+        <path d="M-12 40 C-36 60 -48 86 -48 112 C-36 84 -20 62 -2 50 Z" fill="${T}" opacity=".92"/>
+        <g><ellipse cx="-112" cy="58" rx="9" ry="13" fill="#f0b95e" transform="rotate(38 -112 58)"/><ellipse cx="-112" cy="58" rx="5" ry="8" fill="#1e7d74" transform="rotate(38 -112 58)"/><circle cx="-112" cy="58" r="2.6" fill="#7d1e12"/></g>
+        <g><ellipse cx="-90" cy="94" rx="8.4" ry="12" fill="#f0b95e" transform="rotate(24 -90 94)"/><ellipse cx="-90" cy="94" rx="4.6" ry="7.4" fill="#1e7d74" transform="rotate(24 -90 94)"/><circle cx="-90" cy="94" r="2.4" fill="#7d1e12"/></g>
+        <g><ellipse cx="-47" cy="110" rx="7.6" ry="11" fill="#f0b95e" transform="rotate(8 -47 110)"/><ellipse cx="-47" cy="110" rx="4.2" ry="6.8" fill="#1e7d74" transform="rotate(8 -47 110)"/><circle cx="-47" cy="110" r="2.2" fill="#7d1e12"/></g>`,
+  extra:`<ellipse cx="-8" cy="0" rx="98" ry="78" fill="url(#bGlow)"/>`,
+  headExtra:`<g stroke="#f0b95e" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M36 -56 C30 -72 18 -82 4 -86"/><path d="M44 -58 C42 -76 34 -90 22 -98"/><path d="M52 -56 C54 -72 50 -86 42 -96"/></g><circle cx="3" cy="-87" r="4.6" fill="#f0b95e"/><circle cx="21" cy="-99" r="5" fill="#e86a3c"/><circle cx="41" cy="-97" r="4.4" fill="#f0b95e"/>`,
+  front:`<g fill="none" stroke="#f0b95e" stroke-width="2.4" opacity=".9"><path d="M-18 18 q9 9 18 0 q9 9 18 0"/><path d="M-12 30 q9 9 18 0 q9 9 18 0"/></g>`,legs:legs(58)}
+ };
+ return M[s.id]||M.magpie;
+}
 let birdSpecies=BIRD_SPECIES[1];
 function birdRoll(){ let r=Math.random()*100;
   for(const s of BIRD_SPECIES){ if(r<s.rate) return s; r-=s.rate; }
   return BIRD_SPECIES[0]; }
-function birdApplySpecies(s){
+function birdApplySpecies(s,quiet){
   birdSpecies=s;
   const setStops=(id,cols)=>{ const g=document.getElementById(id);
     if(g)[...g.querySelectorAll("stop")].forEach((st,i)=>st.setAttribute("stop-color",cols[Math.min(i,cols.length-1)])); };
   setStops("bBody",s.body); setStops("bBelly",s.belly);
-  setStops("bWing",s.wing); setStops("bTail",s.tail);
-  const head=$("bHead");
-  if(head){ const paths=head.querySelectorAll("path");
-    if(paths[0])paths[0].setAttribute("fill",s.crest);
-    if(paths[1])paths[1].setAttribute("fill",s.crest);
+  setStops("bWing",s.wing); setStops("bTailGrad",s.tail);
+  const head=$("bHead"), mo=birdMorph(s); birdSpecies._mo=mo;
+  const tailG=$("bTail"); if(tailG)tailG.innerHTML=mo.tail;
+  const ex=$("bExtra"); if(ex)ex.innerHTML=mo.extra;
+  const fe=$("bFrontExtra"); if(fe)fe.innerHTML=mo.front;
+  const he=$("bHeadExtra"); if(he)he.innerHTML=mo.headExtra;
+  const lg=$("bLegs"); if(lg)lg.innerHTML=mo.legs;
+  const bk=$("bBeak"); if(bk)bk.setAttribute("d",mo.beak);
+  const bl=$("bBeakLine"); if(bl)bl.setAttribute("d",mo.beakLine);
+  if(head){ const paths=head.querySelectorAll(":scope > path");
+    if(paths[0]){paths[0].setAttribute("fill",s.crest);paths[0].setAttribute("d",mo.crest[0]);}
+    if(paths[1]){paths[1].setAttribute("fill",s.crest);paths[1].setAttribute("d",mo.crest[1]);}
     const cheek=head.querySelector("circle[r='5']");
     if(cheek)cheek.setAttribute("fill",s.cheek); }
   const scene=$("qianScene");
   scene.classList.toggle("bird-legend",s.tier==="傳說");
   scene.classList.toggle("bird-rare",s.tier==="稀有");
   const banner=$("birdBanner");
-  if(banner){ banner.textContent=s.tier==="常見"?`${s.name}來了`:`${s.tier}・${s.name}來了`;
+  if(banner&&!quiet){ banner.textContent=s.tier==="常見"?`${s.name}來了`:`${s.tier}・${s.name}來了`;
     banner.className="bird-banner show"+(s.tier==="傳說"?" legend":s.tier==="稀有"?" rare":"");
     setTimeout(()=>banner.classList.remove("show"),2600); }
-  if(s.tier==="傳說") birdLegendChime();
-  else if(s.tier==="稀有") birdChirp(4);
+  if(!quiet&&s.tier==="傳說") birdLegendChime();
+  else if(!quiet&&s.tier==="稀有") birdChirp(4);
 }
 function birdLegendChime(){
   if(window.__ywMuted) return;
@@ -1963,8 +2016,10 @@ function birdSet(x,y,rot,flip,wing,head,tail,legs){
   const b=$("bird"); if(!b) return;
   const sc=birdSpecies?birdSpecies.scale:1;
   b.setAttribute("transform",`translate(${x} ${y}) rotate(${rot}) scale(${(flip||1)*sc} ${sc})`);
-  const w=$("bWing"); if(w) w.setAttribute("transform",`rotate(${wing||0} 4 -14)`);
-  const h=$("bHead"); if(h) h.setAttribute("transform",`rotate(${head||0} 40 -34)`);
+  const w=$("bWingG"); if(w) w.setAttribute("transform",`rotate(${wing||0} 4 -14)`);
+  const h=$("bHead"); if(h){ const mo=birdSpecies&&birdSpecies._mo;
+    const nk=mo?mo.neck:[0,0], hs=mo?mo.head:1;
+    h.setAttribute("transform",`translate(${nk[0]} ${nk[1]}) rotate(${head||0} 42 -38) translate(42 -38) scale(${hs}) translate(-42 38)`); }
   const tl=$("bTail"); if(tl) tl.setAttribute("transform",`rotate(${tail||0} -24 24)`);
   const lg=$("bLegs"); if(lg) lg.setAttribute("opacity",legs==null?1:legs);
   const sh=$("bShadow"); if(sh){ const k=Math.max(.35,1-(300-y)/340);
@@ -1972,7 +2027,7 @@ function birdSet(x,y,rot,flip,wing,head,tail,legs){
 }
 /* 待機：呼吸、擺尾、眨眼、歪頭、花瓣飄 */
 (function birdIdle(){
-  const scene=$("qianScene"); if(!scene) return; birdBuild();
+  const scene=$("qianScene"); if(!scene) return; birdBuild(); birdApplySpecies(birdSpecies,true);
   birdSet(BIRD_HOME.x,BIRD_HOME.y,0,1,0,0,0,1); birdDexRender();
   scene.addEventListener("click",()=>{ if(!qianDrawing) drawQian(0); });
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
