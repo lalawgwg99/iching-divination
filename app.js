@@ -1694,22 +1694,87 @@ switchTab("ask");
 $("lifeTeaser").style.display = "";
 $("lifeTeaser").onclick = () => { switchTab("fate"); setTimeout(() => document.getElementById("lifeCard").scrollIntoView({ behavior: "smooth" }), 80); };
 
+
+/* 求籤物理動畫：筒身慣性、籤支彈簧落後、相鄰碰撞、慢-快-停、跳籤弧線 */
+function qianPhysics(st){
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scene = st.querySelector(".qian-scene"), tube = st.querySelector(".qtube");
+  const els = [...st.querySelectorAll(".qs")];
+  const S = els.map(el=>{ const cs=getComputedStyle(el);
+    return { el, hero: el.classList.contains("qhero"),
+      base: parseFloat(cs.getPropertyValue("--r"))||0,
+      amp: parseFloat(cs.getPropertyValue("--a"))||5,
+      off:0, vel:0, lift:0, lvel:0, phase:Math.random()*6.28 }; });
+  const reset=()=>{ S.forEach(s=>s.el.style.transform=""); tube.style.transform="";
+    scene.style.removeProperty("--qsh"); scene.style.removeProperty("--qsho"); };
+  if (RM){ st.classList.remove("shaking"); st.classList.add("rising");
+    return new Promise(r=>setTimeout(()=>{reset();r();},420)); }
+  return new Promise(done=>{
+    const T0=performance.now(); let last=T0, tubeA=0, tubeV=0, prevDriveV=0, lastClink=0, risen=false;
+    const SHAKE=2050, RISE=1250;
+    function frame(now){
+      const t=(now-T0)/1000; let dt=Math.min(.033,(now-last)/1000); last=now;
+      if (t*1000>=SHAKE && !risen){ risen=true;
+        st.classList.remove("shaking"); st.classList.add("rising");
+        if (window.ywSound) setTimeout(()=>ywSound.wood(),780);
+        clink(0.02); }
+      const rt = risen ? (t*1000-SHAKE)/1000 : 0;
+      // 驅動包絡：慢起 -> 加速 -> 收勢
+      let amp, freq;
+      if (t<.45){ const k=t/.45; amp=1.1*k; freq=1.5; }
+      else if (t<1.45){ const k=(t-.45)/1; amp=1.2+3.4*Math.sin(k*Math.PI*.62); freq=1.5+2.1*k; }
+      else { const k=Math.min(1,(t-1.45)/.6); amp=4.4*(1-k)*(1-k); freq=3.6-1.6*k; }
+      const drive = risen?0:amp*Math.sin(t*freq*6.283);
+      const driveV = (drive-prevDriveV)/Math.max(dt,.001); prevDriveV=drive;
+      // 筒身彈簧慣性（落後驅動、過衝回彈）
+      tubeV += ((drive-tubeA)*90 - tubeV*9)*dt; tubeA += tubeV*dt;
+      const bob = risen? Math.max(0,2.2-rt*7) : Math.abs(Math.sin(t*freq*6.283))*amp*.85;
+      tube.style.transform=`rotate(${tubeA.toFixed(2)}deg) translateY(${(-bob).toFixed(2)}px)`;
+      scene.style.setProperty("--qsh",(1-bob*.022).toFixed(3));
+      scene.style.setProperty("--qsho",(1-bob*.05).toFixed(3));
+      // 籤支：被筒身加速度甩動，各自彈簧回正，錯落相位
+      S.forEach(s=>{
+        const target = -tubeV*.30*(s.amp/6) + Math.sin(t*7+s.phase)*amp*.55;
+        s.vel += ((target-s.off)*130 - s.vel*7.5)*dt; s.off += s.vel*dt;
+        const hop = Math.max(0,-driveV)*.009*(s.amp/6);
+        s.lvel += ((hop-s.lift)*160 - s.lvel*10)*dt; s.lift += s.lvel*dt;
+      });
+      // 相鄰碰撞：角度太近就互相彈開，撞擊聲同步（限流）
+      const sorted=[...S].sort((x,y)=>(x.base+x.off)-(y.base+y.off));
+      for(let i=0;i<sorted.length-1;i++){ const A=sorted[i],B=sorted[i+1];
+        const gap=(B.base+B.off)-(A.base+A.off);
+        if(gap<1.15 && !risen){ const push=(1.15-gap)*26*dt*8;
+          A.vel-=push; B.vel+=push;
+          if(now-lastClink>110 && Math.abs(A.vel-B.vel)>14){ lastClink=now; clink(0); } } }
+      S.forEach(s=>{
+        if (s.hero && risen){
+          const k=Math.min(1,rt/.62), e=1-Math.pow(1-k,3);
+          const over = rt>.62? Math.sin(Math.min(1,(rt-.62)/.5)*Math.PI)*5*(1-(rt-.62)/.5):0;
+          s.el.style.transform=`rotate(${(s.base+s.off*(1-e)+13*e).toFixed(2)}deg) translate(${ (16*e).toFixed(1)}px,${(-92*e+over).toFixed(1)}px)`;
+        } else {
+          const settle = risen? Math.max(0,1-rt*2.2):1;
+          s.el.style.transform=`rotate(${(s.base+s.off*settle).toFixed(2)}deg) translateY(${(-Math.max(0,s.lift)*settle).toFixed(2)}px)`;
+        }});
+      if (t*1000 < SHAKE+RISE) requestAnimationFrame(frame);
+      else { reset(); done(); }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
 /* ---------- 求籤（單爻占筮） ---------- */
 $("qianBtn").addEventListener("click", async () => {
   const btn = $("qianBtn"); btn.disabled = true;
   $("qianResult").style.display = "none";
   const st = $("qianStage"); st.style.display = "";
-  st.classList.remove("rising"); st.classList.add("shaking");
-  if (window.ywSound) { ywSound.shake(); } clink(0.15); clink(0.55); clink(0.95);
+  st.classList.remove("rising"); st.classList.add("shaking","phys");
   const g = GUA[Math.floor(Math.random() * 64)];
   const yi = Math.floor(Math.random() * 6);
   const yao = g.yao[yi];
   const num = (g.n - 1) * 6 + yi + 1;
-  await new Promise(r => setTimeout(r, 1500));
   $("qianRising").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
-  st.classList.remove("shaking"); st.classList.add("rising"); if (window.ywSound) setTimeout(()=>ywSound.wood(),620);
-  await new Promise(r => setTimeout(r, 1250));
-  st.style.display = "none"; st.classList.remove("rising");
+  await qianPhysics(st);
+  st.style.display = "none"; st.classList.remove("rising","phys");
   const rs = $("qianResult"); rs.style.display = ""; showEl(rs);
   $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
   $("qianMeta").textContent = `${guaLabel(g.n, g.name)}・${yao.label}`;
