@@ -1946,9 +1946,7 @@ function birdApplySpecies(s,quiet){
   scene.classList.toggle("bird-legend",s.tier==="傳說");
   scene.classList.toggle("bird-rare",s.tier==="稀有");
   const banner=$("birdBanner");
-  if(banner&&!quiet){ banner.textContent=s.tier==="常見"?`${s.name}來了`:`${s.tier}・${s.name}來了`;
-    banner.className="bird-banner show"+(s.tier==="傳說"?" legend":s.tier==="稀有"?" rare":"");
-    setTimeout(()=>banner.classList.remove("show"),2600); }
+  if(banner){ banner.textContent=""; banner.className="bird-banner"; }
   if(!quiet&&s.tier==="傳說") birdLegendChime();
   else if(!quiet&&s.tier==="稀有") birdChirp(4);
 }
@@ -1983,8 +1981,8 @@ function birdCollect(s){
 function birdArtShow(s,first){
   const fig=$("birdArt"),img=$("birdArtImg"),cap=$("birdArtCap");
   if(!fig||!img) return;
-  img.src=s.art; img.alt=`${s.tier}・${s.name}`;
-  cap.textContent=`${s.tier}・${s.name}${first?"・新鳥":""}`;
+  img.src=s.art; img.alt="靈鳥";
+  if(cap)cap.textContent="";
   fig.className="bird-art"+(s.tier==="傳說"?" legend":s.tier==="稀有"?" rare":"");
   fig.hidden=false;
   fig.classList.remove("reveal"); void fig.offsetWidth; fig.classList.add("reveal");
@@ -2149,11 +2147,11 @@ function birdShareCard(num,g,yao,species){
   if(txt.length>16)x.fillText(txt.slice(16,32),540,765);
   x.fillStyle=species.tier==="傳說"?"#f0b95e":species.tier==="稀有"?"#8fdcf2":"#c0452f";
   x.font="700 58px 'Noto Serif TC',serif";
-  x.fillText(`${species.tier}・${species.name}銜籤`,540,950);
+  x.fillText("靈鳥銜籤",540,950);
   x.fillStyle="#9db8a8"; x.font="40px 'Noto Serif TC',serif";
   x.fillText("yiwen64.com",540,1220);
   if(window.showCardPreview) showCardPreview(c.toDataURL("image/png"),`易問_鳥卦_第${num}籤.png`,
-    `靈鳥給我第${num}籤・${g.name}卦（${species.tier}・${species.name}銜籤）。你也來請一隻：https://yiwen64.com/`,"qian");
+    `靈鳥給我第${num}籤・${g.name}卦。你也來請一隻：https://yiwen64.com/`,"qian");
 }
 /* ---------- 鳥卦（單爻占筮） ---------- */
 async function drawQian(boost){
@@ -2175,7 +2173,7 @@ async function drawQian(boost){
   qianDrawing=false;
   const rs = $("qianResult"); rs.style.display = ""; showEl(rs);
   const firstBird=birdCollect(species); birdArtShow(species,firstBird);
-  $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤・${species.name}${firstBird?"・新鳥":""}`;
+  $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
   const _sb=$("qianShareBtn"); if(_sb){ _sb.style.display=""; _sb.onclick=()=>birdShareCard(num,g,yao,species); }
   $("qianMeta").textContent = `${guaLabel(g.n, g.name)}・${yao.label}`;
   $("qianYao").textContent = yao.text;
