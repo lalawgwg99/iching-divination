@@ -184,7 +184,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261220f"><script defer src="/theme.js?v=20261220f"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261220g"><script defer src="/theme.js?v=20261220g"></script></head>
 <body>
 <div class="wrap">
 {body}
@@ -269,8 +269,8 @@ def gua_page(g):
     hu = gua_by_bits(bits[1:4] + bits[2:5])
     prev_g = GUA[g["n"] - 2] if g["n"] > 1 else GUA[63]
     next_g = GUA[g["n"]] if g["n"] < 64 else GUA[0]
-    title = f"第{g['n']}卦 {full_name(g)}（{dname}卦）：卦辭爻辭白話、事業感情與變爻解析｜易問 YIWEN64"
-    desc = f"易經第{g['n']}卦{full_name(g)}（{dname}卦）：卦辭「{g['guaci']}」白話：{bh['baihua']}含彖傳、象傳、六爻爻辭與逐爻白話，以及事業、感情情境與變爻解析，可用{dname}卦問事。"
+    title = f"{dname}卦是什麼意思？第{g['n']}卦{full_name(g)}卦辭爻辭白話解讀｜易問 YIWEN64"
+    desc = f"{dname}卦是什麼意思？易經第{g['n']}卦{full_name(g)}：卦辭「{g['guaci']}」白話：{bh['baihua']}含彖傳、象傳、六爻爻辭與逐爻白話，以及事業、感情情境與變爻解析，可用{dname}卦問事。"
     ex = EXPLAIN.get(str(g["n"]), {})
     explain_html = ""
     if ex.get("guayi"):
@@ -304,6 +304,15 @@ def gua_page(g):
     ]
     faq_html = "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)
     ming = MING.get(name, "")
+    COLMAP = {"困":[("/column/want-to-quit","想離職但不敢？")],"遯":[("/column/want-to-quit","想離職但不敢？")],"革":[("/column/want-to-quit","想離職但不敢？")],
+     "頤":[("/column/meihua-tiyong","梅花易數在看什麼？")],
+     "益":[("/column/meihua-tiyong","梅花易數在看什麼？"),("/column/lend-money","朋友借錢要不要借？")],
+     "損":[("/column/meihua-tiyong","梅花易數在看什麼？"),("/column/lend-money","朋友借錢要不要借？")],
+     "家人":[("/column/family-conflict","跟家人吵架怎麼辦？")],"睽":[("/column/family-conflict","跟家人吵架怎麼辦？")],"解":[("/column/family-conflict","跟家人吵架怎麼辦？")],
+     "節":[("/column/lend-money","朋友借錢要不要借？")],
+     "否":[("/column/workplace-people","在公司被冷落怎麼辦？")],"同人":[("/column/workplace-people","在公司被冷落怎麼辦？")],"謙":[("/column/workplace-people","在公司被冷落怎麼辦？")]}
+    col_links = COLMAP.get(dname, [("/column/","易問專欄：先想清楚再起卦")])
+    col_html = "・".join(f'<a href="{u}">{e(n)}</a>' for u,n in col_links)
     body = f"""
 <header class="top">
 <a class="back" href="/gua/">← 六十四卦總覽</a>
@@ -358,6 +367,7 @@ def gua_page(g):
 <h2 id="sec-faq">常見問題</h2>
 {faq_html}
 <nav class="relhub" aria-label="搜尋入口">
+<div>相關專欄：{col_html}</div>
 <div>帶著問題來，可以先看：<a href="/ask/love">感情易經占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/ask/decision">二選一決策</a>・<a href="/ask/wealth">財運節奏</a>・<a href="/ask/daily">每日一卦</a>・<a href="/ask/">問事題庫總覽</a></div>
 </nav>
 <a class="cta" href="/?gua={g['n']}">用{e(dname)}卦問事</a>
@@ -445,7 +455,7 @@ def sidebar(kind, title, placeholder, cats, live_extra=""):
         attr = f' data-sb-cat="{e(cat)}"' if cat is not None else ""
         links += f'<a class="sb-link" href="{href}"{attr}><span>{e(label)}</span><span class="n">{n}</span></a>'
     return f"""<style>{SIDEBAR_CSS}</style>
-<aside class="sb-side" aria-label="側邊欄" data-v="20261220f">
+<aside class="sb-side" aria-label="側邊欄" data-v="20261220g">
 <div class="sb-brand">易問 YIWEN64</div>
 <div class="sb-title">{e(title)}</div>
 <input class="sb-search" id="sbSearch" data-kind="{kind}" type="search" placeholder="{e(placeholder)}" aria-label="{e(placeholder)}">
