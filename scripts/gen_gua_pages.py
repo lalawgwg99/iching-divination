@@ -184,7 +184,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261220g"><script defer src="/theme.js?v=20261220g"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261220i"><script defer src="/theme.js?v=20261220i"></script></head>
 <body>
 <div class="wrap">
 {body}
@@ -455,7 +455,7 @@ def sidebar(kind, title, placeholder, cats, live_extra=""):
         attr = f' data-sb-cat="{e(cat)}"' if cat is not None else ""
         links += f'<a class="sb-link" href="{href}"{attr}><span>{e(label)}</span><span class="n">{n}</span></a>'
     return f"""<style>{SIDEBAR_CSS}</style>
-<aside class="sb-side" aria-label="側邊欄" data-v="20261220g">
+<aside class="sb-side" aria-label="側邊欄" data-v="20261220i">
 <div class="sb-brand">易問 YIWEN64</div>
 <div class="sb-title">{e(title)}</div>
 <input class="sb-search" id="sbSearch" data-kind="{kind}" type="search" placeholder="{e(placeholder)}" aria-label="{e(placeholder)}">
