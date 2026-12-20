@@ -363,7 +363,7 @@ const ben = findGua(yaos);
 const zhiYaos = yaos.map(y => y.moving? {...y, yang:!y.yang, moving: false}: y);
 const zhi = findGua(zhiYaos);
 cur = { ben, zhi, yaos, zhiYaos, question: q, method: mode, at: Date.now(), formula: castFormula };
-  try { const ax = $("arcanaXlink"); if (ax && q) ax.href = "https://nighttable78.pages.dev/?utm_source=yiwen&utm_medium=sister&utm_campaign=result_card&q=" + encodeURIComponent(q.slice(0,200)); } catch(e){}
+  try { const ax = $("arcanaXlink"); if (ax && q) ax.href = "https://arcana.yiwen64.com/?utm_source=yiwen&utm_medium=sister&utm_campaign=result_card&q=" + encodeURIComponent(q.slice(0,200)); } catch(e){}
 const btn = $("goDivine"); const btnTxt = btn.textContent;
 btn.disabled = true; btn.textContent = "觀變中…";
 showEl($("guaCard")); showEl($("aiCard"));
