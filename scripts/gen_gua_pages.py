@@ -160,9 +160,16 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{og_image}">
 <meta name="theme-color" content="#14291f">
-<link rel="icon" href="/favicon.svg?v=20261219l" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261219l">
-<link rel="manifest" href="/manifest.webmanifest?v=20261219l">
+<link rel="icon" href="/favicon.ico?v=20261220d" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=20261220d">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=20261220d">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=20261220d">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png?v=20261220d">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png?v=20261220d">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon-512x512.png?v=20261220d">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261220d">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261220d">
+<link rel="manifest" href="/manifest.webmanifest?v=20261220d">
 {ld}
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
