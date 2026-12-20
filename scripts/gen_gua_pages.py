@@ -184,7 +184,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261219a"></script></head>
+<script>try{{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}}catch(e){{}}</script><link rel="stylesheet" href="/theme.css?v=20261220f"><script defer src="/theme.js?v=20261220f"></script></head>
 <body>
 <div class="wrap">
 {body}
@@ -373,6 +373,97 @@ def gua_page(g):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}]}
     return page_shell(title, desc, url(g), body, jsonld, og_image=f"https://yiwen64.com/img/gua-og/{g['n']:02d}.jpg", hreflang_en=f"/en/gua/{slug(g)}")
 
+SIDEBAR_CSS = """
+/* 桌機側邊欄（2026-12-20 定案骨架）：只在 >=1024px 出現，手機完全隱藏不動版面 */
+.sb-side{display:none}
+.sb-verdict{display:none}
+@media (min-width:1024px){
+.wrap{max-width:1280px}
+.sb-layout{display:grid;grid-template-columns:252px minmax(0,1fr);gap:48px;align-items:start}
+.sb-side{display:block;position:sticky;top:28px;padding:36px 28px 8px 0;border-right:1px solid var(--line)}
+.sb-main{min-width:0}
+.sb-main header.top{max-width:none;margin:0}
+.sb-main main{max-width:none;margin:0}
+.sb-main .secnav{display:none}
+.sb-verdict{display:block;font-size:20px;font-weight:700;line-height:1.5;margin:20px 0 2px;color:var(--ink)}
+.sb-verdict small{display:block;font-size:14px;font-weight:400;color:var(--ink2);margin-top:2px}
+}
+.sb-brand{font-size:13px;letter-spacing:.28em;color:var(--ink2)}
+.sb-title{font-size:24px;font-weight:700;margin:6px 0 18px;letter-spacing:.08em;color:var(--ink)}
+.sb-search{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:15px}
+.sb-count{font-size:13px;color:var(--ink2);min-height:20px;margin:6px 0 0}
+.sb-h{font-size:12px;letter-spacing:.3em;color:var(--ink2);margin:24px 0 4px;font-weight:700}
+.sb-link{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:6px 10px;margin:0 -10px;color:var(--ink);text-decoration:none;font-size:15px;border-radius:4px}
+.sb-link:hover,.sb-link.on{background:rgba(217,201,163,.14)}
+html[data-theme="light"] .sb-link:hover,html[data-theme="light"] .sb-link.on{background:rgba(122,77,16,.10)}
+.sb-link .n{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}
+.sb-live{border-top:1px solid var(--line);margin-top:24px;padding-top:2px}
+.sb-live a{color:var(--ink);text-decoration:none;display:block;min-height:44px;padding:4px 0}
+.sb-live .g{display:block;font-size:22px;font-weight:700;letter-spacing:.06em;line-height:1.4}
+.sb-live .b{display:block;color:var(--ink2);font-size:14px;line-height:1.65;margin-top:2px}
+.sb-foot{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+.sb-cta{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--brand);border-radius:4px;color:var(--ink);text-decoration:none;letter-spacing:.14em;font-size:15px;padding:10px;text-align:center}
+.sb-sub{margin-top:10px;font-size:14px;line-height:2}
+.sb-sub a{color:var(--ink2);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+"""
+
+SIDEBAR_JS = """
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+var q=document.getElementById('sbSearch');if(!q)return;
+var kind=q.dataset.kind;
+function items(){return kind==='gua'?document.querySelectorAll('.hub-card'):document.querySelectorAll('.ask-row[data-cat]')}
+function apply(){
+var v=q.value.trim(),cat=q.dataset.cat||'',shown=0;
+items().forEach(function(el){var ok=(!v||el.textContent.indexOf(v)>-1)&&(!cat||el.dataset.cat===cat);el.style.display=ok?'':'none';if(ok)shown++});
+if(kind==='gua'){document.querySelectorAll('.hub-grid').forEach(function(gr){var any=[].some.call(gr.children,function(c){return c.style.display!=='none'});gr.style.display=any?'':'none';var h=gr.previousElementSibling;if(h&&h.tagName==='H2')h.style.display=any?'':'none'})}
+document.getElementById('sbCount').textContent=(v||cat)?('找到 '+shown+(kind==='gua'?' 卦':' 篇')):'';
+}
+q.addEventListener('input',apply);
+q.addEventListener('keydown',function(e){
+if(e.key==='Enter'){var f=[].find.call(items(),function(el){return el.style.display!=='none'});if(f)location.href=f.href}
+if(e.key==='Escape'){q.value='';q.dataset.cat='';apply()}});
+document.querySelectorAll('[data-sb-cat]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();q.dataset.cat=a.dataset.sbCat;if(!a.dataset.sbCat)q.value='';document.querySelectorAll('[data-sb-cat]').forEach(function(x){x.classList.toggle('on',x===a)});apply();window.scrollTo({top:0,behavior:'smooth'})})});
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var d=new Date(),seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+var idx=Math.floor(mulberry32(seed*7919)()*64);
+Promise.all([fetch('/data/gua.json').then(function(r){return r.json()}),fetch('/data/baihua.json').then(function(r){return r.json()})]).then(function(res){
+var g=res[0][idx],bh=res[1][g.name],name={'无妄':'無妄','恒':'恆'}[g.name]||g.name;
+var el=document.getElementById('sbDaily');if(!el)return;
+el.href='/?gua='+g.n;
+el.innerHTML='<span class="g">第'+g.n+'卦・'+name+'</span><span class="b">'+(bh?bh.baihua.split('。')[0]+'。':'')+'點開看今天的卦 →</span>';
+}).catch(function(){});
+});
+</script>
+"""
+
+def sidebar(kind, title, placeholder, cats, live_extra=""):
+    """桌機側邊欄：搜尋＋主功能帶數字＋中段活資料（今日一卦）＋底部回問事。
+    cats: [(名稱, 數字, href, 篩選值或None)]；篩選值非None時點擊即時篩列表。"""
+    links = ""
+    for label, n, href, cat in cats:
+        attr = f' data-sb-cat="{e(cat)}"' if cat is not None else ""
+        links += f'<a class="sb-link" href="{href}"{attr}><span>{e(label)}</span><span class="n">{n}</span></a>'
+    return f"""<style>{SIDEBAR_CSS}</style>
+<aside class="sb-side" aria-label="側邊欄" data-v="20261220f">
+<div class="sb-brand">易問 YIWEN64</div>
+<div class="sb-title">{e(title)}</div>
+<input class="sb-search" id="sbSearch" data-kind="{kind}" type="search" placeholder="{e(placeholder)}" aria-label="{e(placeholder)}">
+<p class="sb-count" id="sbCount" aria-live="polite"></p>
+<div class="sb-h">分類</div>
+{links}
+{live_extra}
+<div class="sb-live">
+<div class="sb-h">今日一卦</div>
+<a id="sbDaily" href="/ask/daily"><span class="g">每日一卦</span><span class="b">點開看今天的卦 →</span></a>
+</div>
+<div class="sb-foot">
+<a class="sb-cta" href="/">回問事，免費起一卦</a>
+<div class="sb-sub"><a href="/gua/">六十四卦</a>・<a href="/column/">專欄</a>・<a href="/liunian.html">2027 命書</a></div>
+</div>
+</aside>
+{SIDEBAR_JS}"""
+
 def hub_page():
     groups = {}
     for g in GUA:
@@ -388,6 +479,7 @@ def hub_page():
 <a href="#tri-乾">上卦・乾</a><a href="#tri-兌">兌</a><a href="#tri-離">離</a><a href="#tri-震">震</a><a href="#tri-巽">巽</a><a href="#tri-坎">坎</a><a href="#tri-艮">艮</a><a href="#tri-坤">坤</a>
 </nav>
 <main class="hub-main">
+<p class="sb-verdict">64 卦都在這：搜卦名，或點左邊上卦分類。<small>下卦是你，上卦是局面；點一卦看卦辭與白話，不知道看哪卦就回首頁起一卦。</small></p>
 <h2>六十四卦是什麼？怎麼看這一頁</h2>
 <p>六十四卦，六十四種處境。下卦是你，上卦是局面。依上卦分八組，點一卦看卦辭與白話；不知道看哪卦，回首頁免費起一卦。</p>
 """
@@ -403,6 +495,12 @@ def hub_page():
 <div>接著看：<a href="/">免費問事起一卦</a>・<a href="/ask/">問事題庫</a>・<a href="/2027.html">2027 流年運勢</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027/key-months">關鍵 3 個月測驗</a>・<a href="/en/gua/">English: 64 Hexagrams</a></div>
 </nav>
 </main>"""
+    cats = [("全部六十四卦", 64, "#", "")] + [
+        (f"上卦・{tri}", len(groups[tri]), f"#tri-{tri}", None)
+        for tri in ["乾", "兌", "離", "震", "巽", "坎", "艮", "坤"]]
+    body = ('<div class="sb-layout">'
+            + sidebar("gua", "六十四卦", "搜卦名，如：謙、15", cats)
+            + '<div class="sb-main">' + body + "</div></div>")
     jsonld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"},
         {"@type": "ListItem", "position": 2, "name": "六十四卦", "item": "https://yiwen64.com/gua/"}]}

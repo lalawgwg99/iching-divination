@@ -5,11 +5,11 @@
 import os, re, sys
 from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_gua_pages import page_shell, e
+from gen_gua_pages import page_shell, e, sidebar
 from gen_ask_pages import gua_ref
 
 ARTICLES = [
- dict(slug="want-to-quit",
+ dict(slug="want-to-quit", cat="工作抉擇",
   title="想離職但不敢？先分清是累了，還是真的不適合",
   desc="想離職又不敢走，多半不是膽小，是還沒分清：是累了需要休息，還是這份工作真的不適合你。三個問題幫你分清，再看困、遯、革三卦怎麼談撐與走的時機，免費起一卦看節奏。",
   lede="年底最常聽到的一句話是「等領完年終我就走」。可是年終領完，又開始猶豫。猶豫不代表你沒用，通常是因為「想走」裡面混了三件不同的事，沒拆開，就下不了決定。",
@@ -36,7 +36,7 @@ ARTICLES = [
         ("領完年終再走，還是現在就走？","先算數字：年終差多少、空窗期能撐幾個月、下一站找好了沒。數字清楚了，再看時機節奏，不要只為了年終多撐半年消耗自己，也不要為了賭一口氣放棄該拿的。"),
         ("起卦會直接告訴我該不該離職嗎？","不會，也不應該。卦看的是你現在的處境與節奏：適合守、適合退、還是到了變革的時候。決定永遠在你手上，卦給的是換個角度想清楚的線索。")],
   related=[("/ask/work-choice","工作要不要換"),("/ask/change-job","該不該轉職"),("/ask/decision","二選一決策"),("/ask/wealth","財運節奏")]),
- dict(slug="meihua-tiyong",
+ dict(slug="meihua-tiyong", cat="易經白話",
   title="梅花易數在看什麼？體卦是你，用卦是事",
   desc="梅花易數不先看吉凶，先分體卦與用卦：體卦是你自己，用卦是你問的事。事來生你是進益，你一直生事是耗損。是它在養你，還是你在養它？白話講清體用，免費起一卦看你和這件事合不合拍。",
   lede="傳說邵雍看梅花時，兩隻麻雀爭枝掉下來，他說：「不動不占，不因事不占。」——沒事不要占，出了怪事才占。就這一占，後人把這套方法叫梅花易數。",
@@ -111,7 +111,7 @@ def article_page(a):
 
 def index_page():
     rows = "".join(
-        f'<a class="ask-row" href="/column/{a["slug"]}"><span>{e(a["title"])}</span><span class="ar-go">→</span></a>'
+        f'<a class="ask-row" data-cat="{e(a["cat"])}" href="/column/{a["slug"]}"><span>{e(a["title"])}</span><span class="ar-go">→</span></a>'
         for a in ARTICLES)
     body = f"""
 <header class="top">
@@ -120,12 +120,25 @@ def index_page():
 <p class="hint">寫給正在卡住的人：感情、工作、抉擇，先把問題想清楚，再起卦看節奏。白話寫，不鐵口直斷，決定永遠在你手上。</p>
 </header>
 <main>
+<p class="sb-verdict">先想清楚，再起卦：目前 {len(ARTICLES)} 篇，搜標題或點左邊分類。<small>白話寫，不鐵口直斷；讀到有感的那篇，文內就能直接免費起卦。</small></p>
 {rows}
 <a class="cta" href="/">帶著你的問題，免費起一卦 →</a>
 <nav class="relhub" aria-label="相關入口"><div>接著看：<a href="/ask/">問事題庫</a>・<a href="/ask/love">感情占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/gua/">六十四卦</a></div></nav>
 <div class="navrow"><a href="/">← 回首頁問事</a></div>
 </main>
 """
+    cat_counts = {}
+    for a in ARTICLES:
+        cat_counts[a["cat"]] = cat_counts.get(a["cat"], 0) + 1
+    cats = [("全部專欄", len(ARTICLES), "#", "")] + [
+        (c, n, "#", c) for c, n in cat_counts.items()]
+    latest = ARTICLES[-1]
+    live = (f'<div class="sb-live"><div class="sb-h">最新一篇</div>'
+            f'<a href="/column/{latest["slug"]}"><span class="g" style="font-size:17px;line-height:1.55">{e(latest["title"])}</span>'
+            f'<span class="b">{latest["date"]}・{e(latest["cat"])}</span></a></div>')
+    body = ('<div class="sb-layout">'
+            + sidebar("column", "易問專欄", "搜專欄標題", cats, live_extra=live)
+            + '<div class="sb-main">' + body + "</div></div>")
     jsonld = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "易問 YIWEN64", "item": "https://yiwen64.com/"},
         {"@type": "ListItem", "position": 2, "name": "易問專欄", "item": "https://yiwen64.com/column/"}]}]

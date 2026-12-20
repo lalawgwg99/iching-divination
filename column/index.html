@@ -113,22 +113,101 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261219a"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261220f"><script defer src="/theme.js?v=20261220f"></script></head>
 <body>
 <div class="wrap">
+<div class="sb-layout"><style>
+/* 桌機側邊欄（2026-12-20 定案骨架）：只在 >=1024px 出現，手機完全隱藏不動版面 */
+.sb-side{display:none}
+.sb-verdict{display:none}
+@media (min-width:1024px){
+.wrap{max-width:1280px}
+.sb-layout{display:grid;grid-template-columns:252px minmax(0,1fr);gap:48px;align-items:start}
+.sb-side{display:block;position:sticky;top:28px;padding:36px 28px 8px 0;border-right:1px solid var(--line)}
+.sb-main{min-width:0}
+.sb-main header.top{max-width:none;margin:0}
+.sb-main main{max-width:none;margin:0}
+.sb-main .secnav{display:none}
+.sb-verdict{display:block;font-size:20px;font-weight:700;line-height:1.5;margin:20px 0 2px;color:var(--ink)}
+.sb-verdict small{display:block;font-size:14px;font-weight:400;color:var(--ink2);margin-top:2px}
+}
+.sb-brand{font-size:13px;letter-spacing:.28em;color:var(--ink2)}
+.sb-title{font-size:24px;font-weight:700;margin:6px 0 18px;letter-spacing:.08em;color:var(--ink)}
+.sb-search{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);font:inherit;font-size:15px}
+.sb-count{font-size:13px;color:var(--ink2);min-height:20px;margin:6px 0 0}
+.sb-h{font-size:12px;letter-spacing:.3em;color:var(--ink2);margin:24px 0 4px;font-weight:700}
+.sb-link{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:6px 10px;margin:0 -10px;color:var(--ink);text-decoration:none;font-size:15px;border-radius:4px}
+.sb-link:hover,.sb-link.on{background:rgba(217,201,163,.14)}
+html[data-theme="light"] .sb-link:hover,html[data-theme="light"] .sb-link.on{background:rgba(122,77,16,.10)}
+.sb-link .n{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}
+.sb-live{border-top:1px solid var(--line);margin-top:24px;padding-top:2px}
+.sb-live a{color:var(--ink);text-decoration:none;display:block;min-height:44px;padding:4px 0}
+.sb-live .g{display:block;font-size:22px;font-weight:700;letter-spacing:.06em;line-height:1.4}
+.sb-live .b{display:block;color:var(--ink2);font-size:14px;line-height:1.65;margin-top:2px}
+.sb-foot{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+.sb-cta{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--brand);border-radius:4px;color:var(--ink);text-decoration:none;letter-spacing:.14em;font-size:15px;padding:10px;text-align:center}
+.sb-sub{margin-top:10px;font-size:14px;line-height:2}
+.sb-sub a{color:var(--ink2);text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
+</style>
+<aside class="sb-side" aria-label="側邊欄" data-v="20261220f">
+<div class="sb-brand">易問 YIWEN64</div>
+<div class="sb-title">易問專欄</div>
+<input class="sb-search" id="sbSearch" data-kind="column" type="search" placeholder="搜專欄標題" aria-label="搜專欄標題">
+<p class="sb-count" id="sbCount" aria-live="polite"></p>
+<div class="sb-h">分類</div>
+<a class="sb-link" href="#" data-sb-cat=""><span>全部專欄</span><span class="n">2</span></a><a class="sb-link" href="#" data-sb-cat="工作抉擇"><span>工作抉擇</span><span class="n">1</span></a><a class="sb-link" href="#" data-sb-cat="易經白話"><span>易經白話</span><span class="n">1</span></a>
+<div class="sb-live"><div class="sb-h">最新一篇</div><a href="/column/meihua-tiyong"><span class="g" style="font-size:17px;line-height:1.55">梅花易數在看什麼？體卦是你，用卦是事</span><span class="b">2026-12-20・易經白話</span></a></div>
+<div class="sb-live">
+<div class="sb-h">今日一卦</div>
+<a id="sbDaily" href="/ask/daily"><span class="g">每日一卦</span><span class="b">點開看今天的卦 →</span></a>
+</div>
+<div class="sb-foot">
+<a class="sb-cta" href="/">回問事，免費起一卦</a>
+<div class="sb-sub"><a href="/gua/">六十四卦</a>・<a href="/column/">專欄</a>・<a href="/liunian.html">2027 命書</a></div>
+</div>
+</aside>
 
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+var q=document.getElementById('sbSearch');if(!q)return;
+var kind=q.dataset.kind;
+function items(){return kind==='gua'?document.querySelectorAll('.hub-card'):document.querySelectorAll('.ask-row[data-cat]')}
+function apply(){
+var v=q.value.trim(),cat=q.dataset.cat||'',shown=0;
+items().forEach(function(el){var ok=(!v||el.textContent.indexOf(v)>-1)&&(!cat||el.dataset.cat===cat);el.style.display=ok?'':'none';if(ok)shown++});
+if(kind==='gua'){document.querySelectorAll('.hub-grid').forEach(function(gr){var any=[].some.call(gr.children,function(c){return c.style.display!=='none'});gr.style.display=any?'':'none';var h=gr.previousElementSibling;if(h&&h.tagName==='H2')h.style.display=any?'':'none'})}
+document.getElementById('sbCount').textContent=(v||cat)?('找到 '+shown+(kind==='gua'?' 卦':' 篇')):'';
+}
+q.addEventListener('input',apply);
+q.addEventListener('keydown',function(e){
+if(e.key==='Enter'){var f=[].find.call(items(),function(el){return el.style.display!=='none'});if(f)location.href=f.href}
+if(e.key==='Escape'){q.value='';q.dataset.cat='';apply()}});
+document.querySelectorAll('[data-sb-cat]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();q.dataset.cat=a.dataset.sbCat;if(!a.dataset.sbCat)q.value='';document.querySelectorAll('[data-sb-cat]').forEach(function(x){x.classList.toggle('on',x===a)});apply();window.scrollTo({top:0,behavior:'smooth'})})});
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var d=new Date(),seed=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+var idx=Math.floor(mulberry32(seed*7919)()*64);
+Promise.all([fetch('/data/gua.json').then(function(r){return r.json()}),fetch('/data/baihua.json').then(function(r){return r.json()})]).then(function(res){
+var g=res[0][idx],bh=res[1][g.name],name={'无妄':'無妄','恒':'恆'}[g.name]||g.name;
+var el=document.getElementById('sbDaily');if(!el)return;
+el.href='/?gua='+g.n;
+el.innerHTML='<span class="g">第'+g.n+'卦・'+name+'</span><span class="b">'+(bh?bh.baihua.split('。')[0]+'。':'')+'點開看今天的卦 →</span>';
+}).catch(function(){});
+});
+</script>
+<div class="sb-main">
 <header class="top">
 <a class="back" href="/">← 回易問 YIWEN64 首頁</a>
 <h1>易問專欄</h1>
 <p class="hint">寫給正在卡住的人：感情、工作、抉擇，先把問題想清楚，再起卦看節奏。白話寫，不鐵口直斷，決定永遠在你手上。</p>
 </header>
 <main>
-<a class="ask-row" href="/column/want-to-quit"><span>想離職但不敢？先分清是累了，還是真的不適合</span><span class="ar-go">→</span></a><a class="ask-row" href="/column/meihua-tiyong"><span>梅花易數在看什麼？體卦是你，用卦是事</span><span class="ar-go">→</span></a>
+<p class="sb-verdict">先想清楚，再起卦：目前 2 篇，搜標題或點左邊分類。<small>白話寫，不鐵口直斷；讀到有感的那篇，文內就能直接免費起卦。</small></p>
+<a class="ask-row" data-cat="工作抉擇" href="/column/want-to-quit"><span>想離職但不敢？先分清是累了，還是真的不適合</span><span class="ar-go">→</span></a><a class="ask-row" data-cat="易經白話" href="/column/meihua-tiyong"><span>梅花易數在看什麼？體卦是你，用卦是事</span><span class="ar-go">→</span></a>
 <a class="cta" href="/">帶著你的問題，免費起一卦 →</a>
 <nav class="relhub" aria-label="相關入口"><div>接著看：<a href="/ask/">問事題庫</a>・<a href="/ask/love">感情占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/gua/">六十四卦</a></div></nav>
 <div class="navrow"><a href="/">← 回首頁問事</a></div>
 </main>
-
+</div></div>
 <footer>
 <div>易問 YIWEN64・易經六十四卦白話解讀。卦象解讀僅供思考角度之用，非專業建議。</div>
 <div>聯絡我們：<a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
