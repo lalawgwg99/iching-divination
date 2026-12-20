@@ -677,7 +677,8 @@ const { g } = glGuaForDate(d);
 const yang = dcBitsOf(g).reduce((s, b) => s + b, 0);
 let score = 50 + (yang - 3) * 5;
 const dayW = DC_WUXING[g.lower_trigram];
-const layers = [{ name: "流日", txt: `流日${g.name}卦（下卦${g.lower_trigram}・${dayW}），陽爻 ${yang}/6` }];
+const layers = [{ name: "今天", txt: `今天是${g.name}卦，陽爻 ${yang}/6（陽爻多節奏偏動，少偏靜）` }];
+const glPlain = { shengwo: "幫你，節奏順", woke: "你壓得住，節奏由你帶", bihe: "跟你合拍", wosheng: "耗你，記得留力", kewo: "壓著你，先守一守" };
 let relKey = "";
 const ming = mingGuaOf(birthStr);
 if (ming) {
@@ -685,20 +686,20 @@ const meW = DC_WUXING[ming.lower_trigram];
 const rel = wxRelation(meW, dayW);
 relKey = rel.k;
 score += { shengwo: 18, woke: 12, bihe: 8, wosheng: -10, kewo: -18 }[rel.k];
-layers.push({ name: "命卦", txt: `命卦${ming.name}（${meW}）對流日${rel.label}` });
+layers.push({ name: "命卦", txt: `你的命卦是${ming.name}，今天${glPlain[rel.k]}` });
 const mg = glMonthGua((+birthStr.slice(0, 4)) * 10000 + (+birthStr.slice(5, 7)) * 100 + (+birthStr.slice(8, 10)), d);
 const mrel = wxRelation(meW, DC_WUXING[mg.lower_trigram]);
 score += mrel.k === "shengwo" ? 5 : mrel.k === "kewo" ? -5 : 0;
-layers.push({ name: "流月", txt: `流月${mg.name}卦對命卦${mrel.label}` });
+layers.push({ name: "這個月", txt: `這個月是${mg.name}卦，${glPlain[mrel.k]}` });
 }
 const last = (hist || []).find(x => x.ben && byName(x.ben));
 if (last) {
 const askW = DC_WUXING[byName(last.ben).lower_trigram];
-let adj = 0, t = "與流日無直接生剋";
-if (DC_SHENG[dayW] === askW) { adj = 8; t = "流日生你的問事卦，事情有被推動的節奏"; }
-else if (DC_KE[dayW] === askW) { adj = -8; t = "流日克你的問事卦，事情容易卡，先守一守"; }
+let adj = 0, t = "跟今天沒有特別搭或不搭";
+if (DC_SHENG[dayW] === askW) { adj = 8; t = "今天跟你問的事搭得上，事情有被推動的節奏"; }
+else if (DC_KE[dayW] === askW) { adj = -8; t = "今天跟你問的事不太搭，事情容易卡，先守一守"; }
 score += adj;
-layers.push({ name: "問事", txt: `最近問事得${last.ben}卦（${askW}），${t}` });
+layers.push({ name: "最近問的事", txt: `最近問事得${last.ben}卦，${t}` });
 }
 score = Math.max(5, Math.min(95, Math.round(score)));
 return { score, g, layers, relKey };
@@ -730,7 +731,7 @@ ${turning ? `<span class="gl-turn">轉折日</span>` : ""}</div>
 <img class="gl-img" src="img/gua/${String(curD.g.n).padStart(2, "0")}.webp" alt="${esc(curD.g.name)}卦意象圖" loading="lazy">
 <p style="font-size:.92rem;line-height:1.9;margin:8px 0 0;">${esc(curD.g.guaci)}<br><span style="color:var(--ink2);">${esc(qsOf(curD.g.name) || bhOf(curD.g.name) || "")}</span></p>
 <div class="gl-curve"><svg viewBox="0 0 ${W} ${H}" width="100%" height="84" preserveAspectRatio="none" aria-label="七日指數曲線"><polyline points="${pts}" fill="none" stroke="#d9c9a3" stroke-width="2"/>${dots}</svg><div class="gl-days">${labels}</div></div>
-<div class="gl-layers">${curD.layers.map(l => `<div><b>${l.name}層</b>：${esc(l.txt)}</div>`).join("")}</div>
+<div class="gl-layers">${curD.layers.map(l => `<div><b>${l.name}</b>：${esc(l.txt)}</div>`).join("")}</div>
 <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
 <button class="btn" id="gualiShareBtn" style="margin-top:0;">分享今日卦象</button>
 <button class="btn ghost" id="gualiCopyBtn" style="margin-top:0;">複製今日卦象連結</button>
@@ -739,7 +740,7 @@ if (!birth) {
 h += `<div class="gl-birth"><input type="date" id="glBirth"><button id="glBirthBtn">加入我的命卦層</button></div>
 <div class="hint" style="margin-top:6px;">填生日後，指數會加入你的命卦與流月層，並可在轉折日收到推播提醒（需先開啟每日推播）。生日只存在你的裝置與推播訂閱裡，用來算你的卦歷。</div>`;
 } else {
-h += `<div class="hint" style="margin-top:8px;">指數算法（本站融合算法）：流日卦陽爻比例為底，命卦生剋加減，流月微調，再看流日與你最近問事卦的生剋。轉折日（指數單日變化 ≥20 或生剋翻轉）才會推播提醒，不天天吵你。</div>`;
+h += `<div class="hint" style="margin-top:8px;">指數怎麼算：先看今天的卦，再對照你的命卦合不合，最後看跟你最近問的那件事搭不搭。轉折日（分數一天變 20 以上，或合拍變不合拍）才會推播提醒，不天天吵你。</div>`;
 }
 box.innerHTML = h;
 const gs = $("gualiShareBtn");
@@ -1021,10 +1022,10 @@ function refUnlockCardHTML(reason, serverMsg) {
       ? "During the trial you can generate it free. After launch it is NT$399 — or invite a friend to finish a first reading and unlock 1 copy free."
       : "試用期間可直接免費生成；正式開賣後定價 NT$399，或邀朋友完成首次解卦免費解鎖 1 份。";
   } else if (reason === "need_pro_decision") {
-    title = en ? "Both hexagrams and indicators are free — unlock the AI comparison" : "雙卦與指標已免費排出・解鎖 AI 深度對照";
+    title = en ? "Both options' hexagrams are free — unlock the AI comparison" : "兩個選項的卦已免費排出・解鎖 AI 深度對照";
     desc = en
-      ? "The A/B hexagrams and line indicators are completely free. Invite 1 friend to finish a first reading and you both unlock 7 days of Pro, including the AI side-by-side comparison and risk analysis."
-      : "決策卦陣的 A/B 雙卦與陽爻體用指標完全免費。贈友 1 位完成首卦，雙方立刻解鎖 7 天觀變進階版，開啟 AI 雙選項深度對照與風險分析。";
+      ? "Both options' hexagrams and fit scores are free to see. Invite 1 friend to finish a first reading and you both unlock 7 days of Pro, including the AI side-by-side comparison and risk analysis."
+      : "兩個選項的卦和合拍分數都免費看。贈友 1 位完成首卦，雙方立刻解鎖 7 天觀變進階版，開啟 AI 雙選項深度對照與風險分析。";
   } else if (canSharePlus1) {
     // 基本版 3 次用完、今日分享加碼還沒領：分享圖卡立刻 +1
     title = en ? `You've used today's ${s.daily_limit} free readings` : `今日 ${s.daily_limit} 次免費解卦已用完`;
@@ -3053,7 +3054,7 @@ async function dcGo() {
       <div class="dc-verdict"><b>對照結論</b><br><span id="dcVerdictTxt"></span></div>
       <p style="font-size:.93rem;line-height:1.9;"><b>決定前先確認：</b>${esc(d.check || "")}</p>
       ${tc ? `<a class="dc-xlink" href="${tc.url}" target="_blank" rel="noopener">數字面先算清楚：TaiCalc ${tc.name} →</a>` : ""}
-      <p class="hint">卦象指標是本站算法的節奏參考（陽爻比例＋體用生剋加權），不是勝率。決定，永遠在你手上。</p>`;
+      <p class="hint">這個分數只是節奏參考：看陽爻多不多、你和這件事合不合拍，不是勝率。決定，永遠在你手上。</p>`;
     if (window.ywType) ywType($("dcVerdictTxt"), d.verdict); if (window.ywSound) ywSound.chime();
     const entry = dcSavePending(q, la, lb, A, B, d.verdict);
     const deadline = entry.dc.deadline;
