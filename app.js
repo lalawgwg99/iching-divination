@@ -725,8 +725,10 @@ const W = 320, H = 84, min = 0, max = 100;
 const pts = days.map((x, i) => `${(i * (W / 6)).toFixed(1)},${(H - (x.score - min) / (max - min) * H).toFixed(1)}`).join(" ");
 const dots = days.map((x, i) => `<circle cx="${(i * (W / 6)).toFixed(1)}" cy="${(H - (x.score - min) / (max - min) * H).toFixed(1)}" r="${i === 3 ? 4.5 : 2.5}" fill="${i === 3 ? "#e05344" : "#d9c9a3"}"/>`).join("");
 const labels = days.map((x, i) => `<span>${i === 3 ? "今日" : (x.d.getMonth() + 1) + "/" + x.d.getDate()}</span>`).join("");
-let h = `<div class="gl-head"><div class="gl-score">${curD.score}</div><div class="hint">卦歷指數（滿分 100，本站算法）：用今天的流日卦對照你的命卦，粗看今天節奏順不順</div>
-<div class="gl-meta">流日${guaLabel(curD.g.n, curD.g.name)}（${curD.g.lower_trigram}下${curD.g.upper_trigram}上）<br>${band.yi}——${band.txt}</div>
+const diff = curD.score - prev.score;
+const diffTxt = diff === 0 ? "跟昨天一樣" : `比昨天${diff > 0 ? "高" : "低"} ${Math.abs(diff)} 分`;
+let h = `<div class="gl-head"><div class="gl-score">${curD.score}</div><div class="hint">卦歷指數（滿分 100，本站算法）：${birth ? "用今天的流日卦對照你的命卦與最近問的事" : "先只看今天的流日卦（還沒加入你的命卦）"}，粗看今天節奏順不順</div>
+<div class="gl-meta">流日${guaLabel(curD.g.n, curD.g.name)}（${curD.g.lower_trigram}下${curD.g.upper_trigram}上）<br>今天 ${curD.score} 分，${diffTxt}。${band.yi}——${band.txt}</div>
 ${turning ? `<span class="gl-turn">轉折日</span>` : ""}</div>
 <img class="gl-img" src="img/gua/${String(curD.g.n).padStart(2, "0")}.webp" alt="${esc(curD.g.name)}卦意象圖" loading="lazy">
 <p style="font-size:.92rem;line-height:1.9;margin:8px 0 0;">${esc(curD.g.guaci)}<br><span style="color:var(--ink2);">${esc(qsOf(curD.g.name) || bhOf(curD.g.name) || "")}</span></p>
@@ -3008,6 +3010,8 @@ function dcColHTML(tag, o, aiPart) {
     ${guaLinesHTML(o.benGua.name)}
     <div class="dc-score">${ty.score}</div>
     <div class="hint">${guaLabel(o.benGua.n, o.benGua.name)}${o.zhiGua.name !== o.benGua.name ? ` → ${o.zhiGua.name}` : ""}・卦象指標（本站算法）</div>
+    <p style="font-size:.92rem;line-height:1.8;margin:4px 0 0;">${esc(TY_PLAIN[ty.rel] || "")}</p>
+    <div class="hint">${EN() ? "Assumes: yang-line count plus Body–Function fit. A rhythm reference, not a win rate." : "假設：看陽爻多不多、你和這件事合不合拍。節奏參考，不是勝率。"}</div>
     <p class="rm-gua" style="font-size:.9rem;">${esc(o.benGua.guaci)}</p>
     <div class="dc-formula">${esc(o.formula)}<br>${esc(ty.txt)}</div>
     ${aiPart ? `<p style="font-size:.93rem;line-height:1.9;">${esc(aiPart.xiankuang || "")}</p><p style="font-size:.9rem;color:var(--cinnabar);">風險：${esc(aiPart.risk || "")}</p>` : ""}

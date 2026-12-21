@@ -240,6 +240,7 @@ function renderPreview() {
       <div><div class="pv-label">2027 流年卦</div>${guaLinesHTML(C.yearGua.name)}<div class="pv-name">第${C.yearGua.n}卦・${dispName(C.yearGua.name)}</div><p>${esc(C.yearGua.guaci)}<br>${esc(bhOf(C.yearGua.name))}</p></div>
     </div>
     <div class="pv-score"><span class="pv-score-n">${C.yearScore}</span><span>2027 全年運勢指標（滿分 100，本站算法）<br>${scoreHint(C.yearScore)}</span></div>
+    <div class="hint">假設：以你的生日起命卦與 2027 流年卦，指標看流年卦陽爻多寡，逐月再混入流月卦。同一生日永遠同一組，是節奏參考，不是吉凶分數。</div>
     <div class="pv-hooks">
       <div><div class="pv-hook-tag">全年推進窗口（高點）</div><div class="pv-hook-val">${hiM.month} 月・${dispName(hiM.g.name)}卦（${hiM.score} 分）</div><div class="hint">完整命書詳解本月該如何出手</div></div>
       <div><div class="pv-hook-tag">全年防雷守成（低谷）</div><div class="pv-hook-val low">${loM.month} 月・${dispName(loM.g.name)}卦（${loM.score} 分）</div><div class="hint">完整命書詳解本月該避開什麼</div></div>
@@ -247,7 +248,7 @@ function renderPreview() {
     <div class="pv-label" style="margin-top:18px;">2027 十二個月運勢曲線</div>
       <div class="hint">逐月節奏照元亨利貞四階段走：1–3 月元・開始，4–6 月亨・貫通，7–9 月利・收穫，10–12 月貞・守成。講的是節奏，不是吉凶。</div>
     ${curveSVG(C.months)}
-    <div class="pv-doms"><div class="pv-label">2027 四面向指標預覽（專屬解讀於完整命書解鎖）</div>${domBars}</div>
+    <div class="pv-doms"><div class="pv-label">2027 四面向指標預覽（專屬解讀於完整命書解鎖）</div><div class="hint">分數越高，2027 那一面向節奏越順；最低的那一面向，就是今年最該先穩住的。</div>${domBars}</div>
     <div class="mrows">${rows}</div>
     <div class="pv-sample">
       <h3>完整命書長這樣（範例節錄）</h3>
