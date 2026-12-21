@@ -109,7 +109,7 @@ def page(p):
 <p>下面幾卦，是這類問題最常碰到的處境。卦辭引自《周易》原文，附一句傳統解讀幫你看懂。先說好：卦象是換個角度想事情的線索，不會直接給你答案。</p>
 {guas}
 <a class="cta" href="{href}">{e(p['cta'])}</a>
-<p class="hint">2027 整年的節奏：<a href="/2027/taisui">犯太歲四生肖</a>・<a href="/2027/tianshe">天赦日六天</a>・<a href="/2027/lamp">線上點心燈</a>・<a href="/liunian.html">流年命書免費預覽</a></p>
+<p class="hint">2027 整年的節奏：<a href="/2027/taisui">犯太歲四生肖</a>・<a href="/2027/tianshe">天赦日六天</a>・<a href="/2027/lamp">線上點心燈</a>・<a href="/liunian">流年命書免費預覽</a></p>
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q,a in p["faqs"])}
 <p class="hint">提醒：本站解讀僅供思考角度之用，非專業建議。涉及金錢、法律、醫療的決定，請另行諮詢專業人士；決定永遠在你手上。</p>

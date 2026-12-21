@@ -1059,7 +1059,7 @@ function refUnlockCardHTML(reason, serverMsg) {
     <div class="ref-card-actions">${shareBtn}${secondBtn}</div>
     <div class="ref-card-foot">
       <span>${en ? "Your invite code: " : "你的邀請碼："}<b class="ref-card-code">${esc(refMyCode() || (en ? "loading" : "載入中"))}</b>${en ? " (1 friend = 7 days · 3 = 30 days · 5 = founding seat, Pro kept when paid plans launch)" : "（1人7天・3人30天・5人創始席（未來收費時保留進階資格））"}</span>
-      <span><a class="ref-card-foot-link" href="/account.html#refSec">${en ? "See progress &amp; redemption codes →" : "查看進度與兌換碼 →"}</a></span>
+      <span><a class="ref-card-foot-link" href="/account#refSec">${en ? "See progress &amp; redemption codes →" : "查看進度與兌換碼 →"}</a></span>
     </div>
   </div>`;
 }
@@ -1083,7 +1083,7 @@ function renderGearRef() {
     <div class="gp-ref-meta">${meta}</div>
     <div class="gp-ref-bar"><i style="width:${pct}%"></i></div>
     <button type="button" class="gp-ref-btn" onclick="refCopyInvite(this)">${en ? "Copy invite link" : "複製贈友連結"}</button>
-    <a class="gp-ref-link" href="/account.html#refSec">${en ? "See full progress &amp; unlock your free Year Ahead Reading →" : "查看完整進度與免費解鎖命書 →"}</a>`;
+    <a class="gp-ref-link" href="/account#refSec">${en ? "See full progress &amp; unlock your free Year Ahead Reading →" : "查看完整進度與免費解鎖命書 →"}</a>`;
 }
 function renderQuota() {
   const box = $("quotaBox");
@@ -1093,8 +1093,8 @@ function renderQuota() {
   const s = REF_STATE;
   if (s.permanent) {
     box.innerHTML = en
-      ? `<div class="ref-bar"><span>Founding member <b>Seat #${String(s.founder_seat || 1).padStart(4, "0")}</b> · <b>${s.daily_left}</b>/${s.daily_limit} readings left today</span><a class="ref-bar-btn" href="/account.html#refSec">Membership</a></div>`
-      : `<div class="ref-bar"><span>創始觀變會員 <b>第 #${String(s.founder_seat || 1).padStart(4, "0")} 席</b>・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次</span><a class="ref-bar-btn" href="/account.html#refSec">會員進度</a></div>`;
+      ? `<div class="ref-bar"><span>Founding member <b>Seat #${String(s.founder_seat || 1).padStart(4, "0")}</b> · <b>${s.daily_left}</b>/${s.daily_limit} readings left today</span><a class="ref-bar-btn" href="/account#refSec">Membership</a></div>`
+      : `<div class="ref-bar"><span>創始觀變會員 <b>第 #${String(s.founder_seat || 1).padStart(4, "0")} 席</b>・今日剩 <b>${s.daily_left}</b>/${s.daily_limit} 次</span><a class="ref-bar-btn" href="/account#refSec">會員進度</a></div>`;
     return;
   }
   if (s.is_pro) {
@@ -1234,7 +1234,7 @@ try {
   const tcName = tcHit ? `TaiCalc ${tcHit.name}` : "TaiCalc 試算";
   $("aiOut").insertAdjacentHTML("beforeend",
     `<a class="xlink" href="${tcHref}" target="_blank" rel="noopener">卦看時機，數字看 TaiCalc：${tcName} →</a>` +
-    `<a class="xlink" href="/liunian.html" style="border-color:rgba(217,201,163,.65);color:#e8d5a8;">想看 2027 哪個月最適合出手？免費看你的流年節奏預覽 →</a>`);
+    `<a class="xlink" href="/liunian" style="border-color:rgba(217,201,163,.65);color:#e8d5a8;">想看 2027 哪個月最適合出手？免費看你的流年節奏預覽 →</a>`);
 } catch {}
 clearInterval(aiTimer);
 $("shareBtn").disabled = false;
@@ -2596,7 +2596,7 @@ function selectLife(i) {
     <div class="gname">${guaLabel(g.n, g.name)}</div>
     <div>${esc(g.guaci)}</div>
     <div style="color:var(--ink2);font-size:.85rem;">${d.moving > 0 ? "動盪 " + d.moving + " 爻" : "平穩無動爻"}・運勢 ${d.c}</div>
-    <div style="margin-top:8px;"><a class="xlink" href="/liunian.html" style="margin:4px auto 0;">已記住你的生日・一鍵看 2027 逐月詳解與宜忌 →</a></div>`;
+    <div style="margin-top:8px;"><a class="xlink" href="/liunian" style="margin:4px auto 0;">已記住你的生日・一鍵看 2027 逐月詳解與宜忌 →</a></div>`;
   drawLife();
 }
 /* ---------- 命運格局解讀 ---------- */

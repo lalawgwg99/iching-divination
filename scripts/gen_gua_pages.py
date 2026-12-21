@@ -191,7 +191,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <footer>
 <div>易問 YIWEN64・易經六十四卦白話解讀。卦象解讀僅供思考角度之用，非專業建議。</div>
 <div>聯絡我們：<a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
-<div><a href="/">回易問 YIWEN64 首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027.html">2027 流年運勢</a></div>
+<div><a href="/">回易問 YIWEN64 首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian">2027 流年命書</a>・<a href="/2027">2027 流年運勢</a></div>
 </footer>
 </div>
 </body>
@@ -356,7 +356,7 @@ def gua_page(g):
 {yong}
 <h2>命卦是{e(dname)}的人</h2>
 <p>{e(ming)}</p>
-<p class="hint">你的命卦是哪一卦？<a href="/liunian.html">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
+<p class="hint">你的命卦是哪一卦？<a href="/liunian">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
 <h2 id="sec-sit">現代情境</h2>
 <div class="row"><b>日常場景</b><span>{e(daily_scene(g, bh))}</span></div>
 {sit}
@@ -469,7 +469,7 @@ def sidebar(kind, title, placeholder, cats, live_extra=""):
 </div>
 <div class="sb-foot">
 <a class="sb-cta" href="/">回問事，免費起一卦</a>
-<div class="sb-sub"><a href="/gua/">六十四卦</a>・<a href="/column/">專欄</a>・<a href="/liunian.html">2027 命書</a></div>
+<div class="sb-sub"><a href="/gua/">六十四卦</a>・<a href="/column/">專欄</a>・<a href="/liunian">2027 命書</a></div>
 </div>
 </aside>
 {SIDEBAR_JS}"""
@@ -502,7 +502,7 @@ def hub_page():
                      f'<span class="hc-name">第{g["n"]}卦・{e(dn)}</span><span class="hc-kw">{e(kw)}</span></a>\n')
         body += "</div>\n"
     body += """<nav class="relhub" aria-label="相關入口">
-<div>接著看：<a href="/">免費問事起一卦</a>・<a href="/ask/">問事題庫</a>・<a href="/2027.html">2027 流年運勢</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027/key-months">關鍵 3 個月測驗</a>・<a href="/en/gua/">English: 64 Hexagrams</a></div>
+<div>接著看：<a href="/">免費問事起一卦</a>・<a href="/ask/">問事題庫</a>・<a href="/2027">2027 流年運勢</a>・<a href="/liunian">2027 流年命書</a>・<a href="/2027/key-months">關鍵 3 個月測驗</a>・<a href="/en/gua/">English: 64 Hexagrams</a></div>
 </nav>
 </main>"""
     cats = [("全部六十四卦", 64, "#", "")] + [
@@ -551,13 +551,13 @@ def page_2027():
 <h2>2027 年怎麼看</h2>
 <p>流年運勢不是一句吉凶定論，而是看一整年的節奏：哪幾個月順風推進、哪幾個月逆風守成。易問 YIWEN64 的看法分三層：先以你的生日起<strong>命卦</strong>（性格底色），再推 2027 的<strong>流年卦</strong>（全年主題與變爻走向），最後逐月排出<strong>流月卦</strong>（每月卦象、運勢指標與宜忌）。</p>
 <p>這套起卦是本站的算法：以生日為種子確定性推演，同一生日永遠排出同一組卦，與首頁「人生運勢圖」完全一致——你在運勢圖上看到的 2027 年，就是命書裡寫的那一年。</p>
-<a class="cta" href="/liunian.html">免費看我的 2027 預覽</a>
+<a class="cta" href="/liunian">免費看我的 2027 預覽</a>
 <h2>12 個月運勢總覽（通用節奏）</h2>
 <p class="hint">以下是依節氣與月份的通用節奏說明；你的個人流月卦與每月指標，在命書預覽輸入生日即可看到。</p>
 {months_note}
 <h2>常見問題</h2>
 {faq_html}
-<p style="margin-top:20px;"><a class="cta" href="/liunian.html">看我的 2027 流年命書</a></p>
+<p style="margin-top:20px;"><a class="cta" href="/liunian">看我的 2027 流年命書</a></p>
 <nav class="subnav2027" aria-label="2027 子頁">
 <a href="/2027/taisui">犯太歲四生肖</a><a href="/2027/year-hexagram">值年卦地澤臨</a><a href="/2027/key-months">關鍵 3 個月</a><a href="/2027/tianshe">天赦日</a><a href="/2027/lamp">線上點心燈</a><a href="/2027/gift-card">命書紅包卡</a>
 </nav>

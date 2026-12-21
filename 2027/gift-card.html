@@ -129,7 +129,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <input type="text" id="code" maxlength="24" placeholder="留空則連到免費預覽" style="width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--line,#d8d0bc);border-radius:8px;font-size:1rem;font-family:inherit;background:rgba(243,236,220,.06);color:#f3ecdc;color-scheme:dark;box-sizing:border-box;"></p>
 <button class="cta" id="makeBtn" style="border:none;cursor:pointer;width:100%;font-family:inherit;">做紅包卡並分享 →</button>
 <p class="hint">按下去會開啟分享，可直接傳到 LINE；裝置不支援分享時，會下載圖片並複製文案，貼過去即可。</p>
-<a class="cta" href="/liunian.html">看我的 2027 流年命書免費預覽 →</a><p class="hint">預覽免費：先看你的命卦、2027 流年卦與逐月節奏，再決定要不要看完整命書。也可以先看<a href="/sample">公開樣張</a>。</p>
+<a class="cta" href="/liunian">看我的 2027 流年命書免費預覽 →</a><p class="hint">預覽免費：先看你的命卦、2027 流年卦與逐月節奏，再決定要不要看完整命書。也可以先看<a href="/sample">公開樣張</a>。</p>
 <h2>這張卡怎麼用</h2>
 <p>三步就好。第一，填對方的稱呼——媽媽、阿哲、親愛的，怎麼叫就怎麼寫，卡片上會直接印出來。第二，寫一句祝福，不用長，真心比文采重要；不知道寫什麼，可以從對方今年最在意的事下手：身體、工作、考試、搬家，一句「願你今年該動的時候動、該守的時候守」就很夠。第三，按「做紅包卡並分享」，選 LINE 傳過去；裝置不支援分享時，圖片會下載、文案會複製好，貼到對話框一樣送得到。</p>
 <p>卡片附的是 2027 流年命書的入口。對方收到之後，點進去用自己的生日先看免費預覽——命卦（依生日起出、代表性格底色的那一卦）、2027 流年卦、還有十二個月的節奏曲線。等於你送的不是一句制式賀詞，而是一整年可以回頭對照的節奏提醒。</p>
@@ -138,7 +138,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 <h2 id="sec-faq">常見問題</h2>
 <h3>紅包卡要錢嗎？</h3><p>做卡免費。命書目前免費試用中，卡片先連到免費預覽；正式開賣後，把兌換碼填進卡片，收禮的人輸入兌換碼就能開通完整命書。</p><h3>兌換碼欄位要填什麼？</h3><p>如果你已經有命書兌換碼，填進去會印在卡片上。還沒有就留空，卡片會引導對方先看免費預覽。</p><h3>卡片怎麼傳給對方？</h3><p>做好後會開啟分享選單，直接選 LINE 傳給對方就可以。裝置不支援分享時，會下載圖片並複製文案，貼到 LINE 一樣送得到。</p><h3>對方收到卡片之後，會看到什麼？</h3><p>卡片上有你的稱呼與祝福，附上 2027 流年命書的入口。對方點進去先看免費預覽：用自己的生日排出命卦、2027 流年卦與逐月節奏，再決定要不要看完整命書。你的祝福和他的命書是分開的——卡片是你寫的，命書是依他的生日起的卦。</p><h3>什麼時候送最適合？</h3><p>農曆年前後送，是一年開始的祝福；對方生日、新年、換工作或搬新家時送，也很貼切。命書看的是 2027 一整年的節奏，越早送，對方越能把關鍵月份先記進行事曆。</p>
 <p class="hint">提醒：太歲與值年卦是傳統民俗與術數的說法，本站解讀僅供思考角度之用，非專業建議，也不保證任何結果。涉及金錢、法律、醫療的決定，請另行諮詢專業人士。</p>
-<nav class="subnav2027" aria-label="2027 其他子頁"><a href="/2027.html">2027 總覽</a><a href="/2027/taisui">犯太歲四生肖</a><a href="/2027/year-hexagram">值年卦地澤臨</a><a href="/2027/key-months">關鍵 3 個月</a><a href="/2027/tianshe">天赦日</a><a href="/2027/lamp">線上點心燈</a></nav>
+<nav class="subnav2027" aria-label="2027 其他子頁"><a href="/2027">2027 總覽</a><a href="/2027/taisui">犯太歲四生肖</a><a href="/2027/year-hexagram">值年卦地澤臨</a><a href="/2027/key-months">關鍵 3 個月</a><a href="/2027/tianshe">天赦日</a><a href="/2027/lamp">線上點心燈</a></nav>
 </main>
 
 <script>
@@ -168,7 +168,7 @@ async function shareCardFile(canvas,filename,text){
   fallback();
 }
 
-// QR 矩陣：https://yiwen64.com/liunian.html（29x29，canvas 直接繪製）
+// QR 矩陣：https://yiwen64.com/liunian（29x29，canvas 直接繪製）
 const QR_ROWS="11111110011001101011001111111/10000010110110101010101000001/10111010111001000010101011101/10111010000000111101101011101/10111010011111000001001011101/10000010001011010111101000001/11111110101010101010101111111/00000000000101000100100000000/01110110001011101110000000110/10001000001111011011101111101/10000010000111101110001001010/01100001111000011011000010001/11000110110011001100010100111/10010000011100011001001101101/11110010011110000001111111011/10101000110011010010000011001/11100110010010010011110111000/00001000001010001110100100100/10001010110000110100101011000/00000000110101101100111010100/01001010001000011100111111101/00000000110011000001100011011/11111110000011100111101010110/10000010111100100000100010000/10111010010101110100111111101/10111010111110011101000011001/10111010110011100110100100101/10000010111111111010101011010/11111110010111011001101100010".split("/");
 function drawQR(x,cx,cy,size){
   const n=QR_ROWS.length,cell=size/n;
@@ -197,8 +197,8 @@ $("makeBtn").onclick=()=>{
   x.fillText("2027 流年命書・易問 YIWEN64",540,980);
   x.fillStyle="#f6ecd4";x.font="30px serif";
   if(code){x.fillText(`兌換碼：${code}`,540,1040);x.fillText("掃描 QR 或到 yiwen64.com 輸入兌換碼",540,1100);drawQR(x,540,1225,150);}
-  else{x.fillText("掃描 QR，免費預覽你的 2027 節奏",540,1040);x.fillText("yiwen64.com/liunian.html",540,1100);drawQR(x,540,1225,150);}
-  shareCardFile(c,"易問_2027命書紅包卡.png",`給${to}：${wish} 這是我在易問做的 2027 命書紅包卡，點進去可以免費預覽你 2027 年的節奏：https://yiwen64.com/liunian.html`);
+  else{x.fillText("掃描 QR，免費預覽你的 2027 節奏",540,1040);x.fillText("yiwen64.com/liunian",540,1100);drawQR(x,540,1225,150);}
+  shareCardFile(c,"易問_2027命書紅包卡.png",`給${to}：${wish} 這是我在易問做的 2027 命書紅包卡，點進去可以免費預覽你 2027 年的節奏：https://yiwen64.com/liunian`);
   try{if(window.gtag){gtag("event","gift_card_make");gtag("event","share_card_click",{source:"gift_card"});}}catch(e){}
 };
 </script>
@@ -207,7 +207,7 @@ $("makeBtn").onclick=()=>{
 <footer>
 <div>易問 YIWEN64・易經六十四卦白話解讀。卦象解讀僅供思考角度之用，非專業建議。</div>
 <div>聯絡我們：<a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
-<div><a href="/">回易問 YIWEN64 首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027.html">2027 流年運勢</a></div>
+<div><a href="/">回易問 YIWEN64 首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian">2027 流年命書</a>・<a href="/2027">2027 流年運勢</a></div>
 </footer>
 </div>
 </body>

@@ -62,7 +62,7 @@ def ask_page(t):
 <p>先想清楚，再起卦。這樣卦象對得上你真正在乎的事，不會看完還是一頭霧水。</p>
 <a class="cta" href="/?tab=ask&goto=decision">用決策卦陣對照兩個選項 →</a>
 {tc}
-<p class="hint">想看 2027 整年的節奏：<a href="/liunian.html">流年命書免費預覽 →</a></p>
+<p class="hint">想看 2027 整年的節奏：<a href="/liunian">流年命書免費預覽 →</a></p>
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in t["faqs"])}
 <p class="hint">提醒：本站解讀僅供思考角度之用，非專業建議。涉及金錢、法律、醫療的決定，請另行諮詢專業人士；決定永遠在你手上。</p>
@@ -323,7 +323,7 @@ def hub_page():
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 <nav class="relhub" aria-label="相關入口">
 <div>熱門入口：<a href="/ask/love">感情占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/ask/decision">二選一決策</a>・<a href="/ask/wealth">財運節奏</a>・<a href="/ask/daily">每日一卦</a>・<a href="/column/">易問專欄</a></div>
-<div>接著看：<a href="/">免費問事起一卦</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/2027.html">2027 流年運勢</a>・<a href="/liunian.html">2027 流年命書</a>・<a href="/2027/key-months">關鍵 3 個月測驗</a></div>
+<div>接著看：<a href="/">免費問事起一卦</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/2027">2027 流年運勢</a>・<a href="/liunian">2027 流年命書</a>・<a href="/2027/key-months">關鍵 3 個月測驗</a></div>
 </nav>
 </main>
 """

@@ -153,7 +153,7 @@ def hub_en_page():
 <main class="hub-main">
 <div class="hub-grid" id="hexagrams">{''.join(rows)}</div>
 <nav class="relhub" aria-label="More from YIWEN64">
-<div>More from YIWEN64: <a href="/">Free hexagram reading</a> · <a href="/ask/">問事題庫 (question guide, Chinese)</a> · <a href="/2027.html">2027 流年運勢 (2027 outlook, Chinese)</a> · <a href="/liunian.html">2027 流年命書 (2027 year book, Chinese)</a></div>
+<div>More from YIWEN64: <a href="/">Free hexagram reading</a> · <a href="/ask/">問事題庫 (question guide, Chinese)</a> · <a href="/2027">2027 流年運勢 (2027 outlook, Chinese)</a> · <a href="/liunian">2027 流年命書 (2027 year book, Chinese)</a></div>
 </nav>
 </main>
 """

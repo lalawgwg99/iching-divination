@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_gua_pages import page_shell, e, PINYIN
 from gen_ask_pages import gua_ref
 
-CTA = ('<a class="cta" href="/liunian.html">看我的 2027 流年命書免費預覽 →</a>'
+CTA = ('<a class="cta" href="/liunian">看我的 2027 流年命書免費預覽 →</a>'
        '<p class="hint">預覽免費：先看你的命卦、2027 流年卦與逐月節奏，再決定要不要看完整命書。'
        '也可以先看<a href="/sample">公開樣張</a>。</p>')
 DISCLAIMER = ('<p class="hint">提醒：太歲與值年卦是傳統民俗與術數的說法，本站解讀僅供思考角度之用，'
@@ -23,7 +23,7 @@ SUBPAGES = [("/2027/taisui", "犯太歲四生肖"), ("/2027/year-hexagram", "值
 def subnav(current):
     links = "".join(f'<a href="{u}">{t}</a>' for u, t in SUBPAGES if u != current)
     return (f'<nav class="subnav2027" aria-label="2027 其他子頁">'
-            f'<a href="/2027.html">2027 總覽</a>{links}</nav>')
+            f'<a href="/2027">2027 總覽</a>{links}</nav>')
 
 DATE3_HTML = """<div class="date3">
 <div class="d-y"><label for="birthY">出生年</label><input type="number" id="birthY" min="1900" max="2026" inputmode="numeric" placeholder="西元年"></div>
@@ -347,7 +347,7 @@ async function shareCardFile(canvas,filename,text){
   fallback();
 }
 
-// QR 矩陣：https://yiwen64.com/liunian.html（29x29，canvas 直接繪製）
+// QR 矩陣：https://yiwen64.com/liunian（29x29，canvas 直接繪製）
 const QR_ROWS="11111110011001101011001111111/10000010110110101010101000001/10111010111001000010101011101/10111010000000111101101011101/10111010011111000001001011101/10000010001011010111101000001/11111110101010101010101111111/00000000000101000100100000000/01110110001011101110000000110/10001000001111011011101111101/10000010000111101110001001010/01100001111000011011000010001/11000110110011001100010100111/10010000011100011001001101101/11110010011110000001111111011/10101000110011010010000011001/11100110010010010011110111000/00001000001010001110100100100/10001010110000110100101011000/00000000110101101100111010100/01001010001000011100111111101/00000000110011000001100011011/11111110000011100111101010110/10000010111100100000100010000/10111010010101110100111111101/10111010111110011101000011001/10111010110011100110100100101/10000010111111111010101011010/11111110010111011001101100010".split("/");
 function drawQR(x,cx,cy,size){
   const n=QR_ROWS.length,cell=size/n;
@@ -376,8 +376,8 @@ $("makeBtn").onclick=()=>{
   x.fillText("2027 流年命書・易問 YIWEN64",540,980);
   x.fillStyle="#f6ecd4";x.font="30px serif";
   if(code){x.fillText(`兌換碼：${code}`,540,1040);x.fillText("掃描 QR 或到 yiwen64.com 輸入兌換碼",540,1100);drawQR(x,540,1225,150);}
-  else{x.fillText("掃描 QR，免費預覽你的 2027 節奏",540,1040);x.fillText("yiwen64.com/liunian.html",540,1100);drawQR(x,540,1225,150);}
-  shareCardFile(c,"易問_2027命書紅包卡.png",`給${to}：${wish} 這是我在易問做的 2027 命書紅包卡，點進去可以免費預覽你 2027 年的節奏：https://yiwen64.com/liunian.html`);
+  else{x.fillText("掃描 QR，免費預覽你的 2027 節奏",540,1040);x.fillText("yiwen64.com/liunian",540,1100);drawQR(x,540,1225,150);}
+  shareCardFile(c,"易問_2027命書紅包卡.png",`給${to}：${wish} 這是我在易問做的 2027 命書紅包卡，點進去可以免費預覽你 2027 年的節奏：https://yiwen64.com/liunian`);
   try{if(window.gtag){gtag("event","gift_card_make");gtag("event","share_card_click",{source:"gift_card"});}}catch(e){}
 };
 </script>
@@ -872,7 +872,7 @@ def lamp_page():
 </div>
 <h2 id="sec-read" style="text-align:center;">落燈讀卦</h2>
 <div class="gua-read" id="guaRead"></div>
-<a class="lamp-cta" id="liunianBtn" href="/liunian.html">看我的 2027 流年命書免費預覽 →</a>
+<a class="lamp-cta" id="liunianBtn" href="/liunian">看我的 2027 流年命書免費預覽 →</a>
 <p class="hint" style="text-align:center;">這一頁只給你一個月份，其餘十一個月的節奏在命書預覽裡，生日不用重填。</p>
 <a class="lamp-ask" href="/">心裡有件事放不下？去問事起一卦 →</a>
 <div class="lamp-links">

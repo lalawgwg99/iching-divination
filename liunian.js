@@ -148,7 +148,7 @@ function renderRefUnlock() {
       <button type="button" class="ln-ref-gold" id="lnRefCopyBtn">複製贈友連結（已邀 ${Math.min(s.valid_count,5)}/5）</button>
       <a class="ln-ref-ghost" href="${lineUrl}" target="_blank" rel="noopener">用 LINE 贈友一卦</a>
     </div>
-    <div class="ln-ref-meta">你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.14em;">${esc(s.ref_code)}</b>・1 人送 1 份命書＋7 天進階・3 人升級 3 份＋30 天・5 人創始席（未來收費時保留進階資格）。<a href="/account.html#refSec" style="color:#d9c9a3;margin-left:6px;">查看進度 →</a></div>`;
+    <div class="ln-ref-meta">你的邀請碼：<b style="color:#d9c9a3;letter-spacing:.14em;">${esc(s.ref_code)}</b>・1 人送 1 份命書＋7 天進階・3 人升級 3 份＋30 天・5 人創始席（未來收費時保留進階資格）。<a href="/account#refSec" style="color:#d9c9a3;margin-left:6px;">查看進度 →</a></div>`;
   box.style.display = "";
   const cb = $("lnRefCopyBtn");
   if (cb) cb.onclick = () => copyText(url, "已複製贈友連結，好友完成首卦雙方即解鎖命書");
@@ -419,12 +419,12 @@ function renderReport(c, id) {
     <h4>四、逐月詳解</h4>${mRows}
     <h4>五、關鍵月份行動計劃</h4>${acts}
     <div class="closing">「${esc(c.closing)}」</div>
-    <p class="hint">本命書由 AI 依《周易》卦象生成，僅供參考與決策反思，不構成醫療、法律或投資建議。保存連結：<span class="report-link">${location.origin}/liunian.html?report=${id}</span></p>
+    <p class="hint">本命書由 AI 依《周易》卦象生成，僅供參考與決策反思，不構成醫療、法律或投資建議。保存連結：<span class="report-link">${location.origin}/liunian?report=${id}</span></p>
     <div class="report-tools"><button class="btn" onclick="window.print()">列印／存成 PDF</button><button class="btn ghost" id="copyLinkBtn">複製保存連結</button></div>
     <div id="lnPushBox" class="ln-push"></div>`;
   $("reportBox").style.display = "block";
   const cb = $("copyLinkBtn");
-  if (cb) cb.addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.origin + "/liunian.html?report=" + id); toast("保存連結已複製"); } catch (e) { toast("複製失敗，請手動複製網址"); } });
+  if (cb) cb.addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.origin + "/liunian?report=" + id); toast("保存連結已複製"); } catch (e) { toast("複製失敗，請手動複製網址"); } });
   initLnPush(id);
   const hashM = location.hash.match(/^#month-(\d{1,2})$/);
   const target = hashM ? document.getElementById("month-" + hashM[1]) : null;

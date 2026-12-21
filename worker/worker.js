@@ -436,7 +436,7 @@ function lnMonthlyPayload(content, month, reportId) {
   return {
     title: `2027 年 ${month} 月・${mo.name}卦`,
     body,
-    url: `https://yiwen64.com/liunian.html?report=${reportId}#month-${month}`,
+    url: `https://yiwen64.com/liunian?report=${reportId}#month-${month}`,
     tag: "yiwen-liunian",
   };
 }
@@ -1053,7 +1053,7 @@ export default {
           try { await env.DB.prepare("UPDATE orders SET status = 'pending' WHERE id = ? AND status = 'confirmed' AND (code_id IS NULL OR code_id = 0)").bind(id).run(); } catch {}
           throw e;
         }
-        const linkBase = o.type === "liunian2027" ? "https://yiwen64.com/liunian.html?code=" : "https://yiwen64.com/?code=";
+        const linkBase = o.type === "liunian2027" ? "https://yiwen64.com/liunian?code=" : "https://yiwen64.com/?code=";
         return json(req, { ok: true, code: c, link: linkBase + encodeURIComponent(c) });
       } catch (e) { return json(req, { error: "confirm_failed" }, 500); }
     }
