@@ -22,6 +22,7 @@
   "use strict";
   var DEG_SEMI = [0, 2, 4, 7, 9, 12, 14, 16, 19];           /* 宮商角徵羽宮′商′角′徵′ */
   var DEG_NAME = ["宮", "商", "角", "徵", "羽", "宮′", "商′", "角′", "徵′"];
+  var DEG_NAME_EN = ["Gong", "Shang", "Jue", "Zhi", "Yu", "Gong′", "Shang′", "Jue′", "Zhi′"];
   var BASE = 293.66;                                        /* 宮 = D4 */
   var TOTAL = 30;
   var LINE_LBL = ["初", "二", "三", "四", "五", "上"];
@@ -30,7 +31,7 @@
   function notesOf(bits) {
     return bits.map(function (b, i) {
       var idx = i + (b ? 1 : 0);
-      return { i: i, yang: !!b, idx: idx, name: DEG_NAME[idx],
+      return { i: i, yang: !!b, idx: idx, name: (window.LANG === "en" ? DEG_NAME_EN : DEG_NAME)[idx],
                freq: BASE * Math.pow(2, DEG_SEMI[idx] / 12),
                amp: b ? 0.42 : 0.3 };
     });

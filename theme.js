@@ -44,7 +44,8 @@
     var maxY=inp.max?parseInt(inp.max.slice(0,4),10):now.getFullYear()+5;
     if(!(minY>1800))minY=1900; if(!(maxY>=minY))maxY=minY+5;
     var wrap=document.createElement('span'); wrap.className='yw-date3';
-    wrap.setAttribute('role','group'); wrap.setAttribute('aria-label','選擇日期（年、月、日）');
+    var enD=window.LANG==='en';
+    wrap.setAttribute('role','group'); wrap.setAttribute('aria-label',enD?'Choose a date (year, month, day)':'選擇日期（年、月、日）');
     function sel(label,from,to,unit,desc){
       var s=document.createElement('select'); s.className='yw-date3-sel'; s.setAttribute('aria-label',label);
       var o=document.createElement('option'); o.value=''; o.textContent=label; s.appendChild(o);
@@ -54,7 +55,7 @@
       }
       return s;
     }
-    var ys=sel('年',minY,maxY,'年',true), ms=sel('月',1,12,'月',false), ds=sel('日',1,31,'日',false);
+    var ys=sel(enD?'Year':'年',minY,maxY,enD?'':'年',true), ms=sel(enD?'Month':'月',1,12,enD?'':'月',false), ds=sel(enD?'Day':'日',1,31,enD?'':'日',false);
     wrap.appendChild(ys); wrap.appendChild(ms); wrap.appendChild(ds);
     inp.parentNode.insertBefore(wrap,inp);
     inp.style.display='none'; inp.setAttribute('aria-hidden','true'); inp.tabIndex=-1;

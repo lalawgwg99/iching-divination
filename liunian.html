@@ -310,7 +310,7 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
 .ask-entry a.btn{margin-top:0;max-width:480px;width:100%;text-decoration:none;letter-spacing:.08em;min-height:52px;padding:13px 18px}
 @media print{.ask-entry{display:none!important}}
 </style>
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261219a"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261219a"><script defer src="/theme.js?v=20261221c"></script></head>
 <body>
 <div class="wrap">
 <header class="top">
@@ -442,5 +442,9 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
 </footer>
 </div>
 <script src="liunian.js?v=20261221b"></script>
+<script>/* 英文介面：FAQ 標題英文化（命書內文維持中文） */
+try{var _l=localStorage.getItem("yw-lang")||((navigator.language||"zh").toLowerCase().indexOf("zh")===0?"zh":"en");
+if(_l==="en"){document.querySelectorAll('a[data-sec="lnFaq"]').forEach(function(a){a.textContent="FAQ";});
+var _h=document.querySelector('#lnFaq h2');if(_h){_h.querySelector('.vol').textContent="Part 4";_h.querySelector('.t').textContent="Frequently Asked Questions";}}}catch(e){}</script>
 </body>
 </html>

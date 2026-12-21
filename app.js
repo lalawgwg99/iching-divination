@@ -91,12 +91,13 @@ function toast(msg) {
 const $ = id => document.getElementById(id);
 
 async function load() {
-const [g, s, b] = await Promise.all([
+const [g, s, b, ge] = await Promise.all([
 fetchTimeout("data/gua.json").then(r => r.json()),
 fetchTimeout("data/gua_symbols.json").then(r => r.json()),
 fetchTimeout("data/baihua.json").then(r => r.json()).catch(() => ({})),
+(typeof LANG !== "undefined" && LANG === "en") ? fetchTimeout("data/gua_en.json").then(r => r.json()).catch(() => []) : Promise.resolve([]),
 ]);
-GUA = g; SYM = s; BH = b;
+GUA = g; SYM = s; BH = b; GUA_EN = {}; (ge || []).forEach(x => GUA_EN[x.n] = x);
 buildPick(); renderHist();
 applyGuaParam();
 if (typeof qijuInit === "function") qijuInit(); renderQuota(); renderDaily(); renderGuali();
@@ -108,7 +109,10 @@ if (_codeQ) { await doRedeem(_codeQ); const _p = new URLSearchParams(location.se
 }
 const byName = n => GUA.find(g => g.name === n);
 const symOf = n => SYM[n] || "";
+let GUA_EN = {};
+const isEN = () => (typeof LANG !== "undefined" && LANG === "en");
 const bhOf = n => (BH[n]? BH[n].baihua: "");
+const plainEnOf = g => (g && GUA_EN[g.n] ? GUA_EN[g.n].plain_en : "");
 const qsOf = n => (BH[n]? BH[n].qishi: "");
 
 /* ---------- 起卦 ---------- */
@@ -663,22 +667,25 @@ showEl(tw);
 
 /* ---------- 卦歷每日指數（Wave 5）：流日×命卦×問事 三層主軸＋流月微調 ---------- */
 function glGuaForDate(d) {
-const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const _t = twParts(d);
+const seed = _t.y * 10000 + _t.m * 100 + _t.d;
 const r = mulberry32(seed * 7919);
 const g = GUA[Math.floor(r() * 64)];
 const mv = Math.floor(r() * 6);
 return { g, mv, seed };
 }
 function glMonthGua(birthSeed, d) {
-return GUA[Math.floor(mulberry32(birthSeed * 1009 + d.getFullYear() * 12 + (d.getMonth() + 1))() * 64)];
+const _t = twParts(d); return GUA[Math.floor(mulberry32(birthSeed * 1009 + _t.y * 12 + _t.m)() * 64)];
 }
 function glIndexFor(d, birthStr, hist) {
 const { g } = glGuaForDate(d);
 const yang = dcBitsOf(g).reduce((s, b) => s + b, 0);
 let score = 50 + (yang - 3) * 5;
 const dayW = DC_WUXING[g.lower_trigram];
-const layers = [{ name: "今天", txt: `今天是${g.name}卦，陽爻 ${yang}/6（陽爻多節奏偏動，少偏靜）` }];
-const glPlain = { shengwo: "幫你，節奏順", woke: "你壓得住，節奏由你帶", bihe: "跟你合拍", wosheng: "耗你，記得留力", kewo: "壓著你，先守一守" };
+const layers = [isEN() ? { name: "Today", txt: `Today is ${guaLabel(g.n, g.name)}, ${yang}/6 yang lines (more yang, more movement; fewer, more stillness)` }
+: { name: "今天", txt: `今天是${g.name}卦，陽爻 ${yang}/6（陽爻多節奏偏動，少偏靜）` }];
+const glPlain = isEN() ? { shengwo: "helps you — the rhythm runs smooth", woke: "is within your grip — you set the pace", bihe: "is in tune with you", wosheng: "drains you — keep some strength in reserve", kewo: "presses on you — hold your ground for now" }
+: { shengwo: "幫你，節奏順", woke: "你壓得住，節奏由你帶", bihe: "跟你合拍", wosheng: "耗你，記得留力", kewo: "壓著你，先守一守" };
 let relKey = "";
 const ming = mingGuaOf(birthStr);
 if (ming) {
@@ -686,25 +693,31 @@ const meW = DC_WUXING[ming.lower_trigram];
 const rel = wxRelation(meW, dayW);
 relKey = rel.k;
 score += { shengwo: 18, woke: 12, bihe: 8, wosheng: -10, kewo: -18 }[rel.k];
-layers.push({ name: "命卦", txt: `你的命卦是${ming.name}，今天${glPlain[rel.k]}` });
+layers.push(isEN() ? { name: "Birth hexagram", txt: `Your birth hexagram is ${guaLabel(ming.n, ming.name)}; today ${glPlain[rel.k]}` } : { name: "命卦", txt: `你的命卦是${ming.name}，今天${glPlain[rel.k]}` });
 const mg = glMonthGua((+birthStr.slice(0, 4)) * 10000 + (+birthStr.slice(5, 7)) * 100 + (+birthStr.slice(8, 10)), d);
 const mrel = wxRelation(meW, DC_WUXING[mg.lower_trigram]);
 score += mrel.k === "shengwo" ? 5 : mrel.k === "kewo" ? -5 : 0;
-layers.push({ name: "這個月", txt: `這個月是${mg.name}卦，${glPlain[mrel.k]}` });
+layers.push(isEN() ? { name: "This month", txt: `This month is ${guaLabel(mg.n, mg.name)}; it ${glPlain[mrel.k]}` } : { name: "這個月", txt: `這個月是${mg.name}卦，${glPlain[mrel.k]}` });
 }
 const last = (hist || []).find(x => x.ben && byName(x.ben));
 if (last) {
 const askW = DC_WUXING[byName(last.ben).lower_trigram];
-let adj = 0, t = "跟今天沒有特別搭或不搭";
-if (DC_SHENG[dayW] === askW) { adj = 8; t = "今天跟你問的事搭得上，事情有被推動的節奏"; }
-else if (DC_KE[dayW] === askW) { adj = -8; t = "今天跟你問的事不太搭，事情容易卡，先守一守"; }
+let adj = 0, t = isEN() ? "neither especially in tune nor out of tune with today" : "跟今天沒有特別搭或不搭";
+if (DC_SHENG[dayW] === askW) { adj = 8; t = isEN() ? "today fits the matter you asked about — things have a rhythm that pushes them along" : "今天跟你問的事搭得上，事情有被推動的節奏"; }
+else if (DC_KE[dayW] === askW) { adj = -8; t = isEN() ? "today does not fit the matter you asked about — things may stick; hold for now" : "今天跟你問的事不太搭，事情容易卡，先守一守"; }
 score += adj;
-layers.push({ name: "最近問的事", txt: `最近問事得${last.ben}卦，${t}` });
+layers.push(isEN() ? { name: "Your last question", txt: `Your last casting was ${guaLabel(last.benN || (byName(last.ben) || {}).n, last.ben)}; ${t}` } : { name: "最近問的事", txt: `最近問事得${last.ben}卦，${t}` });
 }
 score = Math.max(5, Math.min(95, Math.round(score)));
 return { score, g, layers, relKey };
 }
 function glBand(score) {
+if (isEN()) {
+if (score >= 70) return { yi: "Good day to push forward", txt: "The rhythm runs smooth — good for advancing what matters, speaking up, and acting." };
+if (score >= 50) return { yi: "Good day for steady steps", txt: "A steady rhythm. Stick to the plan; no need to rush." };
+if (score >= 35) return { yi: "Good day to hold and finish", txt: "A slower rhythm — good for wrapping up, tidying and preparing, not for starting something new." };
+return { yi: "Good day to rest", txt: "A headwind day — rest, avoid conflict, and put important decisions off by a day." };
+}
 if (score >= 70) return { yi: "宜進取", txt: "節奏順，適合推進重要的事、開口談、出手做。" };
 if (score >= 50) return { yi: "宜穩步", txt: "節奏平穩，照計劃做事，不必躁進。" };
 if (score >= 35) return { yi: "宜守成", txt: "節奏偏慢，適合收尾、整理、做準備，不宜開新局。" };
@@ -715,7 +728,8 @@ const box = $("gualiBox");
 if (!box || !GUA.length) return;
 const birth = (() => { try { return localStorage.getItem("yiwen_birth") || ""; } catch (e) { return ""; } })();
 const hist = getHist();
-const today = new Date(); today.setHours(0, 0, 0, 0);
+const _tw = twParts(new Date());
+const today = new Date(Date.UTC(_tw.y, _tw.m - 1, _tw.d));
 const days = [];
 for (let i = -3; i <= 3; i++) { const d = new Date(today.getTime() + i * 86400000); days.push({ d, ...glIndexFor(d, birth, hist) }); }
 const curD = days[3], prev = days[2];
@@ -724,19 +738,23 @@ const band = glBand(curD.score);
 const W = 320, H = 84, min = 0, max = 100;
 const pts = days.map((x, i) => `${(i * (W / 6)).toFixed(1)},${(H - (x.score - min) / (max - min) * H).toFixed(1)}`).join(" ");
 const dots = days.map((x, i) => `<circle cx="${(i * (W / 6)).toFixed(1)}" cy="${(H - (x.score - min) / (max - min) * H).toFixed(1)}" r="${i === 3 ? 4.5 : 2.5}" fill="${i === 3 ? "#e05344" : "#d9c9a3"}"/>`).join("");
-const labels = days.map((x, i) => `<span>${i === 3 ? "今日" : (x.d.getMonth() + 1) + "/" + x.d.getDate()}</span>`).join("");
+const labels = days.map((x, i) => { const p = twParts(x.d); return `<span>${i === 3 ? (isEN() ? "Today" : "今日") : p.m + "/" + p.d}</span>`; }).join("");
 const diff = curD.score - prev.score;
-const diffTxt = diff === 0 ? "跟昨天一樣" : `比昨天${diff > 0 ? "高" : "低"} ${Math.abs(diff)} 分`;
-let h = `<div class="gl-head"><div class="gl-score">${curD.score}</div><div class="hint">卦歷指數（滿分 100，本站算法）：${birth ? "用今天的流日卦對照你的命卦與最近問的事" : "先只看今天的流日卦（還沒加入你的命卦）"}，粗看今天節奏順不順</div>
+const diffTxt = isEN() ? (diff === 0 ? "the same as yesterday" : `${Math.abs(diff)} ${diff > 0 ? "higher" : "lower"} than yesterday`)
+: (diff === 0 ? "跟昨天一樣" : `比昨天${diff > 0 ? "高" : "低"} ${Math.abs(diff)} 分`);
+let h = isEN() ? `<div class="gl-head"><div class="gl-score">${curD.score}</div><div class="hint">Calendar index (out of 100, this site's own method): ${birth ? "today's hexagram checked against your birth hexagram and your last question" : "today's hexagram only for now (your birth hexagram is not added yet)"} — a rough read on how today's rhythm runs</div>
+<div class="gl-meta">Today: ${guaLabel(curD.g.n, curD.g.name)}<br>Score ${curD.score} today, ${diffTxt}. ${band.yi} — ${band.txt}</div>
+${turning ? `<span class="gl-turn">Turning day</span>` : ""}</div>`
+: `<div class="gl-head"><div class="gl-score">${curD.score}</div><div class="hint">卦歷指數（滿分 100，本站算法）：${birth ? "用今天的流日卦對照你的命卦與最近問的事" : "先只看今天的流日卦（還沒加入你的命卦）"}，粗看今天節奏順不順</div>
 <div class="gl-meta">流日${guaLabel(curD.g.n, curD.g.name)}（${curD.g.lower_trigram}下${curD.g.upper_trigram}上）<br>今天 ${curD.score} 分，${diffTxt}。${band.yi}——${band.txt}</div>
-${turning ? `<span class="gl-turn">轉折日</span>` : ""}</div>
-<img class="gl-img" src="img/gua/${String(curD.g.n).padStart(2, "0")}.webp" alt="${esc(curD.g.name)}卦意象圖" loading="lazy">
-<p style="font-size:.92rem;line-height:1.9;margin:8px 0 0;">${esc(curD.g.guaci)}<br><span style="color:var(--ink2);">${esc(qsOf(curD.g.name) || bhOf(curD.g.name) || "")}</span></p>
-<div class="gl-curve"><svg viewBox="0 0 ${W} ${H}" width="100%" height="84" preserveAspectRatio="none" aria-label="七日指數曲線"><polyline points="${pts}" fill="none" stroke="#d9c9a3" stroke-width="2"/>${dots}</svg><div class="gl-days">${labels}</div></div>
+${turning ? `<span class="gl-turn">轉折日</span>` : ""}</div>`;
+h += `<img class="gl-img" src="img/gua/${String(curD.g.n).padStart(2, "0")}.webp" alt="${esc(curD.g.name)}卦意象圖" loading="lazy">
+<p style="font-size:.92rem;line-height:1.9;margin:8px 0 0;">${esc(curD.g.guaci)}<br><span style="color:var(--ink2);">${esc(isEN() ? (plainEnOf(curD.g) || "") : (qsOf(curD.g.name) || bhOf(curD.g.name) || ""))}</span></p>
+<div class="gl-curve"><svg viewBox="0 0 ${W} ${H}" width="100%" height="84" preserveAspectRatio="none" aria-label="${isEN() ? "Seven-day index curve" : "七日指數曲線"}"><polyline points="${pts}" fill="none" stroke="#d9c9a3" stroke-width="2"/>${dots}</svg><div class="gl-days">${labels}</div></div>
 <div class="gl-layers">${curD.layers.map(l => `<div><b>${l.name}</b>：${esc(l.txt)}</div>`).join("")}</div>
 <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-<button class="btn" id="gualiShareBtn" style="margin-top:0;">分享今日卦象</button>
-<button class="btn ghost" id="gualiCopyBtn" style="margin-top:0;">複製今日卦象連結</button>
+<button class="btn" id="gualiShareBtn" style="margin-top:0;">${isEN() ? "Share today hexagram" : "分享今日卦象"}</button>
+<button class="btn ghost" id="gualiCopyBtn" style="margin-top:0;">${isEN() ? "Copy today link" : "複製今日卦象連結"}</button>
 </div>`;
 if (!birth) {
 h += `<div class="gl-birth"><input type="date" id="glBirth"><button id="glBirthBtn">加入我的命卦層</button></div>
@@ -1618,10 +1636,17 @@ const GUANBIAN_DIM = [
   { tag: "定位", text: "各安其位——很多煩惱來自站錯位置。先問自己該站在哪裡，再問往哪裡走。" },
   { tag: "節奏", text: "時行時止——快不一定贏，慢不一定輸。節奏對了，力氣才花在刀口上。" },
 ];
+const GUANBIAN_DIM_EN = [
+  { tag: "Timing", text: "The hidden dragon does not act — not every day is for charging. See which side timing stands on; store strength when it is time to store, and your move will carry weight." },
+  { tag: "Caution", text: "The soaring dragon has regrets — smooth days hide the pits best. When you climb high, watch your feet; when things are full, leave room." },
+  { tag: "Position", text: "Each in its place — much worry comes from standing in the wrong spot. Ask where you should stand before asking where to go." },
+  { tag: "Rhythm", text: "Move in season, stop in season — fast does not always win, slow does not always lose. With the right rhythm, strength lands where it counts." },
+];
 let DAILY = null;
 function renderDaily() {
   const now = new Date();
-  const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  const _tw = twParts(now);
+  const seed = _tw.y * 10000 + _tw.m * 100 + _tw.d;
   const rnd = mulberry32(seed);
   const g = GUA[Math.floor(rnd() * 64)];
   const yi = Math.floor(rnd() * 6);
@@ -1633,17 +1658,28 @@ function renderDaily() {
   if (window.GuaYin) GuaYin.mount($("guayinDaily"), { bits: yaoBitsOf(g.name),
     moving: [0,1,2,3,4,5].map(i => i === yi), name: g.name, n: g.n, variant: "daily" });
   $("dailyGuaci").textContent = g.guaci;
-  $("dailyBaihua").textContent = bhOf(g.name);
-  $("dailyQs").innerHTML = `<b>今日啟示</b><br>${esc(qsOf(g.name))}`;
   const dim = GUANBIAN_DIM[seed % 4];
-  $("dailyDim").innerHTML = `<b>今日觀變・${dim.tag}</b><br>${esc(dim.text)}`;
-  $("dailyReflect").innerHTML = `<span class="rq-tag">一問</span>${esc(REFLECT_Q[g.name] || "")}`;
   const yao = g.yao[yi];
-  $("dailyYao").innerHTML = `今日之爻・<b>${yao.label}</b>「${esc(yao.text)}」`;
+  if (isEN()) {
+    $("dailyBaihua").textContent = plainEnOf(g);
+    $("dailyQs").innerHTML = `<b>Today's note</b><br>${esc((GUA_EN[g.n] || {}).keyword ? "Keywords: " + GUA_EN[g.n].keyword + "." : "")}`;
+    const dimEn = GUANBIAN_DIM_EN[seed % 4];
+    $("dailyDim").innerHTML = `<b>Watching change today · ${dimEn.tag}</b><br>${esc(dimEn.text)}`;
+    $("dailyReflect").innerHTML = `<span class="rq-tag">One question</span>What is this hexagram asking you to notice today?`;
+    $("dailyYao").innerHTML = `Line of the day · <b>Line ${yi + 1}</b> 「${esc(yao.text)}」`;
+  } else {
+    $("dailyBaihua").textContent = bhOf(g.name);
+    $("dailyQs").innerHTML = `<b>今日啟示</b><br>${esc(qsOf(g.name))}`;
+    $("dailyDim").innerHTML = `<b>今日觀變・${dim.tag}</b><br>${esc(dim.text)}`;
+    $("dailyReflect").innerHTML = `<span class="rq-tag">一問</span>${esc(REFLECT_Q[g.name] || "")}`;
+    $("dailyYao").innerHTML = `今日之爻・<b>${yao.label}</b>「${esc(yao.text)}」`;
+  }
   const RHYTHM = [["元・開始","事情在起頭，今天適合播種、起步，不求立刻有結果"],["元・開始","剛站穩一點，今天適合把起步的事做扎實"],["亨・貫通","走到中段，今天適合把卡住的地方打通、跟人把話說開"],["亨・貫通","跨進新局面，今天適合推進，但留一步看反應"],["利・收穫","位置正好，今天適合收成、把成果落袋為安"],["貞・守成","走到尾聲，今天適合收尾守成，為下一輪留力氣"]];
-  const rh = RHYTHM[yi];
+  const RHYTHM_EN = [["Yuan · Beginning","Things are at the start today — sow and set out, without demanding results at once"],["Yuan · Beginning","Just finding your footing today — make the first steps solid"],["Heng · Opening through","Midway today — unblock what is stuck and say what needs saying"],["Heng · Opening through","Entering new ground today — push forward, but leave a step to watch the response"],["Li · Harvest","Well placed today — gather the results and put them safely away"],["Zhen · Holding","Near the end today — wrap up and hold, saving strength for the next round"]];
+  const rh = (isEN() ? RHYTHM_EN : RHYTHM)[yi];
   const dr = $("dailyRhythm");
-  if (dr) dr.innerHTML = `今日節奏・<b>${rh[0]}</b>：${rh[1]}。（元亨利貞四階段：開始→貫通→收穫→守成）`;
+  if (dr) dr.innerHTML = isEN() ? `Today's rhythm · <b>${rh[0]}</b>: ${rh[1]}. (Four stages: beginning → opening through → harvest → holding)`
+    : `今日節奏・<b>${rh[0]}</b>：${rh[1]}。（元亨利貞四階段：開始→貫通→收穫→守成）`;
 }
 function wrapLinesC(x, text, maxW, maxLines) {
   const lines = []; let line = "";
@@ -3420,7 +3456,8 @@ $("dcGo").addEventListener("click", dcGo);
   /* ===== 3. 卦歷時間軸：每日一卦＋問事紀錄，一條墨線慢慢長 ===== */
   function dailyGuaOf(d) {
     if (!GUA.length) return null;
-    const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    const _t = twParts(d);
+    const seed = _t.y * 10000 + _t.m * 100 + _t.d;
     const rnd = mulberry32(seed);
     const g = GUA[Math.floor(rnd() * 64)];
     const yi = Math.floor(rnd() * 6);
@@ -3428,7 +3465,8 @@ $("dcGo").addEventListener("click", dcGo);
   }
   function timelineItems() {
     const items = [];
-    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const _tw = twParts(new Date());
+    const today = new Date(Date.UTC(_tw.y, _tw.m - 1, _tw.d));
     for (let i = 0; i < 14; i++) {
       const d = new Date(today.getTime() - i * 86400000);
       const dg = dailyGuaOf(d); if (!dg) continue;
@@ -3440,15 +3478,17 @@ $("dcGo").addEventListener("click", dcGo);
     return items.sort((a, b) => b.at - a.at);
   }
   const fmtDay = ts => {
-    const d = new Date(ts), now = new Date();
-    const same = d.toDateString() === now.toDateString();
-    const yest = new Date(now.getTime() - 86400000).toDateString() === d.toDateString();
-    if (EN()) return (same ? "Today" : yest ? "Yesterday" : (d.getMonth() + 1) + "/" + d.getDate()) +
-      " · " + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()];
-    return (same ? "今天" : yest ? "昨天" : (d.getMonth() + 1) + "/" + d.getDate()) +
-      "・" + ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+    const p = twParts(new Date(ts)), n = twParts(new Date());
+    const key = x => x.y * 10000 + x.m * 100 + x.d;
+    const yest = twParts(new Date(Date.now() - 86400000));
+    const same = key(p) === key(n), isYest = key(p) === key(yest);
+    if (EN()) return (same ? "Today" : isYest ? "Yesterday" : p.m + "/" + p.d) +
+      " · " + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][p.wd];
+    return (same ? "今天" : isYest ? "昨天" : p.m + "/" + p.d) +
+      "・" + ["日", "一", "二", "三", "四", "五", "六"][p.wd];
   };
-  const tlLabel = i => EN() ? (i.kind === "daily" ? "Daily hexagram" : (i.label === "問事" ? "Asked" : i.label)) : i.label;
+  const TOPIC_EN = { "感情": "Love", "工作": "Work", "抉擇": "Decision", "財運": "Money", "其他": "Other", "問事": "Asked" };
+  const tlLabel = i => EN() ? (i.kind === "daily" ? "Daily hexagram" : (TOPIC_EN[i.label] || i.label)) : i.label;
   const tlGua = i => (EN() && i.benN && typeof guaLabel === "function")
     ? guaLabel(i.benN, i.ben) : ((i.benN ? "第" + i.benN + "卦・" : "") + i.ben.replace("无","無").replace("恒","恆"));
   window.renderTimeline = function () {
