@@ -5,15 +5,15 @@ const isRedP = p => p && p === p.toUpperCase();
 let PUZ = [];
 let S = { board: null, puz: null, sel: null, dots: [], done: false, dayKey: '', hintOn: false };
 
-function dayKey() { return new Date().toISOString().slice(0, 10); }
-function dayIdx() { return Math.floor(Date.now() / 86400000) % PUZ.length; }
+function dayKey() { return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()); }
+function dayIdx() { const [y,m,d]=dayKey().split('-').map(Number); return Math.floor(Date.UTC(y,m-1,d)/86400000) % PUZ.length; }
 
 function boardLines() {
   const L = [];
-  L.push('<rect x="-55" y="-55" width="910" height="1010" fill="#f5efe0"/>');
+  L.push('<rect x="-68" y="-68" width="936" height="1036" fill="#f5efe0"/>');
   L.push('<rect x="0" y="0" width="800" height="900" fill="none" stroke="#2f4f3e" stroke-width="4"/>');
   for (let i = 0; i <= 9; i++) L.push(`<line x1="0" y1="${i * 100}" x2="800" y2="${i * 100}" stroke="#2f4f3e" stroke-width="1.6"/>`);
-  for (let i = 1; i < 9; i++) L.push(`<line x1="${i * 100}" y1="0" x2="${i * 100}" y2="900" stroke="#2f4f3e" stroke-width="1.6"/>`);
+  for (let i = 1; i < 9; i++) { L.push(`<line x1="${i * 100}" y1="0" x2="${i * 100}" y2="400" stroke="#2f4f3e" stroke-width="1.6"/>`); L.push(`<line x1="${i * 100}" y1="500" x2="${i * 100}" y2="900" stroke="#2f4f3e" stroke-width="1.6"/>`); }
   L.push('<line x1="300" y1="0" x2="500" y2="200" stroke="#2f4f3e" stroke-width="1.6"/>');
   L.push('<line x1="500" y1="0" x2="300" y2="200" stroke="#2f4f3e" stroke-width="1.6"/>');
   L.push('<line x1="300" y1="700" x2="500" y2="900" stroke="#2f4f3e" stroke-width="1.6"/>');
@@ -26,8 +26,8 @@ function boardLines() {
       L.push(`<path d="M${x1} ${y1} l${sx * 20} 0 M${x1} ${y1} l0 ${sy * 20}" stroke="#2f4f3e" stroke-width="1.6" fill="none"/>`);
     }
   }
-  L.push('<text x="200" y="470" text-anchor="middle" font-size="44" fill="#8a7a5c" letter-spacing="14">楚河</text>');
-  L.push('<text x="600" y="470" text-anchor="middle" font-size="44" fill="#8a7a5c" letter-spacing="14">漢界</text>');
+  L.push('<text x="200" y="470" text-anchor="middle" font-size="44" fill="#6f5f45" letter-spacing="14">楚河</text>');
+  L.push('<text x="600" y="470" text-anchor="middle" font-size="44" fill="#6f5f45" letter-spacing="14">漢界</text>');
   return L.join('');
 }
 const BL = boardLines();
@@ -37,7 +37,7 @@ function drawAll() {
   if (!svg || !S.board) return;
   let s = BL;
   for (const m of S.dots)
-    s += `<circle class="qj-dot" data-tx="${m.tx}" data-ty="${m.ty}" cx="${m.tx * 100}" cy="${m.ty * 100}" r="30"/>`;
+    s += `<circle class="qj-dot" data-tx="${m.tx}" data-ty="${m.ty}" cx="${m.tx * 100}" cy="${m.ty * 100}" r="34"/>`;
   for (let y = 0; y < 10; y++) for (let x = 0; x < 9; x++) {
     const p = S.board[y][x];
     if (!p) continue;
@@ -86,12 +86,12 @@ function win(fresh) {
   if (fresh) g.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-function load() {
+function load(replay) {
   S.dayKey = dayKey();
   S.puz = PUZ[dayIdx()];
   S.board = QX.parseFEN(S.puz.fen);
   S.sel = null; S.dots = []; S.hintOn = false;
-  S.done = localStorage.getItem('yiwen_qiju_done') === S.dayKey;
+  S.done = !replay && localStorage.getItem('yiwen_qiju_done') === S.dayKey;
   document.getElementById('qjHint').textContent = (typeof LANG !== 'undefined' && LANG === 'en') ? `Puzzle ${S.puz.id} · Red to move · one move, watch the change` : `第 ${S.puz.id} 局・紅先・一步觀變`;
   if (S.done) {
     S.board = QX.applyMove(S.board, { fx: S.puz.sol.fx, fy: S.puz.sol.fy, tx: S.puz.sol.tx, ty: S.puz.sol.ty, cap: null });
@@ -104,7 +104,7 @@ function load() {
 
 window.qijuInit = function () {
   if (!window.QX) return;
-  document.getElementById('qjBoard').innerHTML = '<svg id="qjSvg" class="qj-svg" viewBox="-55 -55 910 1010"></svg>';
+  document.getElementById('qjBoard').innerHTML = '<svg id="qjSvg" class="qj-svg" viewBox="-68 -68 936 1036"></svg>';
   document.getElementById('qjSvg').addEventListener('click', e => {
     if (S.done || !S.board) return;
     const dot = e.target.closest('.qj-dot');
@@ -118,8 +118,8 @@ window.qijuInit = function () {
     S.hintOn = true; drawAll();
     msg('試試這顆發光的子');
   };
-  document.getElementById('qjResetBtn').onclick = () => { if (!S.done) load(); };
-  fetch('data/puzzles.json').then(r => r.json()).then(j => { PUZ = j; load(); })
+  document.getElementById('qjResetBtn').onclick = () => load(true);
+  fetch('data/puzzles.json?v=20261224a').then(r => r.json()).then(j => { PUZ = j; load(); })
     .catch(() => { document.getElementById('qjHint').textContent = '棋局載入失敗'; });
 };
 })();

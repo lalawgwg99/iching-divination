@@ -429,3 +429,30 @@ body:not(:has(#tabbar)){padding-top:env(safe-area-inset-top,0px)}
 body:not(:has(#tabbar)) .secnav{top:env(safe-area-inset-top,0px)}
 
 html,body{overflow-x:clip}
+
+/* ── 對比全修 2026-12-24：淺色經文/卦辭/次要字＋深色小字，程式化量測≥4.5 ── */
+html[data-theme="light"] .gua-read .dx{color:#232625!important}
+html[data-theme="light"] .gua-read .gc{color:#4c554e!important}
+html[data-theme="light"] .gua-read p{color:#232625}
+html[data-theme="light"] .lamp-links button{color:#7a4d10!important;text-decoration-color:rgba(122,77,16,.5)!important}
+html[data-theme="light"] .lamp-links button.quiet{color:#565b56!important}
+html[data-theme="light"] .lamp-ask{color:#1e3a2f!important;border-color:#B4A488!important}
+html[data-theme="light"] .press-phase{color:#7a4d10!important}
+html[data-theme="light"] .field input[type=text],html[data-theme="light"] .field input[type=number],html[data-theme="light"] .field input[type=date]{color:#232625!important;border-bottom-color:#B4A488!important;color-scheme:light!important}
+html[data-theme="light"] header.top .brand64{color:#FFF7E8!important}
+html[data-theme="light"] .entry2027-label{color:#6e5626!important}
+html[data-theme="light"] .entry2027 a+a::before,html[data-theme="light"] .sub-entry span{color:#6E726E!important}
+.gyv-big .lbl{background:rgba(6,24,18,.62);padding:4px 14px;border-radius:6px}
+html:not([data-theme="light"]) .card h2 .vol,html:not([data-theme="light"]) .grid64 .g64 .kw{color:#F08A76!important}
+html:not([data-theme="light"]) .principle b,html:not([data-theme="light"]) .moving-list .mi b,html:not([data-theme="light"]) .zhiyin-box b,html:not([data-theme="light"]) .quota b,html:not([data-theme="light"]) .daily-qs b{color:#F08A76}
+html:not([data-theme="light"]) .hint{color:rgba(243,236,220,.72)}
+html:not([data-theme="light"]) footer .disc{color:rgba(243,236,220,.72)}
+.entry2027 a+a::before,.sub-entry span{color:rgba(243,236,220,.62)}
+.seal-sm{background:#8E2D24!important}
+.lamp-links button.quiet{color:#a8b8a4}
+html[data-theme="light"] .entry2027 a+a::before,html[data-theme="light"] .sub-entry span{color:#565b56!important}
+.entry2027 a+a::before,.sub-entry span{color:rgba(243,236,220,.62)!important}
+html:not([data-theme="light"]) .vol{color:#F08A76!important}
+.lamp-links button.quiet{color:#a8b8a4!important}
+html[data-theme="light"] .lamp-links button.quiet{color:#565b56!important}
+.yw-fold>summary{padding-left:6px}

@@ -1056,3 +1056,19 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
  body{padding-top:calc(62px + env(safe-area-inset-top,0px))}
  .secnav{top:calc(61px + env(safe-area-inset-top,0px))}
 }
+
+/* 棋觀修復 2026-12-24：觀變課淺底深字、邊線棋子留白、導覽高度留白 */
+.qj-wrap{max-width:min(92vw,400px);aspect-ratio:936/1036}
+.qj-lesson{background:#f5efe0;color:#2b2b2b}
+.qj-lesson b{color:#8e2d24}
+.qj-lesson p{color:#2b2b2b}
+.qj-win{color:#DE6652}
+html[data-theme="light"] .qj-win{color:#B63E2E}
+.qj-gualine{color:#d9c9a3}
+html[data-theme="light"] .qj-gualine{color:#1e3a2f}
+.qj-msg{color:#DE6652}
+html[data-theme="light"] .qj-msg{color:#B63E2E}
+body{padding-top:calc(76px + env(safe-area-inset-top,0px))}
+.secnav{top:calc(69px + env(safe-area-inset-top,0px))}
+section.card,.card{scroll-margin-top:calc(84px + env(safe-area-inset-top,0px))}
+@media(min-width:1024px){body{padding-top:calc(76px + env(safe-area-inset-top,0px))}}
