@@ -102,7 +102,7 @@ fetchTimeout("data/baihua.json").then(r => r.json()).catch(() => ({})),
 GUA = g; SYM = s; BH = b; GUA_EN = {}; (ge || []).forEach(x => GUA_EN[x.n] = x);
 buildPick(); renderHist();
 applyGuaParam();
-if (typeof qijuInit === "function") qijuInit(); renderQuota(); renderDaily(); renderGuali();
+if (typeof qijuInit === "function") qijuInit(); renderQuota(); renderDaily(); renderGuali(); renderDiscCenter();
 const _due = getHist().filter(x => rvStageOf(x, Date.now())).length;
 if (_due > 0) setTimeout(() => toast(`有 ${_due} 筆占問可以驗卦回訪了`), 2600);
 const yr = $("year"); if (yr) yr.textContent = new Date().getFullYear();
@@ -676,6 +676,23 @@ const r = mulberry32(seed * 7919);
 const g = GUA[Math.floor(r() * 64)];
 const mv = Math.floor(r() * 6);
 return { g, mv, seed };
+}
+/* 圓盤中央：今日一卦大六爻（2026-12-23 選 B，取代三枚錢幣），接流日算法每天自動換 */
+function renderDiscCenter() {
+const el = $("discCenter"); if (!el || !GUA.length) return;
+const { g } = glGuaForDate(new Date());
+const bits = yaoBitsOf(g.name);
+let h = "";
+for (let p = 0; p < 6; p++) {
+const bi = 5 - p, y = -68 + p * 23;
+h += bits[bi]
+? `<rect class="disc-yao" x="-52" y="${y}" width="104" height="11" rx="3"/>`
+: `<rect class="disc-yao" x="-52" y="${y}" width="44" height="11" rx="3"/><rect class="disc-yao" x="8" y="${y}" width="44" height="11" rx="3"/>`;
+}
+const lbl = isEN() ? `Today · Hexagram ${g.n}` : `今日・${g.name}卦`;
+h += `<text class="disc-today" y="80" text-anchor="middle" font-size="${isEN() ? 13 : 15}">${lbl}</text>`;
+el.innerHTML = h;
+const svg = el.closest("svg"); if (svg) svg.setAttribute("aria-label", isEN() ? `Hexagram disc, today: ${guaLabel(g.n, g.name)}` : `卦象圓盤，今日${g.name}卦`);
 }
 function glMonthGua(birthSeed, d) {
 const _t = twParts(d); return GUA[Math.floor(mulberry32(birthSeed * 1009 + _t.y * 12 + _t.m)() * 64)];
