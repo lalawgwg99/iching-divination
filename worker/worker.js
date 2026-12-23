@@ -43,7 +43,7 @@ function cors(req) {
   const o = req.headers.get("Origin") || "";
   const h = {
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Key",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Key, X-Dev-Key",
     "Content-Type": "application/json; charset=utf-8",
   };
   if (o === FRONTEND) {
@@ -172,6 +172,15 @@ async function sha256hex(s) {
 function normalizeCode(s) {
   return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
+/* 開發者模式（2026-12-23）：專屬連結 ?dev=<鑰匙> 開啟，裝置存 localStorage，
+   之後請求帶 X-Dev-Key；後端只存鑰匙的 sha256，repo 裡沒有鑰匙本體。
+   開發者：日限/決策/追問/命書額度不限；全站 AI 成本天花板（2000/日）保留。 */
+const DEV_KEY_HASH = "390f7c2bcd09ac836da647c9790a4a7fa42c5c0ee4ae6c7acda8a2a5ce27d1a7";
+async function isDev(req) {
+  const k = req.headers.get("X-Dev-Key") || "";
+  if (!k || k.length > 80) return false;
+  return (await sha256hex(k)) === DEV_KEY_HASH;
+}
 const CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"; // 排除 0/O/1/I/L
 function genCode() {
   const r = crypto.getRandomValues(new Uint8Array(12));
@@ -201,6 +210,7 @@ async function getCred(env, req) {
 // 統一入口：兌換碼憑證 → 舊登入額度（ grandfather ）→ 匿名每月 3 次免費
 async function checkAccess(env, req) {
   const iph = await ipHash(req);
+  if (await isDev(req)) return { ok: true, kind: "dev", dev: true, iph };
   if (TESTING_UNLIMITED) return { ok: true, kind: "open", iph };
   const cred = await getCred(env, req);
   if (cred && cred.type !== "liunian2027") {
@@ -240,7 +250,7 @@ function twDay() {
 }
 /* 原子預扣：AI 呼叫前先佔全域（2000/日）與單 IP（60/日）額度，併發不超賣；
    AI 失敗呼叫 aiGuardRelease 回補。aiGuard = 預扣 1 次（舊呼叫點語意升級）。 */
-async function aiGuardReserve(env, iph, cost = 1) {
+async function aiGuardReserve(env, iph, cost = 1, dev = false) {
   const day = twDay();
   await env.DB.batch([
     env.DB.prepare("INSERT OR IGNORE INTO ai_global(day, n) VALUES(?, 0)").bind(day),
@@ -248,7 +258,8 @@ async function aiGuardReserve(env, iph, cost = 1) {
   ]);
   const g = await env.DB.prepare("UPDATE ai_global SET n = n + ? WHERE day = ? AND n + ? <= 2000").bind(cost, day, cost).run();
   if (!g.meta.changes) return false;
-  const u = await env.DB.prepare("UPDATE ai_usage SET n = n + ? WHERE day = ? AND ip = ? AND n + ? <= 60").bind(cost, day, iph, cost).run();
+  // 開發者模式：跳過單 IP 60/日，全站 2000/日成本天花板保留
+  const u = dev ? { meta: { changes: 1 } } : await env.DB.prepare("UPDATE ai_usage SET n = n + ? WHERE day = ? AND ip = ? AND n + ? <= 60").bind(cost, day, iph, cost).run();
   if (!u.meta.changes) {
     try { await env.DB.prepare("UPDATE ai_global SET n = MAX(0, n - ?) WHERE day = ?").bind(cost, day).run(); } catch {}
     return false;
@@ -1367,7 +1378,8 @@ const exist = await env.DB.prepare(
 .bind(cred.code_id).first();
 if (exist) return json(req, { ok: true, report_id: exist.id, content: JSON.parse(exist.content_json), reused: true});
 }
-guardReserved = await aiGuardReserve(env, iph, 4);
+const devMode = await isDev(req);
+guardReserved = await aiGuardReserve(env, iph, 4, devMode);
 if (!guardReserved) return quotaFail({ error: "busy", message: "現在問的人比較多，請稍後再試。"}, 429);
 const reserveRefLn = async () => {
 if (!refCid) return false;
@@ -1378,7 +1390,9 @@ const rr = await env.DB.prepare(
 if (rr.meta.changes) { refLnReserved = true; return true; }
 return false;
 };
-if (paid) {
+if (devMode) {
+// 開發者不限：不扣付費憑證/贈友額度/試用名額（aiGuard 全站天花板已預扣）
+} else if (paid) {
 const pr = await env.DB.prepare("UPDATE credentials SET uses_left = uses_left - 1, last_used_at = ? WHERE id = ? AND uses_left > 0")
 .bind(Math.floor(Date.now() / 1000), cred.id).run();
 if (!pr.meta.changes) { return quotaFail({ error: "quota_exhausted", message: "這組命書憑證已使用過，無法再生成一份。"}, 402); }
@@ -1526,6 +1540,11 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
       if (clientIdField(rawCid).bad)
         return { ok: false, resp: json(req, { error: "bad_client_id", message: "裝置識別格式不對，請重新整理頁面再試。" }, 400) };
       const { cid, isIp } = effectiveCid(rawCid, iph);
+      if (await isDev(req)) {
+        // 開發者不限次：不預扣日額度；cid 加 dev: 前綴讓回補/引薦結算自然不作用在真帳上
+        return { ok: true, cid: "dev:" + cid, isIp, dev: true,
+          status: { dev: true, is_pro: true, permanent: false, daily_limit: 9999, daily_used: 0, daily_left: 9999, share_bonus_claimed: false, ln_left: 9999, valid_count: 0 } };
+      }
       const rq = await refCheckDailyQuota(env, req, cid, feature);
       if (!rq.ok) return { ok: false, resp: json(req, { error: rq.error, message: rq.message, ref_status: rq.status }, 402) };
       if (!rq.status) return { ok: false, resp: json(req, { error: "busy", message: "系統忙碌，請稍後再試。" }, 429) };
@@ -1548,7 +1567,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (!acc.ok) return acc402(req, acc);
         gate = await dailyGate(env, req, b.client_id, "divine", acc.iph);
         if (!gate.ok) return gate.resp;
-        guardReserved = await aiGuardReserve(env, acc.iph, 1);
+        guardReserved = await aiGuardReserve(env, acc.iph, 1, !!(acc && acc.dev));
         if (!guardReserved) { await refReleaseDaily(env, gate.cid); gate = null; return busy429(req); }
         const messages = [
           { role: "system", content: langSys("你是「易問」的解籤人，精通《周易》爻辭。你用台灣繁體中文、白話但典雅的語氣，針對抽到的爻給 2-4 句籤語短解：先點出這一爻在說什麼處境，再給一句今天可用的提醒；另外給一個 7 天內可以完成的小行動（微行動），具體、不用花大錢、一句話。引用爻辭時必須與 user 提供的原文一字不差，絕對不准杜撰或改寫爻辭。不可鐵口直斷吉凶禍福，不可給醫療、法律、投資買賣點等專業建議。只輸出 JSON：{\"answer\":\"籤語短解\",\"action\":\"7 天微行動一句話（20 字內）\"}，不要其他文字。全文一律繁體中文（台灣用法），嚴禁簡體字。", b.lang) },
@@ -1604,7 +1623,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (histId) {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS follow_rounds(cid TEXT, hist_id TEXT, rounds INTEGER DEFAULT 0, updated_at INTEGER, PRIMARY KEY(cid, hist_id))").run();
           await env.DB.prepare("INSERT OR IGNORE INTO follow_rounds(cid, hist_id, rounds, updated_at) VALUES(?, ?, 0, ?)").bind(gate.cid, histId, Math.floor(Date.now() / 1000)).run();
-          const limit = isPro ? 20 : 1;
+          const limit = gate.dev ? 9999 : (isPro ? 20 : 1);
           const rr = await env.DB.prepare("UPDATE follow_rounds SET rounds = rounds + 1, updated_at = ? WHERE cid = ? AND hist_id = ? AND rounds < ?")
             .bind(Math.floor(Date.now() / 1000), gate.cid, histId, limit).run();
           if (!rr.meta.changes) {
@@ -1619,11 +1638,11 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
           // 就能無限繞過，一律視為已用輪次擋下（前端正常流程有帶 hist_id）
           await refReleaseDaily(env, gate.cid);
           return json(req, { error: "need_pro_follow", message: "基本版每卦可追問 1 輪。贈友一卦邀 1 位朋友完成首卦，雙方立刻解鎖無限追問 7 天！", ref_status: gate.status }, 402);
-        } else if (priorRounds >= 20) {
+        } else if (!gate.dev && priorRounds >= 20) {
           await refReleaseDaily(env, gate.cid);
           return json(req, { error: "follow_limit", message: "這一卦追問已達 20 輪，建議重新起一卦看新局。" }, 402);
         }
-        guardReserved = await aiGuardReserve(env, acc.iph, 1);
+        guardReserved = await aiGuardReserve(env, acc.iph, 1, !!(acc && acc.dev));
         if (!guardReserved) {
           await refReleaseDaily(env, gate.cid); gate = null;
           if (roundReserved) { try { await env.DB.prepare("UPDATE follow_rounds SET rounds = MAX(0, rounds - 1) WHERE cid = ? AND hist_id = ?").bind(roundReserved.cid, roundReserved.histId).run(); } catch {} roundReserved = null; }
@@ -1667,7 +1686,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (guaInvalid(benGua) || guaInvalid(zhiGua))
           return json(req, { questions: [], error: "clarify_unavailable" }, 400);
         iph = await ipHash(req);
-        guardReserved = await aiGuardReserve(env, iph, 1);
+        guardReserved = await aiGuardReserve(env, iph, 1, await isDev(req));
         if (!guardReserved) return json(req, { questions: [], error: "clarify_unavailable", message: "現在問的人比較多，先直接為你解卦。" }, 429);
         const messages = [
           { role: "system", content: langSys("你是「易問」的解卦師。用戶剛起了一卦，準備請你解卦。你先判斷他的問題是否具體到可以準確解卦。\n- 若問題含糊籠統（如「幫我看看」「最近怎麼樣」「問事業」但沒說情境），回傳 1-2 個最關鍵的釐清問題（繁體中文、口語、每個不超過 30 字），幫你解得更準。\n- 若問題已有明確的人、事或抉擇點（例如已說出選項、數字、時間），一律回傳空陣列，直接解卦，不要多問。寧可少問，不可擾民。\n只輸出 JSON：{\"questions\": [\"問題1\", \"問題2\"]}，不要其他文字。全文繁體中文（台灣用法），嚴禁簡體字。", b.lang) },
@@ -1696,7 +1715,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (!acc.ok) return acc402(req, acc);
         gate = await dailyGate(env, req, b.client_id, "divine", acc.iph);
         if (!gate.ok) return gate.resp;
-        guardReserved = await aiGuardReserve(env, acc.iph, 1);
+        guardReserved = await aiGuardReserve(env, acc.iph, 1, !!(acc && acc.dev));
         if (!guardReserved) { await refReleaseDaily(env, gate.cid); gate = null; return busy429(req); }
         const moving = capMoving(b.moving).map(m =>
           `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
@@ -1918,7 +1937,7 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (!acc.ok) return acc402(req, acc);
         gate = await dailyGate(env, req, b.client_id, "decision", acc.iph);
         if (!gate.ok) return gate.resp;
-        guardReserved = await aiGuardReserve(env, acc.iph, 1);
+        guardReserved = await aiGuardReserve(env, acc.iph, 1, !!(acc && acc.dev));
         if (!guardReserved) { await refReleaseDaily(env, gate.cid); gate = null; return busy429(req); }
         const fmtOpt = (o, tag) => {
           const mv = o.moving.map(m => `變爻${m.label}：本卦「${m.ben}」→之卦${m.zhiLabel}「${m.zhi}」`).join("；") || "無變爻";
@@ -2193,7 +2212,9 @@ return json(req, { error: "generate_failed", detail: String(e && e.message || e)
         if (cidF.bad || !cidF.cid) return json(req, { error: "bad_client_id" }, 400);
         const cid = cidF.cid;
         const row = await refGetOrCreate(env, req, cid);
-        return json(req, { ok: true, status: refStatusPayload(row) });
+        const st = refStatusPayload(row);
+        if (st && await isDev(req)) { st.dev = true; st.is_pro = true; st.daily_limit = 9999; st.daily_left = 9999; st.ln_left = 9999; }
+        return json(req, { ok: true, status: st });
       } catch (e) { return json(req, { error: "ref_init_failed" }, 500); }
     }
     if (path === "/api/ref/share-bonus" && req.method === "POST") {

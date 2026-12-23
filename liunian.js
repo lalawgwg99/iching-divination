@@ -1,11 +1,21 @@
 /* 易問 2027 流年命書 liunian.js */
 const API_BASE = "https://yiwen-api.taicalc.com";
 const $ = id => document.getElementById(id);
-function fetchTimeout(url, opts, ms) { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms || 15000); return fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })).finally(() => clearTimeout(t)); }
+/* 開發者模式：與首頁共用裝置鑰匙（?dev=<鑰匙> 開啟、?dev=off 關閉） */
+(function devCapture() { try { const q = new URLSearchParams(location.search); const v = q.get("dev"); if (v === null) return;
+  if (v === "off") localStorage.removeItem("yw-dev-key");
+  else if (v.length >= 12 && v.length <= 80) localStorage.setItem("yw-dev-key", v);
+  q.delete("dev"); const qs = q.toString();
+  history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); } catch (e) {} })();
+function devKey() { try { return localStorage.getItem("yw-dev-key") || ""; } catch (e) { return ""; } }
+function fetchTimeout(url, opts, ms) { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms || 15000);
+  opts = Object.assign({}, opts || {}); const dk = devKey();
+  if (dk && String(url).startsWith(API_BASE)) opts.headers = Object.assign({}, opts.headers || {}, { "X-Dev-Key": dk });
+  return fetch(url, Object.assign(opts, { signal: ctl.signal })).finally(() => clearTimeout(t)); }
 const dispName = n => n === "恒" ? "恆" : n;
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function credToken() { try { return localStorage.getItem("yiwen_cred_token") || ""; } catch (e) { return ""; } }
-function authHeaders() { const h = { "Content-Type": "application/json" }; const t = credToken(); if (t) h["Authorization"] = "Bearer " + t; return h; }
+function authHeaders() { const h = { "Content-Type": "application/json" }; const t = credToken(); if (t) h["Authorization"] = "Bearer " + t; const dk = devKey(); if (dk) h["X-Dev-Key"] = dk; return h; }
 let GUA = [], BH = {}, SYM = {}, DAILY_GUA = [];
 let PRE = null, CRED = null, REPORT = null, REF_STATE = null;
 function lnClientId() {

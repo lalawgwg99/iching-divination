@@ -11,17 +11,40 @@ document.addEventListener("click", (e) => {
 // 2026-10-11 兌換碼制：憑證走 Authorization Bearer，不再依賴 cookie
 //（iPhone Safari 擋跨站 credentials:include 會導致請求直接失敗）
 function credToken() { try { return localStorage.getItem("yiwen_cred_token") || ""; } catch (e) { return ""; } }
+/* 開發者模式（2026-12-23）：專屬連結 ?dev=<鑰匙> 開啟存裝置，?dev=off 關閉。
+   鑰匙只存在裝置 localStorage，請求帶 X-Dev-Key 由後端驗證；頁面不公開寫法。 */
+(function devCapture() {
+  try {
+    const q = new URLSearchParams(location.search);
+    const v = q.get("dev");
+    if (v === null) return;
+    if (v === "off") localStorage.removeItem("yw-dev-key");
+    else if (v.length >= 12 && v.length <= 80) localStorage.setItem("yw-dev-key", v);
+    q.delete("dev");
+    const qs = q.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+  } catch (e) {}
+})();
+function devKey() { try { return localStorage.getItem("yw-dev-key") || ""; } catch (e) { return ""; } }
+function isDevMode() { return !!devKey(); }
 function authHeaders() {
   const h = { "Content-Type": "application/json" };
   const t = credToken();
   if (t) h["Authorization"] = "Bearer " + t;
+  const dk = devKey();
+  if (dk) h["X-Dev-Key"] = dk;
   return h;
 }
 /* AI fetch 逾時：請求掛住不回來時中止，進失敗/fallback UI，不無限卡 */
 function fetchTimeout(url, opts, ms) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), ms || 15000);
-  return fetch(url, Object.assign({}, opts || {}, { signal: ctl.signal })).finally(() => clearTimeout(t));
+  opts = Object.assign({}, opts || {});
+  const dk = devKey();
+  if (dk && String(url).startsWith(API_BASE)) {
+    opts.headers = Object.assign({}, opts.headers || {}, { "X-Dev-Key": dk });
+  }
+  return fetch(url, Object.assign(opts, { signal: ctl.signal })).finally(() => clearTimeout(t));
 }
 const TESTING_UNLIMITED = false; // 2026-10-11 兌換碼試點：關閉無限免費
 let GUA = [], SYM = {}, BH = {};
@@ -1106,6 +1129,15 @@ function refUnlockCardHTML(reason, serverMsg) {
 function renderGearRef() {
   const box = $("gearRefBox");
   if (!box) return;
+  const devRow = $("devModeRow");
+  if (devRow) devRow.style.display = isDevMode() ? "" : "none";
+  const devOff = $("devModeOff");
+  if (devOff && !devOff._bound) { devOff._bound = true; devOff.onclick = () => { try { localStorage.removeItem("yw-dev-key"); } catch (e) {} location.reload(); }; }
+  if (isDevMode()) {
+    box.innerHTML = `<div class="gp-ref-head"><span class="gp-ref-title">${refEn() ? "Developer mode" : "開發者模式"}</span></div>
+    <div class="gp-ref-meta">${refEn() ? "Unlimited readings on this device." : "這台裝置次數不限。"}</div>`;
+    return;
+  }
   const s = REF_STATE;
   if (!s) { box.innerHTML = ""; return; }
   const en = refEn();
@@ -1128,6 +1160,10 @@ function renderGearRef() {
 function renderQuota() {
   const box = $("quotaBox");
   if (!box) return;
+  if (isDevMode()) {
+    box.innerHTML = `<div class="ref-bar"><span>${refEn() ? "Developer mode · <b>unlimited</b> readings" : "開發者模式・次數<b>不限</b>"}</span></div>`;
+    return;
+  }
   if (!REF_STATE) { box.innerHTML = ""; return; }
   const en = refEn();
   const s = REF_STATE;
