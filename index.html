@@ -50,7 +50,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoObject","name":"每一卦，都有自己的聲音","description":"每一卦都有自己的聲音：六爻化成五聲音階，陽爻升一階、陰爻守本位，約 30 秒樂章。","thumbnailUrl":"https://yiwen64.com/img/guayin-poster-45.webp","uploadDate":"2026-12-17","duration":"PT15S","contentUrl":"https://yiwen64.com/video/guayin-15s-45.mp4"}
 </script>
-<link rel="stylesheet" href="/home.css?v=20261223h">
+<link rel="stylesheet" href="/home.css?v=20261223i">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
 <script>
@@ -68,7 +68,7 @@
 
 
 
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261223h"><script defer src="/theme.js?v=20261221c"></script>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261223i"><script defer src="/theme.js?v=20261221c"></script>
 <style id="anim-v2">
 /* ===== 動畫高品質重做 2026-12-16（AI素材+物理曲線） ===== */
 :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.4,.64,1)}
@@ -374,6 +374,11 @@ header.top::after{display:none!important}
 .gem-disc{width:min(212px,56vw)}
 #tabbar .tag{border:none!important;background:none!important;box-shadow:none!important;width:auto!important;height:auto!important}
 #askCard .modes .sq{border:none!important;background:none!important;box-shadow:none!important;width:auto!important;height:auto!important}
+/* 測法大字去圓圈 2026-12-23：舊方章 .sq::after 內框在 auto 尺寸下縮成圓圈壓字，拿掉；字銳利無光暈 */
+#askCard .modes .sq::after{display:none!important;content:none!important}
+#askCard .modes .sq{text-shadow:none!important}
+#tabbar .tag::before,#tabbar .tag::after{display:none!important;content:none!important}
+.gem-card .gi,.gem-banner .gi{text-shadow:none!important}
 @media(min-width:1024px){header.top{padding:18px 2px 14px!important}.gem-disc-wrap{width:260px}}
 
 </style>
@@ -786,7 +791,7 @@ header.top::after{display:none!important}
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="i18n.js?v=20261223h"></script>
+<script src="i18n.js?v=20261223i"></script>
 <script src="guayin.js?v=20261221c"></script>
 <script>
 (function(){var v=document.getElementById("guayinVideo");if(!v)return;
@@ -803,7 +808,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261223h"></script>
+<script src="app.js?v=20261223i"></script>
 
 </body>
 </html>
