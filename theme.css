@@ -423,3 +423,9 @@ html:not([data-theme="light"]){--ink2:rgba(243,236,220,.78)}
 html:not([data-theme="light"]) ::placeholder{color:rgba(243,236,220,.62)!important}
 html:not([data-theme="light"]) header.top .hero-img{filter:brightness(1.32) saturate(1.02)}
 html:not([data-theme="light"]) .entry2027 a{background:rgba(41,71,58,.88)}
+
+/* safe-area：非首頁（無固定頂欄）頂部避開狀態列；首頁由 home.css 處理，inset 為 0 時無影響 */
+body:not(:has(#tabbar)){padding-top:env(safe-area-inset-top,0px)}
+body:not(:has(#tabbar)) .secnav{top:env(safe-area-inset-top,0px)}
+
+html,body{overflow-x:clip}

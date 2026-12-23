@@ -2859,14 +2859,8 @@ const TOPIC_TPL = {
 "商戰": "面對＿＿（對手／競爭局面），我的優勢是＿＿、劣勢是＿＿，下一步該攻還是守？"
 };
 let curTopic = "";
-document.querySelectorAll("#topics button").forEach(b => b.onclick = () => {
-document.querySelectorAll("#topics button").forEach(x => x.classList.toggle("on", x === b));
-curTopic = b.dataset.t;
-$("q").value = TOPIC_TPL[curTopic];
-});
 $("q").addEventListener("input", () => {
 curTopic = "";
-document.querySelectorAll("#topics button").forEach(x => x.classList.remove("on"));
 });
 $("goDivine").addEventListener("click", doDivine);
 $("goAI").addEventListener("click", goAI);

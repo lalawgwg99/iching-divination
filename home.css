@@ -1045,3 +1045,14 @@ html[lang="en"] header.top .seal-img{background:#b03a2e;border-radius:6px;paddin
 .scroll-paper .sch-t>span:not(.here){white-space:nowrap;display:inline-block}
 .xlink,.wx-grid button,.lang-seg,#tabbar button{border-radius:6px!important}
 .typing::after{content:"▍";color:#dfc082;animation:yaoBreath 1s ease-in-out infinite}
+
+/* safe-area 頂欄修復 2026-12-23：PWA black-translucent＋viewport-fit=cover 時狀態列壓頂欄 */
+@media(max-width:1023px){
+ #tabbar{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+ body{padding-top:calc(62px + env(safe-area-inset-top,0px))}
+ .secnav{top:calc(61px + env(safe-area-inset-top,0px))}
+}
+@media(max-width:640px){
+ body{padding-top:calc(62px + env(safe-area-inset-top,0px))}
+ .secnav{top:calc(61px + env(safe-area-inset-top,0px))}
+}
