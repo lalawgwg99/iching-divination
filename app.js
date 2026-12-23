@@ -367,6 +367,7 @@ const ben = findGua(yaos);
 const zhiYaos = yaos.map(y => y.moving? {...y, yang:!y.yang, moving: false}: y);
 const zhi = findGua(zhiYaos);
 cur = { ben, zhi, yaos, zhiYaos, question: q, method: mode, at: Date.now(), formula: castFormula };
+gaEvent("divine_complete", { method: mode }); /* 只送測法名，不送問題內容 */
   try { const ax = $("arcanaXlink"); if (ax && q) ax.href = "https://arcana.yiwen64.com/?utm_source=yiwen&utm_medium=sister&utm_campaign=result_card&q=" + encodeURIComponent(q.slice(0,200)); } catch(e){}
 const btn = $("goDivine"); const btnTxt = btn.textContent;
 btn.disabled = true; btn.textContent = "觀變中…";
@@ -2219,6 +2220,7 @@ async function drawQian(boost){
   st.classList.remove("rising","phys","shaking");
   qianDrawing=false;
   const rs = $("qianResult"); rs.style.display = ""; showEl(rs);
+  gaEvent("divine_complete", { method: "bird" }); /* 鳥卦，只送測法名 */
   $("qianSeal").textContent = LANG === "en" ? `Stick ${num}` : `第${num}籤`;
   const _sb=$("qianShareBtn"); if(_sb){ _sb.style.display=""; _sb.onclick=()=>birdShareCard(num,g,yao,species); }
   $("qianMeta").textContent = `${guaLabel(g.n, g.name)}・${yao.label}`;
@@ -3074,6 +3076,7 @@ async function dcGo() {
   const castB = method === "coin" ? dcCoinCast() : dcWordCast(lb);
   const A = dcPayload({ ...castA, label: la }), B = dcPayload({ ...castB, label: lb });
   A.formula = castA.formula; B.formula = castB.formula;
+  gaEvent("decision_complete", { method }); /* 只送測法名（word/coin），不送問題與選項 */
   out.innerHTML = `<div class="dc-cols">${dcColHTML("A", A, null)}${dcColHTML("B", B, null)}</div><div class="loading">卦陣對照中…</div>`;
   const btn = $("dcGo"); btn.disabled = true;
   try {
