@@ -251,7 +251,7 @@ const st = await loadStrokes();
 hint.textContent = st[ch] ? `「${ch}」筆畫 ${st[ch]}（Unihan 資料庫）` : `查不到「${ch}」的筆畫資料，請換個字，或改用數字起卦。`;
 });
 }
-$("goDivine").textContent = mode === "pick" ? "查 卦" : "起 卦";
+$("goDivine").textContent = mode === "pick" ? "查 卦" : "立即起卦";
 $("q").placeholder = mode === "pick" ? "查卦不用寫問題，直接選卦即可（也可以寫下想了解的角度）" : "把你心裡的事寫下來，越具體越好。例如：我該不該接下這個新專案？";
 }
 function buildPick() { renderModeExtra();}
@@ -1813,7 +1813,7 @@ initPush();
 })();
 /* ---------- 底部分類導航 ---------- */
 const TABMAP = {
-  ask: ["askCard", "decisionCard", "guaCard", "aiCard", "brand64Card", "guayinVideoCard", "theoryCard", "lifeTeaser", "faqCard"],
+  ask: ["askCard", "geminiHome", "decisionCard", "guaCard", "aiCard", "brand64Card", "guayinVideoCard", "theoryCard", "lifeTeaser", "faqCard"],
   qian: ["qianCard", "faqCard"],
   daily: ["dailyCardSec", "gualiCard", "reviewCard", "qijuCard", "faqCard"],
   fate: ["lifeCard", "liunianCard", "faqCard"],
@@ -3044,14 +3044,15 @@ const DC_TAICALC = [
   { kw: ["股票", "ETF", "投資", "基金"], name: "ETF 股息試算", url: "https://taicalc.com/tools/etf-dividend-calculator" },
   { kw: ["退休"], name: "退休金試算", url: "https://taicalc.com/tools/retirement-combined-calculator" },
 ];
+const TY_PLAIN_DC = {"用生體":"外在條件在幫你，順勢推進、接受助力就好。","體克用":"主動權在你手上，事情在你掌控範圍內，可以主動出手。","體用比和":"內外同氣、節奏合拍，照原計畫穩步走就好。","體生用":"你會一直向外付出、耗損自己，先算好成本、留點力。","用克體":"外在壓力壓著你，先守、先避開鋒芒，等壓力過去再動。"};
 function dcColHTML(tag, o, aiPart) {
   const ty = o._ty;
   return `<div class="dc-col"><h3>選項 ${tag}：${esc(o.label)}</h3>
     ${guaLinesHTML(o.benGua.name)}
     <div class="dc-score">${ty.score}</div>
     <div class="hint">${guaLabel(o.benGua.n, o.benGua.name)}${o.zhiGua.name !== o.benGua.name ? ` → ${o.zhiGua.name}` : ""}・卦象指標（本站算法）</div>
-    <p style="font-size:.92rem;line-height:1.8;margin:4px 0 0;">${esc(TY_PLAIN[ty.rel] || "")}</p>
-    <div class="hint">${EN() ? "Assumes: yang-line count plus Body–Function fit. A rhythm reference, not a win rate." : "假設：看陽爻多不多、你和這件事合不合拍。節奏參考，不是勝率。"}</div>
+    <p style="font-size:.92rem;line-height:1.8;margin:4px 0 0;">${esc(TY_PLAIN_DC[ty.rel] || "")}</p>
+    <div class="hint">${isEN() ? "Assumes: yang-line count plus Body–Function fit. A rhythm reference, not a win rate." : "假設：看陽爻多不多、你和這件事合不合拍。節奏參考，不是勝率。"}</div>
     <p class="rm-gua" style="font-size:.9rem;">${esc(o.benGua.guaci)}</p>
     <div class="dc-formula">${esc(o.formula)}<br>${esc(ty.txt)}</div>
     ${aiPart ? `<p style="font-size:.93rem;line-height:1.9;">${esc(aiPart.xiankuang || "")}</p><p style="font-size:.9rem;color:var(--cinnabar);">風險：${esc(aiPart.risk || "")}</p>` : ""}

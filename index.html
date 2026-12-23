@@ -301,6 +301,59 @@ html[data-theme="light"] #modeBird .lb{color:#7a4d10}
 #tabbar .tl{white-space:nowrap}
 html[lang="en"] #tabbar .tl{font-size:.8rem;letter-spacing:.02em;text-indent:0}
 #tabbar #gearBtn{position:static!important;background:none!important;border:none!important;box-shadow:none!important;color:inherit!important;font-family:inherit;cursor:pointer}
+/* ===== Gemini 設計圖首頁 2026-12-23：圓盤主角/雙卡/命書橫幅/圖示導覽，功能不變 ===== */
+header.top{text-align:left!important;padding:14px 2px 10px!important;border-bottom:1px solid rgba(201,162,39,.35);display:flex;align-items:center;gap:10px}
+header.top .hero-img{display:none!important}
+header.top h1{margin:0!important;font-size:34px!important;letter-spacing:.14em!important;line-height:1;color:#F2EAD8}
+header.top h1 .seal-img{display:none}
+header.top .brand64{margin:0!important;font-size:13px!important;letter-spacing:.06em;background:#C73E2C;color:#FFF7E8;border-radius:4px;padding:3px 6px;line-height:1.2}
+header.top .brand64 span{color:#FFF7E8!important}
+header.top .authbox{margin-left:auto}
+html[data-theme="light"] header.top{border-bottom-color:rgba(138,109,59,.45)}
+html[data-theme="light"] header.top h1{color:#1e3a2f!important}
+.gem-hero{text-align:center;padding:8px 0 2px}
+.gem-disc{width:min(248px,64vw);height:auto;display:block;margin:2px auto 6px;filter:drop-shadow(0 0 26px rgba(201,162,39,.20))}
+.gem-title{font-family:'Noto Serif TC',serif;font-size:32px;font-weight:700;letter-spacing:.06em;line-height:1.3;margin:4px 0 6px;color:#F2EAD8}
+.gem-sub{font-size:14px;color:rgba(243,236,220,.82);margin:0 0 12px;letter-spacing:.08em}
+html[data-theme="light"] .gem-title{color:#1e3a2f}
+html[data-theme="light"] .gem-sub{color:#4c4f4c}
+#askCard h2{display:none}
+#askCard .paper textarea{border:1px solid rgba(201,162,39,.55)!important;border-radius:8px!important;background:#243E33!important;min-height:64px;padding:12px 14px!important;color:#F2EAD8}
+html[data-theme="light"] #askCard .paper textarea{background:#FBF8F0!important;color:#232625;border-color:#B4A488!important}
+#askCard .modes{display:grid!important;grid-template-columns:repeat(7,1fr);gap:6px}
+#askCard .modes button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;padding:8px 1px!important;border-radius:8px;background:rgba(18,59,53,.55)}
+#askCard .modes .sq{font-size:22px;line-height:1.15;color:#E3C565;font-family:'Noto Serif TC',serif}
+#askCard .modes .lb{font-size:12px;letter-spacing:.04em}
+html[data-theme="light"] #askCard .modes button{background:#FBF8F0!important}
+html[data-theme="light"] #askCard .modes .sq{color:#8a5a14}
+#goDivine{width:min(280px,86%)!important;min-height:54px!important;margin:16px auto 4px!important;display:flex;align-items:center;justify-content:center;font-size:19px!important;letter-spacing:.22em;text-indent:.22em;border-radius:6px!important}
+.gem-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 14px}
+.gem-card{min-height:148px;border:1px solid rgba(201,162,39,.65);border-radius:14px;background:#123B35;color:#F2EAD8;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px 8px;text-decoration:none}
+.gem-card .gi{font-size:46px;line-height:1.1;color:#E3C565;font-family:'Noto Serif TC',serif}
+.gem-card .gt{font-size:20px;font-weight:700;letter-spacing:.14em;text-indent:.14em}
+.gem-card .gs{font-size:13px;color:rgba(243,236,220,.82);letter-spacing:.1em}
+.gem-banner{display:flex;align-items:center;gap:16px;min-height:84px;border:1px solid rgba(201,162,39,.65);border-radius:14px;background:#123B35;color:#F2EAD8;padding:14px 18px;text-decoration:none;margin:0 0 8px}
+.gem-banner .gi{font-size:40px;color:#E3C565;font-family:'Noto Serif TC',serif;line-height:1}
+.gem-banner .gt{font-size:20px;font-weight:700;letter-spacing:.08em}
+.gem-banner .gs{font-size:13px;color:rgba(243,236,220,.82);margin-top:3px;letter-spacing:.1em}
+.gem-banner .ga{margin-left:auto;font-size:24px;color:#E3C565}
+html[data-theme="light"] .gem-card,html[data-theme="light"] .gem-banner{background:#FBF8F0;color:#232625;border-color:#B4A488}
+html[data-theme="light"] .gem-card .gi,html[data-theme="light"] .gem-banner .gi,html[data-theme="light"] .gem-banner .ga{color:#8a5a14}
+html[data-theme="light"] .gem-card .gs,html[data-theme="light"] .gem-banner .gs{color:#565b56}
+#tabbar .tag{display:block!important;font-size:20px;line-height:1.1;color:#C9A227;font-family:'Noto Serif TC',serif}
+#tabbar .tag i{font-style:normal}
+#tabbar button{min-height:56px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#tabbar .tl{font-size:12px!important;letter-spacing:.14em;text-indent:.14em}
+html[data-theme="light"] #tabbar .tag{color:#8a5a14}
+@media(min-width:1024px){.gem-disc{width:300px}.gem-title{font-size:40px}.gem-duo{max-width:760px;margin-left:auto;margin-right:auto}.gem-banner{max-width:760px;margin-left:auto;margin-right:auto}}
+@media(max-width:380px){.gem-title{font-size:28px}#askCard .modes .lb{font-size:11px}}
+header.top{min-height:0!important;height:auto!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;margin:0!important}
+header.top::after{display:none!important}
+.gem-disc{width:min(212px,56vw)}
+#tabbar .tag{border:none!important;background:none!important;box-shadow:none!important;width:auto!important;height:auto!important}
+#askCard .modes .sq{border:none!important;background:none!important;box-shadow:none!important;width:auto!important;height:auto!important}
+@media(min-width:1024px){header.top{padding:18px 2px 14px!important}.gem-disc{width:260px}}
+
 </style>
 </head>
 <body>
@@ -327,6 +380,7 @@ html[lang="en"] #tabbar .tl{font-size:.8rem;letter-spacing:.02em;text-indent:0}
 <div class="card" id="askCard">
   <div class="rod" aria-hidden="true"></div>
   <div class="scroll-body">
+  <div class="gem-hero"><svg class="gem-disc" viewBox="-150 -150 300 300" role="img" aria-label="卦象圓盤與三枚銅錢"><circle r="142" fill="none" stroke="#C9A227" stroke-width="2"/><circle r="126" fill="none" stroke="#C9A227" stroke-width="1.2" opacity=".8"/><circle r="92" fill="rgba(201,162,39,.06)" stroke="#C9A227" stroke-width="1.4"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(0)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(15)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(30)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(45)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(60)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(75)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(90)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(105)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(120)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(135)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(150)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(165)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(180)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(195)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(210)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(225)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(240)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(255)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(270)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(285)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(300)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(315)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(330)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><line x1="0" y1="-138" x2="0" y2="-128" transform="rotate(345)" stroke="#C9A227" stroke-width="1.4" opacity=".65"/><g transform="rotate(0)" fill="#C9A227"><rect x="-17" y="-118" width="34" height="5" rx="2"/><rect x="-17" y="-107" width="34" height="5" rx="2"/><rect x="-17" y="-96" width="34" height="5" rx="2"/></g><g transform="rotate(45)" fill="#C9A227"><rect x="-17" y="-118" width="34" height="5" rx="2"/><rect x="-17" y="-107" width="34" height="5" rx="2"/><rect x="-17" y="-96" width="14" height="5" rx="2"/><rect x="3" y="-96" width="14" height="5" rx="2"/></g><g transform="rotate(90)" fill="#C9A227"><rect x="-17" y="-118" width="34" height="5" rx="2"/><rect x="-17" y="-107" width="14" height="5" rx="2"/><rect x="3" y="-107" width="14" height="5" rx="2"/><rect x="-17" y="-96" width="34" height="5" rx="2"/></g><g transform="rotate(135)" fill="#C9A227"><rect x="-17" y="-118" width="34" height="5" rx="2"/><rect x="-17" y="-107" width="14" height="5" rx="2"/><rect x="3" y="-107" width="14" height="5" rx="2"/><rect x="-17" y="-96" width="14" height="5" rx="2"/><rect x="3" y="-96" width="14" height="5" rx="2"/></g><g transform="rotate(180)" fill="#C9A227"><rect x="-17" y="-118" width="14" height="5" rx="2"/><rect x="3" y="-118" width="14" height="5" rx="2"/><rect x="-17" y="-107" width="34" height="5" rx="2"/><rect x="-17" y="-96" width="34" height="5" rx="2"/></g><g transform="rotate(225)" fill="#C9A227"><rect x="-17" y="-118" width="14" height="5" rx="2"/><rect x="3" y="-118" width="14" height="5" rx="2"/><rect x="-17" y="-107" width="34" height="5" rx="2"/><rect x="-17" y="-96" width="14" height="5" rx="2"/><rect x="3" y="-96" width="14" height="5" rx="2"/></g><g transform="rotate(270)" fill="#C9A227"><rect x="-17" y="-118" width="14" height="5" rx="2"/><rect x="3" y="-118" width="14" height="5" rx="2"/><rect x="-17" y="-107" width="14" height="5" rx="2"/><rect x="3" y="-107" width="14" height="5" rx="2"/><rect x="-17" y="-96" width="34" height="5" rx="2"/></g><g transform="rotate(315)" fill="#C9A227"><rect x="-17" y="-118" width="14" height="5" rx="2"/><rect x="3" y="-118" width="14" height="5" rx="2"/><rect x="-17" y="-107" width="14" height="5" rx="2"/><rect x="3" y="-107" width="14" height="5" rx="2"/><rect x="-17" y="-96" width="14" height="5" rx="2"/><rect x="3" y="-96" width="14" height="5" rx="2"/></g><g transform="translate(-38,-6)"><circle r="27" fill="#C9A227"/><circle r="27" fill="none" stroke="#8A6D3B" stroke-width="2"/><circle r="20" fill="none" stroke="#8A6D3B" stroke-width="1.4"/><rect x="-7" y="-7" width="14" height="14" fill="#123B35" stroke="#8A6D3B" stroke-width="2"/></g><g transform="translate(34,-38)"><circle r="27" fill="#C9A227"/><circle r="27" fill="none" stroke="#8A6D3B" stroke-width="2"/><circle r="20" fill="none" stroke="#8A6D3B" stroke-width="1.4"/><rect x="-7" y="-7" width="14" height="14" fill="#123B35" stroke="#8A6D3B" stroke-width="2"/></g><g transform="translate(30,36)"><circle r="27" fill="#C9A227"/><circle r="27" fill="none" stroke="#8A6D3B" stroke-width="2"/><circle r="20" fill="none" stroke="#8A6D3B" stroke-width="1.4"/><rect x="-7" y="-7" width="14" height="14" fill="#123B35" stroke="#8A6D3B" stroke-width="2"/></g><circle cx="100" cy="-100" r="7" fill="#C73E2C"/></svg><p class="gem-title">心有所問，一擲觀變</p><p class="gem-sub">默念所問之事，寫下來起卦</p></div>
   <h2><span class="vol">卷一</span><span class="t">問事</span></h2>
   <div class="paper"><textarea id="q" placeholder="把你心裡的事寫下來，越具體越好。例如：我該不該接下這個新專案？"></textarea></div>
   <details class="topics-fold"><summary>選一個領域，幫你開頭</summary>
@@ -343,10 +397,12 @@ html[lang="en"] #tabbar .tl{font-size:.8rem;letter-spacing:.02em;text-indent:0}
     <button data-m="pick"><span class="sq">典</span><span class="lb">查卦典</span></button>
   </div>
   <div id="modeExtra" style="margin-top:12px;"></div>
-  <button class="btn" id="goDivine">起 卦</button>
+  <button class="btn" id="goDivine">立即起卦</button>
   </div>
   <div class="rod" aria-hidden="true"></div>
 </div>
+
+<div id="geminiHome"><div class="gem-duo"><button type="button" class="gem-card" data-goto="qian"><span class="gi" aria-hidden="true">鳥</span><span class="gt">鳥卦</span><span class="gs">靈鳥銜籤</span></button><button type="button" class="gem-card" data-goto="daily"><span class="gi" aria-hidden="true">☰</span><span class="gt">每日一卦</span><span class="gs">今日運勢</span></button></div><a class="gem-banner" href="/liunian"><span class="gi" aria-hidden="true">書</span><span><span class="gt">2027 流年命書</span><div class="gs">十二月運勢</div></span><span class="ga" aria-hidden="true">→</span></a></div>
 
 <section class="card plain" id="decisionCard">
   <h2><span class="vol">抉擇</span><span class="t">決策卦陣</span></h2>
@@ -703,15 +759,15 @@ html[lang="en"] #tabbar .tl{font-size:.8rem;letter-spacing:.02em;text-indent:0}
 <canvas id="gualiCanvas" width="1080" height="1920" style="display:none;"></canvas>
 <nav id="tabbar">
   <button data-tab="ask" class="on"><span class="tag"><i>問</i></span><span class="tl">問事</span></button>
-  <button data-tab="qian"><span class="tag"><i>籤</i></span><span class="tl">鳥卦</span></button>
+  <button data-tab="qian"><span class="tag"><i>鳥</i></span><span class="tl">鳥卦</span></button>
   <button data-tab="daily"><span class="tag"><i>日</i></span><span class="tl">每日</span></button>
   <button data-tab="fate"><span class="tag"><i>運</i></span><span class="tl">運勢</span></button>
   <button data-tab="hist"><span class="tag"><i>記</i></span><span class="tl">記錄</span></button>
-  <button id="gearBtn" aria-label="設定"><span class="tl">設定</span></button>
+  <button id="gearBtn" aria-label="設定"><span class="tag"><i>⚙</i></span><span class="tl">設定</span></button>
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261010d"></script>
-<script src="i18n.js?v=20261223a"></script>
+<script src="i18n.js?v=20261223d"></script>
 <script src="guayin.js?v=20261221c"></script>
 <script>
 (function(){var v=document.getElementById("guayinVideo");if(!v)return;
@@ -728,7 +784,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261223c"></script>
+<script src="app.js?v=20261223d"></script>
 
 </body>
 </html>
