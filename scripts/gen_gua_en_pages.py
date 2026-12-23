@@ -73,7 +73,7 @@ def shell(title, desc, canonical, body, jsonld=None, og_image=f"{BASE}/img/og-he
 <footer>
 <div>YIWEN64 — the 64 hexagrams of the I Ching (Book of Changes). Readings are a lens for reflection, not professional advice.</div>
 <div><a href="/en/">Ask the I Ching</a> · <a href="/en/gua/">All 64 hexagrams</a> · <a href="/">中文版</a></div>
-<div>Contact: <a href="mailto:mumu9988@muse.ai">mumu9988@muse.ai</a></div>
+<div>Contact: <a href="mailto:mumu9988@muse.ai">Contact</a></div>
 </footer>
 </div>
 </body>
