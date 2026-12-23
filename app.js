@@ -2,6 +2,8 @@
 const API_BASE = "https://yiwen-api.taicalc.com";
 /* GA4 事件（G-1T4PRD48L1）：gtag 未載入時靜默略過 */
 function gaEvent(name, params) { try { if (window.gtag) gtag("event", name, params || {}); } catch (e) {} }
+/* 圓盤 SMIL 旋轉：減少動態時改極慢速不關閉（比照點心燈火光例外） */
+try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelectorAll(".gem-disc animateTransform[data-slow-dur]").forEach(a => a.setAttribute("dur", a.dataset.slowDur)); } catch (e) {}
 document.addEventListener("click", (e) => {
   const g = e.target.closest && e.target.closest("[data-ga-event]");
   if (g) gaEvent(g.dataset.gaEvent, { source: g.dataset.gaSource || "" });
