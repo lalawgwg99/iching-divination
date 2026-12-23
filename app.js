@@ -1832,10 +1832,10 @@ function switchTab(name) {
     el.style.animationDelay = (stagger++ * 70) + "ms";
     el.classList.add("tab-in");
   });
-  document.querySelectorAll("#tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll("#tabbar button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-document.querySelectorAll("#tabbar button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+document.querySelectorAll("#tabbar button[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 document.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => switchTab(b.dataset.goto));
 /* 動效層：捲動浮現（JS 加 class，無 JS 時內容照常顯示） */
 (function initReveal() {
