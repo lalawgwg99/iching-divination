@@ -272,7 +272,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
 .focus-row span,.pm span{border-radius:6px!important}
 @media print{.btn,.cta{box-shadow:none!important}}
 </style>
-<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261223a"><script defer src="/theme.js?v=20261219a"></script></head>
+<script>try{var m=localStorage.getItem("yw-theme");if(m==="light"||(m==="auto"&&matchMedia("(prefers-color-scheme: light)").matches))document.documentElement.setAttribute("data-theme","light")}catch(e){}</script><link rel="stylesheet" href="/theme.css?v=20261223c"><script defer src="/theme.js?v=20261219a"></script></head>
 <body>
 <div class="wrap">
   <header class="top">
@@ -300,7 +300,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
   <section id="oldPhoneCard" style="display:none;" aria-labelledby="sec-old">
     <h2 id="sec-old"><span class="vol">卷三</span><span>換手機・舊機操作</span></h2>
     <p class="hint">產生一組 6 位一次性移轉碼，<b>10 分鐘內</b>在新手機輸入，剩餘進階天數、命書額度或開通次數就會移轉過去，舊手機的權益自動作廢。</p>
-    <button class="btn" id="genBtn" onclick="genTransfer()">產生 6 位移轉碼</button>
+    <button class="btn" id="genBtn" data-action="genTransfer">產生 6 位移轉碼</button>
     <div id="transferOut" aria-live="polite"></div>
     <div class="msg" id="genMsg" role="status"></div>
   </section>
@@ -310,7 +310,7 @@ header.top h1{font-size:34px;letter-spacing:.14em}
     <p class="hint">請先在舊手機的「我的權益」產生移轉碼，再將 6 位數字輸入下方：</p>
     <label class="fl" for="tcode">6 位移轉碼</label>
     <input id="tcode" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
-    <button class="btn ghost" id="claimBtn" onclick="claimTransfer()">移轉權益到這支手機</button>
+    <button class="btn ghost" id="claimBtn" data-action="claimTransfer">移轉權益到這支手機</button>
     <div class="msg" id="claimMsg" role="status"></div>
   </section>
 
@@ -396,7 +396,7 @@ async function loadRefStatus() {
     syncTransferCard();
     if (CRED_KNOWN_NONE) renderNoCredStatus();
   } catch (e) {
-    box.innerHTML = `<p class="hint" style="font-size:.85rem;">暫時載入不了邀請進度，可能是連線不穩。</p><button type="button" class="ref-ghost-btn" onclick="loadRefStatus()">重新載入</button>`;
+    box.innerHTML = `<p class="hint" style="font-size:.85rem;">暫時載入不了邀請進度，可能是連線不穩。</p><button type="button" class="ref-ghost-btn" data-action="loadRefStatus">重新載入</button>`;
   }
 }
 
@@ -475,7 +475,7 @@ async function loadStatus() {
     CRED_CAN_TRANSFER = (c.type === "subscription") || ((c.type === "one_time" || c.type === "liunian2027") && c.uses_left > 0);
     syncTransferCard();
   } catch (e) {
-    $("statusBox").innerHTML = `暫時連不上<div class="hint" style="font-size:.85rem;font-weight:400;">可能是連線不穩，你的權益不會因此消失。</div><button type="button" class="ref-ghost-btn" style="margin-top:8px;" onclick="loadStatus()">重新載入</button>`;
+    $("statusBox").innerHTML = `暫時連不上<div class="hint" style="font-size:.85rem;font-weight:400;">可能是連線不穩，你的權益不會因此消失。</div><button type="button" class="ref-ghost-btn" style="margin-top:8px;" data-action="loadStatus">重新載入</button>`;
   }
 }
 
@@ -533,6 +533,12 @@ loadStatus();
 }
 loadRefStatus();
 loadStatus();
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-action]");
+  if (!b) return;
+  const fn = { genTransfer, claimTransfer, loadRefStatus, loadStatus }[b.dataset.action];
+  if (fn) fn();
+});
 </script>
 </body>
 </html>

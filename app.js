@@ -3,6 +3,8 @@ const API_BASE = "https://yiwen-api.taicalc.com";
 /* GA4 事件（G-1T4PRD48L1）：gtag 未載入時靜默略過 */
 function gaEvent(name, params) { try { if (window.gtag) gtag("event", name, params || {}); } catch (e) {} }
 document.addEventListener("click", (e) => {
+  const g = e.target.closest && e.target.closest("[data-ga-event]");
+  if (g) gaEvent(g.dataset.gaEvent, { source: g.dataset.gaSource || "" });
   const a = e.target.closest && e.target.closest('a[href*="taicalc.com"]');
   if (a && !a.href.includes("yiwen64.com")) gaEvent("crosslink_taicalc_click", { link_url: a.href });
 });

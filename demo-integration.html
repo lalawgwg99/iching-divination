@@ -48,7 +48,7 @@
   <h3>1. 買家輸入密碼開通</h3>
   <label>兌換密碼</label>
   <input id="code" placeholder="例如：ABCD-2345-EFGH" autocomplete="off">
-  <button onclick="doRedeem()">開通</button>
+  <button data-action="doRedeem">開通</button>
   <pre id="out1">等待操作…</pre>
 </div>
 
@@ -57,14 +57,14 @@
   <div class="hint">開通後拿到的 token，存在你自己網站的資料庫（這裡為示範存在頁面上）。</div>
   <label>憑證 token</label>
   <input id="token" placeholder="開通後自動填入" autocomplete="off">
-  <button class="ghost" onclick="doVerify()">查詢剩餘</button>
+  <button class="ghost" data-action="doVerify">查詢剩餘</button>
   <pre id="out2">等待操作…</pre>
 </div>
 
 <div class="card">
   <h3>3. 扣一次使用次數</h3>
   <div class="hint">買家用掉一次權益（例如看了一次 AI 解卦）時呼叫。單次碼扣完即失效；月訂只檢查是否有效，不扣次數。</div>
-  <button class="ghost" onclick="doConsume()">扣一次</button>
+  <button class="ghost" data-action="doConsume">扣一次</button>
   <pre id="out3">等待操作…</pre>
 </div>
 
@@ -101,6 +101,12 @@ async function doConsume() {
   const { status, body } = await call("/api/v1/consume", "POST", { token: $("token").value.trim() });
   $("out3").innerHTML = `<span class="${body.ok ? "ok" : "err"}">HTTP ${status}</span>\n` + JSON.stringify(body, null, 2).replace(/</g, "&lt;");
 }
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-action]");
+  if (!b) return;
+  const fn = { doRedeem, doVerify, doConsume }[b.dataset.action];
+  if (fn) fn();
+});
 </script>
 </body>
 </html>

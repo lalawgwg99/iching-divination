@@ -55,7 +55,7 @@ html[data-theme="light"] #tabbar button,html[data-theme="light"] .secnav a,html[
 html[data-theme="light"] #tabbar button.on,html[data-theme="light"] .secnav a.on,
 html[data-theme="light"] .chips button[aria-pressed=true],html[data-theme="light"] .modes button.on,
 html[data-theme="light"] .wx-grid button.on,html[data-theme="light"] .topics button.on,html[data-theme="light"] .tri-cell.on{
-  background:#E7DCC2!important;color:#232625!important;border:1px solid #B4A488!important;box-shadow:none!important}
+  background:#EBE4D6!important;color:#232625!important;border:1px solid #B4A488!important;box-shadow:none!important}
 html[data-theme="light"] .btn.ghost,html[data-theme="light"] button.btn.ghost{background:transparent!important;
   color:#1e3a2f!important;border:1px solid #B4A488!important;box-shadow:none!important}
 html[data-theme="light"] #gearBtn,html[data-theme="light"] #gearBtn.secnav-gear{background:#EBE4D6!important;
@@ -182,9 +182,9 @@ html[data-theme="light"] .yao .lab{color:#B63E2E!important}
 /* 命書選項籤（整體/事業…）與 chips */
 html[data-theme="light"] .focus-row span,html[data-theme="light"] .pm span{color:#4c4f4c!important}
 html[data-theme="light"] .focus-row input:checked + span,html[data-theme="light"] .pm input:checked + span{
-  background:#E7DCC2!important;color:#232625!important;border-color:#B4A488!important}
+  background:#EBE4D6!important;color:#232625!important;border-color:#B4A488!important}
 html[data-theme="light"] .chips button{background:#FBF8F0!important;color:#232625!important;border-color:#D8CFBB!important}
-html[data-theme="light"] .chips button[aria-pressed=true]{background:#E7DCC2!important;color:#232625!important;border-color:#B4A488!important}
+html[data-theme="light"] .chips button[aria-pressed=true]{background:#EBE4D6!important;color:#232625!important;border-color:#B4A488!important}
 html[data-theme="light"] .gl-turn{color:#7a4d10!important;border-color:rgba(122,77,16,.5)!important}
 /* 點心燈表單區 */
 html[data-theme="light"] .field label{color:#4c4230!important}
@@ -288,7 +288,7 @@ html[data-theme="light"] .ref-prog{background:rgba(122,77,16,.18)}
 html[data-theme="light"] .ref-prog>i{background:linear-gradient(90deg,#a8843f,#7a4d10)}
 html[data-theme="light"] .ref-step{background:#FBF8F0;border-color:#D8CFBB;color:#565b56}
 html[data-theme="light"] .ref-step b{color:#7a4d10}
-html[data-theme="light"] .ref-step.on{background:#E7DCC2;border-color:#a8843f;color:#232625}
+html[data-theme="light"] .ref-step.on{background:#EBE4D6;border-color:#a8843f;color:#232625}
 html[data-theme="light"] .ref-step.on b{color:#7a4d10}
 html[data-theme="light"] .code-display{background:#EBE4D6;color:#1e3a2f}
 html[data-theme="light"] .ref-ghost-btn{color:#7a4d10!important;border-color:#B4A488!important;background:#FBF8F0!important}
@@ -322,7 +322,7 @@ html[data-theme="light"] .guide-open{color:#7a4d10}
 .guide-row button{min-height:44px;padding:10px 18px;border-radius:4px;border:1px solid rgba(216,209,190,.35);background:transparent;color:inherit;font-family:inherit;font-size:.98rem;cursor:pointer}
 .guide-row button.on{background:#385C49;color:#fff;border-color:#D2BC8D}
 html[data-theme="light"] .guide-row button{border-color:#B4A488;color:#232625}
-html[data-theme="light"] .guide-row button.on{background:#E7DCC2;color:#232625;border-color:#7a4d10}
+html[data-theme="light"] .guide-row button.on{background:#EBE4D6;color:#232625;border-color:#7a4d10}
 .guide-out textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:4px;font-size:1rem;line-height:1.7;font-family:inherit}
 .guide-actions{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
 .guide-actions .btn{width:auto;min-height:48px;padding:10px 26px;margin:0}

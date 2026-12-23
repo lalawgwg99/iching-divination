@@ -2,12 +2,14 @@
   X-Frame-Options: SAMEORIGIN
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com; connect-src 'self' https://yiwen-api.taicalc.com https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://static.cloudflareinsights.com https://cloudflareinsights.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob: data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-BlgOx6ZKNa345ezPzZtLcNLwk8hl0HZ1kA6wrLSHpZo=' 'sha256-HDYPURQZnHW0xRQ71WgHQ3ntteGY5krz/O/bTzOiqok=' 'sha256-KJ2LC7Vyq/qFxBSAelOnmx8UDBuYjiuvnYOVBOuqjjg=' 'sha256-Sdkr0vpxIusY5T+ecuChmCEJfacRMYcHoVpxpYwcOx0=' 'sha256-U009d8tNuSXjo2f7AQUDNdTvNRe/PdUSmLVovnJD88w=' 'sha256-XtkBaIiJ2ZM7yRlpAKRPn8PMz+NyvYwAA6OnFtCb8ZM=' 'sha256-c+OmbfRvBobt9A1RsGfOyLWW4z4SvDNGjg7u6i0thLo=' 'sha256-cSTdXlZOpBkdEmLI00u0zn1ENGwY7Ll4mQ8Xhd8gfA8=' 'sha256-laamoC9bnm6FKKH61VuV1adRrKIqkkUa0wFKehW6YhM=' 'sha256-mbI/oNyTIMLhubU9/GcC+4kRIfLh+hRxo4h5Xhdd1ho=' 'sha256-nIKRibtQbnZb5P7JDDoXBKS7/kPVOiOismDbaS8crRg=' 'sha256-rBtDheUXACR4hqLZLEpp9sdUqtcg1+7Fr/OwN4Y5CT8=' 'sha256-x11Gif9neuprA0TQAiIGneHp8tGKFoYdooqaY4aXuZA=' 'sha256-yNF6Gh5Itwsv2GOW2evu0YZBt1V2uoND8W3bA+2/FaA=' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com; connect-src 'self' https://yiwen-api.taicalc.com https://www.googletagmanager.com https://www.google-analytics.com https://region1.google-analytics.com https://static.cloudflareinsights.com https://cloudflareinsights.com; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob: data:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
 /img/*
   Cache-Control: public, max-age=31536000, immutable
 /data/*
   Cache-Control: public, max-age=86400
 /theme.css
+  Cache-Control: public, max-age=31536000, immutable
+/home.css
   Cache-Control: public, max-age=31536000, immutable
 /theme.js
   Cache-Control: public, max-age=31536000, immutable

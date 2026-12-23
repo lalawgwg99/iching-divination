@@ -135,7 +135,7 @@
 
 <div class="card">
   <h2>已發密碼 <button class="mini" id="reloadBtn" style="float:right;">重新整理</button></h2>
-  <input id="codeSearch" placeholder="🔍 搜尋：買家姓名／聯絡方式／前碼／備註" maxlength="60" oninput="filterCodes()"
+  <input id="codeSearch" placeholder="🔍 搜尋：買家姓名／聯絡方式／前碼／備註" maxlength="60" data-filter="codes"
     style="width:100%;box-sizing:border-box;margin:8px 0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:.95rem;font-family:inherit;">
   <div class="hint">📱 客人換手機、舊機不能用時：請客人提供下單時的聯絡方式＋轉帳成功截圖（要有交易序號和時間），對上後台紀錄後，在上面搜到他的密碼按「撤銷」（舊手機自動失效），再用「產生密碼」補發一組新的給他。</div>
   <div class="hint">「轉贈／改資料」：密碼還沒被用掉之前，可以改買家姓名和聯絡方式（等於轉給別人）。「撤銷」：密碼作廢，已經開通的人也會立刻失效。</div>
@@ -179,8 +179,8 @@ $("genBtn").onclick = async () => {
     $("genMsg").textContent = "";
     const linkFor = c => ($("fType").value === "liunian2027" ? "https://yiwen64.com/liunian?code=" : "https://yiwen64.com/?code=") + encodeURIComponent(c);
     $("genOut").innerHTML = `<div class="warn">⚠ ${d.warning}</div>` + d.codes.map(c =>
-      `<div class="code-out"><span>${c}</span><button class="mini" onclick="navigator.clipboard.writeText('${c}').then(()=>this.textContent='已複製')">複製密碼</button></div>
-       <div style="margin:-4px 0 10px;"><button class="mini" onclick="navigator.clipboard.writeText('${linkFor(c)}').then(()=>this.textContent='已複製連結')">複製開通連結（客人點開自動開通）</button></div>`).join("") +
+      `<div class="code-out"><span>${c}</span><button class="mini" data-copy="${esc(c)}" data-copied="已複製">複製密碼</button></div>
+       <div style="margin:-4px 0 10px;"><button class="mini" data-copy="${esc(linkFor(c))}" data-copied="已複製連結">複製開通連結（客人點開自動開通）</button></div>`).join("") +
       `<div class="ok-line">✅ 已產生 ${d.codes.length} 組，記得把連結傳給客人</div>`;
     $("fBuyer").value = ""; $("fContact").value = ""; $("fNote").value = "";
     loadList();
@@ -214,8 +214,8 @@ async function loadList() {
         `<td class="${c.status !== "active" ? "revoked" : ""}">${c.status === "active" ? "有效" : "已撤銷"}</td>` +
         `<td>${c.used_count}/${c.max_uses}</td><td>${esc(c.buyer_name) || ""}${c.contact ? "<br>" + esc(c.contact) : ""}${c.note ? "<br><span style='color:#8a7f6d'>" + esc(c.note) + "</span>" : ""}</td>` +
         (c.status === "active"
-          ? `<td style="white-space:nowrap"><button class="mini" onclick="revoke(${c.id}, this)">撤銷</button>` +
-            (c.used_count === 0 ? `<button class="mini" onclick="reassign(${c.id})">轉贈／改資料</button>` : "") + `</td>`
+          ? `<td style="white-space:nowrap"><button class="mini" data-action="revoke" data-id="${c.id}">撤銷</button>` +
+            (c.used_count === 0 ? `<button class="mini" data-action="reassign" data-id="${c.id}">轉贈／改資料</button>` : "") + `</td>`
           : `<td></td>`) + `</tr>`).join("") + `</table>`;
     filterCodes();
   } catch (e) { $("listOut").innerHTML = `<div class="sub">${esc(e.message)}</div>`; }
@@ -245,7 +245,7 @@ function reassign(id) {
       <div><label>買家姓名</label><input id="e-buyer" value="${esc(tr.dataset.buyer)}" maxlength="40" style="width:130px;"></div>
       <div><label>聯絡方式</label><input id="e-contact" value="${esc(tr.dataset.contact)}" maxlength="60" style="width:150px;"></div>
       <div><label>備註</label><input id="e-note" value="${esc(tr.dataset.note)}" maxlength="100" style="width:150px;"></div>
-      <div style="display:flex;gap:6px;"><button class="mini" onclick="saveReassign(${id})">儲存</button><button class="mini" onclick="this.closest('tr').remove()">取消</button></div>
+      <div style="display:flex;gap:6px;"><button class="mini" data-action="saveReassign" data-id="${id}">儲存</button><button class="mini" data-action="cancelRow">取消</button></div>
     </div></td>`;
   tr.after(er);
   $("e-buyer").focus();
@@ -271,7 +271,7 @@ async function loadApiKeys() {
     $("kListOut").innerHTML = d.keys.map(k =>
       `<div class="exp-item" style="${k.revoked ? "opacity:.5;" : ""}"><b>${esc(k.name)}</b> <span class="hint">${esc(k.key_prefix)}・${esc(k.scopes)}・${esc(k.t)}</span><br>` +
       (k.revoked ? `<span class="hint">已撤銷</span>`
-        : `<button class="mini" onclick="revokeApiKey(${k.id}, this)">撤銷</button>`) + `</div>`).join("");
+        : `<button class="mini" data-action="revokeApiKey" data-id="${k.id}">撤銷</button>`) + `</div>`).join("");
   } catch (e) { $("kListOut").innerHTML = `<div class="sub">${esc(e.message)}</div>`; }
 }
 async function genApiKey() {
@@ -284,7 +284,7 @@ async function genApiKey() {
     const d = await api("/api/admin/apikeys", "POST", { name, scopes: scopes.join(",") });
     $("kMsg").textContent = "";
     $("kNewOut").innerHTML = `<div class="ok-line">✅ 金鑰已產生（只顯示一次，複製給對方網站）：</div>` +
-      `<div class="code-out"><span style="font-size:.85rem;">${esc(d.key)}</span><button class="mini" onclick="navigator.clipboard.writeText('${esc(d.key)}').then(()=>this.textContent='已複製')">複製</button></div>`;
+      `<div class="code-out"><span style="font-size:.85rem;">${esc(d.key)}</span><button class="mini" data-copy="${esc(d.key)}" data-copied="已複製">複製</button></div>`;
     $("kName").value = "";
     loadApiKeys();
   } catch (e) { $("kMsg").textContent = e.message; }
@@ -341,8 +341,8 @@ async function loadOrders() {
     if (!pend.length) h += `<div class="ok-line">✅ 目前沒有待確認的訂單</div>`;
     h += pend.map(o => `<div class="exp-item"><b>${esc(o.buyer_name)}</b>・${esc(o.contact)}<br>` +
       `方案：${o.type === "liunian2027" ? "2027 流年命書 NT$399" : o.type === "subscription" ? "舊月訂方案" : "舊單次方案"}・${payLabel(o)}・${esc(o.t)}<br>` +
-      `<button class="mini" onclick="confirmOrder(${o.id}, this)">確認收款並發碼</button>` +
-      `<button class="mini" onclick="rejectOrder(${o.id}, this)">退回</button></div>`).join("");
+      `<button class="mini" data-action="confirmOrder" data-id="${o.id}">確認收款並發碼</button>` +
+      `<button class="mini" data-action="rejectOrder" data-id="${o.id}">退回</button></div>`).join("");
     if (done.length) h += `<div class="hint" style="margin-top:10px;">已處理：</div>` + done.slice(0, 10).map(o =>
       `<div style="font-size:.82rem;color:#8a7f6d;padding:4px 0;">#${o.id} ${esc(o.buyer_name)}・${o.type === "liunian2027" ? "2027流年命書" : o.type === "subscription" ? "月訂" : "單次"}・${o.pay_method === "linepay" ? "LINE Pay" : "銀行轉帳"}・${o.status === "confirmed" ? "已發碼" : "已退回"}</div>`).join("");
     $("ordOut").innerHTML = h;
@@ -359,9 +359,9 @@ async function confirmOrder(id, btn) {
     const d = await api("/api/admin/orders/confirm", "POST", { id });
     const link = d.link || ("https://yiwen64.com/?code=" + encodeURIComponent(d.code));
     $("ordOut").innerHTML = `<div class="ok-line">✅ 收款確認，密碼已產生！</div>` +
-      `<div class="code-out"><span>${esc(d.code)}</span><button class="mini" onclick="navigator.clipboard.writeText('${esc(d.code)}').then(()=>this.textContent='已複製')">複製密碼</button></div>` +
-      `<div style="margin:-4px 0 10px;"><button class="mini" onclick="navigator.clipboard.writeText('${link}').then(()=>this.textContent='已複製連結')">複製開通連結傳給客人</button></div>` +
-      `<button class="mini" onclick="loadOrders()">回訂單清單</button>`;
+      `<div class="code-out"><span>${esc(d.code)}</span><button class="mini" data-copy="${esc(d.code)}" data-copied="已複製">複製密碼</button></div>` +
+      `<div style="margin:-4px 0 10px;"><button class="mini" data-copy="${esc(link)}" data-copied="已複製連結">複製開通連結傳給客人</button></div>` +
+      `<button class="mini" data-action="loadOrders">回訂單清單</button>`;
     loadList(); loadExp();
   } catch (e) { toast(e.message); loadOrders(); }
 }
@@ -375,6 +375,23 @@ async function rejectOrder(id, btn) {
   catch (e) { toast(e.message); }
 }
 if (akey()) { loadList(); loadExp(); loadOrders(); loadPaySettings(); loadApiKeys(); }
+document.addEventListener("click", e => {
+  const cp = e.target.closest && e.target.closest("[data-copy]");
+  if (cp) { navigator.clipboard.writeText(cp.dataset.copy).then(() => cp.textContent = cp.dataset.copied || "已複製"); return; }
+  const b = e.target.closest && e.target.closest("[data-action]");
+  if (!b) return;
+  const id = Number(b.dataset.id);
+  const acts = {
+    revoke: () => revoke(id, b), reassign: () => reassign(id),
+    saveReassign: () => saveReassign(id), cancelRow: () => b.closest("tr").remove(),
+    revokeApiKey: () => revokeApiKey(id, b), confirmOrder: () => confirmOrder(id, b),
+    rejectOrder: () => rejectOrder(id, b), loadOrders: () => loadOrders()
+  };
+  if (acts[b.dataset.action]) acts[b.dataset.action]();
+});
+document.addEventListener("input", e => {
+  if (e.target.dataset && e.target.dataset.filter === "codes") filterCodes();
+});
 </script>
 </body>
 </html>
