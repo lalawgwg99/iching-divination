@@ -1703,9 +1703,7 @@ function renderDaily() {
   const now = new Date();
   const _tw = twParts(now);
   const seed = _tw.y * 10000 + _tw.m * 100 + _tw.d;
-  const rnd = mulberry32(seed);
-  const g = GUA[Math.floor(rnd() * 64)];
-  const yi = Math.floor(rnd() * 6);
+  const { g, mv: yi } = glGuaForDate(now); /* 與圓盤/卦歷/專頁同一卦（2026-12-25 對齊） */
   DAILY = { g, yi, date: now };
   const wd = ["日", "一", "二", "三", "四", "五", "六"][now.getDay()];
   $("dailyDate").textContent = fmtDate(now, true);

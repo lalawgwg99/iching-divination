@@ -368,7 +368,7 @@ def gua_page(g):
 {faq_html}
 <nav class="relhub" aria-label="搜尋入口">
 <div>相關專欄：{col_html}</div>
-<div>帶著問題來，可以先看：<a href="/ask/love">感情易經占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/ask/decision">二選一決策</a>・<a href="/ask/wealth">財運節奏</a>・<a href="/ask/daily">每日一卦</a>・<a href="/ask/">問事題庫總覽</a></div>
+<div>帶著問題來，可以先看：<a href="/ask/love">感情易經占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/ask/decision">二選一決策</a>・<a href="/ask/wealth">財運節奏</a>・<a href="/daily">每日一卦</a>・<a href="/ask/">問事題庫總覽</a></div>
 </nav>
 <a class="cta" href="/?gua={g['n']}">用{e(dname)}卦問事</a>
 <div class="navrow"><a href="{url(prev_g)}">← 第{prev_g['n']}卦・{e(DISP_NAME.get(prev_g['name'],prev_g['name']))}</a><a href="{url(next_g)}">第{next_g['n']}卦・{e(DISP_NAME.get(next_g['name'],next_g['name']))} →</a></div>
@@ -465,7 +465,7 @@ def sidebar(kind, title, placeholder, cats, live_extra=""):
 {live_extra}
 <div class="sb-live">
 <div class="sb-h">今日一卦</div>
-<a id="sbDaily" href="/ask/daily"><span class="g">每日一卦</span><span class="b">點開看今天的卦 →</span></a>
+<a id="sbDaily" href="/daily"><span class="g">每日一卦</span><span class="b">點開看今天的卦 →</span></a>
 </div>
 <div class="sb-foot">
 <a class="sb-cta" href="/">回問事，免費起一卦</a>
