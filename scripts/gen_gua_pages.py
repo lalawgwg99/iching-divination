@@ -13,6 +13,15 @@ YB = json.load(open("data/yao_baihua.json"))
 import os
 EXPLAIN = json.load(open("data/gua_explain.json")) if os.path.exists("data/gua_explain.json") else {}
 SIT = json.load(open("data/gua_situations.json")) if os.path.exists("data/gua_situations.json") else {}
+ILINKS = json.load(open("data/internal_links.json")) if os.path.exists("data/internal_links.json") else {}
+
+def ilinks_html(key):
+    """內鏈批次（data/internal_links.json，2026-12-27 第一批42條）：自然錨點接著看。"""
+    items = ILINKS.get(key, [])
+    if not items:
+        return ""
+    links = "・".join(f'<a href="{i["url"]}">{e(i["anchor"])}</a>' for i in items)
+    return f"<div>接著看：{links}</div>"
 
 app = open("app.js").read()
 ming_block = re.search(r"const MING_TXT = \{([\s\S]*?)\n\};", app).group(1)
@@ -353,6 +362,7 @@ def gua_page(g):
 {faq_html}
 <nav class="relhub" aria-label="搜尋入口">
 <div>相關專欄：{col_html}</div>
+{ilinks_html(slug(g))}
 <div>帶著問題來，可以先看：<a href="/ask/love">感情易經占卜</a>・<a href="/ask/work-choice">工作要不要換</a>・<a href="/ask/decision">二選一決策</a>・<a href="/ask/wealth">財運節奏</a>・<a href="/daily">每日一卦</a>・<a href="/ask/">問事題庫總覽</a></div>
 </nav>
 <a class="cta" href="/?gua={g['n']}">用{e(dname)}卦問事</a>
@@ -487,6 +497,7 @@ def hub_page():
                      f'<span class="hc-name">第{g["n"]}卦・{e(dn)}</span><span class="hc-kw">{e(kw)}</span></a>\n')
         body += "</div>\n"
     body += """<nav class="relhub" aria-label="相關入口">
+""" + ilinks_html("gua-hub") + """
 <div>接著看：<a href="/">免費問事起一卦</a>・<a href="/ask/">問事題庫</a>・<a href="/2027">2027 流年運勢</a>・<a href="/liunian">2027 流年命書</a>・<a href="/2027/key-months">關鍵 3 個月測驗</a>・<a href="/en/gua/">English: 64 Hexagrams</a></div>
 </nav>
 </main>"""
@@ -543,6 +554,7 @@ def page_2027():
 <h2>常見問題</h2>
 {faq_html}
 <p style="margin-top:20px;"><a class="cta" href="/liunian">看我的 2027 流年命書</a></p>
+<nav class="relhub" aria-label="相關入口">{ilinks_html("2027")}</nav>
 <nav class="subnav2027" aria-label="2027 子頁">
 <a href="/2027/taisui">犯太歲四生肖</a><a href="/2027/year-hexagram">值年卦地澤臨</a><a href="/2027/key-months">關鍵 3 個月</a><a href="/2027/tianshe">天赦日</a><a href="/2027/lamp">線上點心燈</a><a href="/2027/gift-card">命書紅包卡</a>
 </nav>

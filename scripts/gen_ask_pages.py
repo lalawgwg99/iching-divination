@@ -7,7 +7,7 @@
 import json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_gua_pages import page_shell, e, PINYIN
+from gen_gua_pages import page_shell, e, PINYIN, ilinks_html
 
 def disp(s):
     return s.replace("无", "無").replace("恒", "恆")
@@ -66,6 +66,7 @@ def ask_page(t):
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in t["faqs"])}
 <p class="hint">提醒：本站解讀僅供思考角度之用，非專業建議。涉及金錢、法律、醫療的決定，請另行諮詢專業人士；決定永遠在你手上。</p>
+<nav class="relhub" aria-label="相關入口">{ilinks_html(slug)}</nav>
 <div class="navrow"><a href="/ask/">← 回問事題庫</a><a href="/">回首頁問事 →</a></div>
 </main>
 """

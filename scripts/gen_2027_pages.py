@@ -7,7 +7,7 @@
 import json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_gua_pages import page_shell, e, PINYIN
+from gen_gua_pages import page_shell, e, PINYIN, ilinks_html
 from gen_ask_pages import gua_ref
 
 CTA = ('<a class="cta" href="/liunian">看我的 2027 流年命書免費預覽 →</a>'
@@ -114,6 +114,7 @@ def taisui_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 {DISCLAIMER}
+<nav class="relhub" aria-label="相關入口">{ilinks_html("taisui")}</nav>
 {subnav("/2027/taisui")}
 </main>
 """
@@ -891,6 +892,7 @@ def lamp_page():
 <h2 id="sec-faq">常見問題</h2>
 {"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)}
 <p class="hint">再說一次，免得誤會：點心燈是歲首立心的個人儀式感練習，不是廟宇科儀，本站不宣稱任何效力、不賣符、不保證任何結果。正式安太歲請至你信任的廟宇登記（帶姓名、農曆生辰、住址）。太歲與卦象是傳統民俗與術數的說法，解讀僅供思考角度之用，非專業建議；金錢、法律、醫療決定請諮詢專業人士。</p>
+<nav class="relhub" aria-label="相關入口">{ilinks_html("lamp")}</nav>
 {subnav("/2027/lamp")}
 </main>
 {js}

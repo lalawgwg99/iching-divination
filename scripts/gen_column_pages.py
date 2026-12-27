@@ -5,7 +5,7 @@
 import os, re, sys
 from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_gua_pages import page_shell, e, sidebar, PINYIN
+from gen_gua_pages import page_shell, e, sidebar, PINYIN, ilinks_html
 from gen_ask_pages import GUA, BAIHUA, disp
 
 ARTICLES = [
@@ -213,7 +213,7 @@ def article_page(a):
 <h2 id="sec-faq">常見問題</h2>
 {''.join(f"<h3>{e(q)}</h3><p>{e(x)}</p>" for q, x in a["faqs"])}
 <p class="hint">提醒：本站解讀僅供思考角度之用，非專業建議。涉及金錢、法律、醫療的決定，請另行諮詢專業人士；決定永遠在你手上。</p>
-<nav class="relhub" aria-label="相關入口"><div>接著看：{others}・<a href="/column/">易問專欄</a>・<a href="/ask/">問事題庫</a></div></nav>
+<nav class="relhub" aria-label="相關入口">{ilinks_html(a["slug"])}<div>接著看：{others}・<a href="/column/">易問專欄</a>・<a href="/ask/">問事題庫</a></div></nav>
 <div class="navrow"><a href="/column/">← 回專欄</a><a href="/">回首頁問事 →</a></div>
 </main>
 """
