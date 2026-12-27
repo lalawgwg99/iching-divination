@@ -12,6 +12,7 @@ TX = json.load(open("data/tuanxiang.json"))
 YB = json.load(open("data/yao_baihua.json"))
 import os
 EXPLAIN = json.load(open("data/gua_explain.json")) if os.path.exists("data/gua_explain.json") else {}
+SIT = json.load(open("data/gua_situations.json")) if os.path.exists("data/gua_situations.json") else {}
 
 app = open("app.js").read()
 ming_block = re.search(r"const MING_TXT = \{([\s\S]*?)\n\};", app).group(1)
@@ -199,29 +200,12 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 """
 
 def situations(g):
-    g = dict(g, name={"无妄": "無妄", "恒": "恆"}.get(g["name"], g["name"]))
-    bh = BAIHUA[{"無妄": "无妄", "恆": "恒"}.get(g["name"], g["name"])]
-    core = bh["baihua"].rstrip("。")
-    qs = bh["qishi"]
-    up, lo = g["upper_trigram"], g["lower_trigram"]
-    v = g["n"] % 3
-    if v == 0:
-        return [
-            ("事業", f"放在工作上，{g['name']}卦的節奏是「{core}」。先看清{up}卦帶來的外部局面，再用{lo}卦的姿態應對，不要一開始就用力過猛。"),
-            ("感情", f"感情裡遇到{g['name']}卦，先想起這句：{qs}把話說清楚、把界線講明白，關係才有往下走的空間。"),
-            ("抉擇", f"卡在二選一的時候，{g['name']}卦提醒你：{core}。先分清哪個選項符合這個節奏，再決定，不要被一時的情緒推著走。"),
-        ]
-    if v == 1:
-        return [
-            ("事業", f"{qs}職場上抽到{g['name']}卦，多半是提醒你把力氣花在對的地方：{core}。"),
-            ("感情", f"{g['name']}卦在感情裡的關鍵是{lo}與{up}的互動——{core}。先照顧好自己的狀態，再談對方的回應。"),
-            ("抉擇", f"做決定前先默念這一卦的啟示：{qs}如果你的選項與它相衝，先緩一緩，資訊補齊再出手。"),
-        ]
-    return [
-        ("事業", f"{g['name']}卦上{up}下{lo}，工作上的局面是「{core}」。順著這個結構安排步驟，比硬碰硬更有效。"),
-        ("感情", f"感情問到{g['name']}卦：{qs}這句話就是你現在最需要的提醒，先做到，再看關係的變化。"),
-        ("抉擇", f"抉擇時看{g['name']}卦，先問自己：我現在的處境比較像卦裡的哪一爻？{core}——對上爻位，答案通常就清楚了。"),
-    ]
+    """問感情／問工作／問錢三段白話（data/gua_situations.json 逐卦手寫，2026-12-27）。"""
+    d = SIT.get(str(g["n"]), {})
+    if d:
+        return [("問感情", d["love"]), ("問工作", d["work"]), ("問錢", d["money"])]
+    bh = BAIHUA[g["name"]]
+    return [("問感情", bh["qishi"]), ("問工作", bh["baihua"]), ("問錢", bh["qishi"])]
 
 TRI_XIANG = {"乾":"天","坤":"地","震":"雷","巽":"風","坎":"水","離":"火","艮":"山","兌":"澤"}
 DISP_NAME = {"无妄":"無妄","恒":"恆"}
@@ -270,7 +254,7 @@ def gua_page(g):
     prev_g = GUA[g["n"] - 2] if g["n"] > 1 else GUA[63]
     next_g = GUA[g["n"]] if g["n"] < 64 else GUA[0]
     title = f"{dname}卦是什麼意思？第{g['n']}卦{full_name(g)}卦辭爻辭白話解讀｜易問 YIWEN64"
-    desc = f"{dname}卦是什麼意思？易經第{g['n']}卦{full_name(g)}：卦辭「{g['guaci']}」白話：{bh['baihua']}含彖傳、象傳、六爻爻辭與逐爻白話，以及事業、感情情境與變爻解析，可用{dname}卦問事。"
+    desc = f"{dname}卦是什麼意思？易經第{g['n']}卦{full_name(g)}：卦辭「{g['guaci']}」白話：{bh['baihua']}含彖傳、象傳、六爻爻辭與逐爻白話，以及{dname}卦問感情、問工作、問錢三段白話與變爻解析，可用{dname}卦問事。"
     ex = EXPLAIN.get(str(g["n"]), {})
     explain_html = ""
     if ex.get("guayi"):
@@ -298,8 +282,9 @@ def gua_page(g):
     sit_d = dict(sit_list)
     faqs = [
         (f"{dname}卦是什麼意思？", f"第{g['n']}卦{full_name(g)}，上{g['upper_trigram']}下{g['lower_trigram']}。卦辭「{g['guaci']}」白話是：{bh['baihua']}一句啟示：{bh['qishi']}"),
-        (f"問到{dname}卦，事業上怎麼看？", sit_d["事業"]),
-        (f"問到{dname}卦，感情上怎麼看？", sit_d["感情"]),
+        (f"{dname}卦問工作怎麼看？", sit_d["問工作"]),
+        (f"{dname}卦問感情怎麼看？", sit_d["問感情"]),
+        (f"{dname}卦問錢、問財運怎麼看？", sit_d["問錢"]),
         (f"{dname}卦的錯卦、綜卦、互卦是什麼？", f"錯卦是{DISP_NAME.get(cuo['name'],cuo['name'])}卦（陰陽全反，看對立面）；綜卦是{DISP_NAME.get(zong['name'],zong['name'])}卦（上下顛倒，換立場看）；互卦是{DISP_NAME.get(hu['name'],hu['name'])}卦（中間四爻，看內在過程）。"),
     ]
     faq_html = "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faqs)
@@ -327,7 +312,7 @@ def gua_page(g):
 <a href="#sec-explain">白話解說</a>
 <a href="#sec-tuan">彖象傳</a>
 <a href="#sec-yao">六爻白話</a>
-<a href="#sec-sit">現代情境</a>
+<a href="#sec-sit">感情・工作・錢</a>
 <a href="#sec-rel">相關卦</a>
 <a href="#sec-faq">常見問題</a>
 </nav>
@@ -357,7 +342,7 @@ def gua_page(g):
 <h2>命卦是{e(dname)}的人</h2>
 <p>{e(ming)}</p>
 <p class="hint">你的命卦是哪一卦？<a href="/liunian">到 2027 流年命書免費預覽</a>，輸入生日立刻知道。</p>
-<h2 id="sec-sit">現代情境</h2>
+<h2 id="sec-sit">{e(dname)}卦問感情、問工作、問錢</h2>
 <div class="row"><b>日常場景</b><span>{e(daily_scene(g, bh))}</span></div>
 {sit}
 <h2 id="sec-rel">相關卦</h2>
