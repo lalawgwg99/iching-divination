@@ -123,6 +123,10 @@
   {
    "url": "/2027/year-hexagram",
    "anchor": "今年的值年卦，先看地澤臨"
+  },
+  {
+   "url": "/ask/retirement",
+   "anchor": "想看退休的節奏，先這樣問"
   }
  ],
  "lamp": [
@@ -145,6 +149,10 @@
   {
    "url": "/ask/marriage",
    "anchor": "家人吵完，婚姻這題這樣問"
+  },
+  {
+   "url": "/gua/18-gu",
+   "anchor": "家裡積了很久的問題，蠱卦講怎麼整治"
   }
  ],
  "lend-money": [
@@ -173,6 +181,10 @@
   {
    "url": "/ask/marriage",
    "anchor": "走到談婚嫁，先看這一頁"
+  },
+  {
+   "url": "/gua/61-zhongfu",
+   "anchor": "感情靠誠信，中孚卦這樣說"
   }
  ],
  "work-choice": [
@@ -183,12 +195,24 @@
   {
    "url": "/ask/start-business",
    "anchor": "不想上班想創業，先看這題"
+  },
+  {
+   "url": "/gua/17-sui",
+   "anchor": "工作跟著形勢走，隨卦講順勢不盲從"
+  },
+  {
+   "url": "/column/workplace-people",
+   "anchor": "職場被人冷落，專欄這樣拆"
   }
  ],
  "wealth": [
   {
    "url": "/ask/buy-house",
    "anchor": "錢要不要壓在房子上"
+  },
+  {
+   "url": "/gua/29-kan",
+   "anchor": "錢卡在險處，坎卦看怎麼過這一關"
   }
  ],
  "decision": [
@@ -199,6 +223,10 @@
   {
    "url": "/ask/break-up",
    "anchor": "分不分手，先把問題問對"
+  },
+  {
+   "url": "/gua/62-xiaoguo",
+   "anchor": "小事過頭反而壞事，小過卦提醒分寸"
   }
  ],
  "home": [
@@ -231,6 +259,12 @@
   {
    "url": "/2027/lamp",
    "anchor": "犯太歲這年，點盞心燈靜一靜"
+  }
+ ],
+ "exam": [
+  {
+   "url": "/gua/30-li",
+   "anchor": "考試要看清題目，離卦講明辨"
   }
  ]
 }
