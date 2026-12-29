@@ -2141,8 +2141,8 @@ function birdSet(x,y,rot,flip,wing,head,tail,legs){
   /* 寫實白鷺圖（base64 CSS）鳥卦露面才載，不拖首頁 */
   const loadBirdCss=()=>{ if(document.getElementById("birdEgretCss"))return;
     const l=document.createElement("link"); l.id="birdEgretCss"; l.rel="stylesheet"; l.href="bird-egret.css?v=20261229b"; document.head.appendChild(l); };
-  if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ loadBirdCss(); io.disconnect(); } }); io.observe(scene); }
-  else loadBirdCss();
+  if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ loadBirdCss(); if(window.birdVideoPreload)birdVideoPreload(); io.disconnect(); } }); io.observe(scene); }
+  else { loadBirdCss(); if(window.birdVideoPreload)birdVideoPreload(); }
   birdSet(BIRD_HOME.x,BIRD_HOME.y,0,1,0,0,0,1);
   scene.addEventListener("click",()=>{ if(!qianDrawing) drawQian(0); });
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2259,6 +2259,41 @@ function birdShareCard(num,g,yao,species){
   if(window.showCardPreview) showCardPreview(c.toDataURL("image/png"),`易問_鳥卦_第${num}籤.png`,
     `靈鳥給我第${num}籤・${g.name}卦。你也來請一隻：https://yiwen64.com/`,"qian");
 }
+/* 寫實白鷺影片：展翅盤旋銜籤（base64 內嵌，鳥卦露面才載） */
+let birdVidLoading=null;
+function birdVideoTheme(){ return document.documentElement.dataset.theme==="light"?"light":"dark"; }
+window.birdVideoPreload=function(){
+  const v=$("birdVideo"); if(!v||v.dataset.ready||birdVidLoading) return birdVidLoading;
+  const th=birdVideoTheme();
+  birdVidLoading=new Promise(res=>{
+    const sc=document.createElement("script");
+    sc.src="bird-video-"+th+".js?v=20261229c";
+    sc.onload=()=>{ const d=window["BIRD_VIDEO_"+th.toUpperCase()];
+      if(d){ v.src=d; v.dataset.ready=th; v.load(); } res(!!d); };
+    sc.onerror=()=>res(false);
+    document.head.appendChild(sc);
+  });
+  return birdVidLoading;
+};
+async function birdVideoPlay(st){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const v=$("birdVideo"); if(!v) return false;
+  if(v.dataset.ready!==birdVideoTheme()){ v.dataset.ready=""; birdVidLoading=null; await birdVideoPreload(); }
+  if(!v.src) return false;
+  const fall=$("qianRising"); fall.style.opacity="0";
+  try{ v.currentTime=0; v.muted=false; await v.play(); }
+  catch(e){ try{ v.muted=true; await v.play(); }catch(e2){ return false; } }
+  v.classList.add("playing");
+  await new Promise(res=>{
+    let done=false; const fin=()=>{ if(!done){done=true;res();} };
+    v.onended=fin; setTimeout(fin,7000);
+    setTimeout(()=>{ st.classList.remove("shaking"); st.classList.add("rising");
+      fall.style.transition="opacity .5s"; fall.style.opacity="1";
+      fall.style.transform="translate(-50%,0) rotate(0deg)"; if(window.ywSound)ywSound.wood(); },5200);
+  });
+  v.classList.remove("playing"); v.pause();
+  return true;
+}
 /* ---------- 鳥卦（單爻占筮） ---------- */
 async function drawQian(boost){
   if(qianDrawing) return; qianDrawing=true;
@@ -2274,7 +2309,7 @@ async function drawQian(boost){
   const num=(g.n-1)*6+yi+1;
   const species=birdRoll(); birdApplySpecies(species);
   $("qianRising").textContent=LANG==="en"?`Stick ${num}`:`第${num}籤・${g.name}`;
-  await qianPhysics(st, boost||0);
+  const _vidOk=await birdVideoPlay(st).catch(()=>false); if(!_vidOk) await qianPhysics(st, boost||0);
   st.classList.remove("rising","phys","shaking");
   qianDrawing=false;
   const rs = $("qianResult"); rs.style.display = ""; showEl(rs);
