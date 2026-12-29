@@ -214,6 +214,23 @@ html[data-theme="light"] .bird-banner.rare{color:#0e6d8c}
 html[data-theme="light"] .bird-banner.legend{color:#b03a2a}
 .bird-scene.bird-legend .qian-glow{opacity:1;animation:qglow 2.8s ease-in-out infinite}
 .bird-scene.bird-rare .qian-glow{opacity:.7}
+
+/* ===== 鳥卦寫實白鷺 2026-12-29：Nano Banana 深淺成對 ===== */
+.bird-scene{width:min(340px,100%);height:auto;aspect-ratio:760/898;overflow:hidden;border-radius:14px}
+#birdSvg{display:none}
+.bird-photo{position:absolute;inset:0;width:100%;height:100%;background-size:cover;background-position:center;display:block;transform-origin:50% 42%}
+.bird-photo-light{display:none}
+html[data-theme="light"] .bird-photo-dark{display:none}
+html[data-theme="light"] .bird-photo-light{display:block}
+.bird-moon-glow{position:absolute;left:50%;top:30%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,214,140,.34),rgba(255,214,140,0) 68%);animation:birdGlow 5s ease-in-out infinite;z-index:2}
+@keyframes birdGlow{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}}
+.bird-petals{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.bird-petals i{position:absolute;top:-4%;width:11px;height:7px;border-radius:80% 0 80% 0;background:#c0452f;opacity:0;animation:birdPetal 7s linear infinite}
+.bird-petals i:nth-child(1){left:12%}.bird-petals i:nth-child(2){left:34%;animation-delay:1.6s}.bird-petals i:nth-child(3){left:58%;animation-delay:3.1s}.bird-petals i:nth-child(4){left:78%;animation-delay:.8s}.bird-petals i:nth-child(5){left:88%;animation-delay:4.4s}.bird-petals i:nth-child(6){left:46%;animation-delay:5.5s}
+@keyframes birdPetal{0%{transform:translate(0,0) rotate(0);opacity:0}12%{opacity:.75}100%{transform:translate(-46px,470px) rotate(320deg);opacity:0}}
+#qianStage.shaking .bird-photo{animation:birdFly 4.6s ease-in-out}
+@keyframes birdFly{0%{transform:scale(1)}12%{transform:scale(1.02) translateY(4px)}34%{transform:scale(1.14) translate(-14px,-22px)}55%{transform:scale(1.1) translate(12px,-14px)}76%{transform:scale(1.16) translate(0,-26px)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.bird-moon-glow,.bird-petals i,#qianStage.shaking .bird-photo{animation:none!important}.bird-petals{display:none}}
 /* 返回鈕 2026-12-19：每工具只留下方一顆小字，不搶主角 */
 .yw-back{display:inline-flex;align-items:center;min-height:44px;margin:10px 0 -6px -4px;padding:0 8px 0 4px;background:none;border:none;color:inherit;opacity:.78;font-family:inherit;font-size:14px;letter-spacing:.06em;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .yw-back:hover,.yw-back:focus-visible{opacity:1}
@@ -599,6 +616,10 @@ header.top::after{display:none!important}
   <div id="qianStage">
     <div class="qian-scene bird-scene" id="qianScene" role="img" aria-label="靈鳥銜籤，點一下請靈鳥取籤">
       <div class="qian-glow"></div>
+      <div class="bird-photo bird-photo-dark" role="img" aria-label="寫實白鷺棲在梅枝上，銜著空白木籤，金色滿月在身後"></div>
+      <div class="bird-photo bird-photo-light" role="img" aria-label="宣紙底寫實白鷺棲在梅枝上，銜著空白木籤，淡金圓月在身後"></div>
+      <div class="bird-moon-glow" aria-hidden="true"></div>
+      <div class="bird-petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <svg id="birdSvg" viewBox="0 0 320 360" aria-hidden="true">
         <defs>
           <radialGradient id="bMoon" cx="42%" cy="38%" r="72%">
@@ -828,7 +849,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261229a"></script>
+<script src="app.js?v=20261229b"></script>
 
 </body>
 </html>

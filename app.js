@@ -2138,6 +2138,11 @@ function birdSet(x,y,rot,flip,wing,head,tail,legs){
 /* 待機：呼吸、擺尾、眨眼、歪頭、花瓣飄 */
 (function birdIdle(){
   const scene=$("qianScene"); if(!scene) return; birdBuild(); birdApplySpecies(birdSpecies,true);
+  /* 寫實白鷺圖（base64 CSS）鳥卦露面才載，不拖首頁 */
+  const loadBirdCss=()=>{ if(document.getElementById("birdEgretCss"))return;
+    const l=document.createElement("link"); l.id="birdEgretCss"; l.rel="stylesheet"; l.href="bird-egret.css?v=20261229b"; document.head.appendChild(l); };
+  if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){ loadBirdCss(); io.disconnect(); } }); io.observe(scene); }
+  else loadBirdCss();
   birdSet(BIRD_HOME.x,BIRD_HOME.y,0,1,0,0,0,1);
   scene.addEventListener("click",()=>{ if(!qianDrawing) drawQian(0); });
   if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
