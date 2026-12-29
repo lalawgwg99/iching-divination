@@ -213,6 +213,10 @@
   {
    "url": "/gua/29-kan",
    "anchor": "錢卡在險處，坎卦看怎麼過這一關"
+  },
+  {
+   "url": "/column/lend-money",
+   "anchor": "錢借出去之前，先看借錢專欄"
   }
  ],
  "decision": [
@@ -265,6 +269,48 @@
   {
    "url": "/gua/30-li",
    "anchor": "考試要看清題目，離卦講明辨"
+  }
+ ],
+ "24-fu": [
+  {
+   "url": "/ask/get-back",
+   "anchor": "分開後想回頭，復卦講回來要怎麼走"
+  }
+ ],
+ "56-lu2": [
+  {
+   "url": "/ask/move-house",
+   "anchor": "搬家像旅人換地方，旅卦提醒先安頓自己"
+  }
+ ],
+ "51-zhen": [
+  {
+   "url": "/ask/start-business",
+   "anchor": "創業第一步，震卦講動起來先站穩"
+  }
+ ],
+ "37-jiaren": [
+  {
+   "url": "/ask/buy-house",
+   "anchor": "買房先看一家人怎麼住，家人卦這樣提醒"
+  }
+ ],
+ "06-song": [
+  {
+   "url": "/ask/break-up",
+   "anchor": "吵到走不下去，訟卦看爭執怎麼收"
+  }
+ ],
+ "marriage": [
+  {
+   "url": "/column/family-conflict",
+   "anchor": "婚後跟家人吵，專欄這樣拆"
+  }
+ ],
+ "change-job": [
+  {
+   "url": "/column/workplace-people",
+   "anchor": "換工作前先分清，是人難相處還是位置不對"
   }
  ]
 }
