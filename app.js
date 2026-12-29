@@ -1427,7 +1427,7 @@ function renderReviewCard(focusId) {
   const x = pick.x;
   const days = Math.floor((now - x.at) / 86400000);
   const stageQ = pick.stage === 7 ? "事情動起來了嗎？" : "結果和當初的判斷差多少？";
-  const actionRow = x.action ? `<label class="rv-check"><input type="checkbox" id="rvActionDone" ${x.actionDone ? "checked" : ""}>微行動「${esc(x.action)}」我做了</label>` : "";
+  const actionRow = x.action ? `<label class="rv-check"><input type="checkbox" id="rvActionDone" ${x.actionDone ? "checked" : ""}><span class="rv-check-text">微行動「${esc(x.action)}」我做了</span></label>` : "";
   card.style.display = (typeof curTab === "undefined" || curTab === "daily" || curTab === "hist") ? "" : "none";
   box.innerHTML = `
     <div class="rv-card-q">「${esc((x.q || "").slice(0, 60))}」</div>
@@ -1438,7 +1438,7 @@ function renderReviewCard(focusId) {
     </div>
     ${actionRow}
     <input class="rv-note" id="rvNote3" placeholder="一句話心得（可不填）" maxlength="100">
-    <label class="rv-check"><input type="checkbox" id="rvOptin">同意匿名統計（只計卦象×領域×結果，不含問題文字）</label>
+    <label class="rv-check"><input type="checkbox" id="rvOptin"><span class="rv-check-text">同意匿名統計（只計卦象×領域×結果，不含問題文字）</span></label>
     <button class="btn rv-submit" id="rvSubmit3">送出回訪</button>
     ${pending.length > 1 ? `<div class="rv-more">還有 ${pending.length - 1} 筆待回訪，送出後自動顯示下一筆。</div>` : ""}
     <div class="hint" style="margin-top:8px;">回訪只綁這台裝置的匿名編號，占問記錄只有你看得到。${pick.stage === 7 ? "選「順利」代表這件事告一段落，30 天後就不再打擾你。" : ""}</div>`;
@@ -2293,7 +2293,7 @@ async function drawQian(boost){
     if (window.ywType) ywType($("qianAi"), d.answer); else $("qianAi").textContent = d.answer; if (window.ywSound) ywSound.chime();
     if (d.action) {
       $("qianAi").insertAdjacentHTML("afterend",
-        `<div class="qian-action" id="qianActionBox"><label class="rv-check"><input type="checkbox" id="qianActionChk">這週做這件：${esc(d.action)}</label><div class="hint">勾選，7 天後回訪。</div></div>`);
+        `<div class="qian-action" id="qianActionBox"><label class="rv-check"><input type="checkbox" id="qianActionChk"><span class="rv-check-text">這週做這件：${esc(d.action)}<span class="hint">勾選，7 天後回訪。</span></span></label></div>`);
       $("qianActionChk").addEventListener("change", e => {
         if (!e.target.checked) return;
         const entry = { id: (crypto.randomUUID ? crypto.randomUUID() : "h" + Date.now()), type: "qian", q: `求籤・第${num}籤`, topic: "", ben: g.name, benN: g.n, zhi: g.name, zhiN: g.n, at: Date.now(), ai: null, action: d.action, actionDone: false };

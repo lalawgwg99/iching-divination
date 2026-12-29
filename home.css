@@ -509,7 +509,8 @@ header.top{position:relative;}
 .rv-opts3 button.on{background:var(--brand); color:#fff; border-color:var(--brand);}
 .rv-note{width:100%; box-sizing:border-box; padding:12px; border:1px solid var(--line); border-radius:8px;
   font-size:.95rem; font-family:inherit; margin-top:10px; background:#fffdf8; color:var(--ink); min-height:48px;}
-.rv-check{display:flex; align-items:center; gap:10px; min-height:48px; font-size:.9rem; color:var(--ink2); cursor:pointer;}
+.rv-check{display:flex; align-items:flex-start; gap:10px; min-height:48px; font-size:.9rem; color:var(--ink2); cursor:pointer; text-align:left;}
+.rv-check-text{flex:1; min-width:0; text-align:left;}
 .rv-check input{appearance:none;-webkit-appearance:none;width:44px; height:44px; flex:none; margin:0 -11px; position:relative; background:transparent; border:none; cursor:pointer;}
 .rv-check input::before{content:""; position:absolute; left:10px; top:10px; width:22px; height:22px; box-sizing:border-box; border:2px solid var(--ink2); border-radius:5px; background:transparent;}
 .rv-check input:checked::before{background:var(--cinnabar); border-color:var(--cinnabar);}
@@ -520,7 +521,8 @@ header.top{position:relative;}
 .rv-radar{border-left:3px solid var(--brand); padding:2px 0 2px 12px; margin:12px 0 4px; font-size:.92rem; line-height:1.9;}
 .rv-radar b{letter-spacing:.1em;}
 .rv-agg{font-size:.85rem; color:var(--ink2); margin-top:8px; line-height:1.8;}
-.qian-action{margin-top:12px; font-size:.95rem; line-height:1.9;}
+.qian-action{margin-top:12px; font-size:.95rem; line-height:1.9; text-align:left;}
+.qian-action .hint{display:block; margin-top:2px; text-align:left;}
 .qian-action .rv-check{color:var(--ink);}
 /* 決策卦陣（Wave 4） */
 .dc-opts{display:flex; gap:10px; margin-top:10px;}

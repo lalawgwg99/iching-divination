@@ -50,7 +50,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoObject","name":"每一卦，都有自己的聲音","description":"每一卦都有自己的聲音：六爻化成五聲音階，陽爻升一階、陰爻守本位，約 30 秒樂章。","thumbnailUrl":"https://yiwen64.com/img/guayin-poster-45.webp","uploadDate":"2026-12-17","duration":"PT15S","contentUrl":"https://yiwen64.com/video/guayin-15s-45.mp4"}
 </script>
-<link rel="stylesheet" href="/home.css?v=20261224a">
+<link rel="stylesheet" href="/home.css?v=20261229a">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1T4PRD48L1"></script>
 <script>
@@ -254,6 +254,14 @@ html[data-theme="light"] .cast-chip,html[data-theme="light"] .cast-half{color:#2
 html[data-theme="light"] .cast-chip b{color:#7a4d10}
 html[data-theme="light"] .cast-count{color:#7a4d10}
 @media (prefers-reduced-motion:reduce){.cast-chip{transition:none}.cast-num.settled,.cast-half.pop{animation:none}}
+
+/* 設計課 2026-12-29：設定是 utility 不是目的地，降階到頁首右邊，主導覽回到 5 顆 */
+header.top #gearBtn.gear-util{position:static!important;flex:none;min-width:44px;min-height:44px;padding:0 6px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none!important;border:none!important;box-shadow:none!important;color:rgba(243,236,220,.78)!important;font-family:inherit;font-size:20px;line-height:1;cursor:pointer}
+header.top #gearBtn.gear-util .gear-tl{font-size:13px;letter-spacing:.08em}
+header.top #gearBtn.gear-util:active{transform:scale(.94)}
+html[data-theme="light"] header.top #gearBtn.gear-util{color:#4c4f4c!important}
+#gearPanel{left:auto!important;right:12px!important;top:calc(128px + env(safe-area-inset-top))!important}
+@media(max-width:640px){header.top #gearBtn.gear-util .gear-tl{display:none}header.top #gearBtn.gear-util{padding:0!important}}
 </style>
 <style>
 /* 首頁層級整理 2026-12-19：問事主角、次要安靜、2027收斂一行、少框 */
@@ -404,6 +412,7 @@ header.top::after{display:none!important}
   <h1>易問<img class="seal-img" src="/favicon.svg?v=20261220d" alt="卦音" width="42" height="42"></h1>
   <div class="brand64">YIWEN<span>64</span></div>
   <div id="authBox" class="authbox"></div>
+  <button id="gearBtn" class="gear-util" type="button" aria-label="設定"><span aria-hidden="true">⚙</span><span class="gear-tl">設定</span></button>
 </header>
 
 
@@ -799,7 +808,6 @@ header.top::after{display:none!important}
   <button data-tab="daily"><span class="tag"><i>日</i></span><span class="tl">每日</span></button>
   <button data-tab="fate"><span class="tag"><i>運</i></span><span class="tl">運勢</span></button>
   <button data-tab="hist"><span class="tag"><i>記</i></span><span class="tl">記錄</span></button>
-  <button id="gearBtn" aria-label="設定"><span class="tag"><i>⚙</i></span><span class="tl">設定</span></button>
 </nav>
 <script src="qixiang.js?v=20261210a"></script>
 <script src="qipan.js?v=20261224a"></script>
@@ -820,7 +828,7 @@ if("IntersectionObserver" in window){new IntersectionObserver(function(es){es.fo
  if(e.isIntersecting)load();else if(!v.paused)v.pause();sync()})},{threshold:.35}).observe(v)}
 sync()})();
 </script>
-<script src="app.js?v=20261225a"></script>
+<script src="app.js?v=20261229a"></script>
 
 </body>
 </html>
