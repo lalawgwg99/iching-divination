@@ -201,7 +201,7 @@ input,select,textarea{background:rgba(243,236,220,.06)!important;color:var(--ink
 /* 全網美術升級 2026-12-15：命書主角圖首屏＋金句排版＋去框（列印白底不變） */
 header.top{padding-top:0}
 .ln-hero{width:100vw;margin-left:calc(50% - 50vw);position:relative;overflow:hidden;background:#0e1f17}
-.ln-hero img{display:block;width:100%;height:min(64vh,560px);object-fit:cover;object-position:50% 78%}
+.ln-hero img{display:block;width:100%;max-width:100%;box-sizing:border-box;height:min(64vh,560px);object-fit:cover;object-position:50% 78%}
 .ln-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,41,31,.42),transparent 34%,transparent 55%,rgba(20,41,31,.94) 96%,#14291f)}
 .ln-hero .back{position:absolute;z-index:2;top:10px;left:16px;color:#f3ecdc;background:rgba(14,31,23,.55);backdrop-filter:blur(6px);padding:0 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 .hero-year{margin-top:-92px;position:relative;z-index:2;font-size:76px;color:#f3ecdc;text-shadow:0 2px 24px rgba(0,0,0,.55)}
@@ -334,7 +334,7 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
 
 <main>
 <section id="lnToc">
-  <h2><span class="vol">卷一</span><span class="t">命書目錄</span></h2>
+  <h2><span class="t">命書目錄</span></h2>
   <div class="toc-row"><span>命卦人物</span><span>你是什麼樣的人：性格底色與做事的路數</span></div>
   <div class="toc-row"><span>2027 總論</span><span>你今年的大方向，以及事情會往哪裡變</span></div>
   <div class="toc-row"><span>四面向</span><span>事業・財運・感情・健康，各附運勢指標</span></div>
@@ -350,7 +350,7 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
 </section>
 
 <section id="lnPreview">
-  <h2><span class="vol">卷二</span><span class="t">免費預覽</span></h2>
+  <h2><span class="t">免費預覽</span></h2>
   <p class="hint">輸入生日，立刻看你的命卦、2027 流年卦與 12 個月運勢曲線，1 月開放試閱。預覽在你的瀏覽器計算，不需付費。想先看完整命書長什麼樣？<a href="/sample">公開樣張在這裡</a>。</p>
   <label class="fl" for="birthDate">生日</label>
   <input type="date" id="birthDate" min="1900-01-01" max="2026-12-31">
@@ -371,9 +371,8 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
 </section>
 
 <section id="buySec">
-  <h2><span class="vol">卷三</span><span class="t">解鎖完整命書</span></h2>
+  <h2><span class="t">解鎖完整命書</span></h2>
   <div class="sample" id="trustSale">
-    <p><strong>買之前，先知道你買到什麼</strong></p>
     <div class="val-grid">
       <div><b>3,000–4,000 字</b><span>完整命卦・總論・四面向・12 月宜忌</span></div>
       <div><b>12 個月流月推播</b><span>流月推播就是每月提醒你看當月卦象；每月 1 日提醒（生成後開啟提醒），跟著走完 2027</span></div>
@@ -382,7 +381,6 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
     <p class="hint">同一生日永遠排出同一組卦，生成前後皆可複算驗證，非隨機抽籤。購買前請先看<a href="/sample" style="display:inline-flex;align-items:center;min-height:44px;">公開樣張</a>與上方免費預覽，確認寫法合你再下單。</p>
   </div>
   <div class="sample" id="trustTrial" style="display:none;">
-    <p><strong>試用期先看清楚，再決定</strong></p>
     <p class="hint">定價 NT$399 的完整命書，試用期間免費生成，不用付款、不用開通碼：正文約 3,000–4,000 字，含命卦人物、2027 總論、四面向、12 個月逐月詳解與關鍵月份行動計劃。填好生日看完預覽，按下方按鈕直接生成（同網路每日最多 3 份）；保存連結長期有效，也能列印成 PDF，正式開賣後照常回看。先看<a href="/sample">公開樣張</a>，喜歡再生成你自己的。</p>
   </div>
   <p id="trialBanner" class="hint" style="display:none;"></p>
@@ -423,7 +421,7 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
 </section>
 
 <section id="lnFaq">
-  <h2><span class="vol">卷四</span><span class="t">常見問題</span></h2>
+  <h2><span class="t">常見問題</span></h2>
   <details><summary>命書是 AI 生成的嗎？</summary><p>是。命書由 AI 依本站起卦系統排出的命卦、流年卦與流月卦撰寫，經文引用一律出自《周易》原文。定位是決策反思的參考，不是命定預言。</p></details>
   <details><summary>流年卦怎麼來的？準不準？</summary><p>本站以生日為種子起命卦，再推 2027 流年卦與逐月流月卦，與首頁「人生運勢圖」同一套算法，同一生日永遠排出同一組卦。準不準請以「這段話有沒有幫你把事情想清楚」來衡量——易經是三千年的決策參考書，決定永遠在你手上。</p></details>
   <details><summary>生日會不會外洩？</summary><p>免費預覽只在你的瀏覽器計算。生成命書時，生日會送到伺服器起卦，伺服器只保存卦象與命書內容（生日以雜湊保存（把生日變成一串看不出原文的代碼），不存原文），供你用保存連結回看。不會用於行銷，也可來信要求刪除。</p></details>
@@ -432,7 +430,7 @@ input[type="date"],input[type="text"],input:not([type]),#waitlistBox input[type=
   <details><summary>和終身命書有什麼不同？</summary><p>本站命書只看 2027 這一年怎麼走：流年大勢、四面向節奏、12 個月逐月解讀與關鍵月份行動計劃，開通後約 2–3 分鐘生成，保存連結每月回看當月流月。它不寫一生格局，也不談命定——看完就知道今年哪幾個月該推進、哪幾個月該守。</p></details>
 <details><summary>每月提醒怎麼開？</summary><p>命書生成後，閱讀頁下方有「開啟每月流月提醒」按鈕，點下並允許通知即可。每月 1 日早上會推播本月流月卦象與宜忌，點開直達命書當月段落。iPhone 需先用 Safari 將本站「加入主畫面」，再從主畫面開啟命書頁開啟提醒。</p></details>
 </section>
-<p class="hint">接著看：<a href="/daily">先看今天的卦，再看一整年</a>・<a href="/2027/year-hexagram">今年的值年卦，先看地澤臨</a>・<a href="/ask/retirement">想看退休的節奏，先這樣問</a>。</p>
+<p class="hint"><a href="/daily">每日一卦</a>・<a href="/2027/year-hexagram">2027 值年卦地澤臨</a>・<a href="/ask/retirement">退休節奏</a></p>
 </main>
 
 <footer>
