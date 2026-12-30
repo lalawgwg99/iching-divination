@@ -69,6 +69,13 @@
         name: name, n: g.n, variant: "daily"
       });
     }
+    var shareBtn = document.getElementById("dailyPageShare");
+    if (shareBtn) shareBtn.onclick = function () {
+      if (window.gtag) gtag("event", "share_card_click", { source: "daily_page" });
+      var text = "我今天在易問看到每日一卦・" + name + "卦。出門前看一眼，今天適合快還是慢：https://yiwen64.com/daily?utm_source=share&utm_medium=card&utm_campaign=daily_page";
+      if (navigator.share) { navigator.share({ title: "每日一卦・" + name + "卦", text: text }).catch(function () {}); }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(text).then(function () { shareBtn.textContent = "已複製，貼給朋友吧"; }); }
+    };
     var hist = "";
     for (var k = 1; k <= 14; k++) {
       var dt = new Date(Date.UTC(t.y, t.m - 1, t.d - k));

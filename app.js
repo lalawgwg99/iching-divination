@@ -931,7 +931,7 @@ async function gualiShareCard() {
   ls("0px");
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
-  showCardPreview(c.toDataURL("image/png"), `易問_今日卦象_${today.getMonth() + 1}${today.getDate()}.png`, `我今天在易問抽到第${g.n}卦・${g.name}卦，分享給你看看。今天的你，也來抽一卦吧：https://yiwen64.com/?gua=${g.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "guali");
+  showCardPreview(c.toDataURL("image/png"), `易問_今日卦象_${today.getMonth() + 1}${today.getDate()}.png`, `我今天在易問抽到第${g.n}卦・${g.name}卦，分享給你看看。今天的你，也來抽一卦吧：https://yiwen64.com/?gua=${g.n}&utm_source=share&utm_medium=card&utm_campaign=guali${refMyCode() ? "&ref=" + refMyCode() : ""}`, "guali");
   refClaimShareBonus("guali_card");
 }
 function copyGualiLink() {
@@ -1671,7 +1671,7 @@ if (cur.ai && cur.ai.jianyi) {
 }
 await cardSeal(x, W, H);
 cardFooter(x, W, H);
-showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`, `我今天的卦是這樣唱的——第${cur.ben.n}卦・${cur.ben.name}卦。點開就能聽這一卦的聲音，心裡有事也可以自己問一卦：https://yiwen64.com/?gua=${cur.ben.n}${refMyCode() ? "&ref=" + refMyCode() : ""}`, "ask", { bits, moving, name: cur.ben.name });
+showCardPreview(c.toDataURL("image/png"), `易問_${cur.ben.name}.png`, `我今天的卦是這樣唱的——第${cur.ben.n}卦・${cur.ben.name}卦。點開就能聽這一卦的聲音，心裡有事也可以自己問一卦：https://yiwen64.com/?gua=${cur.ben.n}&utm_source=share&utm_medium=card&utm_campaign=ask${refMyCode() ? "&ref=" + refMyCode() : ""}`, "ask", { bits, moving, name: cur.ben.name });
 refClaimShareBonus("divine_card");
 }
 
@@ -1777,7 +1777,7 @@ async function dailyCard() {
   ls("0px");
   await cardSeal(x, W, H);
   cardFooter(x, W, H);
-  showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`, `我今天的卦是這樣唱的——每日一卦第${g.n}卦・${g.name}卦。點開聽聽今天這一卦的聲音：https://yiwen64.com/?gua=${g.n}`, "daily", { bits: yaoBitsOf(g.name), moving: [0,1,2,3,4,5].map(i => i === yi), name: g.name });
+  showCardPreview(c.toDataURL("image/png"), `易問_每日一卦_${date.getMonth() + 1}${date.getDate()}.png`, `我今天的卦是這樣唱的——每日一卦第${g.n}卦・${g.name}卦。點開聽聽今天這一卦的聲音：https://yiwen64.com/?gua=${g.n}&utm_source=share&utm_medium=card&utm_campaign=daily${refMyCode() ? "&ref=" + refMyCode() : ""}`, "daily", { bits: yaoBitsOf(g.name), moving: [0,1,2,3,4,5].map(i => i === yi), name: g.name });
   refClaimShareBonus("daily_card");
 }
 $("dailyShare").addEventListener("click", () => { gaEvent("share_card_click", { source: "daily" }); dailyCard(); });
@@ -2257,7 +2257,7 @@ function birdShareCard(num,g,yao,species){
   x.fillStyle="#9db8a8"; x.font="40px 'Noto Serif TC',serif";
   x.fillText("yiwen64.com",540,1220);
   if(window.showCardPreview) showCardPreview(c.toDataURL("image/png"),`易問_鳥卦_第${num}籤.png`,
-    `靈鳥給我第${num}籤・${g.name}卦。你也來請一隻：https://yiwen64.com/`,"qian");
+    `靈鳥給我第${num}籤・${g.name}卦。你也來請一隻：https://yiwen64.com/?utm_source=share&utm_medium=card&utm_campaign=bird${refMyCode() ? "&ref=" + refMyCode() : ""}`,"qian");
 }
 /* 寫實白鷺影片：展翅盤旋銜籤（base64 內嵌，鳥卦露面才載） */
 let birdVidLoading=null;
