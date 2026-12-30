@@ -143,6 +143,10 @@
   {
    "url": "/ask/retirement",
    "anchor": "不是想離職，是想退休？看這裡"
+  },
+  {
+   "url": "/gua/20-guan",
+   "anchor": "想走之前，先用觀卦看清自己要什麼"
   }
  ],
  "family-conflict": [
@@ -185,6 +189,10 @@
   {
    "url": "/gua/61-zhongfu",
    "anchor": "感情靠誠信，中孚卦這樣說"
+  },
+  {
+   "url": "/gua/58-dui",
+   "anchor": "感情要聊得開心，兌卦講說話的分寸"
   }
  ],
  "work-choice": [
@@ -203,6 +211,10 @@
   {
    "url": "/column/workplace-people",
    "anchor": "職場被人冷落，專欄這樣拆"
+  },
+  {
+   "url": "/gua/07-shi",
+   "anchor": "工作要帶人，先看師卦怎麼立規矩"
   }
  ],
  "wealth": [
@@ -217,6 +229,10 @@
   {
    "url": "/column/lend-money",
    "anchor": "錢借出去之前，先看借錢專欄"
+  },
+  {
+   "url": "/gua/09-xiaoxu",
+   "anchor": "錢還沒到位，先學小畜卦慢慢存"
   }
  ],
  "decision": [
@@ -231,6 +247,10 @@
   {
    "url": "/gua/62-xiaoguo",
    "anchor": "小事過頭反而壞事，小過卦提醒分寸"
+  },
+  {
+   "url": "/gua/10-lu",
+   "anchor": "二選一怕踩雷，履卦講小心走"
   }
  ],
  "home": [
@@ -311,6 +331,24 @@
   {
    "url": "/column/workplace-people",
    "anchor": "換工作前先分清，是人難相處還是位置不對"
+  }
+ ],
+ "start-business": [
+  {
+   "url": "/gua/46-sheng",
+   "anchor": "創業一步步往上，升卦講累積"
+  }
+ ],
+ "buy-house": [
+  {
+   "url": "/gua/48-jing",
+   "anchor": "買房安家，井卦講住得久的根基"
+  }
+ ],
+ "break-up": [
+  {
+   "url": "/gua/59-huan",
+   "anchor": "該散的時候散，渙卦講放手"
   }
  ]
 }
