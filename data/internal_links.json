@@ -147,6 +147,10 @@
   {
    "url": "/gua/20-guan",
    "anchor": "想走之前，先用觀卦看清自己要什麼"
+  },
+  {
+   "url": "/gua/52-gen",
+   "anchor": "想停下來喘口氣，艮卦講止步與界線"
   }
  ],
  "family-conflict": [
@@ -157,6 +161,10 @@
   {
    "url": "/gua/18-gu",
    "anchor": "家裡積了很久的問題，蠱卦講怎麼整治"
+  },
+  {
+   "url": "/gua/45-cui",
+   "anchor": "家人聚在一起，萃卦講怎麼聚得好"
   }
  ],
  "lend-money": [
@@ -167,6 +175,10 @@
   {
    "url": "/gua/18-gu",
    "anchor": "借出去的錢像爛攤子，蠱卦這樣看"
+  },
+  {
+   "url": "/gua/29-kan",
+   "anchor": "借錢怕收不回，坎卦講在險裡站穩"
   }
  ],
  "workplace-people": [
@@ -183,6 +195,10 @@
   {
    "url": "/ask/exam",
    "anchor": "考試用梅花起卦，問法看這裡"
+  },
+  {
+   "url": "/gua/30-li",
+   "anchor": "看清象也看清事，離卦講明辨"
   }
  ],
  "love": [
@@ -227,6 +243,10 @@
   {
    "url": "/gua/07-shi",
    "anchor": "工作要帶人，先看師卦怎麼立規矩"
+  },
+  {
+   "url": "/gua/57-xun",
+   "anchor": "工作順勢溝通，巽卦講柔軟推進"
   }
  ],
  "wealth": [
@@ -359,6 +379,10 @@
   {
    "url": "/column/workplace-people",
    "anchor": "換工作前先分清，是人難相處還是位置不對"
+  },
+  {
+   "url": "/gua/51-zhen",
+   "anchor": "換工作像一聲雷，震卦講動之前先站穩"
   }
  ],
  "start-business": [
@@ -381,6 +405,18 @@
   {
    "url": "/gua/59-huan",
    "anchor": "該散的時候散，渙卦講放手"
+  }
+ ],
+ "get-back": [
+  {
+   "url": "/gua/61-zhongfu",
+   "anchor": "想復合靠誠信，中孚卦這樣說"
+  }
+ ],
+ "move-house": [
+  {
+   "url": "/gua/62-xiaoguo",
+   "anchor": "搬家小事別過頭，小過卦提醒先顧細節"
   }
  ]
 }
