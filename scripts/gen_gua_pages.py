@@ -149,6 +149,7 @@ input,select,textarea{background:rgba(243,236,220,.06);color:var(--ink);color-sc
 
 def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwen64.com/img/og-hero.jpg", hreflang_en=None):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
+    share_tag = "" if canonical.rstrip("/").endswith(("gift-card", "key-months", "lamp")) else '<script defer src="/share.js?v=20261231a"></script>' 
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -204,7 +205,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image="https://yiwe
 <div><a href="/">回易問 YIWEN64 首頁問事</a>・<a href="/gua/">六十四卦總覽</a>・<a href="/liunian">2027 流年命書</a>・<a href="/2027">2027 流年運勢</a></div>
 </footer>
 </div>
-</body>
+{share_tag}</body>
 </html>
 """
 

@@ -163,12 +163,20 @@
   {
    "url": "/ask/wealth",
    "anchor": "借錢之外，自己的財運節奏"
+  },
+  {
+   "url": "/gua/18-gu",
+   "anchor": "借出去的錢像爛攤子，蠱卦這樣看"
   }
  ],
  "workplace-people": [
   {
    "url": "/ask/change-job",
    "anchor": "被冷落到想走，轉職這樣問"
+  },
+  {
+   "url": "/gua/36-mingyi",
+   "anchor": "在公司先藏鋒，明夷卦這樣看"
   }
  ],
  "meihua-tiyong": [
@@ -193,6 +201,10 @@
   {
    "url": "/gua/58-dui",
    "anchor": "感情要聊得開心，兌卦講說話的分寸"
+  },
+  {
+   "url": "/gua/17-sui",
+   "anchor": "感情講跟隨與配合，隨卦這樣看"
   }
  ],
  "work-choice": [
@@ -233,6 +245,10 @@
   {
    "url": "/gua/09-xiaoxu",
    "anchor": "錢還沒到位，先學小畜卦慢慢存"
+  },
+  {
+   "url": "/gua/25-wuwang",
+   "anchor": "求財別妄動，無妄卦這樣看"
   }
  ],
  "decision": [
@@ -251,6 +267,10 @@
   {
    "url": "/gua/10-lu",
    "anchor": "二選一怕踩雷，履卦講小心走"
+  },
+  {
+   "url": "/gua/21-shike",
+   "anchor": "卡住的結要咬開，噬嗑卦這樣看"
   }
  ],
  "home": [
@@ -289,6 +309,10 @@
   {
    "url": "/gua/30-li",
    "anchor": "考試要看清題目，離卦講明辨"
+  },
+  {
+   "url": "/gua/16-yu",
+   "anchor": "考前放鬆也要有節奏，豫卦這樣看"
   }
  ],
  "24-fu": [
@@ -325,6 +349,10 @@
   {
    "url": "/column/family-conflict",
    "anchor": "婚後跟家人吵，專欄這樣拆"
+  },
+  {
+   "url": "/gua/22-bi2",
+   "anchor": "婚事重門面也重實質，賁卦這樣看"
   }
  ],
  "change-job": [
@@ -337,6 +365,10 @@
   {
    "url": "/gua/46-sheng",
    "anchor": "創業一步步往上，升卦講累積"
+  },
+  {
+   "url": "/gua/34-dazhuang",
+   "anchor": "創業有衝勁也要守分寸，大壯卦這樣看"
   }
  ],
  "buy-house": [
