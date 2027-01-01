@@ -565,10 +565,35 @@ el.style.display = "";
 el.classList.remove("reveal"); void el.offsetWidth; el.classList.add("reveal");
 }
 
+/* 卦名揭曉（Encrypted Text 原生重做，只套問事結果）：卦爻符號逐字定格，0.9 秒內完成 */
+let _guaRevealToken = 0;
+function revealGuaName(el, prefix, name) {
+const token = ++_guaRevealToken;
+el.setAttribute("aria-label", prefix + name);
+el.innerHTML = "";
+const pre = document.createElement("span"); pre.setAttribute("aria-hidden", "true"); pre.textContent = prefix; el.appendChild(pre);
+const chars = [...name].map(c => { const sp = document.createElement("span"); sp.className = "ch"; sp.setAttribute("aria-hidden", "true"); sp.textContent = c; el.appendChild(sp); return sp; });
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) { window.__guaRevealDone = Promise.resolve(); return; }
+const POOL = "☰☱☲☳☴☵☶☷⚊⚋"; /* 只用卦爻符號，不拼成真字 */
+window.__guaRevealDone = new Promise(resolve => {
+const DURATION = 900, start = performance.now();
+const frame = now => {
+if (token !== _guaRevealToken) { resolve(); return; }
+const t = Math.min(1, (now - start) / DURATION);
+chars.forEach((sp, i) => {
+const settleAt = 0.25 + (i / chars.length) * 0.65;
+if (t >= settleAt) { if (!sp.classList.contains("settled")) { sp.textContent = name[i]; sp.classList.remove("scrambling"); sp.classList.add("settled"); } }
+else { sp.textContent = POOL[Math.floor(Math.random() * POOL.length)]; sp.classList.add("scrambling"); }
+});
+if (t < 1) requestAnimationFrame(frame); else resolve();
+};
+requestAnimationFrame(frame);
+});
+}
 function renderGuaHead() {
 const { ben, yaos } = cur;
 $("gSym").innerHTML = guaLinesHTML(ben.name, yaos.map((y, i) => y.moving ? i : -1).filter(i => i >= 0));
-$("gName").textContent = "第" + ben.n + "卦・" + ben.name;
+revealGuaName($("gName"), "第" + ben.n + "卦・", ben.name);
 const gImg = $("gImg");
 if (gImg) { gImg.src = "img/gua/" + String(ben.n).padStart(2, "0") + ".webp"; gImg.alt = ben.name + "卦意象圖"; gImg.style.display = "block"; }
 $("gTri").textContent = ben.lower_trigram + "下" + ben.upper_trigram + "上";
@@ -1645,6 +1670,7 @@ $("followQ").addEventListener("keydown", e => { if (e.key === "Enter") sendFollo
 /* ---------- 分享圖卡 ---------- */
 async function shareCard() {
 if (!cur) return;
+if (window.__guaRevealDone) await window.__guaRevealDone; /* 圖卡等卦名定格後才擷取 */
 const c = $("shareCanvas"), x = c.getContext("2d");
 const W = 1080, H = 1350;
 const ls = v => { try { x.letterSpacing = v; } catch (e) {} };
