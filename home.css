@@ -133,6 +133,9 @@ textarea::placeholder{font-size:.88rem; color:#a09a89; line-height:30px;}
   letter-spacing:.08em; text-decoration:none; border:1px solid var(--line); border-radius:999px;
   padding:10px 18px; width:fit-content; background:#fffdf8;}
 .xlink:active{background:var(--paper2);}
+/* 結果後下一步出口：分享已有，補每日一卦與記錄回訪，不加框 */
+.next-steps{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}
+.next-steps a,.next-steps button{display:inline-flex;align-items:center;min-height:44px;padding:6px 2px;background:none;border:none;font:inherit;font-size:.95rem;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 /* 每日一局（純SVG） */
 .qj-wrap{position:relative; width:100%; max-width:340px; margin:10px auto; aspect-ratio:910/1010;}
 .qj-svg{position:absolute; inset:0; width:100%; height:100%;}

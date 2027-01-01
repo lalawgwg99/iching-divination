@@ -432,10 +432,20 @@ function renderReport(c, id) {
     <div class="closing">「${esc(c.closing)}」</div>
     <p class="hint">本命書由 AI 依《周易》卦象生成，僅供參考與決策反思，不構成醫療、法律或投資建議。保存連結：<span class="report-link">${location.origin}/liunian?report=${id}</span></p>
     <div class="report-tools"><button class="btn" onclick="window.print()">列印／存成 PDF</button><button class="btn ghost" id="copyLinkBtn">複製保存連結</button></div>
+    <nav class="next-steps" aria-label="下一步"><button type="button" id="lnShareBtn">分享命書頁給朋友 →</button><a href="/daily?utm_source=liunian&amp;utm_medium=next_step&amp;utm_campaign=report_result">看今日每日一卦 →</a><a href="/?utm_source=liunian&amp;utm_medium=next_step&amp;utm_campaign=report_result">有事想問，回首頁起一卦 →</a></nav>
     <div id="lnPushBox" class="ln-push"></div>`;
   $("reportBox").style.display = "block";
   const cb = $("copyLinkBtn");
   if (cb) cb.addEventListener("click", async () => { try { await navigator.clipboard.writeText(location.origin + "/liunian?report=" + id); toast("保存連結已複製"); } catch (e) { toast("複製失敗，請手動複製網址"); } });
+  const sb = $("lnShareBtn");
+  if (sb) sb.addEventListener("click", async () => {
+    const url = location.origin + "/liunian?utm_source=share&utm_medium=next_step&utm_campaign=liunian_page";
+    try { if (window.gtag) gtag("event", "share_card_click", { source: "liunian_page" }); } catch (e) {}
+    try {
+      if (navigator.share) await navigator.share({ title: "易問・2027 流年命書", text: "2027 流年命書，免費預覽先看。", url });
+      else { await navigator.clipboard.writeText(url); toast("命書頁連結已複製"); }
+    } catch (e) { if (e && e.name !== "AbortError") toast("分享失敗，請手動複製網址"); }
+  });
   initLnPush(id);
   const hashM = location.hash.match(/^#month-(\d{1,2})$/);
   const target = hashM ? document.getElementById("month-" + hashM[1]) : null;
